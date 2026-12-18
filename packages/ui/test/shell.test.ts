@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatEndpoint, isFlightController, parseEndpoint, portName, rate } from '../src/connection/format.ts'
+import { formatEndpoint, isBluetooth, isFlightController, parseEndpoint, portName, rate } from '../src/connection/format.ts'
 import { configuredModes, toolbarModes } from '../src/shell/modes.ts'
 import { matches } from '../src/shell/shortcuts.ts'
 
@@ -29,6 +29,13 @@ describe('connection', () => {
     expect(isFlightController(port('0483', '5740'))).toBe(true)
     expect(isFlightController(port('0483', 'df11'))).toBe(false)
     expect(isFlightController(port('0403'))).toBe(false)
+  })
+  it('knows a serial port over Bluetooth, on each system', () => {
+    expect(isBluetooth({ path: 'COM3', description: 'Standard Serial over Bluetooth link (COM3)' })).toBe(true)
+    expect(isBluetooth({ path: '/dev/cu.Bluetooth-Incoming-Port', description: '' })).toBe(true)
+    expect(isBluetooth({ path: '/dev/rfcomm0', description: '' })).toBe(true)
+    expect(isBluetooth({ path: 'COM11', description: 'SiK radio (COM11)' })).toBe(false)
+    expect(isBluetooth({ path: '/dev/cu.debug-console', description: '' })).toBe(false)
   })
   it('names a port without repeating its path', () => {
     expect(portName({ path: 'COM7', description: 'CubeOrange+ (COM7)' })).toBe('CubeOrange+')

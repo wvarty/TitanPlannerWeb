@@ -15,7 +15,11 @@ const run = async (args: string[]): Promise<number> => {
   return code ?? 1
 }
 try {
-  const playwright = createRequire(import.meta.url).resolve('@playwright/test/cli')
+  const require = createRequire(import.meta.url)
+  const playwright = require.resolve('@playwright/test/cli')
+  // Electron has no install step: its package downloads the program the first time it is loaded. Here, once, and not
+  // in two of Playwright's workers at the same time, where the first app started while the other wrote it.
+  require('electron')
   // files being written as this reads them are whole a little later
   let failed = await run([join(root, 'scripts', 'build.ts')])
   for (let again = 0; failed && again < 4; again++) {

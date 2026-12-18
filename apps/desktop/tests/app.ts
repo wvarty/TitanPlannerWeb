@@ -17,8 +17,8 @@ export async function launch(userData: string, query: string, o: { args?: string
   // a packaged app instead: TPN_APP is its program (scripts/package.ts)
   const packaged = process.env['TPN_APP']
   const options = { ...(packaged && { executablePath: packaged }), args: [...(packaged ? [] : [dist ? join(dist, 'main.mjs') : '.']), ...(o.args ?? [])], cwd: root, env: { ...env, TPN_TEST: '1', TPN_USER_DATA: userData, TPN_QUERY: query, ...o.env } as Record<string, string> }
-  // Once more where the program could not be started at all, which a fresh CI machine does to the first ones: macOS still
-  // checking Electron ("Process failed to launch"), Linux's ETXTBSY. An app that starts and fails fails both times.
+  // Once more where the program could not be started at all: Linux's ETXTBSY, which a fresh CI machine gives the first
+  // ones, and "Process failed to launch". An app that starts and fails fails both times.
   const app = await _electron.launch(options).catch(async (e: unknown) => {
     if (!/Process failed to launch|ETXTBSY/.test(String(e))) throw e
     console.warn('Electron did not start; once more:', String(e).split('\n')[0])

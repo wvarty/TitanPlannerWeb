@@ -15,7 +15,7 @@ test('runs from its package, with its native parts and its files', async ({ star
   })).toEqual([true, true])
   // the serial ports come from a native part
   await page.locator('.top .chip.conn').click()
-  await expect(page.getByText('Found on this computer')).toBeVisible()
+  await expect(page.getByText('Available endpoints:')).toBeVisible()
   await expect(page.locator('aside, [role=complementary]').getByText(/Cannot find|native|was not found/i)).toHaveCount(0)
   await page.getByRole('button', { name: 'SITL', exact: true }).click()
   await expect(page.getByText(/error/i)).toHaveCount(0)

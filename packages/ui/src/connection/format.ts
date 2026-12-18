@@ -1,5 +1,7 @@
 import type { SerialPortInfo } from '@tpn/core/api/link.ts'
 export { isFlightController } from '@tpn/core/link/auto-list.ts'
+/** A serial port over Bluetooth: Windows' "Standard Serial over Bluetooth link", macOS's Bluetooth-… ports, Linux's rfcomm. */
+export const isBluetooth = (port: { path: string; description: string }): boolean => /bluetooth|rfcomm/i.test(`${port.path} ${port.description}`)
 
 /** "18.42KB/s", "612B/s" */
 export const rate = (bytes: number): string => (bytes >= 1024 ? `${(bytes / 1024).toFixed(2)}KB/s` : `${Math.round(bytes)}B/s`)

@@ -22,7 +22,7 @@ import { useShellActions } from '../shell/actions.ts'
 import { AutoListEditor } from './AutoListEditor.tsx'
 import { connectToService, networkLabel, useNetwork } from './auto-connect.ts'
 import { chooseBluetooth, findBluetooth, listUsbRadios, useBluetooth } from './radios.ts'
-import { bauds, formatEndpoint, isFlightController, parseEndpoint, portName, qualityTone, rate } from './format.ts'
+import { bauds, formatEndpoint, isBluetooth, isFlightController, parseEndpoint, portName, qualityTone, rate } from './format.ts'
 
 const open = (transport: TransportSpec, label: string) => void connect(transport, label, useConnectOptions.getState())
 
@@ -76,7 +76,7 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
             <ProgressBar label={`Connecting to ${c.label}`} value={c.percent} />
           </Card>
         ))}
-        <Section title={any ? 'Add a link' : 'Found on this computer'}>{free.length > 0 && <LinkButton className="s12" data-tip="Listen on every serial port for a vehicle" disabled={connects.length > 0} onClick={() => void connectAuto()}>AUTO</LinkButton>}</Section>
+        <Section title={any ? 'Add a link' : 'Available endpoints:'}>{free.length > 0 && <LinkButton className="s12" data-tip="Listen on every serial port for a vehicle" disabled={connects.length > 0} onClick={() => void connectAuto()}>AUTO</LinkButton>}</Section>
         {free.map((p, i) => <SerialCard key={p.path} port={p} main={!any && i === 0 && isFlightController(p)} />)}
         {free.length === 0 && <span className="s12 t2" role="status">{error ?? (ports.length ? 'Every serial port is in use.' : 'No serial ports. They appear here as they are plugged in.')}</span>}
         {!any && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
@@ -185,14 +185,19 @@ function SerialCard({ port, main }: { port: SerialPortInfo; main: boolean }) {
   const [baud, setBaud] = useSetting(baudKey(port.path), board ? 115200 : 57600)
   const name = portName(port)
   return (
-    <Card row>
-      <Icon name={board ? 'plug' : 'radio'} className="t2" />
-      <div className="col grow"><span className="bb el" data-tip={name}>{name}</span><span className="s12 t2 el" data-tip={port.path}>{port.path}, serial</span></div>
-      <Combobox
-        onCard small width={86} label={`Baud rate of ${name}`} value={String(baud)} options={bauds.map((b) => ({ value: String(b), label: String(b) }))}
-        allow={(t) => /^[1-9]\d{2,7}$/.test(t)} onChange={(b) => setBaud(Number(b))}
-      />
-      <Button size="small" variant={main ? 'primary' : 'default'} aria-label={`Connect to ${name}`} onClick={() => open({ kind: 'serial', path: port.path, baud }, port.path)}>Connect</Button>
+    // two rows: the name and the path have the card's whole width, which a board's long USB name needs
+    <Card>
+      <div className="fx g8" style={{ minWidth: 0 }}>
+        <Icon name={board ? 'plug' : isBluetooth(port) ? 'bt' : 'radio'} className="t2" />
+        <div className="col grow" style={{ minWidth: 0 }}><span className="bb el" data-tip={name}>{name}</span><span className="s12 t2 el" data-tip={port.path}>{port.path}, serial</span></div>
+      </div>
+      <div className="fx g8" style={{ justifyContent: 'flex-end' }}>
+        <Combobox
+          onCard small width={86} label={`Baud rate of ${name}`} value={String(baud)} options={bauds.map((b) => ({ value: String(b), label: String(b) }))}
+          allow={(t) => /^[1-9]\d{2,7}$/.test(t)} onChange={(b) => setBaud(Number(b))}
+        />
+        <Button size="small" variant={main ? 'primary' : 'default'} aria-label={`Connect to ${name}`} onClick={() => open({ kind: 'serial', path: port.path, baud }, port.path)}>Connect</Button>
+      </div>
     </Card>
   )
 }
@@ -265,7 +270,7 @@ function Announced() {
       <Section title="Found on this network" />
       {services.map((s) => (
         <Card row key={s.id}>
-          <Icon name="link" className="t2" />
+          <Icon name="net" className="t2" />
           <div className="col grow"><span className="bb el">{s.name}</span><span className="s12 t2 el">{s.host}:{s.port}</span></div>
           <Button size="small" aria-label={`Connect to ${s.name}`} onClick={() => connectToService(s)}>Connect</Button>
         </Card>
@@ -312,7 +317,7 @@ function Bluetooth() {
       </div>
       {looking && found.map((d) => (
         <Card row key={d.id}>
-          <Icon name="radio" className="t2" />
+          <Icon name="bt" className="t2" />
           <div className="col grow"><span className="bb el">{d.name || 'Unnamed'}</span><span className="s12 t2 el">{d.id}</span></div>
           <Button size="small" aria-label={`Connect to ${d.name || d.id}`} onClick={() => void use(d.id)}>Connect</Button>
         </Card>

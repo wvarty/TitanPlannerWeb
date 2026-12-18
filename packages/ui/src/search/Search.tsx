@@ -174,7 +174,7 @@ function Finder({ vehicle, modes, onClose }: { vehicle: VehicleInfo | undefined;
                     const i = shown.indexOf(e)
                     return (
                       <div key={e.id} id={`${id}-${i}`} role="option" aria-selected={e === now} aria-disabled={e.off !== undefined} className="hit" style={e.off ? { opacity: 0.55 } : undefined} onMouseMove={() => setChosen(e.id)} onClick={() => run(e)}>
-                        <Icon name={e.icon} size={15} /><span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{e.title}</span><span className="t2 el grow">{e.off ?? e.detail}</span>
+                        <Icon name={e.icon} size={16} /><span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{e.title}</span><span className="t2 el grow">{e.off ?? e.detail}</span>
                         {e.param ? <Shown of={e.param} /> : e === now && !e.off && <span className="kbd">Enter</span>}
                       </div>
                     )
