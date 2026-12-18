@@ -27,7 +27,7 @@ export const windows: AppWindow[] = [
   convert('rtcm', 'Extract RTCM', 'Extract RTCM corrections from a tlog'),
   convert('dashware', 'DashWare Export', 'Make a DashWare file from a .bin log'),
   { id: 'mag-offsets', title: 'Mag Offsets from Log', width: 480, keywords: 'compass magfit calibration', View: later(() => import('./MagOffsets.tsx')), tool: { group: 'Logs', text: 'Work out compass offsets from a log' } },
-  { id: 'ssh-logs', title: 'Download Logs over SSH', width: 560, keywords: 'scp sftp apsync companion', View: later(() => import('./SshLogs.tsx')), tool: { group: 'Logs', text: 'Download logs from APSync by SCP' } },
+  { id: 'ssh-logs', title: 'Download Logs over SSH', desktopOnly: true, width: 560, keywords: 'scp sftp apsync companion', View: later(() => import('./SshLogs.tsx')), tool: { group: 'Logs', text: 'Download logs from APSync by SCP' } },
   { id: 'sort-tlogs', title: 'Sort TLogs', View: none, tool: { group: 'Logs', text: 'Sort the logs of a folder by vehicle type and system ID', press: 'Pick a folder' }, run: async () => (await import('./run.ts')).sortFolder() },
   { id: 'sort-logs', title: 'Re-sort All Logs', View: none, tool: { group: 'Logs', text: 'Re-sort every log in the log folder', press: 'Sort' }, run: async () => (await import('./run.ts')).sortAllLogs() },
   { id: 'fft', title: 'FFT', ...big, keywords: 'vibration frequency spectrum gyro notch filter', View: later(() => import('./Fft.tsx')), tool: { group: 'Developer', text: 'Find the vibration frequencies in a log' } },

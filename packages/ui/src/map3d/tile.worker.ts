@@ -1,4 +1,5 @@
 /** Fetches and decodes a tile's picture, and builds its mesh, away from the interface. */
+import { tileUrl } from '../stores/browser.ts'
 import { meshOf } from '@tpn/core/map3d/load.ts'
 import { flatNormals, parseStl, unpackModel } from '@tpn/core/map3d/model.ts'
 import type { TileRequest } from '@tpn/core/map3d/quadtree.ts'
@@ -14,7 +15,7 @@ export interface Answer { id: number; value?: unknown; error?: string }
 
 const options: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }
 async function layer(id: string, t: TileId): Promise<ImageBitmap | null> {
-  const r = await fetch(`tile://${encodeURIComponent(id)}/${t.z}/${t.x}/${t.y}`)
+  const r = await fetch(tileUrl(id, t.z, t.x, t.y))
   if (r.status === 404) return null
   if (!r.ok) throw new Error((await r.text().catch(() => '')) || `The map answered ${r.status}`)
   return createImageBitmap(await r.blob(), options)

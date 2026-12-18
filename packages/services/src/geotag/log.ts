@@ -81,7 +81,7 @@ function* telemetry(log: DataLog): Generator<number, FlightLog> {
 }
 
 export async function readFlight(path: string, secondGps: boolean, signal: AbortSignal, progress: (done: number) => void): Promise<FlightLog> {
-  const source = new FileSource(path)
+  const source = await FileSource.open(path)
   try {
     const log = await openLog(source, basename(path), { signal, onProgress: (x) => { progress(x / 2) } })
     const steps = log.kind === 'tlog' ? telemetry(log) : dataflash(log, secondGps)
@@ -89,6 +89,6 @@ export async function readFlight(path: string, secondGps: boolean, signal: Abort
     flight.positions.sort((a, b) => a.time - b.time)
     return flight
   } finally {
-    source.close()
+    await source.close()
   }
 }

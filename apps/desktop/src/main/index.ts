@@ -12,7 +12,7 @@ import { setMenu } from './menu.ts'
 import { keepCrashes } from './platform.ts'
 import { registerSchemes, serveApp, serveTiles } from './protocols.ts'
 import { lockDown } from './security.ts'
-import { servicesConfig } from './services-config.ts'
+import { servicesConfig } from '@tpn/core/api/services-config.ts'
 import { parseTpConfig, Settings } from './settings.ts'
 import { Windows } from './windows.ts'
 

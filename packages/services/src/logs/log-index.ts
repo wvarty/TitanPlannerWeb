@@ -94,7 +94,7 @@ export class LogIndex {
     const base = { ...f, name: basename(f.path), folder: relative(dir, dirname(f.path)) }
     let source: FileSource | undefined
     try {
-      source = new FileSource(f.path)
+      source = await FileSource.open(f.path)
       const log = await openLog(source, base.name, { signal, pause: () => new Promise((r) => void setImmediate(r)) })
       if (log.count === 0) return { ...base, damaged: true }
       return { ...base, damaged: false, ...summarizeLog(log) }
@@ -102,7 +102,7 @@ export class LogIndex {
       signal.throwIfAborted()
       return { ...base, damaged: true }
     } finally {
-      source?.close()
+      await source?.close()
     }
   }
 

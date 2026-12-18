@@ -5,6 +5,7 @@ import { Button, cx, Dialog, EmptyState, KeyValue, ProgressBar, prompt, Row, sho
 import { ask } from '../../components/dialogs.tsx'
 import { reloadMap, showAreaOnMap } from '../../map/area.ts'
 import { useProviders } from '../../map/MapView.tsx'
+import { tileUrl } from '../../stores/browser.ts'
 import { desktop, readSetting, services, writeSetting } from '../../stores/index.ts'
 import { downloadArea } from './DownloadArea.tsx'
 import { withProgress } from './progress.tsx'
@@ -250,7 +251,7 @@ function Preview({ area, known, text }: { area: OfflineArea | undefined; known: 
               const y = drawn.y1 + Math.floor(i / columns)
               const here = drawn.present.filter(([, px, py]) => px === x && py === y)
               return <i key={i} className={cx(here.length < drawn.layers.length && 'gap')}>
-                {here.map(([l]) => <img key={l} alt="" draggable={false} src={`tile://${encodeURIComponent(drawn.layers[l]!)}/${drawn.zoom}/${x}/${y}`} />)}
+                {here.map(([l]) => <img key={l} alt="" draggable={false} src={tileUrl(drawn.layers[l]!, drawn.zoom, x, y)} />)}
               </i>
             })}
           </div>

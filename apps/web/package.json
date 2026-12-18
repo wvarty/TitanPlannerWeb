@@ -1,0 +1,37 @@
+{
+  "name": "@tpn/web",
+  "version": "0.2.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "description": "Titan Planner Web in a browser",
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "build": "node scripts/build.ts",
+    "start": "node scripts/serve.ts",
+    "test:e2e": "node scripts/build.ts && playwright test"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@tpn/core": "workspace:*",
+    "@tpn/outputs": "workspace:*",
+    "@tpn/services": "workspace:*",
+    "@tpn/transports": "workspace:*",
+    "@tpn/ui": "workspace:*",
+    "buffer": "^6.0.3",
+    "fflate": "^0.8.4",
+    "path-browserify": "^1.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/path-browserify": "^1.0.3",
+    "@types/react": "^19.3.0",
+    "@types/w3c-web-serial": "^1.0.8",
+    "@types/ws": "^8.18.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "vite": "^8.4.4",
+    "ws": "^8.23.3"
+  }
+}

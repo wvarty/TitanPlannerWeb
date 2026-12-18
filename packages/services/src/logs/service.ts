@@ -79,7 +79,7 @@ export function logService(p: LogServicePlatform): { handlers: Handlers<typeof l
       'logs.convert': (q, ctx) => convertLogs(q, ctx),
       'logs.index': ({ folder }, ctx) => index.list(ctx, folder),
       'logs.delete': async ({ paths, folder }) => {
-        for (const path of paths) logs.closePath(path)
+        for (const path of paths) await logs.closePath(path)
         return index.remove(paths, folder)
       },
     },

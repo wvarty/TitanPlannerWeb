@@ -6,7 +6,9 @@ import type { Endpoint, OutputId, OutputStart, OutputState, Tone } from '@tpn/co
 import type { SerialPortInfo } from '@tpn/core/api/link.ts'
 import { RATES, rateText } from '@tpn/core/outputs/nmea.ts'
 import { Button, Dot, Field, NumberField, Select, showError } from '../../components/index.ts'
+import { AllowPort } from '../../connection/AllowPort.tsx'
 import { portName } from '../../connection/format.ts'
+import { inBrowser } from '../../stores/browser.ts'
 import { link, readSetting, useSetting } from '../../stores/index.ts'
 
 export const Row = ({ name, hint, children }: { name: ReactNode; hint?: ReactNode; children?: ReactNode }) => (
@@ -46,7 +48,7 @@ export function endpointOf(prefix: string, baud: number): Endpoint | undefined {
   return host ? { kind: at === 'TCP Client' ? 'tcp' : 'udpcl', host, port } : undefined
 }
 /** Picks a serial port or the network, under TP's settings `<prefix>_port` and `<prefix>_baud`. */
-export function EndpointRows({ prefix, name, baud: first, disabled, serialOnly = false }: { prefix: string; name: string; baud: number; disabled: boolean; serialOnly?: boolean }) {
+export function EndpointRows({ prefix, name, baud: first, disabled, serialOnly = inBrowser }: { prefix: string; name: string; baud: number; disabled: boolean; serialOnly?: boolean }) {
   const ports = useSerialPorts()
   const [at, setAt] = useSetting(`${prefix}_port`, '')
   const [baud, setBaud] = useSetting(`${prefix}_baud`, first)
@@ -58,6 +60,7 @@ export function EndpointRows({ prefix, name, baud: first, disabled, serialOnly =
   return (
     <>
       <Row name={name} hint={serialOnly && !ports.length ? 'No serial port found' : undefined}><Select onCard label={name} width={230} value={at || undefined} placeholder="Choose one" options={options} onChange={setAt} disabled={disabled} /></Row>
+      {inBrowser && !disabled && <Row name=""><AllowPort /></Row>}
       {at && !net && <Row name="Baud rate"><Select onCard label="Baud rate" width={230} value={baud} options={[...new Set([...serialBauds, baud])].sort((a, b) => a - b).map((b) => ({ value: b, label: String(b) }))} onChange={setBaud} disabled={disabled} /></Row>}
       {net && at.endsWith('Client') && <Row name="Address"><Field onCard aria-label="Address" width={230} value={host} onChange={setHost} disabled={disabled} /></Row>}
       {net && <Row name="Port"><NumberField onCard aria-label="Port" width={230} value={port} onChange={setPort} min={1} max={65535} decimals={0} disabled={disabled} /></Row>}

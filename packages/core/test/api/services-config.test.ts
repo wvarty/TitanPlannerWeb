@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { servicesConfig } from '../src/main/services-config.ts'
+import { servicesConfig } from '../../src/api/services-config.ts'
 
 const from = (values: Record<string, string>) => servicesConfig({ get: (key) => values[key] })
 it('has TP\'s defaults with no settings', () => expect(from({})).toMatchObject({ offline: false, mapCache: 'ServerAndCache', elevationFolders: [], wmsUrl: '' }))

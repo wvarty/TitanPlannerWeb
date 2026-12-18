@@ -10,6 +10,7 @@ import { UpdatesCard, useAppInfo } from '../../../help/UpdatesCard.tsx'
 import { protect } from '../../../shell/password.tsx'
 import { themeKey } from '../../../shell/Rail.tsx'
 import { ShortcutGrid } from '../../../shell/ShortcutGrid.tsx'
+import { inBrowser } from '../../../stores/browser.ts'
 import { layoutNames, parseLayout, presets, useLayout, writeLayout, type LayoutName } from '../../../stores/display.ts'
 import { useDebugMavlink } from '../../../stores/host-config.ts'
 import { desktop, useSetting, writeSetting } from '../../../stores/index.ts'
@@ -126,7 +127,7 @@ function General() {
   return (
     <Card>
       <span className="cap">General</span>
-      <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>
+      {!inBrowser && <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>}
       <Tick setting="DoubleClickFlyToHere" on>Double-click to go there</Tick>
       <Tick setting="Map2D_ClickWaypointGoThere" on>Click on a waypoint to go there</Tick>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
@@ -180,7 +181,7 @@ export default function Planner() {
             <Line name="Track length"><NumberField aria-label="Track length" onCard width={110} min={100} max={200000} step={100} value={track} onChange={setTrack} /></Line>
           </Card>
         </div>
-        <div className="col"><SpeechCard /><General /><UpdatesCard /></div>
+        <div className="col"><SpeechCard /><General />{!inBrowser && <UpdatesCard />}</div>
       </div>
       <Card><span className="cap">Keyboard Shortcuts</span><ShortcutGrid columns={4} /></Card>
     </>

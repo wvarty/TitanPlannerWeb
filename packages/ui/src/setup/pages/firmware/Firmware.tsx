@@ -4,6 +4,8 @@ import type { FirmwareFile, FirmwareList, FirmwareSource, InstallProgress, Insta
 import type { FirmwareInfo, Release } from '@tpn/core/firmware/manifest.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, confirm, cx, Icon, ProgressBar, Segmented, showError } from '../../../components/index.ts'
+import { AllowPort } from '../../../connection/AllowPort.tsx'
+import { inBrowser } from '../../../stores/browser.ts'
 import { desktop, link, services, useLinks, useSelectedVehicle } from '../../../stores/index.ts'
 import { SetupPage } from '../mandatory/parts.tsx'
 import { updateBootloader, updateBootloaderOnUsb } from './bootloader.ts'
@@ -179,6 +181,12 @@ function Install() {
         <div className="fwjob" role="status"><span className={problem ? 'yl' : 't2'}>{seen
           ? `Found a board on ${portName(seen.path)}: ${seen.info.chip || 'unknown processor'}, board type ${seen.info.boardId}, revision ${seen.info.boardRevision}, bootloader ${seen.info.revision}`
           : problem ?? 'Ready. A flight controller plugged in while this page is open shows here.'}</span></div>
+      )}
+      {inBrowser && (
+        <div className="fx g6 wrap s12">
+          <AllowPort /><AllowPort kind="dfu" />
+          <span className="t2 grow">The browser shows only ports you have allowed for this site. A board in its bootloader can be another port: if the upload waits for the board, add that one too.</span>
+        </div>
       )}
       <div className="col g8">
         <h2 className="cap">Other firmware</h2>

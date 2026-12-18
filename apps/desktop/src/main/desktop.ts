@@ -40,7 +40,7 @@ export function serveDesktop(port: Port, win: BrowserWindow, settings: Settings,
       chooseRadio = undefined
     },
     'app.info': () => {
-      return { version: app.getVersion(), platform: process.platform as AppInfo['platform'], electron: process.versions.electron, ...folders(settings), appLogDir: log.folder }
+      return { version: app.getVersion(), platform: process.platform as AppInfo['platform'], runtime: `Electron ${process.versions.electron}`, ...folders(settings), appLogDir: log.folder }
     },
     ...platform,
     'app.takeLaunches': () => launches.take(),

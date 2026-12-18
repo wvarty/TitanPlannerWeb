@@ -6,6 +6,7 @@ import { parseAutoList } from '@tpn/core/link/auto-list.ts'
 import { confirm } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { openFile, runLaunchOption } from '../shell/files.ts'
+import { inBrowser } from '../stores/browser.ts'
 import { desktop, link } from '../stores/clients.ts'
 import { useBlocked } from './block.ts'
 import { baudKey, connect, connectAuto, specOf, useConnectOptions, useConnects } from '../stores/connect.ts'
@@ -33,9 +34,11 @@ export function followAutoConnect(): void {
     useNetwork.setState((n) => ({ services: [...n.services.filter((x) => x.id !== s.id), s] }))
     if (s.kind === 'mavlink') void offer(s)
   })
+  // a browser has only the serial ones
+  const autoList = () => parseAutoList(readSetting('AutoConnect', '')).filter((e) => !inBrowser || e.Protocol === 'Serial')
   let sent: Record<string, unknown> = {}
   const send = () => {
-    const now = { blocked: useBlocked.getState().on, usb: readSetting('auto_connect_usb', true), list: parseAutoList(readSetting('AutoConnect', '')), discover: readSetting('auto_discover', true) }
+    const now = { blocked: useBlocked.getState().on, usb: readSetting('auto_connect_usb', true), list: autoList(), discover: !inBrowser && readSetting('auto_discover', true) }
     const changed = Object.fromEntries(Object.entries(now).filter(([k, v]) => JSON.stringify(sent[k]) !== JSON.stringify(v)))
     if (!Object.keys(changed).length) return
     sent = now
@@ -43,7 +46,7 @@ export function followAutoConnect(): void {
   }
   link.onAttach((restarted) => {
     // after a restart the links that were open are opened again first
-    sent = restarted ? { list: parseAutoList(readSetting('AutoConnect', '')) } : {}
+    sent = restarted ? { list: autoList() } : {}
     send()
   })
   // a host is typed letter by letter

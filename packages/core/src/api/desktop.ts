@@ -9,7 +9,8 @@ const filters = z.array(z.object({ name: z.string(), extensions: z.array(z.strin
 export interface AppInfo {
   version: string
   platform: 'darwin' | 'win32' | 'linux'
-  electron: string
+  /** what runs it, and its version: "Electron 40.1.0", "Chrome 143" */
+  runtime: string
   /** where TP keeps its data: logs, tiles, parameter caches */
   dataDir: string
   logDir: string

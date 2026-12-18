@@ -5,6 +5,7 @@ import { addressSource, hereLinkUrl, nativeSource, pipelineSource, withScheme, t
 import type { VideoStatus } from '@tpn/core/api/services-video.ts'
 import { Button, Card, Checkbox, Dot, Field, MenuButton, Segmented, Select, showError, type MenuEntry } from '../../components/index.ts'
 import { useNetwork } from '../../connection/auto-connect.ts'
+import { inBrowser } from '../../stores/browser.ts'
 import { desktop, readSetting, services, useSetting, writeSetting } from '../../stores/index.ts'
 import { show, snapshot, startRecording, stopRecording, useRecording } from '../../video/recording.ts'
 import { isShown, OVERLAY, startVideo, stopVideo, useVideo } from '../../video/store.ts'
@@ -12,8 +13,10 @@ import { netColors } from '../../windows/checklist/colors.ts'
 import { useCaptureDevices } from './devices.ts'
 
 // TP's names for them in video_source
-const kinds = [{ value: 'Camera', label: 'Capture device' }, { value: 'Rtsp', label: 'RTSP stream' }, { value: 'Mjpeg', label: 'MJPEG stream' }, { value: 'Pipeline', label: 'GStreamer pipeline' }] as const
-type Kind = (typeof kinds)[number]['value']
+const allKinds = [{ value: 'Camera', label: 'Capture device' }, { value: 'Rtsp', label: 'RTSP stream' }, { value: 'Mjpeg', label: 'MJPEG stream' }, { value: 'Pipeline', label: 'GStreamer pipeline' }] as const
+type Kind = (typeof allKinds)[number]['value']
+// streams come by RTSP, UDP and TCP, which a browser has not
+const kinds = inBrowser ? allKinds.slice(0, 1) : allKinds
 const spaced = (name: string): string => name.replace(/([a-z])([A-Z])/g, '$1 $2')
 
 export function statusText(s: VideoStatus): { text: string; tone?: 'good' | 'caution' | 'bad' } {
@@ -26,7 +29,7 @@ export function statusText(s: VideoStatus): { text: string; tone?: 'good' | 'cau
 
 export default function Video() {
   const [saved, setKind] = useSetting('video_source', 'Rtsp')
-  const kind = (kinds.some((k) => k.value === saved) ? saved : 'Rtsp') as Kind
+  const kind = (kinds.some((k) => k.value === saved) ? saved : inBrowser ? 'Camera' : 'Rtsp') as Kind
   const status = useVideo((s) => s.hud)
   const [rtsp, setRtsp] = useSetting('rtsp_url', '')
   const [mjpeg, setMjpeg] = useSetting('mjpeg_url', '')
@@ -78,6 +81,7 @@ export default function Video() {
       <Segmented label="Video source" options={kinds} value={kind} onChange={setKind} />
       <Card title={kinds.find((k) => k.value === kind)!.label}>
         {kind === 'Camera' && <Devices devices={devices} />}
+        {inBrowser && <p className="t2 s12 m0">RTSP, UDP, MJPEG and GStreamer video needs the desktop app.</p>}
         {kind === 'Rtsp' && (
           <div className="fx g6 wrap">
             <Field onCard className="grow" aria-label="The stream’s URL" placeholder="rtsp://host:8554/stream" value={rtsp} onChange={setRtsp} onKeyDown={onKey} />

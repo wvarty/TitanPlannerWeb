@@ -15,7 +15,7 @@ export const windows: AppWindow[] = [
     id: 'osd-video', title: 'OSD Video', width: 640, keywords: 'overlay hud recorded film tlog', View: later(() => import('./OsdVideo.tsx')), tool: { group: 'Video', text: 'Overlay the HUD on a recorded video' },
   },
   {
-    id: 'vlc-stream', title: 'VLC Stream', View: none, keywords: 'rtsp play stream', run: () => import('./vlc-stream.ts').then((m) => m.playTyped()),
+    id: 'vlc-stream', title: 'VLC Stream', desktopOnly: true, View: none, keywords: 'rtsp play stream', run: () => import('./vlc-stream.ts').then((m) => m.playTyped()),
     tool: { group: 'Video', text: 'Play a stream by its address behind the HUD (TP plays it in VLC)' },
   },
 ]

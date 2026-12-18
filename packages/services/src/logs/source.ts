@@ -1,14 +1,19 @@
 /** A log file, read a piece at a time. */
 import type { ByteSource } from '@tpn/core/logs/source.ts'
-import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
+import { readSync } from 'node:fs'
+import { open, type FileHandle } from 'node:fs/promises'
 
 export class FileSource implements ByteSource {
   readonly size: number
-  readonly #fd: number
+  readonly #file: FileHandle
   #open = true
-  constructor(path: string) {
-    this.#fd = openSync(path, 'r')
-    this.size = fstatSync(this.#fd).size
+  private constructor(file: FileHandle, size: number) {
+    this.#file = file
+    this.size = size
+  }
+  static async open(path: string): Promise<FileSource> {
+    const file = await open(path, 'r')
+    return new FileSource(file, (await file.stat()).size)
   }
   read(at: number, length: number): Uint8Array {
     if (!this.#open) throw new Error('The log is closed')
@@ -16,14 +21,15 @@ export class FileSource implements ByteSource {
     const b = Buffer.allocUnsafe(n)
     let have = 0
     while (have < n) {
-      const got = readSync(this.#fd, b, have, n - have, at + have)
+      const got = readSync(this.#file.fd, b, have, n - have, at + have)
       if (got === 0) break
       have += got
     }
     return b.subarray(0, have)
   }
-  close(): void {
-    if (this.#open) closeSync(this.#fd)
+  async close(): Promise<void> {
+    if (!this.#open) return
     this.#open = false
+    await this.#file.close()
   }
 }

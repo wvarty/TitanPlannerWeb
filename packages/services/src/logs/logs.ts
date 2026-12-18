@@ -182,7 +182,7 @@ async function folderOf(log: string, size: number, signal: AbortSignal): Promise
   if (size <= HEAD) return telemetryFolder(framesOf(await readFile(log))).folder
   const start = telemetryFolder(framesOf(await head(log)))
   if (start.enough) return start.folder
-  const source = new FileSource(log)
+  const source = await FileSource.open(log)
   try {
     const all = await TlogLog.open(source, { signal, pause: () => new Promise((r) => void setImmediate(r)) })
     const types = ['HEARTBEAT', 'SIMSTATE', 'HIL_CONTROLS', 'PARAM_VALUE'].filter((t) => all.formats.has(t))
@@ -190,6 +190,6 @@ async function folderOf(log: string, size: number, signal: AbortSignal): Promise
       for (const r of all.of(...types)) yield (r as TlogRecord).frame
     })()).folder
   } finally {
-    source.close()
+    await source.close()
   }
 }

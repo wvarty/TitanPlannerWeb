@@ -28,7 +28,7 @@ export const windows: AppWindow[] = [
   act('force-compass', 'Force Compass Calibration', 'Vehicle', 'Count as calibrated after a restore', 'Mark', 'forceCompass', vehicle),
   { id: 'proximity', title: 'Proximity', width: 470, popOut: { width: 480, height: 560 }, ...vehicle, keywords: 'DISTANCE_SENSOR OBSTACLE_DISTANCE lidar avoid radar', View: later(() => import('./Proximity.tsx')), tool: { group: 'Vehicle', text: 'Show what the proximity sensors see' } },
   { id: 'optical-flow-image', title: 'Optical Flow Image', View: none, keywords: 'px4flow focus', run: () => navigate('setup', 'px4flow'), tool: { group: 'Vehicle', text: "Show a PX4Flow sensor's camera image" } },
-  { id: 'gps-passthrough', title: 'GPS Serial Passthrough', width: 440, keywords: 'u-center ublox tcp 500 serial', View: later(() => import('./GpsPassthrough.tsx')), tool: { group: 'Outputs & Links', text: 'Pass a TCP port on to the GPS port' } },
+  { id: 'gps-passthrough', title: 'GPS Serial Passthrough', desktopOnly: true, width: 440, keywords: 'u-center ublox tcp 500 serial', View: later(() => import('./GpsPassthrough.tsx')), tool: { group: 'Outputs & Links', text: 'Pass a TCP port on to the GPS port' } },
   act('clear-custom-imagery', 'Clear Custom Imagery', 'Maps & Terrain', 'Delete custom imagery from the cache', 'Delete', 'clearCustomImagery', { danger: true }),
   act('age-map-data', 'Age Map Data', 'Maps & Terrain', 'Delete tiles older than 30 days', 'Delete', 'ageMapData', { danger: true }),
   act('shapefile-to-polygon', 'Shapefile to Polygon', 'Maps & Terrain', 'Convert a .shp file to a polygon file', 'Pick a file', 'shapefileToPolygon', { keywords: 'shp poly' }),

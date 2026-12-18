@@ -14,6 +14,7 @@ import { ProgressBar } from '../components/ProgressBar.tsx'
 import { Combobox } from '../components/Select.tsx'
 import { Tag } from '../components/Tag.tsx'
 import { Icon } from '../theme/Icon.tsx'
+import { inBrowser } from '../stores/browser.ts'
 import { desktop, link } from '../stores/clients.ts'
 import { baudKey, connect, connectAuto, disconnect, leave, linkQuality, reopen, useConnectOptions, useConnects } from '../stores/connect.ts'
 import { readSetting, useSetting } from '../stores/settings.ts'
@@ -22,7 +23,8 @@ import { isPlane, readParamCount, selectVehicle, useField, useLinkList, useLinks
 import { useShellActions } from '../shell/actions.ts'
 import { AutoListEditor } from './AutoListEditor.tsx'
 import { connectToService, networkLabel, useNetwork } from './auto-connect.ts'
-import { chooseBluetooth, findBluetooth, listUsbRadios, useBluetooth } from './radios.ts'
+import { AllowPort } from './AllowPort.tsx'
+import { askBluetooth, chooseBluetooth, findBluetooth, listUsbRadios, useBluetooth } from './radios.ts'
 import { bauds, formatEndpoint, isBluetooth, isFlightController, parseEndpoint, portName, qualityTone, rate } from './format.ts'
 
 const open = (transport: TransportSpec, label: string) => void connect(transport, label, useConnectOptions.getState())
@@ -86,7 +88,8 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
         ))}
         <Section title={any ? 'Add a link' : 'Available endpoints:'}>{free.length > 0 && <LinkButton className="s12" data-tip="Listen on every serial port for a vehicle" disabled={connects.length > 0} onClick={() => void connectAuto()}>AUTO</LinkButton>}</Section>
         {free.map((p, i) => <SerialCard key={p.path} port={p} main={!any && i === 0 && isFlightController(p)} />)}
-        {free.length === 0 && <span className="s12 t2" role="status">{error ?? (ports.length ? 'Every serial port is in use.' : 'No serial ports. They appear here as they are plugged in.')}</span>}
+        {free.length === 0 && <span className="s12 t2" role="status">{error ?? (ports.length ? 'Every serial port is in use.' : inBrowser ? 'No serial ports. The browser shows only ports you have allowed for this site.' : 'No serial ports. They appear here as they are plugged in.')}</span>}
+        {inBrowser && <div><AllowPort /></div>}
         {!any && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
         <UsbRadios ports={ports} />
         <Announced />
@@ -95,8 +98,9 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
         )}
         {any ? <MoreLinks /> : <>
           <Section title="Network" />
-          <div className="col"><UdpRow /><TcpRow /><UdpClientRow /><WebSocketRow /></div>
-          <Bluetooth />
+          <div className="col">{!inBrowser && <><UdpRow /><TcpRow /><UdpClientRow /></>}<WebSocketRow /></div>
+          {inBrowser && <span className="s12 t2">UDP and TCP links need the desktop app.</span>}
+          {inBrowser ? <AskBluetooth /> : <Bluetooth />}
         </>}
       </div>
       {footer}
@@ -267,13 +271,13 @@ function WebSocketRow() {
     </NetworkRow>
   )
 }
-const rows = { UDP: UdpRow, TCP: TcpRow, 'UDP client': UdpClientRow, WebSocket: WebSocketRow, Bluetooth }
+const rows: Record<string, () => ReactNode> = inBrowser ? { WebSocket: WebSocketRow, Bluetooth: AskBluetooth } : { UDP: UdpRow, TCP: TcpRow, 'UDP client': UdpClientRow, WebSocket: WebSocketRow, Bluetooth }
 function MoreLinks() {
-  const [kind, setKind] = useState<keyof typeof rows>()
+  const [kind, setKind] = useState<string>()
   const Chosen = kind && rows[kind]
   return (
     <>
-      <div className="feet">{(Object.keys(rows) as (keyof typeof rows)[]).map((k) => <LinkButton key={k} aria-expanded={k === kind} onClick={() => setKind(k === kind ? undefined : k)}>{k}</LinkButton>)}</div>
+      <div className="feet">{Object.keys(rows).map((k) => <LinkButton key={k} aria-expanded={k === kind} onClick={() => setKind(k === kind ? undefined : k)}>{k}</LinkButton>)}</div>
       {Chosen && <Chosen />}
     </>
   )
@@ -315,6 +319,10 @@ function UsbRadios({ ports }: { ports: SerialPortInfo[] }) {
       <Button size="small" aria-label={`Connect to ${r.label}`} onClick={() => open({ kind: 'winusb', ...r }, r.label)}>Connect</Button>
     </Card>
   ))
+}
+function AskBluetooth() {
+  const choose = () => void askBluetooth().then((r) => r && open({ kind: 'ble', id: r.id, label: r.label }, r.label), (e: unknown) => showError('Bluetooth', e))
+  return <div className="net"><span className="name">Bluetooth</span><span className="s12 t2 el grow">Bluetooth LE radios</span><Button size="small" aria-label="Choose a Bluetooth radio" onClick={choose}>Choose…</Button></div>
 }
 /** Radios with a Bluetooth LE serial service. The search goes on until one is chosen. */
 function Bluetooth() {
@@ -360,7 +368,7 @@ function OptionsDialog({ onClose }: { onClose(): void }) {
     <Dialog title="Connection Options" width={520} onClose={onClose} footer={<Button variant="primary" onClick={onClose}>OK</Button>}>
       <Checkbox checked={getParams} onChange={(on) => useConnectOptions.setState({ getParams: on })}>Get the parameters when connecting</Checkbox>
       <Checkbox checked={readOnly} onChange={(on) => useConnectOptions.setState({ readOnly: on })}>Listen only: send nothing to the vehicle</Checkbox>
-      <AutoListEditor />
+      {!inBrowser && <AutoListEditor />}
       <p className="s12 t2">The first two hold for the links you open from now on, until Titan Planner is closed.</p>
     </Dialog>
   )

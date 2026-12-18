@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { ConfirmDialog, ProgressDialog } from '../components/index.ts'
 import { ask, confirm, showError, showMessage } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
+import { inBrowser } from '../stores/browser.ts'
 import { desktop, link, services } from '../stores/clients.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
 import { readField, useVehicles } from '../stores/vehicles.ts'
@@ -121,5 +122,6 @@ export function startPlatform(): void {
     desktop.call('app.stayAwake', { on: armed }).catch(console.error)
   }
   setInterval(follow, 2000)
-  void offerImport().catch((e: unknown) => showError('Import from Titan Planner', e)).then(lookOnceADay)
+  // the server has the newest version, and the browser no folder of Titan Planner's
+  if (!inBrowser) void offerImport().catch((e: unknown) => showError('Import from Titan Planner', e)).then(lookOnceADay)
 }

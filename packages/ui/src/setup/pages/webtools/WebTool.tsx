@@ -2,13 +2,27 @@ import { useEffect, useRef, useState } from 'react'
 import { webTools, type WebDevice, type WebTool } from '@tpn/core/api/webview.ts'
 import { Button, Dialog, EmptyState } from '../../../components/index.ts'
 import { confirm, showError } from '../../../components/dialogs.tsx'
+import { inBrowser } from '../../../stores/browser.ts'
 import { desktop } from '../../../stores/clients.ts'
 
+interface WebToolProps { tool: WebTool; title: string; unreachable?: string; /** said before it is first loaded */ first?: { tag: string; text: string } }
+/** A browser shows it in a tab of its own: a site inside another's page is not given devices. */
+function WebToolPage(props: WebToolProps) {
+  if (!inBrowser) return <ElectronPage {...props} />
+  const { url } = webTools[props.tool]
+  return (
+    <div className="pn col grow">
+      <EmptyState icon="ext" title={props.title} actions={<Button variant="primary" onClick={() => void desktop.call('shell.openExternal', { url }).catch((e: unknown) => showError(props.title, e))}>Open in a New Tab</Button>}>
+        {props.first?.text ?? props.unreachable ?? url.replace(/^https?:\/\//, '')}
+      </EmptyState>
+    </div>
+  )
+}
 /**
  * A website in the page. Electron draws it over the page in a view of its own, so it is hidden while anything of ours is on
  * top: a dialog, a menu, the list of devices the site asks for.
  */
-function WebToolPage({ tool, title, unreachable, first }: { tool: WebTool; title: string; unreachable?: string; /** said before it is first loaded */ first?: { tag: string; text: string } }) {
+function ElectronPage({ tool, title, unreachable, first }: WebToolProps) {
   const { url } = webTools[tool]
   const place = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<{ state: 'loading' | 'loaded' | 'failed'; error?: string | undefined }>({ state: 'loading' })
