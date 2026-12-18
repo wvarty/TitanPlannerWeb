@@ -40,7 +40,6 @@ test('a lost link shows as lost, and its vehicle’s link quality falls to 0', S
     const link = page.locator('.lcard')
     await expect(link.getByRole('button', { name: 'Dismiss' })).toBeVisible({ timeout: 10_000 })
     await expect(link).toContainText('0%quality')
-    await expect(link).toContainText('Carried ')
     await expect(card.getByText('Link lost')).toBeVisible()
     await expect(chip.locator('.dot')).toHaveClass(/\brd\b/)
     // falling: below what it was within 2 s, and 0 once 10 s have passed

@@ -104,7 +104,7 @@ const sentence = (s: string) => {
 /** TP ConnectionControl.cmb_sysid_Format: an autopilot by its airframe, anything else by its component. */
 export function vehicleName(v: VehicleInfo): string {
   if (v.canNode) return `${v.compid} ${v.versionString}`
-  if (v.radio) return v.radio === 'TX' ? 'TitanLRS TX' : 'TitanLRS receiver'
+  if (v.radio) return `TitanLRS ${v.radio}`
   return sentence(v.compid === 1 ? typeNames.get(v.type) ?? `Type ${v.type}` : componentNames.get(v.compid)?.replace(/^(MAV_)?COMP_ID_/, '') ?? `Component ${v.compid}`)
 }
 const wings = new Set<number>([MAV_TYPE.FIXED_WING, MAV_TYPE.VTOL_TAILSITTER_DUOROTOR, MAV_TYPE.VTOL_TAILSITTER_QUADROTOR, MAV_TYPE.VTOL_TILTROTOR])

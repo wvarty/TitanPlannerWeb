@@ -9,3 +9,5 @@
 .mi[aria-disabled="true"]:focus{background:var(--p3);color:var(--dis)}
 .ms{height:1px;background:var(--p3);margin:5px 4px}
 .mh{padding:4px 10px}
+/* a row that only says something, under a popover's big figures: closer together than the rows that do something */
+.mi.fact{height:24px;font-weight:400}

@@ -10,7 +10,7 @@ import { closedPort, expect, shot, test } from './app.ts'
 const TLRS = 0x544c5253
 test.use({ query: '' })
 
-test('a TitanLRS TX and receiver are shown with their link, and chosen from it for their parameters', async ({ started: { page } }) => {
+test('a TitanLRS TX and RX are shown with their link, and chosen from it for their parameters', async ({ started: { page } }) => {
   test.setTimeout(120_000)
   const port = await closedPort()
   const s = createSocket('udp4')
@@ -57,9 +57,8 @@ test('a TitanLRS TX and receiver are shown with their link, and chosen from it f
     const panel = page.getByRole('complementary', { name: 'Connection' })
     const card = panel.locator('.lcard').filter({ hasText: `UDP ${port}` })
     await expect(card.getByLabel('TitanLRS TX')).toBeVisible({ timeout: 20_000 })
-    await expect(card.getByLabel('TitanLRS receiver')).toBeVisible()
+    await expect(card.getByLabel('TitanLRS RX')).toBeVisible()
     // one vehicle: the plane, chosen; the radios are the link's, not among the vehicles
-    await expect(card).toContainText('Carries Fixed wing 1')
     await expect(panel.locator('.vcard')).toHaveCount(1)
     await expect(panel.locator('.vcard')).toContainText('Fixed wing')
     await expect(panel).toContainText('Commands go to Fixed wing')

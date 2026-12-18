@@ -6,7 +6,7 @@ import { Button, IconButton, LinkButton } from '../components/Button.tsx'
 import { Card } from '../components/Card.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'
 import { Dialog } from '../components/Dialog.tsx'
-import { confirm, showError } from '../components/dialogs.tsx'
+import { showError } from '../components/dialogs.tsx'
 import { Field } from '../components/Field.tsx'
 import { NumberField } from '../components/NumberField.tsx'
 import { Dot } from '../components/Pill.tsx'
@@ -18,7 +18,7 @@ import { desktop, link } from '../stores/clients.ts'
 import { baudKey, connect, connectAuto, disconnect, leave, linkQuality, reopen, useConnectOptions, useConnects } from '../stores/connect.ts'
 import { readSetting, useSetting } from '../stores/settings.ts'
 import { refreshParams } from '../params/actions.ts'
-import { isPlane, readField, readParamCount, selectVehicle, useField, useLinkList, useLinks, useSelectedKey, useVehicleList, vehicleName } from '../stores/vehicles.ts'
+import { isPlane, readParamCount, selectVehicle, useField, useLinkList, useLinks, useSelectedKey, useVehicleList, vehicleName } from '../stores/vehicles.ts'
 import { useShellActions } from '../shell/actions.ts'
 import { AutoListEditor } from './AutoListEditor.tsx'
 import { connectToService, networkLabel, useNetwork } from './auto-connect.ts'
@@ -29,7 +29,7 @@ const open = (transport: TransportSpec, label: string) => void connect(transport
 
 export function ConnectionPanel({ onClose }: { onClose(): void }) {
   const all = useVehicleList()
-  // a link's own components, as a TitanLRS TX and receiver, are shown with the link, not as vehicles (F-29)
+  // a link's own components, as a TitanLRS TX and RX, are shown with the link, not as vehicles (F-29)
   const vehicles = all.filter((v) => !v.radio)
   const links = useLinkList()
   const key = useSelectedKey()
@@ -37,16 +37,14 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
   const connects = useConnects((s) => s.list)
   const options = useConnectOptions()
   const swarm = useShellActions((s) => s.swarm)
-  const [ask, setAsk] = useSetting('ask_switch_armed', true)
   const [auto, setAuto] = useSetting('auto_connect_usb', true) // TP's key
   const [dialog, setDialog] = useState<'options'>()
   const { ports, error } = useSerialPorts()
   const any = links.length > 0
   const free = ports.filter((p) => !links.some((l) => l.state !== 'closed' && l.label === p.path))
 
-  const choose = async (v: VehicleInfo) => {
+  const choose = (v: VehicleInfo) => {
     const name = vehicleName(v)
-    if (ask && readField<boolean>('armed', v.key) && !(await confirm({ title: `Switch to ${name}?`, text: `${name}, system ${v.sysid}, is armed. Commands will go to it.`, action: 'Switch To' }))) return
     selectVehicle(v.key).then(() => {
       // a TitanLRS radio's few parameters are read when it is chosen, so its list shows without a Refresh. Not TP's: its
       // background loader takes only autopilots with MAVFTP (VehicleParamLoader.cs); spec/docs/11-decisions-needed.md, F-29
@@ -70,13 +68,12 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
       <div className="list">
         {any && <>
           <Section title="Vehicles">{swarm && <LinkButton className="s12" onClick={swarm}>Swarm</LinkButton>}</Section>
-          {vehicles.map((v) => <VehicleCard key={v.key} vehicle={v} active={v === current} onSwitch={() => void choose(v)} />)}
+          {vehicles.map((v) => <VehicleCard key={v.key} vehicle={v} active={v === current} onSwitch={() => choose(v)} />)}
           {vehicles.length === 0 && <span className="s12 t2">No vehicle has been heard yet.</span>}
-          <Checkbox checked={ask} onChange={setAsk}><span className="s12 b nw">Ask before switching to an armed vehicle</span></Checkbox>
           <Section title="Links"><LinkButton className="s12" onClick={() => showWindow('linkstats')} data-tip="TP's Link Stats window: rates, quality, the graph, MAVLink 2 and signing">Link Stats</LinkButton></Section>
           {links.map((l) => (
-            <LinkCard key={l.id} link={l} port={ports.find((p) => p.path === l.label)} vehicles={vehicles.filter((v) => v.linkId === l.id)}>
-              {all.filter((v) => v.radio && v.linkId === l.id).sort((a, b) => b.compid - a.compid).map((r) => <LinkPart key={r.key} part={r} active={r.key === key} onSwitch={() => void choose(r)} />)}
+            <LinkCard key={l.id} link={l} port={ports.find((p) => p.path === l.label)}>
+              {all.filter((v) => v.radio && v.linkId === l.id).sort((a, b) => b.compid - a.compid).map((r) => <LinkPart key={r.key} part={r} active={r.key === key} onSwitch={() => choose(r)} />)}
             </LinkCard>
           ))}
         </>}
@@ -175,12 +172,11 @@ function LinkPart({ part, active, onSwitch }: { part: VehicleInfo; active: boole
   )
 }
 
-function LinkCard({ link: l, port, vehicles, children }: { link: LinkInfo; port: SerialPortInfo | undefined; vehicles: VehicleInfo[]; children?: ReactNode }) {
+function LinkCard({ link: l, port, children }: { link: LinkInfo; port: SerialPortInfo | undefined; children?: ReactNode }) {
   const lost = l.state === 'closed'
   // nothing comes over a lost link: its count of what came is no quality any more
   const quality = lost ? 0 : linkQuality(l)
   const again = lost ? reopen(l.id) : undefined
-  const names = vehicles.map((v) => `${vehicleName(v)} ${v.sysid}`)
   return (
     <Card className="lcard" aria-label={l.label}>
       <div className="fx g8" style={{ height: 26 }}>
@@ -198,7 +194,6 @@ function LinkCard({ link: l, port, vehicles, children }: { link: LinkInfo; port:
         <span className="n s14">{rate(l.bytesInPerSecond)}</span><span className="t2">down</span>
         <span className="n s14" style={{ marginLeft: 4 }}>{rate(l.bytesOutPerSecond)}</span><span className="t2">up</span>
       </div>
-      <span className="s12 t2 el">{names.length ? `${lost ? 'Carried' : 'Carries'} ${new Intl.ListFormat('en').format(names)}` : lost ? 'Carried no vehicle' : 'Carries no vehicle yet'}</span>
       {children}
     </Card>
   )

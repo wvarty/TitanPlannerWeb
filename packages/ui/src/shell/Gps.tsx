@@ -40,10 +40,10 @@ export function GpsDetails({ vehicle, anchor, inject = true, onClose }: { vehicl
   const vdop = useField('gpsvdop', 0, vehicle)
   const course = useField('groundcourse', 0, vehicle)
   const big = (value: string, name: string, tone = '') => <div className="col"><span className={`n ${tone}`} style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.1 }}>{value}</span><span className="cap">{name}</span></div>
-  const line = (name: string, value: string) => <div className="mi">{name}<span className="grow" /><span className="n s12 t2">{value}</span></div>
+  const line = (name: string, value: string) => <div className="mi fact">{name}<span className="grow" /><span className="n s12 t2">{value}</span></div>
   return (
     <Popover anchor={anchor} onClose={onClose} role="dialog" label="GPS" className="menu" style={{ width: 270 }}>
-      <div className="fx g16" style={{ padding: '8px 10px' }}>
+      <div className="fx g16" style={{ padding: '8px 10px 10px' }}>
         {big(String(sats), 'Satellites')}
         {big(hdop.toFixed(2), 'HDOP')}
         {big(word(fix), 'Fix', color(fix))}

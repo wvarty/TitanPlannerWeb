@@ -5,3 +5,8 @@
 .popped>.inspector-window{height:auto;flex:1 1 0}
 .plot-frame{height:200px;display:flex;background:var(--p1);border-radius:6px;padding:8px;box-shadow:var(--line-card)}
 .raw-pulses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+/* Link Stats: the counts as a compact list under the big figures */
+.link-stats .card{gap:2px}
+.link-stats .card .kv{min-height:26px}
+.link-stats .card>.ct{margin-bottom:6px}
+.link-stats .card>.ct+.fx{margin-bottom:6px}

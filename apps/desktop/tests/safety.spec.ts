@@ -31,7 +31,6 @@ test.describe('three vehicles', () => {
   test.beforeEach(async ({ started: { page } }) => {
     await page.getByRole('button', { name: 'SETUP', exact: true }).click()
     await page.getByRole('button', { name: /^Connection:/ }).click()
-    await page.getByText('Ask before switching to an armed vehicle').click()
     // the second and the third are quads
     await choose(page, 1)
   })
@@ -97,7 +96,6 @@ test.describe('a Wi-Fi module on one of three vehicles', () => {
     const card = (n: number) => page.evaluate((i) => [...document.querySelectorAll('.vcard')][i]!.querySelector('button')!.click(), n)
     await page.getByRole('button', { name: 'SETUP', exact: true }).click()
     await page.getByRole('button', { name: /^Connection:/ }).click()
-    await page.getByText('Ask before switching to an armed vehicle').click()
     await card(2)
     const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional Hardware' })
     if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()

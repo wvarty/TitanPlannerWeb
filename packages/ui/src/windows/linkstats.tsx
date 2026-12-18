@@ -49,7 +49,7 @@ function Stats({ link }: { link: LinkInfo }) {
   const from = Math.max(0, end - SHOWN)
   const top = Math.max(100, ...rx.filter((_, i) => t[i]! >= from), ...tx.filter((_, i) => t[i]! >= from)) * 1.1
   return (
-    <div className="col g12 status-page">
+    <div className="col g12 status-page link-stats">
       <div className="fx g6" style={{ alignItems: 'stretch' }}>
         <Card title="From the vehicle" style={{ flex: '4 1 0' }}>
           <div className="fx g20">
