@@ -160,7 +160,8 @@ export function VirtualTable<R>({
           })}
         </div>
       </div>
-      {shown.length === 0 && empty}
+      {/* over the whole table, headings and all, so that it is in the middle of it; they still take presses */}
+      {shown.length === 0 && empty !== undefined && empty !== false && <div className="vt-empty">{empty}</div>}
     </div>
   )
 }

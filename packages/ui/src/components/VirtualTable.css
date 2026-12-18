@@ -1,4 +1,4 @@
-.vt{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1 1 0}
+.vt{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1 1 0;position:relative}
 .vt>.scroller{overflow:auto;flex:1 1 0;min-height:0}
 .vt .inner{position:relative;min-width:max-content}
 .vt .hd{position:sticky;top:0;z-index:1;background:inherit}
@@ -15,3 +15,5 @@
 .vt .row>.c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vt .r{text-align:right}
 .vt .scroller:focus-visible{outline-offset:-2px}
+.vt>.vt-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:var(--t2)}
+.vt>.vt-empty>*{pointer-events:auto}

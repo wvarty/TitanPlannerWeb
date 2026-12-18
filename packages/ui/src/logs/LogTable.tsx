@@ -81,10 +81,21 @@ export function LogTable({ id, types, bootTime, onPick, ref }: { id: string; typ
     return () => el.removeEventListener('wheel', wheel)
   }, [])
   const rowOf = (i: number) => pages.get(Math.floor(i / PAGE))?.[i % PAGE]
+  // a row asked for before the table knows how long it is: gone to once it does (Go to Line on a table just made)
+  const wanted = useRef<number | undefined>(undefined)
   const pick = (i: number) => {
     setPicked(i)
-    if (i < first || i >= first + seen) go(i - Math.floor(seen / 2))
+    if (total === 0) wanted.current = i
+    else if (i < first || i >= first + seen) go(i - Math.floor(seen / 2))
   }
+  const pickWanted = useEffectEvent(() => {
+    const i = wanted.current
+    wanted.current = undefined
+    if (i !== undefined) pick(i)
+  })
+  useEffect(() => {
+    if (total > 0) pickWanted()
+  }, [total])
   useImperativeHandle(ref, () => ({ show: pick }))
   const keys = (e: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1, PageDown: seen, PageUp: -seen, Home: -total, End: total }[e.key]

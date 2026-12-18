@@ -77,6 +77,7 @@ function Browser({ info, onLoad }: { info: OpenLogInfo; onLoad(): void }) {
   const [picked, setPicked] = useState<number>()
   const box = useRef<HTMLDivElement>(null)
   const grid = useRef<TableHandle>(null)
+  const [toLine, setToLine] = useState<number>()
   const modes = useModes(id), events = useEvents(id), params = useLogParams(id), presets = usePresets(id), docs = useDocs(id), places = usePlaces(id, map)
 
   // the axis is in seconds, since 1970 when the log has a clock
@@ -189,10 +190,14 @@ function Browser({ info, onLoad }: { info: OpenLogInfo; onLoad(): void }) {
     setTypes('')
     setTable(true)
     setBelow('table')
-    const row = Number(text) - 1
-    // once the table is there
-    setTimeout(() => grid.current?.show(row), 50)
+    // once the table is there: the effect below, after the render that makes it
+    setToLine(Number(text) - 1)
   }
+  useEffect(() => {
+    if (toLine === undefined || !grid.current) return
+    grid.current.show(toLine)
+    setToLine(undefined)
+  }, [toLine, types, table, below])
   useShortcut('Ctrl+G', 'Go to a line', () => void goToLine())
 
   const exportGraph = async () => {

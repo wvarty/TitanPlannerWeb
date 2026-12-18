@@ -78,8 +78,8 @@ export function FriendlyParams({ mode }: { mode: Mode }) {
           {prefixes && <div className="s11 t3 prefixes">{prefixes}</div>}
           <VirtualTable
             rows={rows} columns={columns} rowKey={(f) => f.name} label="Parameters" rowHeight={54} selected={selected} onSelect={(f) => select(f.name)} pinned={(f) => f.group === FAVORITES}
-            empty={list.length === 0 ? <EmptyState icon="list" title="Connect to a vehicle to see its settings." />
-              : <EmptyState icon="search" title={group === ALL ? 'Nothing matches.' : `Nothing in ${group} matches.`}>{group === ALL && `${other} and the Full Parameter List have the vehicle's other parameters.`}</EmptyState>}
+            empty={list.length === 0 ? <EmptyState title="Connect to a vehicle to see its settings." />
+              : <EmptyState title={group === ALL ? 'Nothing matches.' : `Nothing in ${group} matches.`}>{group === ALL && `${other} and the Full Parameter List have the vehicle's other parameters.`}</EmptyState>}
           />
         </div>
       </Splitter>

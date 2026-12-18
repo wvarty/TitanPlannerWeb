@@ -145,7 +145,7 @@ export const TileView = memo(function TileView({ tile, ...props }: Props & { til
           </MenuButton>
         ) : suffix && <span className="nw">{suffix}</span>}
       </div>
-      <div className="value">
+      <div className="value" data-tip={said}>
         {gauge
           ? <Gauge text={text} share={gauge.share} widest={length} blink={live && gauge.out} min={formatG(tile.gaugeMin, 6)} max={formatG(tile.gaugeMax, 6)} />
           : <span className="num">{text}</span>}

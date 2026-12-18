@@ -3,9 +3,9 @@ import { once } from 'node:events'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron, expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
+import { _electron, expect, test as base, type ElectronApplication, type Page, type TestInfo } from '@playwright/test'
 
-export interface Started { app: ElectronApplication; page: Page; userData: string; stop(): Promise<void> }
+export interface Started { app: ElectronApplication; page: Page; userData: string; stop(): Promise<void>; /** what main wrote, to show when a test fails */ output(): string }
 export interface Options { /** given on the command line */ args: string[]; env: Record<string, string>; /** console errors the test provokes */ provokes: RegExp | undefined; query: string; settings: Record<string, string> }
 const root = join(import.meta.dirname, '..')
 
@@ -26,8 +26,9 @@ export async function launch(userData: string, query: string, o: { args?: string
     return _electron.launch(options)
   })
   const main = app.process()
-  let stderr = ''
-  main.stderr?.on('data', (d: Buffer) => (stderr += d.toString()))
+  let stderr = '', all = ''
+  main.stderr?.on('data', (d: Buffer) => (stderr += d.toString(), all += d.toString()))
+  main.stdout?.on('data', (d: Buffer) => (all += d.toString()))
   let stopping = false
   const exited = once(main, 'exit').then(([code]: (number | null)[]) => {
     if (!stopping || code) throw new Error(`The app ended by itself or with an error, code ${code}\n${stderr}`)
@@ -43,7 +44,7 @@ export async function launch(userData: string, query: string, o: { args?: string
     } else await exited
   }
   try {
-    return { app, page: await app.firstWindow(), userData, stop }
+    return { app, page: await app.firstWindow(), userData, stop, output: () => all }
   } catch (e) {
     await stop()
     throw e
@@ -56,7 +57,7 @@ export const test = base.extend<Options & { started: Started; relaunch: () => Pr
   env: [{}, { option: true }],
   settings: [{}, { option: true }],
   provokes: [undefined, { option: true }],
-  started: async ({ query, settings, provokes, args, env }, use) => {
+  started: async ({ query, settings, provokes, args, env }, use, info) => {
     const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
     await writeFile(join(userData, 'settings.json'), JSON.stringify({ offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', MainWidth: '1440', MainHeight: '900', ...settings }))
     const started = await launch(userData, query, { args, env })
@@ -68,6 +69,7 @@ export const test = base.extend<Options & { started: Started; relaunch: () => Pr
       await use(started)
     } finally {
       await started.stop().finally(() => rm(userData, { recursive: true, force: true }))
+      if (info.status !== info.expectedStatus) await keepOutput(started, info, problems)
     }
     expect.soft(problems.filter((p) => /Content Security Policy|Warning:|Worker failed|is not a|Cannot read/.test(p) && !provokes?.test(p))).toEqual([])
   },
@@ -82,6 +84,13 @@ export const test = base.extend<Options & { started: Started; relaunch: () => Pr
   },
 })
 export { expect }
+
+/** A failed test's evidence beside its results, which CI keeps: what main wrote, and the page's errors; the end of both in the log too. */
+export async function keepOutput(started: Started, info: TestInfo, problems: string[] = []): Promise<void> {
+  const text = `${started.output()}\n--- the page's errors\n${problems.join('\n')}\n`
+  await writeFile(info.outputPath('app-output.txt'), text).catch(() => undefined)
+  console.log(`--- ${info.title}: the app's last output\n${text.split('\n').slice(-40).join('\n')}`)
+}
 
 /** The tests CI runs (`--grep @smoke`): starting, connecting, the safety questions, writes to the vehicle and each
  * main area once, all quick on a runner without a graphics card. The rest run here: `pnpm test:e2e`. */

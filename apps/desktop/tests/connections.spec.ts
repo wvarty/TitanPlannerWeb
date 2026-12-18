@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { closedPort, expect, launch, shot, test, SMOKE } from './app.ts'
+import { closedPort, expect, keepOutput, launch, shot, test, SMOKE } from './app.ts'
 
 const heartbeat = () => Buffer.from(encodeV2('HEARTBEAT', { type: 2, autopilot: 3, base_mode: 81, custom_mode: 0, system_status: 3, mavlink_version: 3 }, { sysid: 1, compid: 1 }))
 /** A TCP vehicle that says it is there, and nothing else. */
@@ -70,7 +70,8 @@ test.describe('the command line', () => {
     const settings = { offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', TCP_host: '127.0.0.1', TCP_port: String(v.port) }
     await writeFile(join(userData, 'settings.json'), JSON.stringify(settings))
     await writeFile(join(userData, 'nothing.xyz'), '')
-    const { app, page, stop } = await launch(userData, '', { args: ['-port', 'TCP', '-baud', '0'] })
+    const started = await launch(userData, '', { args: ['-port', 'TCP', '-baud', '0'] })
+    const { app, page, stop } = started
     try {
       await expect.poll(() => v.heard().length, { timeout: 15_000 }).toBeGreaterThan(0)
       await expect(page.locator('dialog')).toContainText('Connecting to TCP')
@@ -87,6 +88,9 @@ test.describe('the command line', () => {
       await expect(page.getByText('ATC_RAT_RLL_P').first()).toBeVisible()
       await second(['nothing.xyz'])
       await expect(page.locator('dialog')).toContainText('nothing.xyz')
+    } catch (e) {
+      await keepOutput(started, test.info())
+      throw e
     } finally {
       await stop().finally(() => rm(userData, { recursive: true, force: true }))
       v.stop()

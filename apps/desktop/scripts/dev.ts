@@ -1,11 +1,11 @@
 // Vite serves the interface and updates it in place; a change to the other processes rebuilds them and restarts Electron.
 import { spawn, type ChildProcess } from 'node:child_process'
-import { createRequire } from 'node:module'
 import { context } from 'esbuild'
 import { createServer } from 'vite'
 import { copyNative, copyPython, nodeBuilds, renderer, root, type NativeSystem } from './build.ts'
+import { ownBundle } from './dev-bundle.ts'
 
-const electron = createRequire(import.meta.url)('electron') as unknown as string
+const electron = await ownBundle()
 const server = await createServer({ ...renderer, logLevel: 'info', server: { port: 5173, host: 'localhost' } })
 await server.listen()
 const url = server.resolvedUrls?.local[0]

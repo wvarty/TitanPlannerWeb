@@ -64,12 +64,14 @@ async function check(system: System): Promise<string[]> {
   if (!native) wrong.push('serialport has no native part')
   const asar = join(resources, 'app.asar')
   getRawHeader(asar)
-  const inside = listPackage(asar, { isPack: false }).map((p) => p.replaceAll('\\', '/').replace(/^\//, ''))
+  // asar's own names, with the system's separators, are what it reads a file by; ours have forward slashes, to compare
+  const listed = listPackage(asar, { isPack: false }).map((own) => ({ own: own.replace(/^[\\/]/, ''), name: own.replaceAll('\\', '/').replace(/^\//, '') }))
+  const inside = listed.map((f) => f.name)
   for (const f of ['package.json', 'dist/main.mjs', 'dist/linkhost.mjs', 'dist/services.mjs', 'dist/preload.cjs', 'dist/renderer/index.html']) if (!inside.includes(f)) wrong.push(`app.asar has no ${f}`)
   if (inside.some((f) => f.startsWith('node_modules/') || f.endsWith('.map') || f.includes('.builds') || f.includes('.cache'))) wrong.push('app.asar has files that are not shipped')
-  for (const f of inside.filter((x) => /\.(mjs|cjs|js|html|css|json)$/.test(x))) {
-    const text = extractFile(asar, f).toString('utf8')
-    for (const here of [root, homedir()]) if (text.includes(here)) wrong.push(`${f} has a path of this computer, ${here}`)
+  for (const { own, name } of listed.filter((x) => /\.(mjs|cjs|js|html|css|json)$/.test(x.name))) {
+    const text = extractFile(asar, own).toString('utf8')
+    for (const here of [root, homedir()]) if (text.includes(here)) wrong.push(`${name} has a path of this computer, ${here}`)
   }
   if (!(await stat(join(resources, 'sitl', 'default_params', 'copter.parm')).catch(() => undefined))) wrong.push('SITL\'s parameter files are missing')
   console.log(`${system}: ${programs} programs, all for ${platform}-${arch}; ${inside.length} files in app.asar${wrong.length ? `\n  ${wrong.join('\n  ')}` : ', as they should be'}`)
