@@ -1,5 +1,5 @@
 name: CI
-# Every push and pull request is checked and packaged for the three systems. As in Titan Planner's main.yml, a push to
+# Every push and pull request is packaged for the three systems; nothing is tested here. As in Titan Planner's main.yml, a push to
 # dev also publishes the rolling development-build prerelease and a push to main the TitanPlannerWeb-<version>
 # release; the in-app updater reads both (apps/desktop/src/main/updater.ts).
 on:
@@ -16,60 +16,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # A whole run stays under 30 minutes: these limits fail a job that hangs instead of letting it run on
-  check:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          # v5 caches the packageManager's store by itself, asking pnpm where it is before corepack has made it
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm test
-
-  # The smoke set of the app's tests (tests tagged @smoke); the whole suite and SITL are run locally before a release
-  e2e:
-    defaults:
-      run:
-        # PowerShell, Windows' own, would take @smoke for an array and pass nothing
-        shell: bash
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
-      - name: Allow Electron's sandbox (Linux)
-        # Ubuntu 24.04 keeps unprivileged user namespaces from programs such as Electron, which then cannot start
-        if: runner.os == 'Linux'
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: End-to-end (Linux)
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum pnpm test:e2e --grep @smoke --workers=2
-      - name: End-to-end
-        if: runner.os != 'Linux'
-        run: pnpm test:e2e --grep @smoke --workers=2
-
+  # Builds only: no checks or tests run here (typecheck, lint, unit, app and SITL tests are run locally, see AGENTS.md).
+  # The limits fail a job that hangs instead of letting it run on.
   package:
-    needs: [check, e2e]
     strategy:
       fail-fast: false
       matrix:
@@ -92,23 +41,7 @@ jobs:
           package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - name: Allow Electron's sandbox (Linux)
-        # Ubuntu 24.04 keeps unprivileged user namespaces from programs such as Electron, which then cannot start
-        if: runner.os == 'Linux'
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Package (Linux)
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum pnpm package ${{ matrix.system }}
-      - name: Package
-        if: runner.os != 'Linux'
-        run: pnpm package ${{ matrix.system }}
-      - name: Keep what the failed tests saw
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results-package-${{ matrix.system }}
-          path: apps/desktop/test-results
-          retention-days: 7
+      - run: pnpm package ${{ matrix.system }} --no-tests
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.system }}

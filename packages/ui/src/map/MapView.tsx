@@ -83,17 +83,27 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<GlMap>()
   const [blocked, setBlocked] = useState(false)
+  // WebGL, which the map is drawn with, refused: the screen around it goes on without it
+  const [failed, setFailed] = useState(false)
   const calls = useRef({ onClick, onDoubleClick, onPointer })
   const list = useProviders()
   const chosen = pickProvider(list, provider)
   useEffect(() => { calls.current = { onClick, onDoubleClick, onPointer } })
 
   useEffect(() => {
-    const m = new GlMap({
-      container: box.current!, style: providerStyle(undefined), attributionControl: false, doubleClickZoom: false, dragRotate: false, pitchWithRotate: false,
-      center: [readSetting(`${remember}_lng`, 149.16523), readSetting(`${remember}_lat`, -35.363261)], zoom: Math.max(0, readSetting(`${remember}_zoom`, 16) - 1),
-      maxZoom: 23, fadeDuration: 0,
-    })
+    let m: GlMap
+    try {
+      m = new GlMap({
+        container: box.current!, style: providerStyle(undefined), attributionControl: false, doubleClickZoom: false, dragRotate: false, pitchWithRotate: false,
+        center: [readSetting(`${remember}_lng`, 149.16523), readSetting(`${remember}_lat`, -35.363261)], zoom: Math.max(0, readSetting(`${remember}_zoom`, 16) - 1),
+        maxZoom: 23, fadeDuration: 0,
+      })
+    } catch (e) {
+      console.warn('No map:', e)
+      setFailed(true)
+      return
+    }
+    setFailed(false)
     m.touchZoomRotate.disableRotation()
     m.keyboard.disableRotation()
     m.on('click', (e) => calls.current.onClick?.(e.lngLat, e))
@@ -156,6 +166,7 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       <div className="gl" ref={box} />
       {map && <Context value={map}>{children}</Context>}
       {blocked && <span className="pill ghost s12 blocked" role="status">{chosen?.name} blocks this app. Choose another map in Map Type.</span>}
+      {failed && <span className="pill ghost s12 blocked" role="status">No map: WebGL could not be started on this computer.</span>}
       <span className="credit">{chosen?.attribution}</span>
     </div>
   )

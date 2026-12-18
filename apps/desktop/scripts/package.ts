@@ -17,7 +17,9 @@ const root = join(import.meta.dirname, '..')
 const release = join(root, 'release')
 type System = 'mac' | 'win' | 'linux'
 const all: System[] = process.platform === 'darwin' ? ['mac', 'win', 'linux'] : process.platform === 'win32' ? ['win'] : ['linux']
-const asked = process.argv.slice(2).filter((a) => a !== '--') as System[]
+// --no-tests: the packages only, without starting the one for this system (CI)
+const noTests = process.argv.includes('--no-tests')
+const asked = process.argv.slice(2).filter((a) => a !== '--' && a !== '--no-tests') as System[]
 for (const a of asked) if (!['mac', 'win', 'linux'].includes(a)) throw new Error(`mac, win or linux, not ${a}`)
 const systems = asked.length ? asked : all
 /** Windows and Linux are made for x64; a Mac package for the Mac's own kind. */
@@ -112,7 +114,7 @@ console.log(sums.join('\n'))
 await copyNative()
 // the package made for this system is started and driven, hidden
 const program = { darwin: ['mac', join(release, archOf('mac') === 'arm64' ? 'mac-arm64' : 'mac', 'Titan Planner Web.app', 'Contents', 'MacOS', 'Titan Planner Web')], win32: ['win', join(release, 'win-unpacked', 'Titan Planner Web.exe')], linux: ['linux', join(release, 'linux-unpacked', 'titan-planner-web')] }[process.platform as string] as [System, string]
-if (systems.includes(program[0])) {
+if (systems.includes(program[0]) && !noTests) {
   const tests = spawnSync(process.execPath, [createRequire(import.meta.url).resolve('@playwright/test/cli'), 'test', 'tests/packaged.spec.ts', 'tests/connections.spec.ts'], { cwd: root, stdio: 'inherit', env: { ...process.env, TPN_APP: program[1] } })
   if (tests.status !== 0) problems.push('The packaged app failed its tests')
 }

@@ -101,7 +101,12 @@ export async function resize(page: Page, width: number, height: number): Promise
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
 }
-export const shot = (page: Page, name: string) => page.screenshot({ animations: 'disabled', path: join(root, 'test-results', 'shots', `${name}.png`) })
+/**
+ * A picture for people to look at, not something a test checks: one that does not come in 10 s is left out with a word in
+ * the log and the test goes on. The first one on a fresh CI machine without a graphics card can wait for ever.
+ */
+export const shot = (page: Page, name: string): Promise<void> => page.screenshot({ animations: 'disabled', timeout: 10_000, path: join(root, 'test-results', 'shots', `${name}.png`) })
+  .then(() => undefined, (e: unknown) => console.warn(`No screenshot ${name}: ${String(e).split('\n')[0]}`))
 
 /** A port on this computer that nothing listens on. */
 export async function closedPort(): Promise<number> {
