@@ -21,7 +21,7 @@ export async function listUsb(): Promise<UsbInfo[]> {
 
 export async function openDfu(id: string): Promise<DfuHandle> {
   const device = (await devices()).find((d) => idOf(d) === id)
-  if (!device) throw new Error('The board is no longer there. Start it in DFU mode again.')
+  if (!device) throw new Error('Board disconnected. Restart it in DFU mode.')
   return openDfuDevice(device)
 }
 

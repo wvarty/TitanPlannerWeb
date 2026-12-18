@@ -127,7 +127,7 @@ test.describe('the joystick', () => {
     await clear(page)
     await expect.poll(async () => (await calls(page)).filter((n) => n === 'joystick.reading').length).toBeGreaterThan(5)
     await pad(page, { gone: true })
-    await expect(page.locator('dialog[open]')).toContainText('Test Stick is no longer there')
+    await expect(page.locator('dialog[open]')).toContainText('Test Stick disconnected. RC override released')
     await page.locator('dialog[open]').getByRole('button').first().click()
     await clear(page)
     await page.waitForTimeout(300)

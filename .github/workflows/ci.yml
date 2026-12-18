@@ -1,9 +1,20 @@
 name: CI
+# Every push and pull request is checked and packaged for the three systems. As in Titan Planner's main.yml, a push to
+# dev also publishes the rolling development-build prerelease and a push to main the TitanPlannerWeb-<version>
+# release; the in-app updater reads both (apps/desktop/src/main/updater.ts).
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+# One run per branch at a time, so each release's notes start where the previous release's ended
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   check:
     strategy:
@@ -30,6 +41,7 @@ jobs:
       - name: End-to-end
         if: runner.os != 'Linux'
         run: pnpm test:e2e
+
   package:
     needs: check
     strategy:
@@ -40,6 +52,9 @@ jobs:
           - { os: windows-latest, system: win }
           - { os: ubuntu-latest, system: linux }
     runs-on: ${{ matrix.os }}
+    env:
+      # where the packaged app looks for its updates: this repository's releases
+      TPN_UPDATE_URL: ${{ github.server_url }}/${{ github.repository }}/releases
     steps:
       - uses: actions/checkout@v5
         with:
@@ -47,7 +62,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          # v5 caches the packageManager's store by itself, asking pnpm where it is before corepack has made it
           package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -68,3 +82,78 @@ jobs:
             apps/desktop/release/*.AppImage
             apps/desktop/release/*.deb
             apps/desktop/release/*.txt
+
+  publish:
+    name: Publish release
+    needs: package
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      IS_DEV: ${{ github.ref == 'refs/heads/dev' }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the notes need the full commit graph and the tags
+      # one folder for each system: each has its own checksums.txt, version.txt and ChangeLog.txt
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Files
+        id: files
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tr -d '[:space:]' < dist/mac/version.txt)
+          for s in win linux; do
+            [ "$(tr -d '[:space:]' < "dist/$s/version.txt")" = "$version" ] || { echo "dist/$s has another version" >&2; exit 1; }
+          done
+          echo "$version" > version.txt
+          # sha256sum's lines for every package, as the updater reads them
+          cat dist/*/checksums.txt | grep -v '^$' | sort -u -k2 > checksums.txt
+          cat checksums.txt
+          echo "VERSION=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Release notes
+        shell: bash
+        env:
+          VERSION: ${{ steps.files.outputs.VERSION }}
+        run: |
+          mkdir notes
+          if [ "$IS_DEV" = true ]; then
+            channel=dev
+            export RELEASE_TITLE="Titan Planner Web $VERSION (development build)"
+          else
+            channel=main
+            export RELEASE_TITLE="Titan Planner Web $VERSION"
+          fi
+          bash .github/scripts/release-notes.sh "$channel" notes/release-notes.md notes/ChangeLog.txt
+          cat notes/release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish development build
+        if: ${{ env.IS_DEV == 'true' }}
+        shell: bash
+        run: |
+          # Replace the rolling release, and its tag so the new one is created on this commit
+          gh release delete development-build --yes --cleanup-tag || true
+          gh api -X DELETE "repos/$GH_REPO/git/refs/tags/development-build" > /dev/null 2>&1 || true
+          gh release create development-build --target "$GITHUB_SHA" --prerelease --title "Development Build" \
+            --notes-file notes/release-notes.md \
+            dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb \
+            checksums.txt version.txt notes/ChangeLog.txt
+
+      - name: Publish release
+        if: ${{ env.IS_DEV != 'true' }}
+        shell: bash
+        env:
+          VERSION: ${{ steps.files.outputs.VERSION }}
+        run: |
+          # fails if TitanPlannerWeb-$VERSION exists already: raise the version in apps/desktop/package.json first
+          gh release create "TitanPlannerWeb-$VERSION" --target "$GITHUB_SHA" --latest --title "Titan Planner Web $VERSION" \
+            --notes-file notes/release-notes.md \
+            dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb \
+            checksums.txt version.txt notes/ChangeLog.txt

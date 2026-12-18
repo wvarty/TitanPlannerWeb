@@ -1,6 +1,6 @@
 # What is sent to a vehicle: when, to which, and what is said about it
 
-Rule 7 of CLAUDE.md for the whole app. Titan Planner (TP) files: `MI` is `ExtLibs/ArduPilot/Mavlink/MAVLinkInterface.cs`.
+The safety rule of AGENTS.md (rule 4, "Safety-relevant actions are explicit") for the whole app. Titan Planner (TP) files: `MI` is `ExtLibs/ArduPilot/Mavlink/MAVLinkInterface.cs`.
 
 Tests: `link-safety` is `packages/core/test/link/safety.test.ts`, `host-safety` is `packages/core/test/host/safety.test.ts`, `ui-safety` is `packages/ui/test/safety.test.ts`, `app-safety` is `apps/desktop/tests/safety.spec.ts`, `motors-stop` is `apps/desktop/tests/motors-stop.sitl.spec.ts` (simulator), `read-only` is `packages/outputs/test/read-only.test.ts`, `link.test` is `packages/core/test/link/link.test.ts`, `plan.test` is `packages/core/test/link/plan.test.ts`, `setup-host` is `packages/core/test/setup/host.test.ts`, `joystick.test` and `compassmot.test` are in `packages/core/test/host`, `actions.test` is `packages/ui/test/actions.test.ts`, `swarm.test` is `packages/core/test/swarm/swarm.test.ts`. They use scripted or made-up vehicles unless "simulator" is written. "Read" means that the code was followed and no test shows it.
 

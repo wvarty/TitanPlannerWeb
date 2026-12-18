@@ -219,7 +219,7 @@ export async function toggleEnabled(): Promise<void> {
     if (device) load(defaultType(device), device)
   }
   const s = now()
-  if (!s.chosen || !s.devices.includes(s.chosen)) return showMessage('No joystick', 'Plug in a joystick first. One that is plugged in shows once you press a button on it.')
+  if (!s.chosen || !s.devices.includes(s.chosen)) return showMessage('No joystick', 'No joystick detected. Connect one and press any button on it to list it.')
   writeSetting('joystick_name', s.chosen)
   const mine = new AbortController()
   flight = mine
@@ -228,11 +228,11 @@ export async function toggleEnabled(): Promise<void> {
   const gone = (text: string) => void showMessage('Lost Joystick', text)
   try {
     const { ended } = await link.call('joystick.run', setup(), { signal: mine.signal })
-    if (mine.signal.reason === 'lost') gone(`${s.chosen} is no longer there. Its channels went back to the transmitter.`)
-    else if (ended === 'silent') gone('The joystick was not read for a second, so its channels went back to the transmitter. Enable it again to fly with it.')
+    if (mine.signal.reason === 'lost') gone(`${s.chosen} disconnected. RC override released.`)
+    else if (ended === 'silent') gone('No joystick input for 1 s. RC override released.')
   } catch (e) {
-    if (mine.signal.reason === 'lost') gone(`${s.chosen} is no longer there.`)
-    else await showError('The joystick is no longer enabled', e)
+    if (mine.signal.reason === 'lost') gone(`${s.chosen} disconnected.`)
+    else await showError('Joystick disabled', e)
   } finally {
     if (flight === mine) {
       flight = undefined

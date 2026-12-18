@@ -1,6 +1,6 @@
 # Engineering guide
 
-How this repository is put together, for anyone adding to it. The rules in `CLAUDE.md` come first; the spec is in `spec/`.
+How this repository is put together, for anyone adding to it. The rules in `AGENTS.md` come first; the spec is in `spec/`.
 
 ## Commands
 

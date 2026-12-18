@@ -172,7 +172,7 @@ export class Installer {
     const before = await this.#hw.serialPorts()
     let found: { port: OpenPort; loader: Bootloader } | undefined
     if (chosen) {
-      if (!before.some((p) => p.path === chosen)) throw new Error(`The board on ${chosen} is gone. Plug it in again.`)
+      if (!before.some((p) => p.path === chosen)) throw new Error(`Board on ${chosen} disconnected. Reconnect it and retry.`)
       progress({ step: 'restart', percent: -1, text: `Restarting the board on ${chosen}` })
       found = await this.#identify(chosen)
       if (found && fits(found.loader.board)) {
