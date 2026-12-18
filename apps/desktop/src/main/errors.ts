@@ -35,8 +35,8 @@ export function catchErrors(file: string): void {
     if (!show || showing) return
     showing = true
     const text = `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n\nThis was written to ${file}`
-    if (!app.isReady()) dialog.showErrorBox('Titan Planner Next: something went wrong', text)
-    else void dialog.showMessageBox({ type: 'error', title: 'Titan Planner Next', message: 'Something went wrong', detail: text }).finally(() => {
+    if (!app.isReady()) dialog.showErrorBox('Titan Planner Web: something went wrong', text)
+    else void dialog.showMessageBox({ type: 'error', title: 'Titan Planner Web', message: 'Something went wrong', detail: text }).finally(() => {
       showing = false
     })
   }

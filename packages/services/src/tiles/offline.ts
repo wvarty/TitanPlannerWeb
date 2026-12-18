@@ -219,7 +219,7 @@ export class OfflineMaps {
         }
       }
       await zip.add(MANIFEST, Buffer.from(JSON.stringify({
-        Format: 'TitanPlanner.OfflineMapPack', Version: 1, Application: 'TitanPlanner Next', Created: new Date().toISOString(),
+        Format: 'TitanPlanner.OfflineMapPack', Version: 1, Application: 'TitanPlanner Web', Created: new Date().toISOString(),
         TileCount: written.size, Regions: areas.map(toRegion),
       }, null, 2)), true)
       return { tiles: written.size, bytes: await zip.finish(), cancelled: false }

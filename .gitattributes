@@ -1,0 +1,15 @@
+# LF everywhere, Windows clones included: tests compare some text files byte for byte
+* text=auto eol=lf
+*.bin binary
+*.tlog binary
+*.rlog binary
+*.ulg binary
+*.dat binary
+*.stl binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.wasm binary
+*.zip binary
+*.node binary

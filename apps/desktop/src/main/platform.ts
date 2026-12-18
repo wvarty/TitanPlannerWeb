@@ -18,7 +18,7 @@ function installed(): string | undefined {
   const exe = app.getPath('exe')
   if (process.platform === 'darwin') return dirname(dirname(dirname(exe)))
   if (process.platform === 'linux') return process.env['APPIMAGE']
-  return existsSync(join(dirname(exe), 'Uninstall Titan Planner Next.exe')) ? exe : undefined
+  return existsSync(join(dirname(exe), 'Uninstall Titan Planner Web.exe')) ? exe : undefined
 }
 
 /** Dumps of crashes stay on this computer, and are cleared as the logs are. Before anything else starts. */

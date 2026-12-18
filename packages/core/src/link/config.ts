@@ -24,6 +24,6 @@ export const defaultLinkConfig = (): LinkConfig => ({
   autoParamCommit: true,
   severity: 4,
   noRcReceiver: false,
-  appName: 'Titan Planner Next',
+  appName: 'Titan Planner Web',
   authKeys: [],
 })

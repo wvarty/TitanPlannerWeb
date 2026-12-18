@@ -6,7 +6,7 @@ test.use({ query: '' })
 
 test('runs from its package, with its native parts and its files', async ({ started: { app, page } }) => {
   const about = await app.evaluate(({ app: a }) => ({ packaged: a.isPackaged, path: a.getAppPath(), name: a.getName(), version: a.getVersion() }))
-  expect(about).toMatchObject({ packaged: true, name: 'Titan Planner Next' })
+  expect(about).toMatchObject({ packaged: true, name: 'Titan Planner Web' })
   expect(about.path).toMatch(/app\.asar$/)
   // both processes beside it are up
   await expect.poll(() => app.evaluate(() => {

@@ -1,3 +1,3 @@
-/* Titan Planner Next design tokens. Dark is the default; add data-theme="light" on <html> for the light theme. */
+/* Titan Planner Web design tokens. Dark is the default; add data-theme="light" on <html> for the light theme. */
 :root{--k:#040507;--p1:#121518;--p2:#1B1E22;--p3:#272B2F;--p4:#3B4046;--sep:#22262A;--t1:#FFFFFF;--t2:#B2B8BF;--t3:#8B9199;--cy:#3CC8FF;--sel:#00628E;--mg:#FF5FDC;--gn:#32D65C;--yl:#FFD426;--rd:#FF4B3E;--ti:#FF911B;--vi:#B48CFF}
 [data-theme="light"]{--k:#D9DDE1;--p1:#FFFFFF;--p2:#F0F3F5;--p3:#E1E4E8;--p4:#C0C5CB;--sep:#D3D6DA;--t1:#0B0E12;--t2:#3A4048;--t3:#5A6169;--cy:#125FB3;--sel:#125FB3;--mg:#9A0088;--gn:#00792F;--yl:#7E5000;--ylf:#FFC400;--rd:#C2181D;--ti:#E06C00;--vi:#6F41C1}

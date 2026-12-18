@@ -41,9 +41,9 @@ describe('a release', () => {
   })
   it('TheChecksumsGiveEachFileFromTheInstallFolder, and the one for this computer', () => {
     const h = 'A'.repeat(64)
-    const sums = parseChecksums(`${h}  Titan-Planner-Next-0.2.0-mac-arm64.zip\r\n${h} *Titan-Planner-Next-0.2.0-win-x64-setup.exe\n${h}  dist/Titan-Planner-Next-0.2.0-win-x64.zip\n${h}  Titan-Planner-Next-0.2.0-linux-x86_64.AppImage\nnot a line\n`)
+    const sums = parseChecksums(`${h}  Titan-Planner-Web-0.2.0-mac-arm64.zip\r\n${h} *Titan-Planner-Web-0.2.0-win-x64-setup.exe\n${h}  dist/Titan-Planner-Web-0.2.0-win-x64.zip\n${h}  Titan-Planner-Web-0.2.0-linux-x86_64.AppImage\nnot a line\n`)
     expect(sums.size).toBe(4)
-    expect(sums.get('Titan-Planner-Next-0.2.0-win-x64.zip')).toBe(h.toLowerCase())
+    expect(sums.get('Titan-Planner-Web-0.2.0-win-x64.zip')).toBe(h.toLowerCase())
     expect(packageFor(sums.keys(), 'win32', 'x64')).toMatch(/setup\.exe$/)
     expect(packageFor(sums.keys(), 'darwin', 'arm64')).toMatch(/mac-arm64\.zip$/)
     expect(packageFor(sums.keys(), 'darwin', 'x64')).toBeUndefined()

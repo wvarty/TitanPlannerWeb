@@ -33,7 +33,7 @@ Tests named below: `auto` is `packages/core/test/host/link-automatic.test.ts`; `
 
 ## Different on purpose
 
-- The hello says "Titan Planner Next". TP says "Mission Planner " and its version.
+- The hello says "Titan Planner Web". TP says "Mission Planner " and its version.
 - A home that cannot be read on arming is the HUD's warning, "Failed to update home location (sysid)". TP opens a message box, which would stop whoever is flying.
 - The version is not asked of another ground station (type GCS) every 20 s. TP asks every component it has heard.
 - The transponder's status is asked for by the vehicle it came from, if that one is selected. TP keeps one flag for the app, whichever vehicle is selected.

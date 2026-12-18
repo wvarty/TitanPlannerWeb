@@ -107,7 +107,7 @@ export class Windows {
   openMain(query: Record<string, string>): void {
     const s = this.#settings
     const [x, y] = [s.int('MainLocX'), s.int('MainLocY')]
-    const win = this.#create(query, { width: s.int('MainWidth') ?? 1440, height: s.int('MainHeight') ?? 900, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, 'Titan Planner Next')
+    const win = this.#create(query, { width: s.int('MainWidth') ?? 1440, height: s.int('MainHeight') ?? 900, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, 'Titan Planner Web')
     // maximizing shows a window
     if (!underTest && (s.bool('always_fullscreen', true) || (s.get('MainMaximised') ?? 'Maximized') === 'Maximized')) win.maximize()
     win.on('close', (e) => {

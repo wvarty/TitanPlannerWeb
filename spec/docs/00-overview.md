@@ -2,7 +2,7 @@
 
 ## What we are building
 
-**Titan Planner Next** is Titan Planner rebuilt as an Electron application in React and TypeScript.
+**Titan Planner Web** is Titan Planner rebuilt as an Electron application in React and TypeScript.
 
 Titan Planner today is a fork of ArduPilot Mission Planner: C#, .NET Framework 4.7.2, WinForms, built on Windows with Visual Studio 2022 (`AGENTS.md`). It is used to configure, plan for, fly and review ArduPilot vehicles, and the fork has added a large amount on top of upstream: a redrawn HUD, a streaming 3D map, a mode selector and vehicle state bar, swarm tools, offline map packs, the Long Range Hooligans dashboard, rebuilt Setup and Config pages, and more. `reference/TP_CHANGES.md` is the fork's own list.
 

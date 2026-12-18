@@ -4,7 +4,7 @@ import { icao, type PlaneUpdate } from './plane.ts'
 export const DEFAULT_SERVER = 'https://opendata.adsb.fi'
 export const DEFAULT_PORT = 30003
 /** adsb.lol turns away a client that doesn't say what it is */
-export const USER_AGENT = 'TitanPlannerNext'
+export const USER_AGENT = 'TitanPlannerWeb'
 const KNOTS = 0.51444, FEET = 1 / 3.28, FEET_A_MINUTE = 0.01 / 1.968
 
 /** The server that was saved, with the default of earlier versions replaced by today's. Nothing saved is none. */

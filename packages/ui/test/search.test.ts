@@ -20,9 +20,9 @@ it('wants every word, in any order, with or without the underscore', () => {
   expect(score(all[0]!, '  ')).toBe(0)
 })
 it('a problem report has the details, and is only a page to open', () => {
-  const url = new URL(problemUrl('Titan Planner Next 1.0\nmacOS'))
+  const url = new URL(problemUrl('Titan Planner Web 1.0\nmacOS'))
   expect(url.hostname).toBe('github.com')
-  expect(url.searchParams.get('body')).toMatch(/Steps:[^]*Titan Planner Next 1\.0\nmacOS$/)
+  expect(url.searchParams.get('body')).toMatch(/Steps:[^]*Titan Planner Web 1\.0\nmacOS$/)
 })
 it('every package the app depends on is among the licenses: run node tools/licenses/generate.ts', () => {
   const root = join(import.meta.dirname, '../../..')

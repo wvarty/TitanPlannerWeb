@@ -52,7 +52,7 @@ app.on('open-file', (e, path) => {
   e.preventDefault()
   launches.add([path], '/')
 })
-if (process.platform === 'win32') app.setAppUserModelId('com.titandynamics.titanplannernext')
+if (process.platform === 'win32') app.setAppUserModelId('com.titandynamics.titanplannerweb')
 
 // the arguments go along whole: in the event's own, Chromium puts switches between them
 if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd() })) {

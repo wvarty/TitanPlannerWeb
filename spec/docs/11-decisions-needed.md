@@ -32,7 +32,7 @@ Building went ahead on the recommended options. None of these has been confirmed
 | ID | Built as | Where |
 |---|---|---|
 | D-01 | GPL-3.0-only | `package.json` in every package |
-| D-02 | "Titan Planner Next", `com.titandynamics.titanplannernext`, own data folder, installs beside TP | `apps/desktop/electron-builder.yml` |
+| D-02 | "Titan Planner Web" (named so 2026-12-18), `com.titandynamics.titanplannerweb`, own data folder, installs beside TP | `apps/desktop/electron-builder.yml` |
 | D-03 | A, TypeScript plugins | built: JS modules in workers, TP's samples ported (docs/adr/0013-plugins.md) |
 | D-04 | A, Pyodide | built: bundled, offline, in a thread of the link process (docs/adr/0012-python-scripts.md) |
 | D-05 | Every provider carried; those with restrictive terms are marked and never the default | `packages/services/src/tiles` |
@@ -52,7 +52,7 @@ This is not legal advice. Have counsel confirm before the first external release
 
 ### D-02. Product identity
 
-"Titan Planner Next" is a working title. Decide the product name, application ID, installer identity, whether it installs beside TP (recommended during the transition) and when TP is retired.
+Named "Titan Planner Web" on 2026-12-18; it was "Titan Planner Next", a working title. Still to decide: application ID, installer identity, whether it installs beside TP (recommended during the transition) and when TP is retired.
 
 ### D-03. Plugins
 

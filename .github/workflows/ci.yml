@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # v5 caches the packageManager's store by itself, asking pnpm where it is before corepack has made it
+          package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
@@ -45,6 +47,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          # v5 caches the packageManager's store by itself, asking pnpm where it is before corepack has made it
+          package-manager-cache: false
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - name: Package (Linux)

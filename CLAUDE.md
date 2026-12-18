@@ -4,7 +4,7 @@ Standing rules for this repository. Read `spec/README.md` next.
 
 ## What this is
 
-Titan Planner Next: a port of Titan Planner (a Mission Planner fork, C# WinForms) to Electron, React and TypeScript. The reference implementation is the Titan Planner clone at `../TitanPlanner` (branch `ui-overhaul`, commit `8beccac`). The spec is in `spec/`.
+Titan Planner Web: a port of Titan Planner (a Mission Planner fork, C# WinForms) to Electron, React and TypeScript. The reference implementation is the Titan Planner clone at `../TitanPlanner` (branch `ui-overhaul`, commit `8beccac`). The spec is in `spec/`.
 
 ## The three sources of truth
 

@@ -1,8 +1,8 @@
 {
-  "name": "titan-planner-next",
+  "name": "titan-planner-web",
   "private": true,
   "version": "0.1.0",
-  "description": "Titan Planner Next: a ground control station for ArduPilot vehicles",
+  "description": "Titan Planner Web: a ground control station for ArduPilot vehicles",
   "license": "GPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@12.29.0",

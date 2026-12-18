@@ -130,7 +130,7 @@ test.describe('updates', () => {
     const { createHash } = await import('node:crypto')
     const hash = createHash('sha256').update(body).digest('hex')
     const names = ['T-99.0.0-mac-arm64.zip', 'T-99.0.0-mac-x64.zip', 'T-99.0.0-win-x64-setup.exe', 'T-99.0.0-linux-x86_64.AppImage']
-    const files: Record<string, string> = { 'version.txt': '99.0.0\n', 'ChangeLog.txt': 'Titan Planner Next\n* Older (1111111)\n* Newer (2222222)\n', 'checksums.txt': names.map((n) => `${hash}  ${n}\n`).join(''), ...Object.fromEntries(names.map((n) => [n, body])) }
+    const files: Record<string, string> = { 'version.txt': '99.0.0\n', 'ChangeLog.txt': 'Titan Planner Web\n* Older (1111111)\n* Newer (2222222)\n', 'checksums.txt': names.map((n) => `${hash}  ${n}\n`).join(''), ...Object.fromEntries(names.map((n) => [n, body])) }
     host = createServer((q, r) => {
       const file = files[/^\/latest\/download\/(.+)$/.exec(q.url ?? '')?.[1] ?? '']
       if (file === undefined) r.writeHead(404).end()

@@ -1,6 +1,6 @@
 # 04. Video
 
-**Requirement: every video input Titan Planner accepts plays in Titan Planner Next**, with the same controls, in the HUD, in the Video tab, in the gimbal window and under the 3D map's overlay.
+**Requirement: every video input Titan Planner accepts plays in Titan Planner Web**, with the same controls, in the HUD, in the Video tab, in the gimbal window and under the 3D map's overlay.
 
 ## Inputs
 

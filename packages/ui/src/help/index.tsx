@@ -17,7 +17,7 @@ export default function Help() {
   const info = useAppInfo()
   const vehicle = useSelectedVehicle()
   const [debug, setDebug] = useSetting('debug_log', false)
-  const details = [`Titan Planner Next ${info?.version ?? ''}`, `${systems[info?.platform ?? ''] ?? info?.platform ?? ''}, Electron ${info?.electron ?? ''}`, ...(vehicle ? [`Vehicle: ${vehicle.firmware}`] : [])].join('\n')
+  const details = [`Titan Planner Web ${info?.version ?? ''}`, `${systems[info?.platform ?? ''] ?? info?.platform ?? ''}, Electron ${info?.electron ?? ''}`, ...(vehicle ? [`Vehicle: ${vehicle.firmware}`] : [])].join('\n')
   const copy = () => void desktop.call('clipboard.write', { text: details }).then(() => toast({ tone: 'success', title: 'Copied' }), (e: unknown) => showError('The details were not copied', e))
   return (
     <div className="body"><div className="pn grow help">

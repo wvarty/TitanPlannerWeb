@@ -1,6 +1,6 @@
 # 03. Connections
 
-**Requirement: every way Titan Planner can connect to a vehicle works in Titan Planner Next.** This document lists them all, where each is implemented in TP, and how to build it. Each has a parity ID used in `07-parity-matrix.md`.
+**Requirement: every way Titan Planner can connect to a vehicle works in Titan Planner Web.** This document lists them all, where each is implemented in TP, and how to build it. Each has a parity ID used in `07-parity-matrix.md`.
 
 All transports live in `packages/transports` and run in the link host. Each implements one interface:
 
