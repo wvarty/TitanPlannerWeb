@@ -169,10 +169,13 @@ export function startFakeLink(port: Port, vehicles: 0 | 1 | 3): void {
   }
   const ok: CommandResult = { outcome: 'accepted', result: 0, text: 'ACCEPTED' }
   const steps = async (ctx: CallContext<{ percent: number; text: string }>, text: string, ms: number, count: number) => {
-    for (let i = 0; i <= count; i++) {
+    // a tick every 50 ms at most: a browser holds short timers back, and 900 of 2 ms took 11 s, not 1.5
+    const ticks = Math.max(1, Math.min(count, Math.round(ms / 50)))
+    for (let t = 0; t <= ticks; t++) {
       ctx.signal.throwIfAborted()
+      const i = Math.round((count * t) / ticks)
       ctx.progress({ percent: (100 * i) / count, text: `${text}: ${i} of ${count}` })
-      await wait(ms / count)
+      if (t < ticks) await wait(ms / ticks)
     }
   }
   const none = { outcome: 'sent', text: 'Sent to the fake' } as const

@@ -95,7 +95,8 @@ describe('simulator programs', () => {
     const dir = tempDir()
     const path = await simulatorImage('copter', 'BETA', options({ dir, fetch: net.fetch }))
     expect(readFileSync(path, 'utf8')).toBe('http://h/beta')
-    expect(statSync(path).mode & 0o111).toBe(0o111)
+    // Windows keeps no execute bits
+    if (process.platform !== 'win32') expect(statSync(path).mode & 0o111).toBe(0o111)
     expect(readFileSync(await simulatorImage('copter', 'BETA', options({ arch: 'arm64', fetch: net.fetch })), 'utf8')).toBe('http://h/arm')
     expect(await simulatorImage('copter', 'BETA', options({ dir }))).toBe(path)
     expect(await simulatorImage('copter', 'asDownloaded', options({ dir }))).toBe(path)

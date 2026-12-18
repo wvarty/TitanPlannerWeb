@@ -130,7 +130,8 @@ describe('outputs', () => {
     expect(Date.now() - t).toBeLessThan(5000)
     await o.call['output.start']({ id: 'cot', to: { kind: 'tcp', host: '127.0.0.1', port }, settings: defaultCotSettings }, rest)
   })
-  it('sends CoT to a multicast group out of every adapter', async () => {
+  // GitHub's macOS runners deliver no multicast, not even back to themselves; it runs everywhere else
+  it.skipIf(!!process.env['GITHUB_ACTIONS'] && process.platform === 'darwin')('sends CoT to a multicast group out of every adapter', async () => {
     const h = host(), o = on(h), port = await freeUdpPort(), got: string[] = []
     const s = createSocket({ type: 'udp4', reuseAddr: true })
     closers.push(() => s.close())

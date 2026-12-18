@@ -81,7 +81,9 @@ describe('logs', () => {
     const exclude = [join(logDir, 'writing.tlog')]
 
     // as TP starts: telemetry logs in the folder itself
-    expect(await client.call('logs.sort', { recursive: false, exclude })).toEqual({ moved: 7, deleted: 1, skipped: [{ path: join(logDir, 'fresh.tlog'), reason: expect.stringContaining('less than a minute') }, { path: join(logDir, 'writing.tlog'), reason: 'It is being written' }] })
+    const first = await client.call('logs.sort', { recursive: false, exclude })
+    // the folder as it is, should the count be off on a system (seen on the Windows runner: 9)
+    expect(first, tree(logDir).join(', ')).toEqual({ moved: 7, deleted: 1, skipped: [{ path: join(logDir, 'fresh.tlog'), reason: expect.stringContaining('less than a minute') }, { path: join(logDir, 'writing.tlog'), reason: 'It is being written' }] })
     expect(await client.call('logs.sort', { recursive: true, exclude })).toMatchObject({ moved: 3, deleted: 0, skipped: [{ path: join(logDir, '00000003.bin'), reason: 'It does not say which vehicle it is from' }, {}, {}] })
     const sorted = [
       '00000003.bin', 'BAD/bad.tlog', 'FIXED_WING/3/tracked.tlog', 'GROUND_ROVER/1/4.log', 'HEXAROTOR/5/9/00000001.bin', 'QUADROTOR/7/quad.rlog', 'QUADROTOR/7/quad.tlog',

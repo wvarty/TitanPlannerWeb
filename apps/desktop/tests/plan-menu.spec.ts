@@ -294,7 +294,8 @@ test('each item of the map’s menu', async ({ started: { app, page, userData } 
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog').or(page.getByRole('alertdialog')), name).toHaveCount(0)
   }
-  expect(all.filter((x) => !pressed.has(x))).toEqual(['Insert > Advanced > Fix mission top/bottom'])
+  // plugins' items, each pressed in its own test: plugins.spec, plugins-tools.spec
+  expect(all.filter((x) => !pressed.has(x))).toEqual(['Insert > Advanced > Fix mission top/bottom', 'Map Tool > Make Terrain DAT'])
 
   // what a fence and the rally points have under Insert
   const tab = (name: RegExp) => page.getByRole('radio', { name }).click()

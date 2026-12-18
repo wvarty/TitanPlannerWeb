@@ -70,7 +70,8 @@ test('each setting is kept and takes effect', async ({ started, relaunch }) => {
   expect(Object.entries(speech).filter(([k, v]) => k.endsWith('enabled') && v !== true)).toEqual([])
   expect(speech).toMatchObject({ speechenable: true, speech_armed_only: true })
   await open(page)
-  expect(await all(page)).toEqual(left)
+  // the system's voices are listed a moment after the page opens
+  await expect.poll(() => all(page)).toEqual(left)
   await expect(page.getByText('my logs')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-theme', await page.evaluate(() => matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'))
 

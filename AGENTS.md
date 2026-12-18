@@ -41,9 +41,13 @@ corepack pnpm dev       # the app from source, reloading the interface as it cha
 
 GitHub Actions, `.github/workflows/ci.yml`, as Titan Planner's `main.yml`:
 
-- **check**, on every push and pull request, on Linux, Windows and macOS: install, types, lint, unit tests, build and
-  the end-to-end tests (under `xvfb` on Linux). The SITL tests skip themselves on the runners, which have no ArduPilot.
-- **package**, after it: the installers for each system, with `TPN_UPDATE_URL` set, kept as the run's artifacts.
+- **A run takes under 30 minutes.** Each job has a time limit that fails it rather than let it hang. A suite that would
+  take longer is split or cut down, not given more time.
+- **check**, on every push and pull request, on Linux, Windows and macOS: install, types, lint and unit tests.
+- **e2e**, beside it: the app's tests on each system, in three parts side by side (`--shard`), two apps at a time
+  (`--workers=2`; under `xvfb` on Linux, where Ubuntu's block on Electron's sandbox is lifted first). The SITL tests
+  skip themselves on the runners, which have no ArduPilot.
+- **package**, after both: the installers for each system, with `TPN_UPDATE_URL` set, kept as the run's artifacts.
 - **publish**, on pushes to `dev` and `main` only: a push to `dev` replaces the `development-build` prerelease, and a
   push to `main` creates the `TitanPlannerWeb-<version>` release, marked latest. The in-app updater reads both
   (`<releases>/latest/download/version.txt`, and `<releases>/download/development-build/version.txt` for Dev
