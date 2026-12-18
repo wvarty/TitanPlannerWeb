@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, resize, shot, test, SMOKE } from './app.ts'
 
 const home = { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '12', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' }
 test.use({ query: 'fake=0', settings: home })
@@ -198,7 +198,7 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
   await expect(rows(page)).toHaveCount(4)
 })
 
-test('a file dropped on the map is loaded, and one that is none says so', async ({ started: { page } }) => {
+test('a file dropped on the map is loaded, and one that is none says so', SMOKE, async ({ started: { page } }) => {
   await open(page)
   const drop = (name: string, text: string) => page.evaluate(([n, t]) => {
     const data = new DataTransfer()
@@ -277,7 +277,7 @@ test('home, measuring, the polygon’s card, the profile, the style and the dock
 
 test.describe('with a vehicle', () => {
   test.use({ query: 'fake=1' })
-  test('its mission is shown, read again and written', async ({ started: { page, userData } }) => {
+  test('its mission is shown, read again and written', SMOKE, async ({ started: { page, userData } }) => {
     const { click } = await open(page)
     await expect(rows(page)).toHaveCount(7)
     await expect(page.getByRole('combobox', { name: 'Command of 1' })).toContainText('TAKEOFF')
@@ -323,7 +323,7 @@ test.describe('with a vehicle', () => {
 
 test.describe('a mission that leaves the fence', () => {
   test.use({ query: 'fake=1' })
-  test('is not said to be without problems', async ({ started: { page } }) => {
+  test('is not said to be without problems', SMOKE, async ({ started: { page } }) => {
     await open(page)
     await expect(page.getByRole('region', { name: 'Terrain profile' })).toContainText('Outside fence: 3, 4')
     await expect(page.locator('.plan-bar')).toContainText('Outside fence: 3, 4')

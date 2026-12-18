@@ -130,6 +130,8 @@ describe('the web server', () => {
   it('limits what one computer may open, and how long it may take', async () => {
     const socks = await Promise.all(Array.from({ length: 25 }, () => new Promise<{ closed: boolean; end: () => void }>((resolve) => {
       const s = connect(port, '127.0.0.1'), o = { closed: false, end: () => { s.destroy() } }
+      // read, or the server's end of it is never seen and it never closes
+      s.resume()
       s.on('close', () => { o.closed = true }).on('error', () => {}).on('connect', () => { setTimeout(() => resolve(o), 200) })
     })))
     expect(socks.filter((s) => s.closed).length).toBe(5)

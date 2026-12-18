@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, resize, shot, test, SMOKE } from './app.ts'
 
 const open = async (page: Page, title: string) => {
   await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: title, exact: true }).click()
@@ -46,7 +46,7 @@ test.describe('what the pages do', () => {
     await disarm(page)
     await page.getByRole('button', { name: 'SETUP', exact: true }).click()
   })
-  test('a motor spins only with the switch on, and Esc stops them', async ({ started: { page } }) => {
+  test('a motor spins only with the switch on, and Esc stops them', SMOKE, async ({ started: { page } }) => {
     const view = await open(page, 'Motor Setup')
     const spin = view.getByRole('button', { name: 'Spin motor A' })
     await expect(spin).toBeDisabled()
@@ -75,7 +75,7 @@ test.describe('what the pages do', () => {
     }
     await expect(view.getByText('Calibrated. Restart the flight controller now')).toBeVisible()
   })
-  test('a frame writes its class and type, and asks for a restart', async ({ started: { page } }) => {
+  test('a frame writes its class and type, and asks for a restart', SMOKE, async ({ started: { page } }) => {
     const view = await open(page, 'Frame Type')
     await expect(view.getByRole('button', { name: "X, ArduPilot's order" })).toHaveAttribute('aria-pressed', 'true')
     await view.getByRole('button', { name: 'Hexa, 6 motors' }).click()
@@ -106,7 +106,7 @@ test.describe('what the pages do', () => {
     await expect(view.getByLabel('Min of output 5')).toHaveValue('1200')
     await expect(view.getByLabel('Max of output 5')).toHaveValue('2000')
   })
-  test('the radio calibration is taken step by step, and leaving it writes nothing', async ({ started: { page } }) => {
+  test('the radio calibration is taken step by step, and leaving it writes nothing', SMOKE, async ({ started: { page } }) => {
     const view = await open(page, 'Radio Calibration')
     await view.getByRole('button', { name: 'Calibrate Radio' }).click()
     await expect(view.getByText('Move everything to its limits', { exact: true })).toBeVisible()

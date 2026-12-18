@@ -57,6 +57,8 @@ async function find(vehicle: SitlVehicle): Promise<{ binary: string; defaults: s
 }
 /** Why SITL can't run here, if it can't. */
 export async function sitlMissing(vehicle: SitlVehicle): Promise<string | undefined> {
+  // CI's runners are too slow to fly it in time; one with a tree of its own set still does
+  if (process.env['CI'] && !OWN) return 'SITL is not flown on CI; set TPN_SITL_DIR to fly it'
   const found = await find(vehicle)
   if (!found) return `no ${VEHICLES[vehicle].binary} in ${TREE}/build/*/bin; set TPN_SITL_DIR to an ardupilot tree with SITL built`
   return !found.defaults || existsSync(found.defaults) ? undefined : `no ${found.defaults}; set TPN_SITL_DIR to a whole ardupilot tree`

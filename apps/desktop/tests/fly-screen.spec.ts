@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, shot, test } from './app.ts'
+import { expect, shot, test, SMOKE } from './app.ts'
 import { path, pixels, theme } from './seen.ts'
 
 const home = { maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' }
@@ -154,7 +154,7 @@ test('the HUD: its marks open their windows, its menu and the swap with the map'
   await popped.close()
 })
 
-test('Messages: their severity, the place kept while new ones come, copied and cleared', async ({ started: { page } }) => {
+test('Messages: their severity, the place kept while new ones come, copied and cleared', SMOKE, async ({ started: { page } }) => {
   const say = (severity: number, text: string) => page.evaluate(([s, t]) => { (globalThis as unknown as { fakeSay(s: number, t: string): void }).fakeSay(s, t) }, [severity, text] as const)
   await tab(page, 'Messages')
   const list = page.getByRole('listbox', { name: 'Messages' }), rows = list.getByRole('option')
@@ -186,7 +186,7 @@ test('Messages: their severity, the place kept while new ones come, copied and c
   await expect(rows).toHaveCount(1)
 })
 
-test('Status: every field, found by name or by what it says, and live', async ({ started: { page } }) => {
+test('Status: every field, found by name or by what it says, and live', SMOKE, async ({ started: { page } }) => {
   await tab(page, 'Status')
   const list = page.getByRole('group', { name: 'Status values' }), found = page.getByText(/^\d+ of \d+$/), search = page.getByRole('textbox', { name: 'Search the status values' })
   const [, all] = /of (\d+)/.exec(await found.innerText())!

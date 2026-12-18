@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { SURVEY_DEFAULTS } from '../../../packages/core/src/mission/survey-mission.ts'
 import { writeSurvey } from '../../../packages/core/src/mission/survey-file.ts'
-import { expect, test } from './app.ts'
+import { expect, test, SMOKE } from './app.ts'
 
 const home = { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '100', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' }
 const held = process.platform === 'darwin' ? 'Meta' : 'Control'
@@ -118,7 +118,7 @@ test.describe('with a vehicle that has every parameter', () => {
     expect([names.split('Within, across').length, names.split('Within, up or down').length]).toEqual([3, 3])
   })
 
-  test('P-UP-13: only writing a mission sets the radii', async ({ started: { page } }) => {
+  test('P-UP-13: only writing a mission sets the radii', SMOKE, async ({ started: { page } }) => {
     const { click } = await plan(page)
     const write = async (what: string) => {
       const before = (await faked(page)).length

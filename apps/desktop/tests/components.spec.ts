@@ -1,4 +1,4 @@
-import { expect, resize, shot, test } from './app.ts'
+import { expect, resize, shot, test, SMOKE } from './app.ts'
 
 test.use({ query: 'fake=1&view=gallery' })
 
@@ -82,7 +82,7 @@ test('confirm remembers "Show me again", under TP\'s key', async ({ started: { p
   await expect(page.getByRole('alertdialog')).toHaveCount(0)
 })
 
-test('a dangerous question does not answer itself to Enter', async ({ started: { page } }) => {
+test('a dangerous question does not answer itself to Enter', SMOKE, async ({ started: { page } }) => {
   await page.getByRole('button', { name: 'Danger', exact: true }).last().click()
   await expect(page.getByRole('alertdialog')).toBeVisible()
   await page.keyboard.press('Enter')

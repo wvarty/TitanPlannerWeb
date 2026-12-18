@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { writeSurvey } from '../../../packages/core/src/mission/survey-file.ts'
 import { SURVEY_DEFAULTS } from '../../../packages/core/src/mission/survey-mission.ts'
-import { expect, test } from './app.ts'
+import { expect, test, SMOKE } from './app.ts'
 
 type Sent = { vehicle: string; command?: number; params?: number[]; alt?: number; values?: { name: string; value: number }[] }
 const sent = (page: Page, name: string) => page.evaluate((n) => (globalThis as unknown as { fakeSent: [string, unknown][] }).fakeSent.filter(([m]) => m === n).map(([, p]) => p), name) as Promise<Sent[]>
@@ -35,7 +35,7 @@ test.describe('three vehicles', () => {
     // the second and the third are quads
     await choose(page, 1)
   })
-  test('a question answered after another was selected is about the one it was asked for', async ({ started: { page } }) => {
+  test('a question answered after another was selected is about the one it was asked for', SMOKE, async ({ started: { page } }) => {
     const view = await open(page, 'ESC Calibration')
     await view.getByRole('button', { name: 'Calibrate ESCs' }).click()
     await choose(page, 2)
@@ -120,7 +120,7 @@ test.describe('one quad', () => {
     await page.getByRole('button', { name: 'SETUP', exact: true }).click()
   })
   for (const how of ['Esc', 'leaving the page']) {
-    test(`no motor of Spin All starts after ${how}`, async ({ started: { page } }) => {
+    test(`no motor of Spin All starts after ${how}`, SMOKE, async ({ started: { page } }) => {
       const view = await open(page, 'Motor Setup')
       await view.getByRole('switch').click()
       await view.getByRole('button', { name: 'Spin All' }).click()
@@ -166,7 +166,7 @@ for (const [craft, query] of [['a quad', 'fake=1'], ['a plane', 'fake=3']] as co
 
 test.describe('feet and knots', () => {
   test.use({ query: 'fake=3&params=all', settings: { distunits: 'Feet', altunits: 'Feet', speedunits: 'knots' } })
-  test('what is typed goes out in meters and m/s, converted once', async ({ started: { page } }) => {
+  test('what is typed goes out in meters and m/s, converted once', SMOKE, async ({ started: { page } }) => {
     await page.getByRole('tab', { name: 'Actions', exact: true }).click()
     const set = async (name: string, value: string) => {
       await page.getByLabel(name.replace('Set ', ''), { exact: true }).first().fill(value)
@@ -319,7 +319,7 @@ test.describe('feet and knots', () => {
 })
 test.describe('feet on a quad', () => {
   test.use({ query: 'fake=1&params=all', settings: { distunits: 'Feet', altunits: 'Feet', speedunits: 'knots' } })
-  test('on the fence page: limits and the altitude to return at', async ({ started: { page } }) => {
+  test('on the fence page: limits and the altitude to return at', SMOKE, async ({ started: { page } }) => {
     await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
     await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'GeoFence' }).click()
     const value = async (label: string, name: string, shown: string, kept: number) => {

@@ -1,7 +1,7 @@
-import { expect, test } from './app.ts'
+import { expect, test, SMOKE } from './app.ts'
 
 test.use({ query: 'fake=1' })
-test('Enter in a question answers it once, and does not press the button behind it again', async ({ started: { page } }) => {
+test('Enter in a question answers it once, and does not press the button behind it again', SMOKE, async ({ started: { page } }) => {
   await page.getByRole('tab', { name: 'Actions', exact: true }).click()
   const button = page.getByRole('button', { name: 'Message', exact: true })
   await button.focus()

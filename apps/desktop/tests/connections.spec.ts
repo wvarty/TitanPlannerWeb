@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { closedPort, expect, launch, shot, test } from './app.ts'
+import { closedPort, expect, launch, shot, test, SMOKE } from './app.ts'
 
 const heartbeat = () => Buffer.from(encodeV2('HEARTBEAT', { type: 2, autopilot: 3, base_mode: 81, custom_mode: 0, system_status: 3, mavlink_version: 3 }, { sysid: 1, compid: 1 }))
 /** A TCP vehicle that says it is there, and nothing else. */
@@ -35,7 +35,7 @@ const connected = async (page: Page) => {
 }
 test.use({ query: '' })
 
-test('a link that was lost says why, and is dismissed or opened again', async ({ started: { page } }) => {
+test('a link that was lost says why, and is dismissed or opened again', SMOKE, async ({ started: { page } }) => {
   const v = await vehicle()
   try {
     await chip(page).click()
@@ -64,7 +64,7 @@ test('a link that was lost says why, and is dismissed or opened again', async ({
 })
 
 test.describe('the command line', () => {
-  test('connects, and a second start of the app opens what it was given', async () => {
+  test('connects, and a second start of the app opens what it was given', SMOKE, async () => {
     const v = await vehicle()
     const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
     const settings = { offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', TCP_host: '127.0.0.1', TCP_port: String(v.port) }
@@ -145,7 +145,7 @@ test('a Bluetooth radio is found, chosen and flown through', async ({ started: {
   }
 })
 
-test('UDP: listens, and connects to the first to speak', async ({ started: { page } }) => {
+test('UDP: listens, and connects to the first to speak', SMOKE, async ({ started: { page } }) => {
   const port = await closedPort()
   const s = createSocket('udp4')
   const timer = setInterval(() => s.send(heartbeat(), port, '127.0.0.1', () => undefined), 200)
@@ -161,7 +161,7 @@ test('UDP: listens, and connects to the first to speak', async ({ started: { pag
   }
 })
 
-test('Ctrl+T connects without asking for the parameters', async ({ started: { page } }) => {
+test('Ctrl+T connects without asking for the parameters', SMOKE, async ({ started: { page } }) => {
   const v = await vehicle()
   try {
     await chip(page).click()

@@ -37,16 +37,14 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
 
-  # The app's tests, each system's in three parts side by side, each part with two apps at a time
+  # The smoke set of the app's tests (tests tagged @smoke); the whole suite and SITL are run locally before a release
   e2e:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        shard: [1, 2, 3]
-    name: e2e (${{ matrix.os }}, ${{ matrix.shard }}/3)
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -61,10 +59,10 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: End-to-end (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum pnpm test:e2e --shard=${{ matrix.shard }}/3 --workers=2
+        run: xvfb-run --auto-servernum pnpm test:e2e --grep @smoke --workers=2
       - name: End-to-end
         if: runner.os != 'Linux'
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/3 --workers=2
+        run: pnpm test:e2e --grep @smoke --workers=2
 
   package:
     needs: [check, e2e]

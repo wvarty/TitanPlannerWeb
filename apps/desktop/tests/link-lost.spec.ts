@@ -4,12 +4,12 @@
  */
 import { createServer, type Socket } from 'node:net'
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { closedPort, expect, shot, test } from './app.ts'
+import { closedPort, expect, shot, test, SMOKE } from './app.ts'
 
 test.use({ query: '' })
 test.setTimeout(60_000)
 
-test('a lost link shows as lost, and its vehicle’s link quality falls to 0', async ({ started: { page } }) => {
+test('a lost link shows as lost, and its vehicle’s link quality falls to 0', SMOKE, async ({ started: { page } }) => {
   const sockets = new Set<Socket>()
   let seq = 0
   const server = createServer((s) => { sockets.add(s); s.on('error', () => undefined).on('close', () => sockets.delete(s)) })

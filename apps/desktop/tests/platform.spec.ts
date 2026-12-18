@@ -1,6 +1,6 @@
 /** What the app may and may not do on the computer, and the websites it shows. */
 import { createServer, type Server } from 'node:http'
-import { expect, openSetup, shot, test } from './app.ts'
+import { expect, openSetup, shot, test, SMOKE } from './app.ts'
 
 let site: Server
 let url = ''
@@ -11,7 +11,7 @@ test.beforeAll(async () => {
 })
 test.afterAll(() => void site.close())
 
-test('only the interface gets what it needs, and only that', async ({ started: { page } }) => {
+test('only the interface gets what it needs, and only that', SMOKE, async ({ started: { page } }) => {
   const ask = (name: string) => page.evaluate((n) => navigator.permissions.query({ name: n as PermissionName }).then((p) => p.state, String), name)
   expect(await ask('camera')).toBe('granted')
   expect(await ask('geolocation')).toBe('denied')
@@ -147,7 +147,7 @@ test.describe('updates', () => {
     await expect(page.getByRole('alertdialog')).toContainText('This build has no address to get updates from')
   })
   // run from its build and not from a package, Electron gives its own version as the app's, so the new one is far above it
-  test('a new version is shown with its changes, downloaded, and not installed by a copy that cannot', async ({ started, relaunch }) => {
+  test('a new version is shown with its changes, downloaded, and not installed by a copy that cannot', SMOKE, async ({ started, relaunch }) => {
     await started.stop()
     const { readFile, writeFile } = await import('node:fs/promises')
     const file = `${started.userData}/settings.json`

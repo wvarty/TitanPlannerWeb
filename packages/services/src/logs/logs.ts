@@ -142,8 +142,13 @@ export async function sortLogs(dir: string, o: SortOptions): Promise<SortedLogs>
   const result: SortedLogs = { moved: 0, deleted: 0, skipped: [] }
   const skip = (path: string, reason: string) => void result.skipped.push({ path, reason })
   let done = 0
+  // a log moves with the files of its name (quad.tlog with quad.rlog and quad.tlog.param): once, by whichever comes first.
+  // Two at once both counted what one moved on Windows.
+  const groups = new Set<string>()
   await forEachLimit(logs, 2, async (log) => {
     try {
+      const group = join(dirname(log), parse(log).name)
+      if (groups.has(group)) return
       const s = await stat(log)
       if (exclude.has(resolve(log))) return skip(log, 'It is being written')
       if (Date.now() - s.mtimeMs < (o.quietMs ?? 60_000)) return skip(log, 'It changed less than a minute ago and may still be written')
@@ -154,6 +159,8 @@ export async function sortLogs(dir: string, o: SortOptions): Promise<SortedLogs>
       }
       const folder = s.size <= 1024 ? ['SMALL'] : await folderOf(log, s.size, o.signal)
       if (!folder) return skip(log, 'It does not say which vehicle it is from')
+      if (groups.has(group)) return
+      groups.add(group)
       const { moved, stays } = await moveLog(log, join(dir, ...folder))
       result.moved += moved
       if (stays) skip(log, stays)

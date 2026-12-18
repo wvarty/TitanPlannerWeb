@@ -3,7 +3,7 @@ import { copyFile, mkdir, readdir, readFile, utimes, writeFile } from 'node:fs/p
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { sshServer } from '../../../packages/services/test/ssh-server.ts'
-import { call, expect, resize, shot, test } from './app.ts'
+import { call, expect, resize, shot, test, SMOKE } from './app.ts'
 
 const FLIGHT = join(import.meta.dirname, '../../../testdata/logs/copter-flight.bin')
 export async function choose(app: ElectronApplication, path: string): Promise<void> {
@@ -182,7 +182,7 @@ test('a log of a hundred megabytes is graphed and zoomed without the window stan
   expect(worst).toBeLessThan(400)
 })
 
-test('the Logs tab has a page for each kind, and says what it needs without a vehicle', async ({ started: { page } }) => {
+test('the Logs tab has a page for each kind, and says what it needs without a vehicle', SMOKE, async ({ started: { page } }) => {
   await page.getByRole('tab', { name: 'Logs', exact: true }).click()
   await expect(page.getByText('Connect to the vehicle, then press Refresh to list its logs.')).toBeVisible()
   await page.getByRole('button', { name: 'Refresh', exact: true }).click()

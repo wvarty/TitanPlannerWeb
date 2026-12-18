@@ -107,6 +107,8 @@ function fakeTracker() {
   const send = (b: Uint8Array) => sock?.write(b)
   const srv: TcpServer = tcpServer((s) => {
     sock = s
+    // Windows ends the link with a reset when the output stops: not this test's concern
+    s.on('error', () => undefined)
     const p = new FrameParser()
     s.on('data', (d) => {
       for (const fr of p.push(new Uint8Array(d))) {

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, resize, shot, test, SMOKE } from './app.ts'
 
 const open = async (page: Page) => {
   await page.keyboard.press('ControlOrMeta+k')
@@ -31,7 +31,7 @@ test('Search finds pages, parameters, modes and tools, and opens them by the key
   await expect(page.getByRole('dialog', { name: 'EKF Status' })).toBeVisible()
   await page.keyboard.press('Escape')
 })
-test('a parameter is changed right in Search, by Enter and not by typing', async ({ started: { page } }) => {
+test('a parameter is changed right in Search, by Enter and not by typing', SMOKE, async ({ started: { page } }) => {
   const box = await open(page)
   await page.keyboard.type('rtl_alt')
   const first = box.getByRole('group', { name: 'Parameters' }).getByRole('option').first()

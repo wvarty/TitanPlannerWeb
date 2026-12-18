@@ -1,7 +1,7 @@
 /** The parameter pages with a made-up quad that has every parameter ArduPilot documents, some 3000. Against ArduPilot: params.sitl.spec.ts. */
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, resize, shot, test, SMOKE } from './app.ts'
 import type { Page } from '@playwright/test'
 
 test.use({ query: 'fake=1&params=all' })
@@ -149,7 +149,7 @@ test('the Params tab of FLY has the same list, its groups folded', async ({ star
   await expect(write).toBeInViewport({ ratio: 1 })
 })
 
-test('Standard and Advanced Params write as they are changed, and Undo puts it back', async ({ started: { page } }) => {
+test('Standard and Advanced Params write as they are changed, and Undo puts it back', SMOKE, async ({ started: { page } }) => {
   const list = await open(page, 'Standard Params')
   await list.getByRole('textbox', { name: 'Search parameters' }).fill('capacity of mah full')
   const value = list.getByLabel('BATT_CAPACITY', { exact: true })

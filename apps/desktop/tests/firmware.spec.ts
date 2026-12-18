@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 import { listSerialPorts } from '@tpn/transports'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { apj, arduImage, noise } from '../../../packages/core/test/firmware/image.ts'
-import { expect, openSetup, resize, shot, test } from './app.ts'
+import { expect, openSetup, resize, shot, test, SMOKE } from './app.ts'
 
 const entry = (type: string, release: string, version: string, platform = 'CubeOrangePlus', board_id = 1063) => ({
   'mav-type': type, 'mav-firmware-version-type': release, 'mav-firmware-version': version, platform, board_id, format: 'apj', USBID: ['0x2dae/0x1058'], bootloader_str: [`${platform}-BL`],
@@ -62,7 +62,7 @@ test('shows the newest firmware of each release, and picks any build', async ({ 
   await shot(page, 'firmware-narrow')
 })
 
-test('asks before it uploads a file, waits for a board, and can be stopped', async ({ started: { app, page } }) => {
+test('asks before it uploads a file, waits for a board, and can be stopped', SMOKE, async ({ started: { app, page } }) => {
   // it would ask a device that is plugged into this computer whether it is a bootloader
   test.skip((await listSerialPorts()).some((p) => p.vendorId), 'a serial device is plugged in')
   const dir = await seed(app)

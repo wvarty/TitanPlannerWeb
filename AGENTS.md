@@ -44,9 +44,12 @@ GitHub Actions, `.github/workflows/ci.yml`, as Titan Planner's `main.yml`:
 - **A run takes under 30 minutes.** Each job has a time limit that fails it rather than let it hang. A suite that would
   take longer is split or cut down, not given more time.
 - **check**, on every push and pull request, on Linux, Windows and macOS: install, types, lint and unit tests.
-- **e2e**, beside it: the app's tests on each system, in three parts side by side (`--shard`), two apps at a time
-  (`--workers=2`; under `xvfb` on Linux, where Ubuntu's block on Electron's sandbox is lifted first). The SITL tests
-  skip themselves on the runners, which have no ArduPilot.
+- **e2e**, beside it: the smoke set of the app's tests on each system, two apps at a time (`--grep @smoke
+  --workers=2`; under `xvfb` on Linux, where Ubuntu's block on Electron's sandbox is lifted first). A test joins the
+  set with `SMOKE` (`apps/desktop/tests/app.ts`): starting, connecting, the safety questions, writes to the vehicle and
+  each main area once. The runners have no graphics card, so the rest of the suite is too slow there: run all of it
+  (`corepack pnpm test:e2e`) and the SITL tests locally before a release. SITL tests skip on CI unless `TPN_SITL_DIR`
+  is set.
 - **package**, after both: the installers for each system, with `TPN_UPDATE_URL` set, kept as the run's artifacts.
 - **publish**, on pushes to `dev` and `main` only: a push to `dev` replaces the `development-build` prerelease, and a
   push to `main` creates the `TitanPlannerWeb-<version>` release, marked latest. The in-app updater reads both

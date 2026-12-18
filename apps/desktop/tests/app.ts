@@ -75,6 +75,10 @@ export const test = base.extend<Options & { started: Started; relaunch: () => Pr
 })
 export { expect }
 
+/** The tests CI runs (`--grep @smoke`): starting, connecting, the safety questions, writes to the vehicle and each
+ * main area once, all quick on a runner without a graphics card. The rest run here: `pnpm test:e2e`. */
+export const SMOKE = { tag: '@smoke' }
+
 /** A size of page whatever the screen is. */
 export async function resize(page: Page, width: number, height: number): Promise<void> {
   const cdp = await page.context().newCDPSession(page)
