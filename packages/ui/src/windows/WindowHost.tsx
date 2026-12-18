@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from 'react'
 import { create } from 'zustand'
-import { Dialog } from '../components/Dialog.tsx'
+import { Dialog, RAISE } from '../components/Dialog.tsx'
 import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
 import { appWindows, popOutWindow, type AppWindow } from './registry.ts'
 
@@ -9,14 +9,17 @@ interface Open { id: string; at: { x: number; y: number }; node: ReactNode }
 const useOpen = create<{ open: readonly Open[]; order: readonly string[] }>(() => ({ open: [], order: [] }))
 
 const front = (id: string) => useOpen.setState((s) => (s.order.at(-1) === id ? s : { order: [...s.order.filter((o) => o !== id), id] }))
-/** Shows any window that is not modal. One that is open already comes to the front as it is. `node` is the whole window, a <Dialog modal={false}>. */
+/**
+ * Shows any window that is not modal. One that is open already comes to the front, back into view wherever it was moved
+ * to, as TP's Show() of an open form does. `node` is the whole window, a <Dialog modal={false}>.
+ */
 export function showNode(id: string, node: (at: { x: number; y: number }) => ReactNode): void {
   const { open } = useOpen.getState()
   if (!open.some((o) => o.id === id)) {
     const n = open.length % 8
     const at = { x: 120 + n * 28, y: 72 + n * 28 }
     useOpen.setState({ open: [...open, { id, at, node: node(at) }] })
-  }
+  } else document.querySelector(`[data-window="${CSS.escape(id)}"] dialog`)?.dispatchEvent(new Event(RAISE))
   front(id)
 }
 export const closeWindow = (id: string): void => useOpen.setState((s) => ({ open: s.open.filter((o) => o.id !== id), order: s.order.filter((o) => o !== id) }))
@@ -42,6 +45,6 @@ const Shown = ({ w, at }: { w: AppWindow; at: { x: number; y: number } }) => (
 export function WindowHost() {
   const { open, order } = useOpen()
   return open.map((o) => (
-    <div key={o.id} style={{ position: 'fixed', inset: 'auto', zIndex: 10 + order.indexOf(o.id) }} onPointerDownCapture={() => front(o.id)}>{o.node}</div>
+    <div key={o.id} data-window={o.id} style={{ position: 'fixed', inset: 'auto', zIndex: 10 + order.indexOf(o.id) }} onPointerDownCapture={() => front(o.id)}>{o.node}</div>
   ))
 }

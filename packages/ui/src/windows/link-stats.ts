@@ -21,6 +21,8 @@ export class LinkCounter {
   readonly graph: { t: number[]; in: number[]; out: number[] } = { t: [], in: [], out: [] }
   #samples: Sample[] = []
   #start: Sample | undefined
+  /** the sample the graph's last point ends at */
+  #graphed: Sample | undefined
 
   add(at: number, c: Counts): void {
     const last = this.#samples.at(-1)
@@ -33,17 +35,22 @@ export class LinkCounter {
     this.#samples.push(sample)
     // the average out looks 5 s back
     while (this.#samples.length > 2 && at - this.#samples[1]!.at >= 5500) this.#samples.shift()
-    if (!before) return
-    const seconds = (at - before.at) / 1000
+    // a point is a second or more of bytes, as TP's BytesReceived.Buffer(1 s): counts that come a few ms apart, as when
+    // the window opens just before the link's next ones, would make a spike of thousands of times the rate
+    const from = this.#graphed ??= this.#start
+    if (at - from.at < 1000) return
+    this.#graphed = sample
+    const seconds = (at - from.at) / 1000
     const { t, in: rx, out: tx } = this.graph
     t.push((at - this.#start.at) / 1000)
-    rx.push((sample.bytesIn - before.bytesIn) / seconds)
-    tx.push((sample.bytesOut - before.bytesOut) / seconds)
+    rx.push((sample.bytesIn - from.bytesIn) / seconds)
+    tx.push((sample.bytesOut - from.bytesOut) / seconds)
     while (t.length && t.at(-1)! - t[0]! > KEPT) for (const list of [t, rx, tx]) list.shift()
   }
   reset(): void {
     this.#samples = []
     this.#start = undefined
+    this.#graphed = undefined
     for (const list of [this.graph.t, this.graph.in, this.graph.out]) list.length = 0
   }
   get stats(): LinkStats {

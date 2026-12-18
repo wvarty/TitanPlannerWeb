@@ -22,15 +22,25 @@ export class HttpError extends Error {
 const anySignal = (ms: number, signal?: AbortSignal) =>
   signal ? AbortSignal.any([signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms)
 
+/** `timeout` is for the whole of it; `answer`, if given, is how long the server has to start answering. */
 export async function get(
-  fetch: Fetch, url: string, o: { headers?: Record<string, string>; signal?: AbortSignal | undefined; timeout?: number } = {},
+  fetch: Fetch, url: string, o: { headers?: Record<string, string>; signal?: AbortSignal | undefined; timeout?: number; answer?: number } = {},
 ): Promise<{ data: Uint8Array; headers: Headers }> {
-  const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: '*/*', ...o.headers }, signal: anySignal(o.timeout ?? STALL_MS, o.signal) })
-  if (!res.ok) {
-    await res.body?.cancel()
-    throw new HttpError(res.status, url)
+  const late = new AbortController()
+  const answer = o.answer
+  const timer = answer === undefined ? undefined : setTimeout(() => late.abort(new DOMException(`no answer from ${new URL(url).host} in ${answer / 1000} s`, 'TimeoutError')), answer)
+  const signal = AbortSignal.any([anySignal(o.timeout ?? STALL_MS, o.signal), late.signal])
+  try {
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: '*/*', ...o.headers }, signal })
+    clearTimeout(timer)
+    if (!res.ok) {
+      await res.body?.cancel()
+      throw new HttpError(res.status, url)
+    }
+    return { data: new Uint8Array(await res.arrayBuffer()), headers: res.headers }
+  } finally {
+    clearTimeout(timer)
   }
-  return { data: new Uint8Array(await res.arrayBuffer()), headers: res.headers }
 }
 
 /** TP FileSetDownload.IsCurrent: as long as the server's, and newer. */

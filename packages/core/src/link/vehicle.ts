@@ -74,6 +74,14 @@ export class Vehicle implements VehicleContext {
     this.#guided = item
     if (this.visible) this.link.vehicleChanged(this)
   }
+  /**
+   * A TitanLRS TX or receiver, by the TLRS of its heartbeat: part of the link. It is listed with its link, not among the
+   * aircraft, and is not chosen by itself while an aircraft is there; a person can still choose it, for its parameters.
+   * spec/docs/11-decisions-needed.md, F-29.
+   */
+  get radio(): 'TX' | 'RX' | undefined {
+    return this.firmware !== 'TitanLRS' ? undefined : this.compid === TITANLRS_TX_COMPID ? 'TX' : 'RX'
+  }
   get playback(): boolean { return this.link.playback }
   get connected(): boolean { return this.link.isOpen }
   get capabilities(): number { return Number(this.state.capabilities) }
@@ -101,6 +109,7 @@ export class Vehicle implements VehicleContext {
       key: this.key, linkId: this.link.id, sysid: this.sysid, compid: this.compid, type: this.aptype, autopilot: this.apname,
       firmware: this.firmware, versionString: this.versionString, serialString: this.serialString, frameString: this.frameString,
       paramCount: this.params.size, canNode: this.canNode, capabilities: this.capabilities, guided: this.#guided,
+      ...(this.radio && { radio: this.radio }),
     }
   }
 
@@ -171,6 +180,8 @@ export class Vehicle implements VehicleContext {
 
 /** HEARTBEAT custom_mode of TitanLRS components, ASCII "TLRS". TP fork MAVLinkInterface.TitanLRSHeartbeatMarker */
 export const TITANLRS_HEARTBEAT_MARKER = 0x544c5253
+/** TitanLRS's TX is the UART bridge component; its receiver the telemetry radio (TitanLRS tx_mavlink.h, rx_mavlink.h) */
+export const TITANLRS_TX_COMPID = 241
 
 const VERSION_PREFIXES: readonly (readonly [string, Firmware])[] = [
   ['ArduPlane V', 'ArduPlane'], ['ArduCopter V', 'ArduCopter2'], ['Blimp V', 'ArduCopter2'],

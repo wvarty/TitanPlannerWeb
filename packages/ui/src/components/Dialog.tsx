@@ -6,6 +6,9 @@ import { Checkbox } from './Checkbox.tsx'
 import { Field } from './Field.tsx'
 import { ProgressBar } from './ProgressBar.tsx'
 
+/** Sent to the <dialog> of a window that is not modal, to bring it back into view. */
+export const RAISE = 'tpn-raise'
+
 export interface DialogProps {
   title: string
   /** quieter, beside the title */
@@ -61,6 +64,25 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
   // one wider than what is left beside its place moves over
   useLayoutEffect(() => {
     if (!modal && el.current) setPos(({ x, y }) => ({ x: Math.max(16, Math.min(x, window.innerWidth - el.current!.offsetWidth - 16)), y }))
+  }, [modal])
+  // A window that is not modal stays where it can be reached: a smaller app keeps its title on the screen, and one asked
+  // for again while open (WindowHost's showNode sends it RAISE) is shown whole, wherever it was left, and has the focus
+  useEffect(() => {
+    const d = el.current
+    if (modal || !d) return
+    const reachable = () => setPos(({ x, y }) => ({ x: Math.max(0, Math.min(x, window.innerWidth - 80)), y: Math.max(0, Math.min(y, window.innerHeight - 40)) }))
+    const raise = () => {
+      if (!d.open) d.show()
+      const { offsetWidth: w, offsetHeight: h } = d
+      setPos(({ x, y }) => ({ x: Math.max(0, Math.min(x, window.innerWidth - w - 16)), y: Math.max(0, Math.min(y, window.innerHeight - h - 16)) }))
+      ;(d.querySelector<HTMLElement>('[data-autofocus]') ?? d).focus()
+    }
+    window.addEventListener('resize', reachable)
+    d.addEventListener(RAISE, raise)
+    return () => {
+      window.removeEventListener('resize', reachable)
+      d.removeEventListener(RAISE, raise)
+    }
   }, [modal])
 
   const move = (e: PointerEvent<HTMLElement>) => {

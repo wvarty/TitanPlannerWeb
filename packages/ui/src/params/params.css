@@ -1,5 +1,5 @@
 .pageview>.scroll:has(>.param-list){padding:0;gap:0;overflow:hidden}
-.param-list{flex:1 1 0;min-width:0;min-height:0;display:flex;background:var(--p1)}
+.param-list{flex:1 1 0;min-width:0;min-height:0;display:flex;background:var(--p1);--under:var(--p1)}
 .param-list>.col{min-width:0}
 .param-list .tools{height:48px;flex:none;padding:0 10px}
 .param-list .tools>.rule{width:1px;height:20px;background:var(--p3)}

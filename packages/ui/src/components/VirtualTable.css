@@ -1,7 +1,8 @@
 .vt{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1 1 0;position:relative}
 .vt>.scroller{overflow:auto;flex:1 1 0;min-height:0}
 .vt .inner{position:relative;min-width:max-content}
-.vt .hd{position:sticky;top:0;z-index:1;background:inherit}
+/* the rows scroll under the headings: those have the color of what the table is on (--under), set by the surfaces with one */
+.vt .hd{position:sticky;top:0;z-index:1;background:var(--under,var(--p1))}
 .vt .hd>.c{display:flex;align-items:center;gap:3px;position:relative;height:100%}
 .vt .hd>.c.r{justify-content:flex-end}
 .vt .hd button.s{font-weight:600;letter-spacing:inherit}

@@ -173,6 +173,9 @@ export class Link {
           const s = seen.get(vehicle.key) ?? { n: 0, v: vehicle }
           s.n++
           seen.set(vehicle.key, s)
+          // a TitanLRS radio opens the link only when nothing else is there, as on the bench: an aircraft heard is
+          // waited for, though the radios start first (spec/docs/11-decisions-needed.md, F-29)
+          if (vehicle.radio && [...seen.values()].some((o) => !o.v.radio)) return
           if ((s.n >= 2 && vehicle.compid === 1) || s.n >= 4) resolve(vehicle)
         })
         const deadline = this.clock() + this.config.connectTimeout * 1000
@@ -477,7 +480,8 @@ export class Link {
     v.highLatency = highLatency
     v.updateFirmware()
     v.visible = true
-    if (!this.selected && type !== MAV_TYPE.GCS) this.selected = v
+    // a TitanLRS radio is chosen only by a person, or by the connect when it is all there is
+    if (!this.selected && type !== MAV_TYPE.GCS && !v.radio) this.selected = v
     this.#vehicle.emit(v)
   }
 

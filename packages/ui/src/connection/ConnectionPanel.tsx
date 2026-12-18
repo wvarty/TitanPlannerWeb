@@ -27,10 +27,12 @@ import { bauds, formatEndpoint, isBluetooth, isFlightController, parseEndpoint, 
 const open = (transport: TransportSpec, label: string) => void connect(transport, label, useConnectOptions.getState())
 
 export function ConnectionPanel({ onClose }: { onClose(): void }) {
-  const vehicles = useVehicleList()
+  const all = useVehicleList()
+  // a link's own components, as a TitanLRS TX and receiver, are shown with the link, not as vehicles (F-29)
+  const vehicles = all.filter((v) => !v.radio)
   const links = useLinkList()
   const key = useSelectedKey()
-  const current = vehicles.find((v) => v.key === key)
+  const current = all.find((v) => v.key === key)
   const connects = useConnects((s) => s.list)
   const options = useConnectOptions()
   const swarm = useShellActions((s) => s.swarm)
@@ -67,7 +69,11 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
           {vehicles.length === 0 && <span className="s12 t2">No vehicle has been heard yet.</span>}
           <Checkbox checked={ask} onChange={setAsk}><span className="s12 b nw">Ask before switching to an armed vehicle</span></Checkbox>
           <Section title="Links"><LinkButton className="s12" onClick={() => showWindow('linkstats')} data-tip="TP's Link Stats window: rates, quality, the graph, MAVLink 2 and signing">Link Stats</LinkButton></Section>
-          {links.map((l) => <LinkCard key={l.id} link={l} port={ports.find((p) => p.path === l.label)} vehicles={vehicles.filter((v) => v.linkId === l.id)} />)}
+          {links.map((l) => (
+            <LinkCard key={l.id} link={l} port={ports.find((p) => p.path === l.label)} vehicles={vehicles.filter((v) => v.linkId === l.id)}>
+              {all.filter((v) => v.radio && v.linkId === l.id).sort((a, b) => b.compid - a.compid).map((r) => <LinkPart key={r.key} part={r} active={r.key === key} onSwitch={() => void choose(r)} />)}
+            </LinkCard>
+          ))}
         </>}
         {connects.filter((c) => c.quiet || c.canceling).map((c) => (
           <Card key={c.id} className="lcard">
@@ -152,7 +158,19 @@ function VehicleCard({ vehicle, active, onSwitch }: { vehicle: VehicleInfo; acti
 }
 
 const kinds: Record<string, string> = { serial: 'Serial', tcp: 'TCP', udp: 'UDP, listening', udpcl: 'UDP client', ws: 'WebSocket', ble: 'Bluetooth', winusb: 'WinUSB' }
-function LinkCard({ link: l, port, vehicles }: { link: LinkInfo; port: SerialPortInfo | undefined; vehicles: VehicleInfo[] }) {
+/** A component of the link itself, as a TitanLRS TX or receiver: chosen as a vehicle is, for its parameters. */
+function LinkPart({ part, active, onSwitch }: { part: VehicleInfo; active: boolean; onSwitch(): void }) {
+  return (
+    <div className="fx g8 lpart" aria-label={vehicleName(part)}>
+      <Icon name="radio" />
+      <span className="b el">{vehicleName(part)}</span>
+      <span className="s12 t2 el grow">{part.versionString}</span>
+      {active ? <Tag tone="accent">Active</Tag> : <Button size="small" onClick={onSwitch}>Switch To</Button>}
+    </div>
+  )
+}
+
+function LinkCard({ link: l, port, vehicles, children }: { link: LinkInfo; port: SerialPortInfo | undefined; vehicles: VehicleInfo[]; children?: ReactNode }) {
   const lost = l.state === 'closed'
   // nothing comes over a lost link: its count of what came is no quality any more
   const quality = lost ? 0 : linkQuality(l)
@@ -176,6 +194,7 @@ function LinkCard({ link: l, port, vehicles }: { link: LinkInfo; port: SerialPor
         <span className="n s14" style={{ marginLeft: 4 }}>{rate(l.bytesOutPerSecond)}</span><span className="t2">up</span>
       </div>
       <span className="s12 t2 el">{names.length ? `${lost ? 'Carried' : 'Carries'} ${new Intl.ListFormat('en').format(names)}` : lost ? 'Carried no vehicle' : 'Carries no vehicle yet'}</span>
+      {children}
     </Card>
   )
 }

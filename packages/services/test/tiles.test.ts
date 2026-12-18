@@ -85,6 +85,86 @@ describe('tiles', () => {
     expect(most).toBeGreaterThan(1)
     expect(most).toBeLessThanOrEqual(8)
   })
+  // TP GMap.NET Core: the tiles to load are a stack, so what the map shows now comes first, and the ones it has moved
+  // away from wait. The map drops a request when it moves on, and the app is not told.
+  describe('when the map moves on', () => {
+    /** answers after `ms`, and not before `release()` when `held` */
+    const slow = (ms: number, held = false) => {
+      const asked: string[] = []
+      let release = () => {}
+      const released = held ? new Promise<void>((done) => (release = done)) : Promise.resolve()
+      return {
+        asked,
+        release: () => release(),
+        fetch: (async (input: string | URL | Request, init?: RequestInit) => {
+          asked.push(new URL(String(input)).pathname)
+          await released
+          await sleep(ms, undefined, { signal: init?.signal ?? undefined })
+          return new Response(png())
+        }) as typeof fetch,
+      }
+    }
+    it('loads the tiles asked for last first', async () => {
+      const net = slow(50)
+      const { host, client } = hostWith(net.fetch)
+      await client.call('services.configure', { customUrl: 'https://tiles.example/{z}/{x}/{y}' })
+      // the view it left: 80 tiles, more than can be loaded at once
+      const left = Array.from({ length: 80 }, (_, i) => host.tile('Custom', 8, i, 0).catch(() => null))
+      await sleep(5)
+      const t0 = Date.now()
+      await Promise.all(Array.from({ length: 8 }, (_, i) => host.tile('Custom', 8, i, 1)))
+      // one round of the 8 that were already open, then these: not the ten rounds before them
+      expect(Date.now() - t0).toBeLessThan(400)
+      await Promise.all(left)
+    })
+    it('a tile asked for again goes ahead of the others waiting', async () => {
+      const net = slow(40)
+      const { host, client } = hostWith(net.fetch)
+      await client.call('services.configure', { customUrl: 'https://tiles.example/{z}/{x}/{y}' })
+      // the 8 that load at once, then the one asked for again, then more
+      const busy = Array.from({ length: 8 }, (_, i) => host.tile('Custom', 8, i, 4))
+      const first = host.tile('Custom', 8, 0, 5)
+      const rest = Array.from({ length: 40 }, (_, i) => host.tile('Custom', 8, i, 6).catch(() => null))
+      await sleep(5)
+      const t0 = Date.now()
+      // still waiting, at the bottom; asked for again, it goes ahead
+      await Promise.all([host.tile('Custom', 8, 0, 5), first])
+      expect(Date.now() - t0).toBeLessThan(200)
+      await Promise.all([...busy, ...rest])
+    })
+    it('drops the oldest of far more than the map can be waiting for', async () => {
+      // the first answers wait until all 300 are asked for: otherwise a slow machine frees a place while they are
+      const net = slow(30, true)
+      const { host, client } = hostWith(net.fetch)
+      await client.call('services.configure', { customUrl: 'https://tiles.example/{z}/{x}/{y}' })
+      const all = Array.from({ length: 300 }, (_, i) => host.tile('Custom', 9, i, 0).then(() => 'loaded', () => 'dropped'))
+      await expect.poll(() => net.asked.length).toBe(8)
+      await sleep(50)
+      net.release()
+      const got = await Promise.all(all)
+      // the first 8 were already loading; of the rest, the newest are kept
+      expect(got.slice(0, 8).every((g) => g === 'loaded')).toBe(true)
+      expect(got.slice(8, 300 - 64).every((g) => g === 'dropped')).toBe(true)
+      expect(got.slice(300 - 64).every((g) => g === 'loaded')).toBe(true)
+      expect(net.asked.length).toBeLessThan(80)
+    })
+    it('gives up on a server that does not answer within 5 seconds, as TP, and goes on with the others', async () => {
+      const base = await localServer((req, res) => {
+        if (req.url?.includes('/9/')) return // never answers
+        res.end(png())
+      })
+      const { host, client } = hostWith(fetch)
+      await client.call('services.configure', { customUrl: `${base}/{z}/{x}/{y}` })
+      const t0 = Date.now()
+      const hung = Array.from({ length: 8 }, (_, i) => host.tile('Custom', 9, i, 0).then(() => 'loaded', (e: unknown) => String(e)))
+      await sleep(5)
+      expect(await host.tile('Custom', 8, 0, 0)).not.toBeNull()
+      const elapsed = Date.now() - t0
+      expect(elapsed).toBeGreaterThan(4_500)
+      expect(elapsed).toBeLessThan(7_000)
+      expect((await Promise.all(hung)).every((h) => /timeout|aborted/i.test(h))).toBe(true)
+    }, 15_000)
+  })
   it("uses the user's own servers and keys", async () => {
     const net = fakeFetch(() => new Response(png()))
     const { host, client } = hostWith(net.fetch)

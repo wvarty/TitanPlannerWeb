@@ -42,22 +42,50 @@ export const OWN_GRID = '@own'
 /** decoded tiles kept, as a map's tile needs up to a few and its neighbors need them again */
 const DECODED = 64
 
-/** Runs at most `size` at once; what a map is waiting for goes ahead of an area's download. */
+/** A map's tiles waiting beyond this many are ones it has moved away from: the oldest are dropped. MapLibre has 16 open at most. */
+const MAP_WAITING = 64
+/** TP GMapProvider.TimeoutMs: how long a server has to answer for a map's tile */
+const ANSWER_MS = 5_000
+/** TP GMapProvider: ReadWriteTimeout = TimeoutMs * 6, for the picture itself */
+const BODY_MS = 30_000
+
+interface Waiting { key: string; go(): void; drop(): void }
+/**
+ * Runs at most `size` at once; what a map is waiting for goes ahead of an area's download. A map's are a stack, as TP
+ * GMap.NET Core's tileLoadQueue: the map drops a request when it moves on and this process is not told, so the newest is
+ * what it shows now. An area's download keeps its order.
+ */
 class Gate {
   #free: number
-  readonly #waiting: [(() => void)[], (() => void)[]] = [[], []]
+  readonly #map: Waiting[] = []
+  readonly #area: Waiting[] = []
   constructor(size: number) {
     this.#free = size
   }
-  async run<T>(background: boolean, work: () => Promise<T>): Promise<T> {
+  async run<T>(key: string, background: boolean, work: () => Promise<T>): Promise<T> {
     if (this.#free > 0) this.#free--
-    else await new Promise<void>((go) => this.#waiting[background ? 1 : 0].push(go))
+    else {
+      await new Promise<void>((go, drop) => {
+        const list = background ? this.#area : this.#map
+        list.push({ key, go, drop: () => drop(new Error('Not loaded: the map moved on')) })
+        if (!background && list.length > MAP_WAITING) list.shift()!.drop()
+      })
+    }
     try {
       return await work()
     } finally {
-      const next = this.#waiting[0].shift() ?? this.#waiting[1].shift()
-      if (next) next()
+      const next = this.#map.pop() ?? this.#area.shift()
+      if (next) next.go()
       else this.#free++
+    }
+  }
+  /** One asked for again by the map goes to the top. */
+  promote(key: string): void {
+    const at = this.#map.findIndex((w) => w.key === key)
+    if (at >= 0) this.#map.push(...this.#map.splice(at, 1))
+    else {
+      const there = this.#area.findIndex((w) => w.key === key)
+      if (there >= 0) this.#map.push(...this.#area.splice(there, 1))
     }
   }
 }
@@ -134,7 +162,8 @@ export class TileService {
   #own(p: ProviderDef | undefined, z: number, x: number, y: number, background: boolean): Promise<Tile | null> {
     if (!p || p.local || ![z, x, y].every(Number.isInteger) || x < 0 || y < 0 || (p.grid && (z < 0 || z > p.grid.maxZoom))) return Promise.resolve(null)
     const row = p.invertedY ? 2 ** z - 1 - y : y
-    return this.#once(`${p.id}/${z}/${x}/${row}`, () => this.#load(p, z, x, row, background))
+    const key = `${p.id}/${z}/${x}/${row}`
+    return this.#once(key, () => this.#load(p, z, x, row, background, key), background)
   }
   async #picture(p: ProviderDef, z: number, x: number, y: number): Promise<Raster | null> {
     const key = `${p.id}/${z}/${x}/${y}`
@@ -158,8 +187,9 @@ export class TileService {
   refresh(): void {
     this.#decoded.clear()
   }
-  #once(key: string, load: () => Promise<Tile | null>): Promise<Tile | null> {
+  #once(key: string, load: () => Promise<Tile | null>, background = false): Promise<Tile | null> {
     let running = this.#running.get(key)
+    if (running && !background) this.#gate.promote(key)
     if (!running) {
       running = load().finally(() => this.#running.delete(key))
       this.#running.set(key, running)
@@ -167,7 +197,7 @@ export class TileService {
     return running
   }
 
-  async #load(p: ProviderDef, z: number, x: number, y: number, background: boolean): Promise<Tile | null> {
+  async #load(p: ProviderDef, z: number, x: number, y: number, background: boolean, key: string): Promise<Tile | null> {
     const keep = this.settings.mapCache !== 'ServerOnly' || this.settings.offline
     if (keep) {
       const cached = await this.cache.get(p.id, z, x, y)
@@ -175,12 +205,12 @@ export class TileService {
     }
     if (this.cacheOnly) return null
     if (this.#blocked.has(p.id)) throw new Error(blockedText(p.id))
-    return this.#gate.run(background, async () => {
+    return this.#gate.run(key, background, async () => {
       const url = await this.#url(p, z, x, y)
       if (!url) return null
       let got
       try {
-        got = await get(this.#fetch, url, { signal: this.#signal, ...(p.referer && { headers: { Referer: p.referer } }) })
+        got = await get(this.#fetch, url, { signal: this.#signal, answer: ANSWER_MS, timeout: BODY_MS, ...(p.referer && { headers: { Referer: p.referer } }) })
       } catch (e) {
         if (e instanceof HttpError && e.status < 500 && e.status !== 429) return null
         throw e

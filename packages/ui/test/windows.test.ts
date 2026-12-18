@@ -40,6 +40,20 @@ describe('Link Stats', () => {
     expect(c.stats).toEqual({ inPerSecond: 2000, outPerSecond: 50, packetsPerSecond: 40, quality: 0.75, received: 20000, sent: 500, packets: 400, lost: 40 })
     expect(c.graph.t).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
+  it('graphs whole seconds, as TP, so counts that come close together make no spike', () => {
+    const c = new LinkCounter()
+    // opened 4 ms before the link's next counts: 1500 bytes in 4 ms is not 375 KB/s
+    c.add(0, { bytesIn: 50_000, bytesOut: 500, packetsIn: 300, packetsLost: 0 })
+    c.add(4, { bytesIn: 51_500, bytesOut: 520, packetsIn: 310, packetsLost: 0 })
+    expect(c.graph.in).toEqual([])
+    for (let s = 1; s <= 3; s++) c.add(4 + s * 1000, { bytesIn: 51_500 + s * 1500, bytesOut: 520 + s * 20, packetsIn: 310 + s * 48, packetsLost: 0 })
+    expect(c.graph.in.length).toBe(3)
+    expect(Math.max(...c.graph.in)).toBeLessThan(3000)
+    // the counts between points are not lost: a point covers all since the last
+    c.add(3504, { bytesIn: 56_750, bytesOut: 590, packetsIn: 470, packetsLost: 0 })
+    c.add(4004, { bytesIn: 57_500, bytesOut: 600, packetsIn: 478, packetsLost: 0 })
+    expect(c.graph.in.at(-1)).toBe(1500)
+  })
   it('has no quality when nothing came', () => {
     const c = new LinkCounter()
     for (let s = 0; s < 5; s++) c.add(s * 1000, counts(0))

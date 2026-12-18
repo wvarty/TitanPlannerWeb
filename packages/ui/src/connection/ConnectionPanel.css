@@ -4,6 +4,7 @@
 .conn-panel .sec>.cap{flex:1 1 0}
 .conn-panel .vcard{gap:7px;padding:9px 10px 10px 12px}
 .conn-panel .lcard{gap:6px;padding:9px 10px 10px 12px}
+.conn-panel .lpart{height:32px;border-top:1px solid var(--sep);padding-top:5px}
 .conn-panel .net{height:34px;flex:none;border-bottom:1px solid var(--sep);display:flex;align-items:center;gap:8px}
 .conn-panel .net>.name{width:84px;font-weight:700}
 .conn-panel .net>.fld{width:124px}

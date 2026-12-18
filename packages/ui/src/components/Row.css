@@ -6,6 +6,7 @@
 .row.on .ib:hover{background:rgba(255,255,255,.16);color:inherit}
 .tb{border:1px solid var(--line-tb);border-radius:6px;overflow:hidden}
 .tb .hd{background:var(--p2)}
+.tb{--under:var(--p2)}
 .tb .row:last-child{border-bottom:0}
 .kv{display:flex;align-items:center;gap:8px;min-height:30px}
 .kv>.k{color:var(--t2);flex:1 1 0;min-width:0}

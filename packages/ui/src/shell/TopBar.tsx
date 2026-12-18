@@ -67,13 +67,15 @@ function VehicleState({ vehicle }: { vehicle: VehicleInfo }) {
 
 function ConnectionChip({ vehicle, open, onClick }: { vehicle: VehicleInfo | undefined; open: boolean; onClick(): void }) {
   const vehicles = useVehicleList()
+  // counted without the link's own components, which the Connection panel shows with their link
+  const aircraft = vehicles.filter((v) => !v.radio)
   const quality = useField('linkqualitygcs', 0, vehicle?.key)
   const lost = useLinks((s) => vehicle !== undefined && s.links[vehicle.linkId]?.state === 'closed')
   return (
     <Chip className="conn" aria-label={vehicle ? `Connection: ${vehicleName(vehicle)}` : 'Connection'} aria-expanded={open} onClick={onClick}>
       <Dot tone={vehicle ? (lost ? 'bad' : 'good') : vehicles.length ? 'caution' : undefined} />
       {vehicle ? <span className="bb">{vehicleName(vehicle)}</span> : <span className="t2">{vehicles.length ? 'Choose a vehicle' : 'Not connected'}</span>}
-      {vehicle && vehicles.length > 1 && <Tag>{vehicles.indexOf(vehicle) + 1} of {vehicles.length}</Tag>}
+      {vehicle && aircraft.length > 1 && aircraft.includes(vehicle) && <Tag>{aircraft.indexOf(vehicle) + 1} of {aircraft.length}</Tag>}
       {vehicle && <span className={`n s14 ${qualityTone(quality)}`}>{quality}%</span>}
       <Icon name={open ? 'right' : 'left'} size={14} style={{ color: 'var(--t3)' }} />
     </Chip>

@@ -7,7 +7,7 @@ import { MAV_AUTOPILOT, MAV_CMD, MAV_RESULT } from '@tpn/core/mavlink/generated/
 import { compareParams, hasIssues, readParamFile, sameParamValue } from '@tpn/core/params/files.ts'
 import type { Param } from '@tpn/core/params/param.ts'
 import { confirm, showError, showMessage, toast } from '../components/index.ts'
-import { desktop, link, readField } from '../stores/index.ts'
+import { desktop, link, readField, useVehicles, vehicleName } from '../stores/index.ts'
 import { pickDifferences } from './CompareDialog.tsx'
 import { metadataFor } from './meta.ts'
 import { isCancel, withProgress } from './progress.tsx'
@@ -18,6 +18,19 @@ import { sayWritten } from './write.ts'
 
 const NOT_CONNECTED = 'You are not connected'
 const isArmed = (v: VehicleInfo) => readField<boolean>('armed', v.key) === true
+/**
+ * A TitanLRS radio's settings can drop the link they are written over (packet rate, band, link mode): with a vehicle on
+ * that link armed, it is asked first. Not TP's (spec/docs/11-decisions-needed.md, F-29).
+ */
+async function radioMayDrop(radio: VehicleInfo): Promise<boolean> {
+  if (!radio.radio) return true
+  const armed = Object.values(useVehicles.getState().vehicles).filter((v) => v.linkId === radio.linkId && isArmed(v))
+  if (armed.length === 0) return true
+  return confirm({
+    title: 'Write Params', danger: true, action: 'Write',
+    text: `${armed.map(vehicleName).join(', ')} on this link ${armed.length > 1 ? 'are' : 'is'} armed. Writing the TitanLRS ${radio.radio}'s parameters can drop the link.`,
+  })
+}
 const online = (v: VehicleInfo | undefined): v is VehicleInfo => {
   if (isOnline(v)) return true
   void showMessage('Error', NOT_CONNECTED)
@@ -152,6 +165,7 @@ export async function writeTable(t: OpenTable, vehicle: VehicleInfo | undefined)
   if (t.writing || !online(vehicle)) return
   const plan = t.table.writePlan
   if (plan.first.length + plan.byName.size + plan.systemIds.length === 0) return
+  if (!(await radioMayDrop(vehicle))) return
   const w = nothingYet(vehicle)
   const taken: string[] = []
   const each = (name: string, ok: boolean) => {

@@ -185,11 +185,15 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
     useOpenedParams.setState({ file: undefined })
     void loadIntoTable(t, vehicle, opened)
   }, [embedded, opened, t, vehicle])
-  const save = () => void saveParamFile(`${vehicle?.versionString.split(' ')[0] || 'parameters'}.param`, table.toFile())
+  const save = () => void saveParamFile(`${vehicle?.radio ? `TitanLRS-${vehicle.radio}` : vehicle?.versionString.split(' ')[0] || 'parameters'}.param`, table.toFile())
   const compare = () => void compareWithTable(t)
   const reset = () => void resetToDefault(vehicle, params)
   const toggle = (what: 'modified' | 'nonDefault') => (on: boolean) => setOnly(on ? what : undefined)
-  const roomy = width >= 800
+  const reboot = () => void askReboot(vehicle)
+  const commit = () => void commitParams(vehicle)
+  const discard = () => table.revert()
+  // every action a button: measured with Discard Changes showing, and with Commit Params when it is shown
+  const roomy = width >= (displayParamCommitButton ? 990 : 866)
   const tight = width < 420
   const more: MenuEntry[] = [
     ...(roomy ? [] : [
@@ -199,10 +203,13 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
       { label: 'Load', onSelect: load }, { label: 'Save', disabled: size === 0, onSelect: save }, { label: 'Compare', disabled: size === 0, onSelect: compare }, 'divider' as const,
     ]),
     ...(tight ? [{ label: 'Refresh', disabled: !online, onSelect: refresh }] : []),
-    { label: 'Reboot', disabled: !online, onSelect: () => void askReboot(vehicle) },
-    ...(displayParamCommitButton ? [{ label: 'Commit Params', disabled: !online, onSelect: () => void commitParams(vehicle) }] : []),
-    ...(changes > 0 ? [{ label: 'Discard Changes', onSelect: () => table.revert() }] : []),
-    ...(roomy ? [] : [{ label: 'Reset', tone: 'danger' as const, disabled: !online, onSelect: reset }]),
+    // with room for every button, these are buttons too, and there is no menu
+    ...(roomy ? [] : [
+      { label: 'Reboot', disabled: !online, onSelect: reboot },
+      ...(displayParamCommitButton ? [{ label: 'Commit Params', disabled: !online, onSelect: commit }] : []),
+      ...(changes > 0 ? [{ label: 'Discard Changes', onSelect: discard }] : []),
+      { label: 'Reset', tone: 'danger' as const, disabled: !online, onSelect: reset },
+    ]),
   ]
   const drop = (e: DragEvent) => {
     const file = e.dataTransfer.files[0]
@@ -234,9 +241,9 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
     >
       {!embedded && <WriteKey write={write} />}
       <div className="col grow" ref={main}>
-        <div className="fx g6 tools nw">
+        <div className={cx('fx tools nw', roomy ? 'g4' : 'g6')}>
           <IconButton icon="list" filled label={groups ? 'Hide the groups' : 'Show the groups'} aria-expanded={groups} onClick={() => showGroups(!groups)} />
-          <SearchBox value={search} onChange={setSearch} label="Search parameters" width={embedded ? 150 : 168} suggest={(text) => suggestNames(params.keys(), text)} />
+          <SearchBox value={search} onChange={setSearch} label="Search parameters" width={embedded ? 150 : 152} suggest={(text) => suggestNames(params.keys(), text)} />
           {roomy && <Checkbox small checked={only === 'modified'} onChange={toggle('modified')}>Modified</Checkbox>}
           {roomy && hasDefaults && <Checkbox small checked={only === 'nonDefault'} onChange={toggle('nonDefault')}>Not Default</Checkbox>}
           <span className="grow" />
@@ -246,9 +253,15 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
             <Button size="small" disabled={size === 0} onClick={compare}>Compare</Button>
           </>}
           {!tight && <Button size="small" disabled={!online} onClick={refresh}>Refresh</Button>}
+          {roomy && changes > 0 && <IconButton icon="undo" label="Discard Changes" onClick={discard} />}
           <Button size="small" variant="danger" disabled={!online || changes === 0} busy={t.writing} count={changes > 0 && !t.writing ? changes : undefined} onClick={write}>{t.writing ? 'Writing...' : 'Write Params'}</Button>
-          <MenuButton className="ib" label="More" placement="below-end" entries={more}><Icon name="more" /></MenuButton>
-          {roomy && <><span className="rule" /><Button size="small" variant="danger-text" disabled={!online} onClick={reset}>Reset</Button></>}
+          {more.length > 0 && <MenuButton className="ib" label="More" placement="below-end" entries={more}><Icon name="more" /></MenuButton>}
+          {roomy && <>
+            <span className="rule" />
+            {displayParamCommitButton && <Button size="small" disabled={!online} onClick={commit}>Commit Params</Button>}
+            <Button size="small" disabled={!online} onClick={reboot}>Reboot</Button>
+            <Button size="small" variant="danger-text" disabled={!online} onClick={reset}>Reset</Button>
+          </>}
         </div>
         {groups ? (
           <Splitter id={embedded ? 'params-groups-fly' : 'params-groups'} direction="across" initial={140} min={90} minOther={240} label="Groups">
@@ -272,5 +285,7 @@ function Options({ r, on, table }: { r: ParamRow; on: boolean; table: Parameters
   const { now, all } = optionsOf(r.meta, r.value)
   if (on && choices) return choices.areBits ? <BitsButton table={table} row={r} text={now} /> : <OptionSelect table={table} row={r} small />
   if (on && numberStep(r.meta)) return <span className="fx g6"><span className="n s12 t2 el grow">{all}</span><StepButtons table={table} row={r} /></span>
-  return <span className="col" data-tip={choices?.all.slice(0, 30).map((c) => `${c.value}: ${c.name}`).join('\n')}>{now && <span className="n s12 el">{now}</span>}{all && <span className={cx('el', now ? 's11 t3' : 'n s12 t2')}>{all}</span>}</span>
+  // one line: the option that is set, or the range; every option is in the detail view, and in the tip
+  const line = now || (choices && !choices.areBits ? '' : all)
+  return <span className="col" data-tip={choices?.all.slice(0, 30).map((c) => `${c.value}: ${c.name}`).join('\n')}>{line && <span className={cx('n s12 el', !now && 't2')}>{line}</span>}</span>
 }

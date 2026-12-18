@@ -243,6 +243,73 @@ describe('connect', () => {
     expect(TITANLRS_HEARTBEAT_MARKER).toBe([...'TLRS'].reduce((n, ch) => n * 256 + ch.charCodeAt(0), 0))
     await link.close()
   })
+  describe("TitanLRS's TX and receiver are part of the link: listed, but not chosen over the aircraft", () => {
+    const beats = (t: FakeTransport) => {
+      let seq = 0
+      return (compid: number, autopilot: number, custom_mode = 0) =>
+        t.feed(encodeV2('HEARTBEAT', { type: compid === 1 ? 1 : 0, autopilot, custom_mode, mavlink_version: 3 }, { sysid: 1, compid, seq: seq++ & 255 }))
+    }
+    it('lists them, marked as radios, and leaves the aircraft chosen', async () => {
+      const t = new FakeTransport()
+      const link = new Link({ id: 'L', label: 'x', kind: 'test', transport: t })
+      const told: string[] = []
+      link.onVehicle((v) => told.push(`${v.compid}${v.radio ? ' radio' : ''}`))
+      const c = link.connect()
+      await vi.advanceTimersByTimeAsync(10)
+      const beat = beats(t)
+      beat(1, 3)
+      beat(1, 3)
+      expect((await c).compid).toBe(1)
+      beat(241, 8, TITANLRS_HEARTBEAT_MARKER)
+      beat(68, 8, TITANLRS_HEARTBEAT_MARKER)
+      expect(link.visibleVehicles.map((v) => [v.compid, v.radio])).toEqual([[1, undefined], [241, 'TX'], [68, 'RX']])
+      expect(link.selected?.compid).toBe(1)
+      expect(link.info.vehicles).toEqual(['L/1/1', 'L/1/241', 'L/1/68'])
+      expect(link.vehicle(1, 68).info).toMatchObject({ key: 'L/1/68', radio: 'RX', firmware: 'TitanLRS' })
+      expect(link.vehicle(1, 1).info.radio).toBeUndefined()
+      expect(told).toContain('241 radio')
+      await link.close()
+    })
+    it('does not choose a radio that is heard before the aircraft, outside a connect', async () => {
+      const { t, link } = openLink()
+      const beat = beats(t)
+      beat(68, 8, TITANLRS_HEARTBEAT_MARKER)
+      expect(link.selected).toBeUndefined()
+      beat(1, 3)
+      expect(link.selected?.compid).toBe(1)
+      await link.close()
+    })
+    it('connects to the vehicle even when its radios are heard first', async () => {
+      const t = new FakeTransport()
+      const link = new Link({ id: 'L', label: 'x', kind: 'test', transport: t })
+      const c = link.connect()
+      await vi.advanceTimersByTimeAsync(10)
+      const beat = beats(t)
+      beat(1, 3)
+      for (let i = 0; i < 6; i++) beat(241, 8, TITANLRS_HEARTBEAT_MARKER)
+      let done = false
+      void c.then(() => (done = true))
+      await vi.advanceTimersByTimeAsync(10)
+      expect(done).toBe(false)
+      beat(1, 3)
+      const v = await c
+      expect([v.compid, link.selected?.compid]).toEqual([1, 1])
+      await link.close()
+    })
+    it('opens with a radio alone, as on the bench, and chooses it', async () => {
+      const t = new FakeTransport()
+      const link = new Link({ id: 'L', label: 'x', kind: 'test', transport: t })
+      const c = link.connect()
+      await vi.advanceTimersByTimeAsync(10)
+      const beat = beats(t)
+      for (let i = 0; i < 4; i++) beat(241, 8, TITANLRS_HEARTBEAT_MARKER)
+      const v = await c
+      expect(v.radio).toBe('TX')
+      expect(link.state).toBe('open')
+      expect(link.selected?.compid).toBe(241)
+      await link.close()
+    })
+  })
   it('gives up after 30 s and shows what the board printed', async () => {
     const t = new FakeTransport()
     const link = new Link({ id: 'L', label: 'x', kind: 'test', transport: t })

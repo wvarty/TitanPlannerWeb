@@ -101,8 +101,8 @@ export function VirtualTable<R>({
   }))
   const box = (c: Column<R>) => ({ width: widths[c.id] ?? c.width, ...(c.grow && widths[c.id] === undefined ? { flex: `1 1 ${c.width}px` } : {}) })
   return (
-    <div className="vt" style={{ background: 'inherit' }}>
-      <div className="scroller" ref={scroller} role="grid" aria-label={label} aria-rowcount={shown.length + 1} tabIndex={0} onKeyDown={keys} style={{ background: 'inherit' }}>
+    <div className="vt">
+      <div className="scroller" ref={scroller} role="grid" aria-label={label} aria-rowcount={shown.length + 1} tabIndex={0} onKeyDown={keys}>
         <div className="inner" role="presentation" style={{ height: virtual.getTotalSize(), background: 'inherit' }}>
           <div className="hd cap" role="row" aria-rowindex={1}>
             {columns.map((c) => {

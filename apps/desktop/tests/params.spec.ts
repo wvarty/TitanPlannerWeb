@@ -17,6 +17,9 @@ test('3000 parameters scroll and are searched without a stall', async ({ started
   const list = await open(page)
   const grid = list.getByRole('grid')
   expect(Number(await grid.getAttribute('aria-rowcount'))).toBeGreaterThan(2500)
+  // with room for them, every action is a button: no menu that holds one
+  await expect(list.getByRole('button', { name: 'Reboot', exact: true })).toBeVisible()
+  await expect(list.getByRole('button', { name: 'More', exact: true })).toHaveCount(0)
   await page.evaluate(() => {
     const w = window as unknown as { slow: number[] }
     w.slow = []

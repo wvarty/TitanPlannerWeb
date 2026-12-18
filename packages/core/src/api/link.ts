@@ -86,6 +86,8 @@ export interface VehicleInfo {
   capabilities: number
   /** where it was last sent in Guided mode; its alt is 0 until one is chosen */
   guided?: MissionItem | undefined
+  /** a TitanLRS TX or receiver: part of the link, listed with it (Vehicle.radio) */
+  radio?: 'TX' | 'RX'
 }
 export interface FtpFile {
   name: string
