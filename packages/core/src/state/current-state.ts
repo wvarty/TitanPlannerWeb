@@ -2,6 +2,7 @@
  * One vehicle's state, by TP's names. TP ExtLibs/ArduPilot/CurrentState.cs.
  * Everything is SI (TP multiplies into display units here; see util/units.ts). Times are ms since 1970.
  */
+import { qualityOf } from '../link/recent-loss.ts'
 import type { MavFrame } from '../mavlink/frame.ts'
 import { MAV_DATA_STREAM, MAV_POWER_STATUS, MAV_SEVERITY } from '../mavlink/generated/enums.ts'
 import { Emitter } from '../util/event.ts'
@@ -708,9 +709,11 @@ export class CurrentState extends StateFields {
     const v = this.#vehicle
     if (now > x.lastupdate + 50 || now < x.lastupdate || updatenow) {
       x.lastupdate = now
-      if (v.packetsNotLost !== 0) {
+      if (v.lastValidPacket > 0) {
         const quiet = now - v.lastValidPacket
-        const quality = Math.min(100, Math.trunc((v.packetsNotLost / (v.packetsNotLost + v.packetsLost)) * 100))
+        // over the last two seconds (RecentLoss), and 100 only with nothing lost: TP's counts fade over minutes and are
+        // cut down to a whole number, so one lost packet kept it at 99 for minutes (docs/parity/link-automatic.md)
+        const quality = qualityOf(v.packetsNotLost, v.packetsLost)
         // TP MainV2.SerialReader "attenuate the link qualty over time": times 0.8 each second with no packet. TP does
         // it once a second while this sets it back from the counts many times a second, so it shows 100 with a dip
         // each second until 10 s have passed; here it falls as TP meant it to (docs/parity/link-automatic.md).

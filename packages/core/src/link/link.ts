@@ -1,4 +1,5 @@
 /** One connection and the vehicles on it. Ports the packet handling of TP MAVLinkInterface.cs. */
+import { qualityOf } from './recent-loss.ts'
 import type { LinkInfo, LinkState, Progress, StatusMessage } from '../api/link.ts'
 import {
   encodeV1, encodeV2, FrameParser, GCS_COMPONENT, Signer, STX2, type MavFrame,
@@ -136,8 +137,14 @@ export class Link {
       id: this.id, label: this.label, kind: this.kind, state: this.state, error: this.error, readOnly: this.readOnly,
       vehicles: this.visibleVehicles.map((v) => v.key), bytesIn: this.bytesIn, bytesOut: this.bytesOut,
       bytesInPerSecond: 0, bytesOutPerSecond: 0, packetsIn: this.packetsIn, packetsOut: this.packetsOut, packetsLost: this.packetsLost, badCrc: this.parser.stats.badCrc,
-      longestGap: this.longestGap, mavlink2: this.visibleVehicles.some((v) => v.mavlinkv2), signing: this.visibleVehicles.some((v) => v.signing),
+      longestGap: this.longestGap, quality: this.#quality(), mavlink2: this.visibleVehicles.some((v) => v.mavlinkv2), signing: this.visibleVehicles.some((v) => v.signing),
     }
+  }
+  /** what its vehicles sent over the last two seconds, of what they sent (RecentLoss); undefined before any is heard */
+  #quality(): number | undefined {
+    const all = this.visibleVehicles
+    if (all.length === 0) return undefined
+    return qualityOf(all.reduce((n, v) => n + v.packetsNotLost, 0), all.reduce((n, v) => n + v.packetsLost, 0))
   }
   get visibleVehicles(): Vehicle[] {
     return [...this.vehicles.values()].filter((v) => v.visible)
@@ -205,7 +212,7 @@ export class Link {
       this.selected = v
       this.state = 'open'
       this.connectedAt = this.clock()
-      v.packetsLost = 0
+      v.resetLoss()
       v.syncLost = 0
       this.#hello(v)
       this.#timer = setInterval(() => this.#tick(), 250)

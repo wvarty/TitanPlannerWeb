@@ -141,8 +141,9 @@ export function reopenLinks(): void {
   for (const a of again) void connect(a.transport, a.label, a.options)
 }
 
-/** Percent of the packets that arrived. Undefined before any has. */
+/** Percent of the packets that arrived over the last two seconds (LinkInfo.quality), or else since it opened. Undefined before any has. */
 export function linkQuality(l: LinkInfo): number | undefined {
+  if (l.quality !== undefined) return l.quality
   const all = l.packetsIn + l.packetsLost
   return all > 0 ? Math.round((100 * l.packetsIn) / all) : undefined
 }

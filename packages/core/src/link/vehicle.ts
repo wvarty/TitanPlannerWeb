@@ -1,3 +1,4 @@
+import { RecentLoss } from './recent-loss.ts'
 import type { StatusMessage, VehicleInfo } from '../api/link.ts'
 import { vehicleKey } from '../api/link.ts'
 import type { MavFrame } from '../mavlink/frame.ts'
@@ -39,8 +40,15 @@ export class Vehicle implements VehicleContext {
   readonly messages: StatusMessage[] = []
   /** ms since 1970 */
   lastValidPacket = 0
-  packetsLost = 0
-  packetsNotLost = 0
+  /** every packet received from it, since it was first heard */
+  packetsReceived = 0
+  readonly #recent = new RecentLoss()
+  /** packets lost, from the sequence numbers, over the last two seconds (RecentLoss) */
+  get packetsLost(): number { return this.#recent.counts(this.now()).lost }
+  /** packets received over the last two seconds */
+  get packetsNotLost(): number { return this.#recent.counts(this.now()).received }
+  /** starts the counts over, as a connect does */
+  resetLoss(): void { this.#recent.reset() }
   syncLost = 0
   signing = false
   signingKey: Uint8Array | undefined
@@ -56,7 +64,6 @@ export class Vehicle implements VehicleContext {
   readonly state: CurrentState
   #seq = 0
   #seqMask = 0n
-  #lossTimer = -Infinity
 
   constructor(link: Link, sysid: number, compid: number, seq: number) {
     this.link = link
@@ -113,13 +120,12 @@ export class Vehicle implements VehicleContext {
     }
   }
 
-  /** Counts lost packets from the sequence number. Returns how many this one shows were lost. TP readPacketAsync. */
+  /**
+   * Counts lost packets from the sequence number, as TP readPacketAsync, but over the last two seconds rather than TP's
+   * counts that fade by 0.8 every 5 s (RecentLoss). Returns how many this one shows were lost.
+   */
   countPacket(frame: MavFrame, wall: number): number {
-    if (this.#lossTimer + 5000 < this.now()) {
-      this.#lossTimer = this.now()
-      this.packetsLost *= 0.8
-      this.packetsNotLost *= 0.8
-    }
+    const now = this.now()
     const delta = (frame.seq - this.#seq) & 0xff
     const behind = 0x100 - delta
     const lateBit = behind <= 64 ? 1n << BigInt(behind - 1) : 0n
@@ -129,18 +135,19 @@ export class Vehicle implements VehicleContext {
     } else if (lateBit !== 0n && (this.#seqMask & lateBit) === 0n && wall - this.lastValidPacket < 1000) {
       // a packet that arrived out of order was not lost after all
       this.#seqMask |= lateBit
-      if (this.packetsLost >= 1) this.packetsLost--
+      this.#recent.found(now)
     } else {
       lost = delta - 1
       if (lost) {
         this.syncLost++
-        this.packetsLost += lost
+        this.#recent.lost(now, lost)
       }
       this.#seqMask = delta < 64 ? BigInt.asUintN(64, this.#seqMask << BigInt(delta)) : 0n
       if (delta <= 64) this.#seqMask |= 1n << BigInt(delta - 1)
       this.#seq = frame.seq
     }
-    this.packetsNotLost++
+    this.#recent.received(now)
+    this.packetsReceived++
 
     const r = this.rates.get(frame.msgid)
     if (!r) this.rates.set(frame.msgid, { hz: 0, last: wall, count: 1, bytes: frame.bytes.length })

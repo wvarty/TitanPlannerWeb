@@ -131,7 +131,7 @@ export const webWith = (o: WebOptions = {}): FeatureFactory<Pick<typeof outputsM
       return f ? [[name, { msg: { mavpackettype: name, ...f.data }, index: f.seq, time_usec: f.time * 1000 }] as [string, object]] : []
     }
     const got = messages.flatMap(of)
-    const quality = v && ['META_LINKQUALITY', { msg: { mavpackettype: 'META_LINKQUALITY', master_in: v.packetsNotLost, master_out: ctx.selected()![0].packetsOut, packet_loss: 100 - v.state.linkqualitygcs, mav_loss: 0 }, index: 1, time_usec: Date.now() * 1000 }] as [string, object]
+    const quality = v && ['META_LINKQUALITY', { msg: { mavpackettype: 'META_LINKQUALITY', master_in: v.packetsReceived, master_out: ctx.selected()![0].packetsOut, packet_loss: 100 - v.state.linkqualitygcs, mav_loss: 0 }, index: 1, time_usec: Date.now() * 1000 }] as [string, object]
     return json(Object.fromEntries(quality ? [...got, quality] : got))
   }
   function stream(r: ServerResponse, which: 'hud' | 'map' | 'both'): void {

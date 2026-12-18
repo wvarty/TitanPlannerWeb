@@ -116,6 +116,8 @@ export interface LinkInfo {
   packetsIn: number
   packetsOut?: number | undefined
   packetsLost: number
+  /** %, of the packets its vehicles sent over the last two seconds, those that came; undefined before one is heard */
+  quality?: number | undefined
   badCrc: number
   /** ms, the longest time between two packets since it opened */
   longestGap: number

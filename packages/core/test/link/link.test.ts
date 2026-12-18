@@ -110,6 +110,29 @@ describe('link quality (readPacketAsync)', () => {
     heartbeat(2, { seq: 15 })
     expect(v.packetsNotLost).toBe(6)
   })
+  it('is back to 100% two seconds after a vehicle restarted, not minutes later as in TP', async () => {
+    const { link, heartbeat } = openLink()
+    const v = link.vehicle(1, 1)
+    let seq = 0
+    const second = async (n = 20) => {
+      for (let i = 0; i < n; i++) {
+        heartbeat(2, { seq: seq++ & 255 })
+        await vi.advanceTimersByTimeAsync(1000 / n)
+      }
+    }
+    await second()
+    // the vehicle restarts: its sequence starts again, which reads as 236 lost
+    seq = 0
+    await second()
+    v.state.update(link.now(), true)
+    expect(v.state.linkqualitygcs).toBeLessThan(20)
+    expect(link.info.quality).toBeLessThan(20)
+    await second()
+    await second()
+    v.state.update(link.now(), true)
+    expect(v.state.linkqualitygcs).toBe(100)
+    expect(link.info.quality).toBe(100)
+  })
 })
 
 describe('commands', () => {
