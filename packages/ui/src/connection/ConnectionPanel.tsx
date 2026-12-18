@@ -17,7 +17,8 @@ import { Icon } from '../theme/Icon.tsx'
 import { desktop, link } from '../stores/clients.ts'
 import { baudKey, connect, connectAuto, disconnect, leave, linkQuality, reopen, useConnectOptions, useConnects } from '../stores/connect.ts'
 import { readSetting, useSetting } from '../stores/settings.ts'
-import { isPlane, readField, selectVehicle, useField, useLinkList, useLinks, useSelectedKey, useVehicleList, vehicleName } from '../stores/vehicles.ts'
+import { refreshParams } from '../params/actions.ts'
+import { isPlane, readField, readParamCount, selectVehicle, useField, useLinkList, useLinks, useSelectedKey, useVehicleList, vehicleName } from '../stores/vehicles.ts'
 import { useShellActions } from '../shell/actions.ts'
 import { AutoListEditor } from './AutoListEditor.tsx'
 import { connectToService, networkLabel, useNetwork } from './auto-connect.ts'
@@ -46,7 +47,11 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
   const choose = async (v: VehicleInfo) => {
     const name = vehicleName(v)
     if (ask && readField<boolean>('armed', v.key) && !(await confirm({ title: `Switch to ${name}?`, text: `${name}, system ${v.sysid}, is armed. Commands will go to it.`, action: 'Switch To' }))) return
-    selectVehicle(v.key).catch((e: unknown) => showError(`Could not switch to ${name}`, e))
+    selectVehicle(v.key).then(() => {
+      // a TitanLRS radio's few parameters are read when it is chosen, so its list shows without a Refresh. Not TP's: its
+      // background loader takes only autopilots with MAVFTP (VehicleParamLoader.cs); spec/docs/11-decisions-needed.md, F-29
+      if (v.radio && readParamCount(v.key) === 0) void refreshParams(v)
+    }, (e: unknown) => showError(`Could not switch to ${name}`, e))
   }
   const footer = (
     <div className="feet">

@@ -23,11 +23,13 @@ test('a TitanLRS TX and receiver are shown with their link, and chosen from it f
     send('PARAM_VALUE', { param_id: name, param_value: all[name]!, param_type: 9, param_count: Object.keys(all).length, param_index: Object.keys(all).indexOf(name) }, compid)
   }
   const sets: { compid: number; name: string; value: number }[] = []
+  const asked: number[] = []
   const parser = new FrameParser()
   s.on('message', (m, from) => {
     app = from
     for (const f of parser.push(new Uint8Array(m))) {
       const to = f.targetComponent ?? -1
+      if (f.is('PARAM_REQUEST_LIST')) asked.push(to)
       if (!radios[to]) continue
       if (f.is('PARAM_REQUEST_LIST')) for (const n of Object.keys(radios[to]!)) value(to, n)
       if (f.is('PARAM_REQUEST_READ') && f.data.param_id in radios[to]!) value(to, f.data.param_id)
@@ -70,11 +72,12 @@ test('a TitanLRS TX and receiver are shown with their link, and chosen from it f
     await page.getByRole('button', { name: 'Close', exact: true }).first().click()
     // FLY's Params: CONFIG's Full Parameter List shows once a component's parameters have come, as in TP
     await page.getByRole('tab', { name: 'Params', exact: true }).click()
+    // read on Switch To, with no Refresh
     const list = page.locator('.param-list.embedded')
-    await list.getByRole('button', { name: 'Refresh' }).click()
     const grid = list.getByRole('grid', { name: 'Parameters' })
     await expect(grid.getByText('TX_POWER')).toBeVisible({ timeout: 15_000 })
     await expect(grid.getByText('RX_SYSID')).toHaveCount(0)
+    expect(asked).toEqual([241])
     await shot(page, 'titanlrs-tx')
 
     await grid.getByText('TX_ANT_MODE').click()

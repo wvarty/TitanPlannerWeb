@@ -77,6 +77,8 @@ export function useParam(name: string, vehicle?: VehicleKey): Param | undefined 
   return useParamStore((s) => (key === undefined ? undefined : s.params[key]?.get(name)))
 }
 
+/** How many parameters of a vehicle are known now. */
+export const readParamCount = (vehicle: VehicleKey): number => useParamStore.getState().params[vehicle]?.size ?? 0
 /** A parameter now, for an event handler or a drawing. */
 export const readParam = (name: string, vehicle = useVehicles.getState().selected): Param | undefined =>
   (vehicle === undefined ? undefined : useParamStore.getState().params[vehicle]?.get(name))
