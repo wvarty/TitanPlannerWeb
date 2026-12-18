@@ -1,0 +1,93 @@
+import './PagedScreen.css'
+import { Activity, Suspense, useEffect, useState, type ComponentType } from 'react'
+import { EmptyState, Icon } from '../components/index.ts'
+import { useT } from '../components/text.ts'
+import { cx } from '../components/cx.ts'
+import { useDisplay, type Display, type DisplayFlag } from '../stores/display.ts'
+import { useLinks, useParams, useSelectedVehicle } from '../stores/index.ts'
+import { parseSetting, readSetting, useSettingsFrom, writeSetting } from '../stores/settings.ts'
+import { ErrorBoundary } from './ErrorBoundary.tsx'
+import { usePage, type Screen } from './navigation.ts'
+
+/** What a page may ask before it is offered. TP InitialSetup.cs and SoftwareConfig.cs HardwareConfig_Load. */
+export interface PageContext {
+  connected: boolean
+  /** every parameter has come */
+  params: ReadonlyMap<string, unknown>
+  /** TP's firmware name: ArduCopter2, ArduPlane, ArduRover, ArduSub, ArduTracker... */
+  firmware: string | undefined
+}
+/** One page at the left of SETUP or CONFIG. A file `pages/<name>.page.ts` exporting `pages: Page[]` is found by itself; View should be lazy. */
+export interface Page {
+  id: string
+  title: string
+  /** the section it is listed under; without one it stands by itself */
+  section?: string | undefined
+  /** its place: pages are listed by it, and a section stands where its first page does */
+  order: number
+  View: ComponentType
+  /** 'vehicle' (the default): greyed until one is connected and its parameters have come; 'link': until one is connected; 'none': always usable; 'no vehicle': only while none is */
+  needs?: 'vehicle' | 'link' | 'none' | 'no vehicle'
+  /** false leaves it out of the list, such as a copter's page for a plane */
+  shown?: (c: PageContext) => boolean
+  /** the layout's flag for it (stores/display.ts): a layout without it leaves the page out */
+  display?: DisplayFlag
+  /** other words, and the parameters on it, that Search everything finds it by */
+  keywords?: string
+}
+
+/** TP's name of the setting: "MenuOpen_ConfigMandatory" */
+const keyOf = (section: string) => `MenuOpen_Config${section.replace(/ Hardware$/, '').replace(/ /g, '')}`
+export function usePageContext(): PageContext {
+  const vehicle = useSelectedVehicle()
+  const connected = useLinks((s) => vehicle !== undefined && ['open', 'playback'].includes(s.links[vehicle.linkId]?.state ?? ''))
+  const params = useParams()
+  return { connected, params, firmware: vehicle?.firmware }
+}
+/** Whether the page is listed at all: by the layout, and by what is connected. */
+export const isShown = (p: Page, c: PageContext, display: Display): boolean => (p.display === undefined || display[p.display]) && (p.shown?.(c) ?? true)
+export const isUsable = ({ needs = 'vehicle' }: Page, { connected, params }: PageContext): boolean =>
+  needs === 'none' || (needs === 'no vehicle' ? !connected : connected && (needs === 'link' || params.size > 0))
+
+export function PagedScreen({ screen, pages, first, label }: { screen: Screen; pages: readonly Page[]; first: string; label: string }) {
+  const t = useT()
+  const context = usePageContext()
+  const display = useDisplay()
+  const open = context.connected
+  const usable = (p: Page) => isUsable(p, context)
+  const shown = pages.filter((p) => isShown(p, context, display)).sort((a, b) => a.order - b.order)
+  const [id, go] = usePage<string>(screen, first)
+  const page = shown.find((p) => p.id === id) ?? shown.find((p) => p.id === first) ?? shown[0]
+  const sections = [...new Set(shown.map((p) => p.section))]
+  // TP BackstageViewMenu.cs: the first section starts open, and opening a page opens its section; which are open is kept
+  const kept = useSettingsFrom('MenuOpen_')
+  const isOpen = (s: string) => parseSetting(kept[keyOf(s)], s === sections.find((x) => x !== undefined))
+  const within = page?.section
+  useEffect(() => { if (within !== undefined && !readSetting(keyOf(within), within === sections.find((x) => x !== undefined))) writeSetting(keyOf(within), true) }, [page?.id])
+  const [seen, setSeen] = useState<readonly string[]>([])
+  if (page && usable(page) && !seen.includes(page.id)) setSeen([...seen, page.id])
+
+  const row = (p: Page) => (
+    <button key={p.id} type="button" className={cx('tr', p.section === undefined && 'h', p === page && 'on', !usable(p) && 'dis')} aria-current={p === page ? 'page' : undefined} onClick={() => go(p.id)}
+      data-tip={usable(p) ? undefined : p.needs === 'no vehicle' ? 'Disconnect to use this page' : 'Connect to a vehicle to use this page'}><span className="el">{t(p.title)}</span></button>
+  )
+  return (
+    <div className="body paged">
+      <nav className={cx('pn tree', sections.every((s) => s === undefined) && 'flat')} aria-label={label}>
+        {sections.map((s) => s === undefined ? shown.filter((p) => p.section === undefined).map(row) : (
+          <div key={s} className="col" style={{ gap: 1 }}>
+            <button type="button" className="tr h" aria-expanded={isOpen(s)} onClick={() => writeSetting(keyOf(s), !isOpen(s))}>{s}<Icon name="right" size={13} /></button>
+            {isOpen(s) && shown.filter((p) => p.section === s).map(row)}
+          </div>
+        ))}
+      </nav>
+      <section className="pn grow pageview" aria-label={t(page?.title)}>
+        {page && !usable(page) && <EmptyState icon="link" title={page.title}>{page.needs === 'no vehicle' ? 'Disconnect from the vehicle to use this page.' : open ? 'Waiting for the vehicle’s parameters.' : 'Connect to a vehicle to use this page.'}</EmptyState>}
+        {seen.map((s) => shown.find((p) => p.id === s)).filter((p) => p !== undefined).map((p) => (
+          // a page that was left keeps what was typed, and does nothing until it is open again
+          <Activity key={p.id} mode={p === page && usable(p) ? 'visible' : 'hidden'}><div className="scroll"><ErrorBoundary name={p.title}><Suspense fallback={null}><p.View /></Suspense></ErrorBoundary></div></Activity>
+        ))}
+      </section>
+    </div>
+  )
+}

@@ -1,0 +1,17 @@
+{
+ "texts": {
+  "Copy": "Kopírovať",
+  "Image copied to clipboard": "Obrázok uložený do schránky",
+  "Page Setup...": "Nastavenia strany...",
+  "Print...": "Tlač...",
+  "Save Image As...": "Uložiť obrázok ako...",
+  "Set Scale to Default": "Nastaviť štandardnú mierku",
+  "Show Point Values": "Ukazovať hodnoty bodov",
+  "Title": "Názov",
+  "Undo All Zoom/Pan": "Zrušiť všetky priblíženia/posunutia",
+  "Undo Scroll": "Zrušiť scroll",
+  "X Axis": "Os X",
+  "Y Axis": "Os Y"
+ },
+ "keys": {}
+}

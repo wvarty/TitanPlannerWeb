@@ -1,0 +1,5 @@
+.dfl{min-height:0}
+.dfl .vt .row{cursor:pointer}
+.dfl .tile{flex:none}
+.dfl [role=status]{overflow-wrap:anywhere;user-select:text}
+.lw>:is(.dfl,.remote){flex:none!important;height:min(560px,calc(100vh - 220px))}

@@ -1,0 +1,21 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+  esbuild: true
+  "@serialport/bindings-cpp": true
+  # ssh2 works without its native parts (ADR 0010)
+  cpu-features: false
+  ssh2: false
+minimumReleaseAgeExclude:
+  - "@tanstack/react-virtual@3.15.3"
+  - "@tanstack/virtual-core@3.22.1"
+  - electron@45.8.1
+  - ws@8.23.3
+# the packages for Windows and Linux are made on a Mac: their native parts must be here too
+supportedArchitectures:
+  os: [current, win32, linux]
+  cpu: [current, x64]
+  libc: [glibc]

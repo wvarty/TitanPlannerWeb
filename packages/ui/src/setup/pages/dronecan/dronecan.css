@@ -1,0 +1,13 @@
+.can-main{display:grid;grid-template-columns:minmax(480px,1fr);gap:10px;align-items:start}
+.can-main.picked{grid-template-columns:minmax(480px,1fr) 360px}
+@media (max-width:1250px){.can-main.picked{grid-template-columns:1fr}}
+.can-side{background:var(--p2);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.can-table{height:360px;display:flex;flex-direction:column}
+.can-log{max-height:190px;overflow:auto;background:var(--p2);border-radius:6px;padding:6px 10px;font-size:12px}
+.can-log>div{display:grid;grid-template-columns:64px 34px 62px 110px 1fr;gap:8px;padding:3px 0}
+.can-facts{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;font-size:12px}
+.can-facts>b{font-weight:600;overflow-wrap:anywhere;text-align:right;grid-column:2/4}
+.can-counts{width:100%;font-size:12px;border-collapse:collapse}
+.can-counts td,.can-counts th{padding:3px 4px;text-align:right}.can-counts td:first-child,.can-counts th:first-child{text-align:left;color:var(--t2)}
+.can-empty{padding:36px 20px;text-align:center;color:var(--t2);white-space:pre-line}
+.can-inspect{display:grid;grid-template-columns:minmax(480px,3fr) minmax(260px,2fr);height:100%;min-height:420px}

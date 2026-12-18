@@ -1,0 +1,32 @@
+.dash{flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;display:grid;gap:4px;padding:4px;grid-auto-rows:minmax(0,1fr);overflow:hidden}
+.dash>.tile{background:var(--p2);border-radius:6px;box-shadow:var(--line-card);padding:6px 4px;display:flex;flex-direction:column;min-width:0;min-height:0;container-type:inline-size;position:relative}
+.dash>.tile.over{box-shadow:inset 0 0 0 2px var(--cy)}
+.dash>.tile:focus-visible{outline-offset:-2px}
+.dash>.tile.none{align-items:center;justify-content:center}
+.dash>.tile.none>button:hover{color:var(--t1)}
+/* TP draws everything in it at half strength */
+.dash>.tile.dim>*{opacity:.5}
+/* as large as the words fit */
+.dash .what{height:18px;flex:none;display:flex;align-items:center;justify-content:center;gap:3px;color:var(--t2);white-space:nowrap;font-size:clamp(8.5px,calc((100cqw - var(--beside))/var(--ems)),clamp(12px,11.1cqw,15px))}
+.dash .unit{display:flex;align-items:center;gap:2px;flex:none;color:var(--cy);font-weight:600;font-size:.92em;height:18px;border-radius:3px}
+.dash .unit:hover{background:var(--p3)}
+.dash .value{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
+.dash .num{color:var(--dark);fill:var(--dark);font-weight:500;white-space:nowrap;line-height:1}
+.dash span.num{font-size:min(35.2cqw,calc(150cqw/var(--len)),80cqh)}
+[data-theme="light"] .dash .num{color:var(--light);fill:var(--light)}
+.dash .gauge{width:100%;height:100%;max-width:240px}
+.dash .gauge text{text-anchor:middle}
+.dash .gauge .end{font-size:15px;font-weight:600;fill:var(--t3)}
+.dash .gauge path{fill:none;stroke-linecap:round}
+.dash .gauge .track{stroke:var(--p4)}
+.dash .gauge .fill{stroke:var(--dark)}
+[data-theme="light"] .dash .gauge .fill{stroke:var(--light)}
+.dash .gauge .tick{stroke:var(--t2);stroke-linecap:butt}
+.dash .blink{animation:dash-blink .5s steps(1) infinite}
+@keyframes dash-blink{50%{opacity:0}}
+.dash-edit{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.dash-edit .wide{grid-column:1/-1}
+.dash-edit .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.dash-edit input[type="color"]{width:30px;height:30px;flex:none;border-radius:5px;cursor:pointer;appearance:none}
+.dash-edit input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+.dash-edit input[type="color"]::-webkit-color-swatch{border:0;border-radius:5px;box-shadow:inset 0 0 0 1px var(--p4)}

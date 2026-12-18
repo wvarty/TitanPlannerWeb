@@ -1,0 +1,4 @@
+.pop{position:fixed;inset:auto;margin:0;border:0;color:var(--t1);overflow:auto;animation:pop-in .12s ease-out}
+.pop:focus-visible{outline:0}
+@keyframes pop-in{from{opacity:0;transform:translateY(-3px)}}
+.menu{background:var(--float);border-radius:8px;padding:6px;box-shadow:var(--shade-menu);min-width:214px}

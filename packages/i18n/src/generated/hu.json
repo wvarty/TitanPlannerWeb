@@ -1,0 +1,17 @@
+{
+ "texts": {
+  "Copy": "Másolás",
+  "Image copied to clipboard": "Az ábra a vágólapra másolva.",
+  "Page Setup...": "Oldalbeállítás...",
+  "Print...": "Nyomtatás...",
+  "Save Image As...": "Kép mentése...",
+  "Set Scale to Default": "Alapértelmezett skála",
+  "Show Point Values": "Értékek mutatása",
+  "Title": "Cím",
+  "Undo All Zoom/Pan": "Eddigi méretezések visszavonása",
+  "Undo Scroll": "Görgetés visszavonása",
+  "X Axis": "X-tengely",
+  "Y Axis": "Y-tengely"
+ },
+ "keys": {}
+}

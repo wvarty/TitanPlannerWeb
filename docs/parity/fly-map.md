@@ -1,0 +1,25 @@
+# FLY screen: layout, HUD pane and 2D map
+
+Sources read: `GCSViews/FlightData.cs`, `Controls/{DataMapOverlay,Map2DSettingsDialog,Map2DSettings,MapZoom,PoiMenu,PoiDialog}.cs`, `ExtLibs/Maps/{GMapMarkerBase,GMapMarkerPlane,GMapMarkerQuad,GMapMarkerCustom,WPOverlay2}.cs`, `Utilities/{POI,TabArrangement,Mission/*}.cs`, `Common.cs`, `ExtLibs/Controls/HUD.cs`.
+
+## Proof
+
+| What | Test |
+|---|---|
+| Arm, Takeoff, Fly To Here at an altitude, RTL, land, disarm, all by the interface | `apps/desktop/tests/flight.sitl.spec.ts` (real app, ArduCopter SITL) |
+| Two vehicles on two links: commands go to the chosen one, losing one leaves the other | `apps/desktop/tests/vehicles.sitl.spec.ts` |
+| Tab strip order, hiding, adding | `packages/ui/test/tab-arrangement.test.ts` (TP's TabArrangementTests) |
+| Coordinates, coordinate boxes, the gliding follow, on a turned map too | `packages/ui/test/fly-map.test.ts` |
+| HUD values | `packages/ui/test/hud-data.test.ts` |
+| POI file: names, colors, no duplicates | `packages/core/test/poi/poi.test.ts` |
+
+## Differences from TP
+
+- Map settings apply as they are changed; TP applies them as the window closes.
+- Both "Takeoff" and "Flight Planner" are in the map's menu (F-02). The legend's boxes turn off the line beside them (F-03). The distance-to-home balloon has its unit and waits for a home (F-04).
+- The takeoff altitude is in meters, as in TP, and the box says so. Fly To Coords checks its coordinates. The EKF origin can be set over the sea (TP refuses where it has no ground height).
+- Points of interest are kept in the setting `poi.txt`, in the format of TP's file. Import and Export use that format.
+- A custom aircraft icon is kept in the settings, so it still shows when its file is gone.
+- With several vehicles each has its number under it. TP writes it on copters only.
+- Missions are drawn in the mock's white where TP's default rules say yellow. A style of the person's own (`missionstyle`) is used as it is. With thousands of waypoints those in view are marked, and not all of them when they would cover each other.
+- The speed tape says GS when there is no airspeed. The vertical speed is in ft/min when altitudes are in feet. The flight mode is in the top bar, not on the HUD. New installs start at 16:9 (TP 4:3).

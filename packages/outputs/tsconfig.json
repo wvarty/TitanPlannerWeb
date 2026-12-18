@@ -1,0 +1,4 @@
+{ "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "./.tsbuild", "rootDir": ".", "types": ["node"], "lib": ["ES2024"] },
+  "include": ["src", "src/**/*.json"],
+  "references": [{"path":"../core"},{"path":"../transports"}] }

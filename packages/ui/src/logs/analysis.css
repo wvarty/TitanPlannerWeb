@@ -1,0 +1,19 @@
+.la{height:min(760px,calc(100vh - 220px));min-height:300px}
+.popped .la{height:100%}
+.la .lb.none{height:auto}
+.la .bar{flex:none}
+.la-grid{display:grid;gap:10px;overflow:auto;grid-auto-rows:minmax(220px,1fr)}
+.la-graph{min-height:0;background:var(--p1);border-radius:8px;padding:8px 10px}
+.la-scale{width:90px;height:10px;border-radius:3px}
+.la-picture{min-height:0;align-items:stretch}
+.la-picture canvas{flex:1 1 0;min-width:0;width:0;height:100%;border-radius:4px;image-rendering:auto}
+.la-picture .freq{width:46px;justify-content:space-between;text-align:right}
+.la-graph .times{padding-left:52px}
+.la-scroll{overflow:auto;user-select:text}
+.la-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 16px;margin:0}
+.la-facts dd{margin:0}
+.la-test{display:grid;grid-template-columns:110px 190px minmax(0,1fr);gap:12px;padding:8px 4px;border-bottom:1px solid var(--sep)}
+.la-test .msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.la-formats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.la-formats .tile{text-align:left;border:0;color:inherit;font:inherit;cursor:pointer}
+.la-formats .tile.on{outline:2px solid var(--cy)}

@@ -1,0 +1,4 @@
+/* a warning colors the reading: TP paints the whole tile, with black or white on it by its brightness */
+.dash>.tile.warned{background:var(--warned)}
+.dash>.tile.warned :is(.what,.what *,.num,.value){color:#fff;fill:#fff}
+.dash>.tile.warned.pale :is(.what,.what *,.num,.value){color:#000;fill:#000}

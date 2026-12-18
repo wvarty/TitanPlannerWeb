@@ -1,0 +1,25 @@
+.lrh { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lrh-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lrh-head { display: flex; gap: 32px; align-items: center; }
+.lrh-logo { width: 280px; aspect-ratio: 2048 / 758; flex: none; background: var(--t1); mask: url('./LRH.svg') center / contain no-repeat; }
+.lrh-logo.mo { background: #FF911B; animation: lrh-pulse 1.2s ease-in-out infinite; }
+.lrh-stats { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; }
+.lrh-stats > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lrh-banner { border-radius: 4px; padding: 8px 12px; text-align: center; font-weight: 600; color: #fff; background: #388E3C; white-space: pre-wrap; }
+.lrh-banner.unknown { background: var(--p3); color: var(--t2); }
+.lrh-banner.close { background: #F5A623; color: #000; }
+.lrh-banner.short { background: #D32F2F; animation: lrh-flash 1s steps(1) infinite; }
+.lrh-banner.mo { background: #FF911B; color: #000; }
+.lrh-charts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lrh-chart { background: var(--p2); border-radius: 7px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lrh-chart svg { width: 100%; height: 84px; display: block; }
+.lrh-dot { display: inline-block; width: 8px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.lrh-table { overflow: auto; max-height: 420px; }
+.lrh-table table { width: 100%; border-collapse: collapse; }
+.lrh-table th, .lrh-table td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--sep); white-space: nowrap; }
+.lrh-table th:first-child, .lrh-table td:first-child, .lrh-table th.l, .lrh-table td.l { text-align: left; }
+.lrh-table thead th { position: sticky; top: 0; background: var(--p1); color: var(--t2); font-weight: 400; }
+@keyframes lrh-flash { 50% { background: #7F1D1D; } }
+@keyframes lrh-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .lrh-banner.short, .lrh-logo.mo { animation: none; } }
+@media (max-width: 1100px) { .lrh-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lrh-logo { width: 180px; } .lrh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

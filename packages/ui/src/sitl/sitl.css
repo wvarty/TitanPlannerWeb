@@ -1,0 +1,13 @@
+.sitl{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:6px}
+.sitl>.side{display:flex;flex-direction:column;min-height:0}
+.sitl .cards{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:0;overflow:auto}
+.sitl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sitl-tile{flex-direction:row;align-items:center;gap:12px;height:86px;text-align:left;padding:0 12px;cursor:pointer}
+.sitl-tile svg{flex:none;color:var(--t1)}
+.sitl-tile svg .dim{color:var(--t3)}
+.sitl-tile:hover:not(:disabled),.sitl-tile:focus-visible{background:var(--sel);color:var(--on-sel);--t1:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2)}
+.sitl-tile:disabled{opacity:.5;cursor:default}
+.sitl-home{width:24px;height:24px;border-radius:6px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 0 0 1.5px #000}
+.sitl-output{font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:var(--t2);user-select:text}
+.sitl-where{position:absolute;left:12px;bottom:12px;align-items:flex-start}
+@media (max-width:1000px){.sitl{grid-template-columns:minmax(0,1fr) 380px}.sitl-tile{gap:6px;padding:0 8px}.sitl-tile svg{width:28px}.sitl-tile .s15{font-size:13px}}

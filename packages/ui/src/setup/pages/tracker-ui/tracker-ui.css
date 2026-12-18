@@ -1,0 +1,3 @@
+.track { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; }
+.track .deg { min-width: 44px; text-align: right; }
+.track .ctl { flex-wrap: nowrap; }

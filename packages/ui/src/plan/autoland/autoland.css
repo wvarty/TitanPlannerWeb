@@ -1,0 +1,11 @@
+.autoland{display:flex;flex-direction:column;gap:10px;padding:12px}
+.autoland .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.autoland .notes{color:var(--yl);font-size:12px;font-weight:600;white-space:pre-line}
+.autoland-h{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #00A82B;display:block;box-sizing:border-box;cursor:grab}
+.autoland-h.corner{border-radius:3px;width:13px;height:13px}
+.autoland-h.move{width:22px;height:22px;background:#3CE63C}
+.autoland-turn,.autoland-tag{font-family:'Open Sans',sans-serif}
+.autoland-turn{width:28px;height:28px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:grab;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.autoland-tag{background:rgba(16,19,22,.88);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:2px 6px;white-space:nowrap;pointer-events:none;display:block}
+.autoland-tag.steep{background:#FFB020;color:#000}
+.autoland-tag.obstacle{border-bottom:2px solid #FF4B3E}

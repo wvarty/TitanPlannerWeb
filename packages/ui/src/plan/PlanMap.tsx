@@ -1,0 +1,224 @@
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import type { MapMouseEvent } from 'maplibre-gl'
+import { Button, Disc, Icon, IconButton, Menu, Pill, type IconName, type MenuEntry } from '../components/index.ts'
+import { useT } from '../components/text.ts'
+import { AreaSelect, MapView, PropagationLayer, Scale, useMap, VehicleLayer, ZoomRail, type LngLat } from '../map/index.ts'
+import { pickProvider, useProviders } from '../map/MapView.tsx'
+import { PoiLayer } from '../map/poi/PoiLayer.tsx'
+import { Airspace } from '../map/airspace/Airspace.tsx'
+import { useSetting, useUnits } from '../stores/index.ts'
+import { mac } from '../shell/shortcuts.ts'
+import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
+import { editor, plan, usePlan, usePlanScreen } from './context.ts'
+import { Estimate, HomePill, PointerCard, PolygonCard, WaypointCard } from './cards.tsx'
+import { outlineAt, pressWhileDrawing, useDrawing } from './drawing.ts'
+import { addHere } from './edit.ts'
+import { extensions } from './extensions.ts'
+import { loadKml, loadPlan, loadShape, savePlan, takeFiles } from './files.ts'
+import { KmlLayer } from './kml-overlay.tsx'
+import { mapEntries, partEntries, polygonEntries, zoomEntries } from './map-menu.ts'
+import { injectCustomMap, Measure, offlineMaps } from './map-tools.tsx'
+import { Boxes, corner, Drawn, FencePlan, finishDrawing, Grid, MarkedArea, Mission, outlines, Polygons, RallyPlan, type Target } from './PlanLayers.tsx'
+import { usePointer } from './state.ts'
+import type { MissionProfile } from '@tpn/core/mission/profile.ts'
+import { PROFILE_HEAD, ProfileMark, TerrainProfile } from './TerrainProfile.tsx'
+import { chooseMethod, readPlan, transferMethod, writePlan } from './transfer.tsx'
+import { below, findLocation } from './view.ts'
+
+const onMarker = (e: MapMouseEvent) => (e.originalEvent.target as Element).closest('.maplibregl-marker') !== null
+const centerOf = (): LngLat => {
+  const c = plan().map?.getCenter()
+  return c ? { lat: c.lat, lng: c.lng } : { lat: 0, lng: 0 }
+}
+
+/** What a click on the map is for. TP MainMap_MouseUp, FlightPlanner.PolygonDrawing.cs. */
+function click(at: LngLat, e: MapMouseEvent): void {
+  // one with a key held is for picking or marking
+  if (onMarker(e) || (mac ? e.originalEvent.metaKey : e.originalEvent.ctrlKey) || e.originalEvent.altKey || e.originalEvent.button !== 0) return
+  const place = { lat: at.lat, lng: at.lng }
+  const { pick } = usePlanScreen.getState()
+  if (pick) return pick.done(place)
+  const { corners } = useDrawing.getState()
+  if (corners) {
+    const what = pressWhileDrawing(corners.map((c) => e.target.project([c.lng, c.lat])), e.point)
+    if (what === 'finish') finishDrawing()
+    else if (what === 'corner') useDrawing.setState({ corners: [...corners, place] })
+    return
+  }
+  corner.now = undefined
+  if (extensions.some((x) => x.onMapClick?.(plan(), place))) return
+  const hit = outlineAt(outlines(e), e.point)
+  if (hit) return plan().selectPolygon(hit)
+  void addHere(place)
+}
+
+/** Hands the map to the screen's state while it is there. */
+function Share() {
+  const map = useMap()
+  useEffect(() => {
+    usePlanScreen.setState({ map })
+    return () => usePlanScreen.setState({ map: undefined })
+  }, [map])
+  return null
+}
+
+export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
+  const { vehicle, polygon, type } = usePlan()
+  const pick = usePlanScreen((s) => s.pick)
+  const drawing = useDrawing((s) => s.corners !== undefined)
+  const [provider] = useSetting('MapType', '')
+  const [menu, setMenu] = useState<{ at: LngLat; x: number; y: number; target: Target | undefined }>()
+  const [button, setButton] = useState<{ anchor: Element; label: string; entries: () => MenuEntry[] }>()
+  const [card, setCard] = useState<number>()
+  const [grid, setGrid] = useState(false)
+  const [saved, save] = useSetting('plan_terrain_profile_height', 142)
+  const [live, setLive] = useState<number>()
+  const [open] = useSetting('plan_terrain_profile_open', true)
+  const height = live ?? saved
+  const foot = 12 + (open ? height : PROFILE_HEAD) + 10
+  useEffect(() => { below.height = foot }, [foot])
+  useEffect(() => setCard(undefined), [type])
+  const opened = useRef(false)
+  const handlers = {
+    onOpen: setCard,
+    onMenu: (e: MouseEvent, target: Target) => {
+      const { map } = plan()
+      if (!map) return
+      const r = map.getContainer().getBoundingClientRect()
+      const at = map.unproject([e.clientX - r.left, e.clientY - r.top])
+      setMenu({ at: { lat: at.lat, lng: at.lng }, x: e.clientX, y: e.clientY, target })
+    },
+  }
+  const show = (label: string, entries: () => MenuEntry[]) => (e: MouseEvent<HTMLElement>) => setButton({ anchor: e.currentTarget, label, entries })
+  return (
+    <div className={`plan-map${drawing || pick ? ' aiming' : ''}`} style={{ '--foot': `${foot}px` } as CSSProperties} onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault() }} onDrop={(e) => {
+      if (!e.dataTransfer.files.length) return
+      e.preventDefault()
+      void Promise.all([...e.dataTransfer.files].map(async (f) => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }))).then((files) => takeFiles(files))
+    }} onPointerDownCapture={(e) => {
+      // a press that closes a menu does only that. A menu's own presses come through here too
+      if ((e.target as Element).closest('.map')) opened.current = document.querySelector('.menu') !== null
+    }}>
+      <MapView provider={provider} label="Plan map" onPointer={(at) => usePointer.setState({ at: at && { lat: at.lat, lng: at.lng } })}
+        onClick={(at, e) => {
+          if (!opened.current) click(at, e)
+        }}
+        onDoubleClick={(_, e) => { if (useDrawing.getState().corners && !onMarker(e)) finishDrawing() }}
+        onContextMenu={(at, e) => {
+          if (useDrawing.getState().corners) return finishDrawing()
+          setMenu({ at: { lat: at.lat, lng: at.lng }, x: e.clientX, y: e.clientY, target: undefined })
+        }}>
+        <Share />
+        <Airspace plan />
+        {grid && <Grid />}
+        <AreaSelect />
+        <Propagation />
+        <KmlLayer />
+        <FencePlan {...handlers} />
+        <Polygons {...handlers} />
+        <Mission {...handlers} />
+        <RallyPlan {...handlers} />
+        <PoiLayer />
+        <VehicleLayer />
+        {extensions.map((x, i) => x.Layer && <ErrorBoundary key={i} name="A part of PLAN"><x.Layer /></ErrorBoundary>)}
+        <MarkedArea /><Drawn /><Measure /><Boxes />
+        <ProfileMark profile={profile} />
+        <div className="over">
+          <div className="plan-top">
+            <Pill className="plan-tools">
+              <Tool icon="folder" label="Load File" onClick={show('Load File', loadEntries)} />
+              <Tool icon="save" label="Save File" onClick={() => void savePlan()} />
+              <Tool icon="search" label="Find Location" onClick={() => void findLocation()} />
+              <Tool icon="layers" label="Offline Maps" onClick={offlineMaps} />
+              <i className="sepv" />
+              <IconButton icon="undo" label="Undo" disabled={!editor.canUndo} onClick={() => editor.undo()} />
+              <IconButton icon="redo" label="Redo" disabled={!editor.canRedo} onClick={() => editor.redo()} />
+            </Pill>
+            <span className="grow" />
+            <Pill className="plan-tools">
+              <Tool icon="dl" label="Read" worded disabled={!vehicle} onClick={() => void readPlan()} />
+              <Tool icon="ul" label="Write" main worded disabled={!vehicle} onClick={() => void writePlan()} />
+              <i className="sepv" />
+              <Method onClick={show('How to write', methodEntries)} />
+            </Pill>
+          </div>
+          <div className="plan-left col g8">
+            <Disc icon="poly" label="Polygon" onClick={show('Polygon', () => polygonEntries(centerOf()))} />
+            <Disc icon="tgt" label="Zoom to" onClick={show('Zoom to', zoomEntries)} />
+            <Disc icon="layers" label="Map" onClick={show('Map', () => [{ label: 'Grid', checked: grid, onSelect: () => setGrid(!grid) }, 'divider', { label: 'Inject Custom Map', onSelect: () => void injectCustomMap() }])} />
+            <Parts />
+          </div>
+          <ZoomRail />
+          <MapType />
+          {!polygon ? null : <PolygonCard />}
+          {card !== undefined && type === 0 && editor.row(card) && <WaypointCard key={card} rowKey={card} onClose={() => setCard(undefined)} />}
+          {(pick ?? drawing) && <div className="pill plan-prompt s14">{pick ? pick.prompt : 'Click to place each corner'}
+            {pick ? <Button size="small" onClick={() => pick.done(undefined)}>Cancel</Button> : <><Button size="small" variant="primary" onClick={finishDrawing}>Done</Button></>}</div>}
+          <div className="plan-scale" style={{ bottom: foot + 72 }}><MapScale /></div>
+          <PointerCard bottom={foot + 36} />
+          <Estimate bottom={foot} />
+          <HomePill bottom={foot} />
+          <TerrainProfile profile={profile} height={height} onHeight={(h, done) => {
+            const most = (plan().map?.getContainer().clientHeight ?? 600) - 220
+            const next = Math.min(Math.max(120, most), h)
+            if (!done) return setLive(next)
+            setLive(undefined)
+            save(Math.round(next))
+          }} />
+        </div>
+      </MapView>
+      {menu && <Menu anchor={menu} entries={mapEntries(menu.at, menu.target)} label="Plan map" onClose={() => setMenu(undefined)} />}
+      {button && <Menu anchor={button.anchor} entries={button.entries()} label={button.label} onClose={() => setButton(undefined)} />}
+    </div>
+  )
+}
+const loadEntries = (): MenuEntry[] => [
+  { label: 'Load WP File', shortcut: 'Ctrl+O', onSelect: () => void loadPlan() }, { label: 'Load and Append', onSelect: () => void loadPlan(true) },
+  { label: 'Load KML File', onSelect: () => void loadKml() }, { label: 'Load SHP File', onSelect: () => void loadShape() },
+]
+const methodEntries = (): MenuEntry[] => {
+  const now = transferMethod(editor.type)
+  return [
+    { label: 'Standard', ...(now === 'Standard' && { icon: 'check' as const }), onSelect: () => chooseMethod('Standard') },
+    { label: 'Fast', disabled: editor.type !== 0, end: 'missions only', ...(now === 'Fast' && { icon: 'check' as const }), onSelect: () => chooseMethod('Fast') },
+    { label: 'MAVFTP', ...(now === 'MAVFTP' && { icon: 'check' as const }), onSelect: () => chooseMethod('MAVFTP') },
+  ]
+}
+function Method({ onClick }: { onClick(e: MouseEvent<HTMLElement>): void }) {
+  const { type } = usePlan()
+  useSetting('UseMissionMAVFTP', false)
+  useSetting('plan_write_fast', false)
+  return <button type="button" className="fx g4 s12 b t2 method" aria-haspopup="menu" aria-label="How to write" onClick={onClick}>{transferMethod(type)}<Icon name="down" size={12} /></button>
+}
+function Tool({ icon, label, main, worded, disabled, onClick }: { icon: IconName; label: string; main?: boolean; /** keeps its word where there is little room */ worded?: boolean; disabled?: boolean; onClick(e: MouseEvent<HTMLElement>): void }) {
+  const t = useT()
+  return <button type="button" className={`tool${main ? ' main' : ''}`} aria-label={t(label)} data-tip={t(label)} disabled={disabled} onClick={onClick}><Icon name={icon} size={15} /><span className={worded ? 'kept' : ''}>{t(label)}</span></button>
+}
+/** The round buttons of the other parts: Fixed Wing Autoland. */
+function Parts() {
+  usePlan()
+  return partEntries('map', centerOf()).map((e) => (e !== 'divider' && 'label' in e ? <Disc key={e.label} icon={e.icon ?? 'plan'} label={e.label} disabled={e.disabled} onClick={e.onSelect} /> : null))
+}
+function MapScale() {
+  return <Scale feet={useUnits().dist.name === 'ft'} />
+}
+/** TP comboBoxMapType: the map under the plan, which the FLY map shares. */
+function MapType() {
+  const providers = useProviders()
+  const [type, setType] = useSetting('MapType', '')
+  const [anchor, setAnchor] = useState<Element>()
+  const shown = pickProvider(providers, type)
+  return (
+    <>
+      <button type="button" className="pill s12 plan-type" aria-haspopup="menu" aria-label={`Map type: ${shown?.name ?? ''}`} onClick={(e) => setAnchor(e.currentTarget)}>{shown?.name ?? 'Map type'}<Icon name="down" size={12} /></button>
+      {anchor && <Menu anchor={anchor} placement="below-end" label="Map type" onClose={() => setAnchor(undefined)} entries={providers.map((p) => ({
+        label: p.name, ...(p.terms === 'restricted' && { end: 'restricted' }), ...(p.id === shown?.id && { icon: 'check' as const }), onSelect: () => setType(p.id),
+      }))} />}
+    </>
+  )
+}
+
+function Propagation() {
+  usePlan()
+  return <PropagationLayer home={editor.home} />
+}

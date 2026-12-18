@@ -1,0 +1,31 @@
+{
+  "name": "@tpn/services",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@tpn/core": "workspace:*",
+    "@tpn/transports": "workspace:*",
+    "fast-png": "8.0.0",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.4",
+    "geotiff": "3.0.5",
+    "geotiff-geokeys-to-proj4": "2026.12.12",
+    "jpeg-js": "0.4.4",
+    "proj4": "2.23.0",
+    "ssh2": "1.17.0",
+    "usb": "3.3.1",
+    "ws": "^8.23.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/ssh2": "^1.15.6",
+    "@types/w3c-web-usb": "1.0.14",
+    "@types/ws": "^8.18.0"
+  }
+}

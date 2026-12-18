@@ -1,0 +1,41 @@
+/* The design's colors (spec/design/tokens.css), then what its light stylesheet changes besides them, under names of its own. */
+:root{
+  --k:#040507;--p1:#121518;--p2:#1B1E22;--p3:#272B2F;--p4:#3B4046;--sep:#22262A;--t1:#FFFFFF;--t2:#B2B8BF;--t3:#8B9199;
+  --cy:#3CC8FF;--sel:#00628E;--mg:#FF5FDC;--gn:#32D65C;--yl:#FFD426;--ylf:#FFD426;--rd:#FF4B3E;--ti:#FF911B;--vi:#B48CFF;
+  color-scheme:dark;
+  /* text on a filled color, and on the caution fill */
+  --on:#000;--on-yl:#000;
+  /* text that is switched off */
+  --dis:#646B73;
+  /* menus and windows; toasts and what floats at the bottom */
+  --float:#171A1E;--raised:#22262A;
+  --shade-menu:0 14px 44px rgba(0,0,0,.65);--shade-win:0 24px 80px rgba(0,0,0,.72);--shade-toast:0 10px 36px rgba(0,0,0,.6);
+  --shade-side:-18px 0 40px rgba(0,0,0,.55);
+  --scrim:rgba(0,0,0,.58);
+  /* on maps */
+  --glass:rgba(16,19,22,.9);--glass-disc:rgba(16,19,22,.86);
+  /* outlines only the light theme has, as shadows */
+  --line-pn:0 0 #0000;--line-card:0 0 #0000;--line:0 0 #0000;--line-glass:0 0 #0000;--line-tb:var(--p3);
+  --seg-on:var(--p3);
+  --track:var(--p4);--knob:#fff;--knob-on:#040507;--sev:#E4E7EA;
+  /* on a selected row or menu item */
+  --on-sel:#fff;--sel-t2:#DCEBF5;--sel-gn:#32D65C;--sel-cy:#3CC8FF;--sel-yl:#FFD426;
+  --warn-row:rgba(255,212,38,.06);
+}
+[data-theme="light"]{
+  --k:#D9DDE1;--p1:#FFFFFF;--p2:#F0F3F5;--p3:#E1E4E8;--p4:#C0C5CB;--sep:#D3D6DA;--t1:#0B0E12;--t2:#3A4048;--t3:#5A6169;
+  --cy:#125FB3;--sel:#125FB3;--mg:#9A0088;--gn:#00792F;--yl:#7E5000;--ylf:#FFC400;--rd:#C2181D;--ti:#E06C00;--vi:#6F41C1;
+  color-scheme:light;
+  --on:#fff;
+  --dis:#9AA1A9;
+  --float:#FFFFFF;--raised:#FFFFFF;
+  --shade-menu:0 0 0 1px #A9B2BC,0 18px 48px rgba(16,24,40,.26);--shade-win:var(--shade-menu);--shade-toast:var(--shade-menu);
+  --shade-side:-18px 0 40px rgba(16,24,40,.24);
+  --scrim:rgba(28,36,48,.36);
+  --glass:rgba(255,255,255,.96);--glass-disc:rgba(255,255,255,.96);
+  --line-pn:inset 0 0 0 1px #C0C5CB;--line-card:inset 0 0 0 1px var(--sep);--line:inset 0 0 0 1px #B4BCC6;--line-glass:0 0 0 1px #A9B2BC;--line-tb:#C0C5CB;
+  --seg-on:var(--p4);
+  --track:#8A929B;--knob-on:#fff;--sev:var(--t1);
+  --sel-t2:#D9E8F8;--sel-gn:#A8F4BD;--sel-cy:#C6E5FF;--sel-yl:#FFE08A;
+  --warn-row:rgba(255,196,0,.14);
+}

@@ -1,0 +1,212 @@
+import 'maplibre-gl/dist/maplibre-gl.css'
+import './MapView.css'
+import './worker.ts'
+import { create } from 'zustand'
+import { createContext, use, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
+import { AJAXError, Map as GlMap, type MapMouseEvent, type StyleSpecification } from 'maplibre-gl'
+import type { MapProvider } from '@tpn/core/api/services.ts'
+import { IconButton, Pill } from '../components/index.ts'
+import { readSetting, services, writeSetting } from '../stores/index.ts'
+import { scaleBar } from './scale.ts'
+
+const Context = createContext<GlMap | undefined>(undefined)
+/** The MapLibre map around this component. */
+export const useMap = (): GlMap => {
+  const map = use(Context)
+  if (!map) throw new Error('useMap outside a MapView')
+  return map
+}
+
+let providers: Promise<MapProvider[]> | undefined
+const useProviderList = create<{ list: MapProvider[] }>(() => ({ list: [] }))
+/** Every map provider. Asked for once; after a failure, asked again. */
+export function useProviders(): MapProvider[] {
+  useEffect(() => { loadProviders().catch((e: unknown) => console.error('No map providers', e)) }, [])
+  return useProviderList((s) => s.list)
+}
+function loadProviders(): Promise<MapProvider[]> {
+  return (providers ??= services.call('tiles.providers', {}).then((list) => {
+    useProviderList.setState({ list })
+    return list
+  }, (e: unknown) => {
+    providers = undefined
+    throw e
+  }))
+}
+/** Asks again after a map's address or key was set. The services learn of a setting a moment after it is saved, so it waits for `until`. */
+export async function refreshProviders(until: (list: MapProvider[]) => boolean = () => true): Promise<void> {
+  for (let i = 0; i < 20; i++) {
+    providers = undefined
+    if (until(await loadProviders())) return
+    await new Promise((r) => setTimeout(r, 100))
+  }
+}
+export const pickProvider = (list: MapProvider[], id: string): MapProvider | undefined =>
+  list.find((p) => p.id === id) ?? list.find((p) => p.default) ?? list[0]
+
+const TILE = 256
+/** what the services say of a map that turned this app away */
+const BLOCKED = 'blocks this app'
+/** The style for one provider: its layers, bottom first. MapLibre's zoom is one less than everyone else's for 256-pixel tiles. */
+export function providerStyle(p: MapProvider | undefined): StyleSpecification {
+  const ids = p ? (p.layers?.length ? p.layers : [p.id]) : []
+  return {
+    version: 8,
+    sources: Object.fromEntries(ids.map((id) => [`base:${id}`, {
+      type: 'raster' as const, tiles: [`tile://${encodeURIComponent(id)}/{z}/{x}/{y}`], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom: p?.maxZoom ?? 19,
+      ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
+    }])),
+    layers: [
+      { id: 'ground', type: 'background', paint: { 'background-color': '#1a1d20' } },
+      ...ids.map((id) => ({ id: `base:${id}`, type: 'raster' as const, source: `base:${id}`, paint: { 'raster-fade-duration': 100 } })),
+    ],
+  }
+}
+
+export interface LngLat { lng: number; lat: number }
+export interface MapViewProps {
+  /** the setting the chosen provider is kept under: TP's MapType, shared by FLY and PLAN */
+  provider?: string
+  /** settings that keep the position, as TP's maplast_lat, _lng and _zoom */
+  remember?: string
+  onClick?: (at: LngLat, e: MapMouseEvent) => void
+  onDoubleClick?: (at: LngLat, e: MapMouseEvent) => void
+  onContextMenu?: (at: LngLat, e: ReactMouseEvent) => void
+  onPointer?: (at: LngLat | undefined) => void
+  /** layers and controls: they find the map with useMap */
+  children?: ReactNode
+  label?: string
+}
+
+/** A 2D map of the chosen provider. Layers go inside it. */
+export function MapView({ provider = '', remember = 'maplast', onClick, onDoubleClick, onContextMenu, onPointer, children, label = 'Map' }: MapViewProps) {
+  const box = useRef<HTMLDivElement>(null)
+  const [map, setMap] = useState<GlMap>()
+  const [blocked, setBlocked] = useState(false)
+  const calls = useRef({ onClick, onDoubleClick, onPointer })
+  const list = useProviders()
+  const chosen = pickProvider(list, provider)
+  useEffect(() => { calls.current = { onClick, onDoubleClick, onPointer } })
+
+  useEffect(() => {
+    const m = new GlMap({
+      container: box.current!, style: providerStyle(undefined), attributionControl: false, doubleClickZoom: false, dragRotate: false, pitchWithRotate: false,
+      center: [readSetting(`${remember}_lng`, 149.16523), readSetting(`${remember}_lat`, -35.363261)], zoom: Math.max(0, readSetting(`${remember}_zoom`, 16) - 1),
+      maxZoom: 23, fadeDuration: 0,
+    })
+    m.touchZoomRotate.disableRotation()
+    m.keyboard.disableRotation()
+    m.on('click', (e) => calls.current.onClick?.(e.lngLat, e))
+    m.on('dblclick', (e) => calls.current.onDoubleClick?.(e.lngLat, e))
+    m.on('mousemove', (e) => calls.current.onPointer?.(e.lngLat))
+    m.on('mouseout', () => calls.current.onPointer?.(undefined))
+    // a tile that is missing is drawn over by its parent; anything else is worth a line
+    m.on('error', (e) => {
+      // the services say why: a map that turned this app away stays empty otherwise
+      const body = e.error instanceof AJAXError && e.error.status === 502 ? e.error.body : undefined
+      body?.text().then((t) => { if (t.includes(BLOCKED)) setBlocked(true) }, () => undefined)
+      if (!/AJAXError|Failed to fetch|404/.test(e.error.message)) console.error(e.error)
+    })
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const save = () => {
+      const { lng, lat } = m.getCenter()
+      writeSetting(`${remember}_lat`, Number(lat.toFixed(7)))
+      writeSetting(`${remember}_lng`, Number(lng.toFixed(7)))
+      writeSetting(`${remember}_zoom`, Number((m.getZoom() + 1).toFixed(2)))
+    }
+    // not while a vehicle is being followed: that moves the map many times a second
+    m.on('moveend', () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = undefined
+        save()
+      }, 1500)
+    })
+    m.once('style.load', () => { setMap(m) })
+    return () => {
+      // the next map, of this screen or another, goes on from here
+      if (timer !== undefined) save()
+      clearTimeout(timer)
+      setMap(undefined)
+      m.remove()
+    }
+  }, [remember])
+
+  useEffect(() => {
+    if (!map || !chosen) return
+    setBlocked(false)
+    // only the base is exchanged: what others have added stays, with its order
+    map.setStyle(providerStyle(chosen), {
+      transformStyle: (before, next) => ({
+        ...next,
+        sources: { ...Object.fromEntries(Object.entries(before?.sources ?? {}).filter(([k]) => !k.startsWith('base:'))), ...next.sources },
+        layers: [...next.layers, ...(before?.layers ?? []).filter((l) => l.id !== 'ground' && !l.id.startsWith('base:'))],
+      }),
+    })
+    map.setMaxZoom(Math.min(23, chosen.maxZoom + 3))
+  }, [map, chosen])
+
+  return (
+    <div className="map" role="application" aria-label={label} onContextMenu={(e) => {
+      if (!map || !onContextMenu || !(e.target instanceof HTMLCanvasElement || (e.target as Element).closest('.maplibregl-marker'))) return
+      e.preventDefault()
+      const r = box.current!.getBoundingClientRect()
+      onContextMenu(map.unproject([e.clientX - r.left, e.clientY - r.top]), e)
+    }}>
+      <div className="gl" ref={box} />
+      {map && <Context value={map}>{children}</Context>}
+      {blocked && <span className="pill ghost s12 blocked" role="status">{chosen?.name} blocks this app. Choose another map in Map Type.</span>}
+      <span className="credit">{chosen?.attribution}</span>
+    </div>
+  )
+}
+
+/** The zoom, as everyone else counts it. */
+export function useZoom(): number {
+  const map = useMap()
+  const [zoom, setZoom] = useState(() => map.getZoom() + 1)
+  useEffect(() => {
+    const on = () => { setZoom(map.getZoom() + 1) }
+    map.on('zoom', on)
+    return () => { map.off('zoom', on) }
+  }, [map])
+  return zoom
+}
+
+export function ZoomRail() {
+  const map = useMap()
+  const zoom = useZoom()
+  const min = map.getMinZoom() + 1, max = map.getMaxZoom() + 1
+  const to = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    map.jumpTo({ zoom: max - 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * (max - min) })
+  }
+  return (
+    <Pill className="zoom">
+      <IconButton icon="plus" label="Zoom in" iconSize={17} onClick={() => { map.zoomTo(Math.round(map.getZoom()) + 1) }} />
+      <span className="n s12">{Math.round(zoom)}</span>
+      <div className="rail" role="slider" aria-label="Zoom" aria-valuemin={min} aria-valuemax={max} aria-valuenow={Math.round(zoom)} tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowUp') map.zoomIn()
+          if (e.key === 'ArrowDown') map.zoomOut()
+        }}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          to(e)
+        }}
+        onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) to(e) }}>
+        <i style={{ top: `${((max - zoom) / (max - min)) * 100}%` }} />
+      </div>
+      <IconButton icon="minus" label="Zoom out" iconSize={17} onClick={() => { map.zoomTo(Math.round(map.getZoom()) - 1) }} />
+    </Pill>
+  )
+}
+
+export function Scale({ feet = false }: { feet?: boolean }) {
+  const map = useMap()
+  useZoom()
+  const { lat } = map.getCenter()
+  const mpp = (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom())
+  const { width, text } = scaleBar(mpp, feet)
+  return <div className="scale"><i style={{ width }} /><span className="n">{text}</span></div>
+}

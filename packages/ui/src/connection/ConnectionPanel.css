@@ -1,0 +1,11 @@
+.conn-panel{width:336px;flex:none;border-radius:0;padding:10px 12px 12px;gap:6px}
+.conn-panel>.list{display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px;scrollbar-gutter:auto}
+.conn-panel .sec{height:20px;margin-top:6px;display:flex;align-items:center;flex:none}
+.conn-panel .sec>.cap{flex:1 1 0}
+.conn-panel .vcard{gap:7px;padding:9px 10px 10px 12px}
+.conn-panel .lcard{gap:6px;padding:9px 10px 10px 12px}
+.conn-panel .net{height:34px;flex:none;border-bottom:1px solid var(--sep);display:flex;align-items:center;gap:8px}
+.conn-panel .net>.name{width:84px;font-weight:700}
+.conn-panel .net>.fld{width:124px}
+.conn-panel .feet{display:flex;align-items:center;gap:12px;font-size:12px;height:22px;flex:none}
+@media (max-width:1199px){.conn-panel{position:absolute;right:0;top:0;bottom:0;z-index:5;box-shadow:var(--shade-side)}}

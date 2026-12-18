@@ -1,0 +1,33 @@
+{
+  "name": "titan-planner-next",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Titan Planner Next: a ground control station for ArduPilot vehicles",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "node apps/desktop/scripts/dev.ts",
+    "build": "node apps/desktop/scripts/build.ts",
+    "package": "node apps/desktop/scripts/package.ts",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run --project unit",
+    "test:sitl": "vitest run --project sitl",
+    "test:e2e": "node apps/desktop/scripts/e2e.ts",
+    "gen:mavlink": "node tools/mavgen/mavgen.ts",
+    "gen:i18n": "node tools/resx-to-json/resx-to-json.ts",
+    "check": "tsc -b && eslint . && vitest run --project unit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "fast-xml-parser": "^5.12.1",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

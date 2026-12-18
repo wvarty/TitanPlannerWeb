@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SETUP, Terminal</title>
+
+</head>
+<body>
+
+
+<style>@font-face{font-family:'Open Sans';src:url('../../fonts/open-sans-latin-wght-normal.woff2') format('woff2');font-weight:300 800}</style>
+<style>
+:root{--k:#040507;--p1:#121518;--p2:#1B1E22;--p3:#272B2F;--p4:#3B4046;--sep:#22262A;--t1:#FFFFFF;--t2:#B2B8BF;--t3:#8B9199;--cy:#3CC8FF;--sel:#00628E;--mg:#FF5FDC;--gn:#32D65C;--yl:#FFD426;--rd:#FF4B3E;--ti:#FF911B;--vi:#B48CFF}
+body{margin:0;background:#040507}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}a:hover{color:#fff}
+button{font:inherit;color:inherit;cursor:pointer;margin:0;border:0;background:none;padding:0;text-align:inherit}
+input{font:inherit;color:inherit;border:0;background:none;outline:0;min-width:0}
+p,h1,h2,h3{margin:0;font-weight:inherit;font-size:inherit}
+.app{height:100vh;min-height:860px;min-width:1280px;display:flex;background:#040507;color:#fff;font:500 13px/1.4 'Open Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden;position:relative}
+.fx{display:flex;align-items:center}.col{display:flex;flex-direction:column}.grow{flex:1 1 0;min-width:0;min-height:0}.abs{position:absolute}.rel{position:relative}.wrap{flex-wrap:wrap}
+.g2{gap:2px}.g4{gap:4px}.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g16{gap:16px}.g20{gap:20px}.g24{gap:24px}
+.t2{color:var(--t2)}.t3{color:var(--t3)}.cy{color:var(--cy)}.mg{color:var(--mg)}.gn{color:var(--gn)}.yl{color:var(--yl)}.rd{color:var(--rd)}.ti{color:var(--ti)}
+.b{font-weight:600}.bb{font-weight:700}
+.w{font-weight:700}
+.n{font-weight:600;font-variant-numeric:tabular-nums}.n.s20,.n.s24{font-weight:500}
+.id{font-weight:600;letter-spacing:.01em}
+.cap{font-weight:600;font-size:11px;color:var(--t3);letter-spacing:.01em}
+.s11{font-size:11px}.s12{font-size:12px}.s14{font-size:14px}.s15{font-size:15px}.s17{font-size:17px}.s20{font-size:20px}.s24{font-size:24px}
+.h1{font-weight:700;font-size:22px;letter-spacing:-.01em;line-height:1.15}
+.h2{font-weight:700;font-size:16px;line-height:1.25}
+.h3{font-weight:700;font-size:13px}
+.nw{white-space:nowrap}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* rail: the old top menu, same names, same order */
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;padding:0 0 8px;gap:2px}
+.rl{width:58px;height:54px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--t3);font-size:10px;font-weight:700;letter-spacing:.06em}
+.rl.on{color:#fff;background:var(--p2)}
+.rl.sm{height:46px}
+.main{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.top{height:40px;flex:none;display:flex;align-items:center;gap:5px;padding:0 6px 0 0}
+.top .seg{height:28px;padding:2px}.top .sg{height:24px}
+.body{flex:1 1 0;min-height:0;display:flex;gap:6px;padding:0 6px 6px 0}
+.pn{background:var(--p1);border-radius:6px;overflow:hidden;position:relative}
+.seg{display:flex;background:var(--p1);border-radius:6px;padding:3px;gap:2px;height:36px;align-items:center}
+.sg{height:30px;padding:0 11px;border-radius:4px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px;color:var(--t2);white-space:nowrap}
+.sg.on{background:var(--gn);color:#000}
+.sg.sel{background:var(--p3);color:#fff}
+.chip{height:28px;padding:0 10px;border-radius:4px;background:var(--p1);display:flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
+.srch{height:28px;border-radius:4px;background:var(--p1);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--t3);flex:1 1 0;min-width:212px}
+.kbd{font-size:10.5px;font-weight:700;background:var(--p3);color:var(--t2);border-radius:3px;padding:1px 6px;white-space:nowrap;}
+.btn{height:30px;padding:0 12px;border-radius:5px;background:var(--p3);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.pri{background:#fff;color:#000}.btn.cy{background:var(--cy);color:#000}.btn.gh{background:none;color:var(--cy);padding:0 6px}
+.btn.lg{height:38px;padding:0 16px;font-size:14px}.btn.sm{height:26px;padding:0 9px;font-size:12px;border-radius:4px}
+.btn.dn{background:var(--rd);color:#000}
+.ib{width:30px;height:30px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;color:var(--t2);flex:none}
+.ib.f{background:var(--p3);color:#fff}
+.fld{height:30px;border-radius:5px;background:var(--p2);padding:0 10px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.fld.d{background:var(--p3)}
+.lk{color:var(--cy);font-weight:600}
+.tabs{height:36px;flex:none;display:flex;align-items:stretch;padding:0;gap:2px;background:var(--p1)}
+.tab{padding:0 8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--t3);white-space:nowrap}
+.tab.on{color:#fff;box-shadow:inset 0 -2px 0 var(--cy)}
+.tag{height:20px;padding:0 7px;border-radius:4px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:var(--p3);color:var(--t2)}
+.tag.yl{background:var(--yl);color:#000}.tag.rd{background:var(--rd);color:#000}.tag.gn{background:var(--gn);color:#000}.tag.cy{background:var(--cy);color:#000}.tag.wh{background:#fff;color:#000}.tag.mg{background:var(--mg);color:#000}
+.sev{width:50px;height:18px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:.05em;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--p4);color:#E4E7EA}
+.sev.notice{background:var(--sel);color:#fff}.sev.warn{background:var(--yl);color:#000}.sev.crit{background:var(--rd);color:#000}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gn);flex:none}
+.pill{background:rgba(16,19,22,.9);border-radius:6px;display:flex;align-items:center;color:#fff}
+.disc{width:36px;height:36px;border-radius:6px;background:rgba(16,19,22,.86);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.disc.on{background:#fff;color:#000}
+.menu{background:#171A1E;border-radius:8px;padding:6px;box-shadow:0 14px 44px rgba(0,0,0,.65);min-width:214px;position:absolute;z-index:5}
+.mi{height:30px;padding:0 10px;border-radius:4px;display:flex;align-items:center;gap:10px;font-weight:500;white-space:nowrap}
+.mi.on{background:var(--sel)}
+.ms{height:1px;background:var(--p3);margin:5px 4px}
+.win{background:#171A1E;border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,.72);position:absolute;z-index:6;overflow:hidden}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);z-index:4}
+.row{display:flex;align-items:center;height:34px;border-bottom:1px solid var(--sep);padding:0 12px;gap:10px}
+.row.on{background:var(--sel);border-radius:4px;border-color:transparent}
+.hd{display:flex;align-items:center;height:30px;padding:0 12px;gap:10px}
+.tree{width:232px;flex:none;padding:8px;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.tr{height:28px;padding:0 10px;border-radius:4px;display:flex;align-items:center;gap:8px;color:var(--t2);font-weight:500;white-space:nowrap}
+.tr.h{color:#fff;font-weight:700;margin-top:4px}
+.tr.c{padding-left:30px}
+.tr.on{background:var(--p3);color:#fff;font-weight:600}
+.tr.dis{color:#646B73}
+.bar{height:6px;border-radius:3px;background:var(--p3);position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
+.ck{width:16px;height:16px;border-radius:3px;background:var(--p3);display:inline-flex;align-items:center;justify-content:center;flex:none;color:#000}
+.ck.on{background:var(--cy)}
+.sw{width:32px;height:18px;border-radius:9px;background:var(--p4);position:relative;flex:none;display:inline-block}
+.sw>i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.on{background:var(--cy)}.sw.on>i{left:16px;background:#040507}
+.stage{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#22262A;border-radius:8px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 36px rgba(0,0,0,.6);white-space:nowrap;z-index:3}
+.toast{position:absolute;right:16px;bottom:16px;background:#22262A;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 36px rgba(0,0,0,.6);z-index:7}
+.tile{background:var(--p2);border-radius:6px;padding:10px 12px;position:relative;display:flex;flex-direction:column;min-width:0}
+.card{background:var(--p2);border-radius:6px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card>.ct{font-weight:700;font-size:12.5px}
+.kv{display:flex;align-items:center;gap:8px;min-height:30px}
+.tb{border:1px solid var(--p3);border-radius:6px;overflow:hidden}
+.tb .hd{background:var(--p2)}
+.tb .row:last-child{border-bottom:0}
+.app{background:var(--k)}body{background:var(--k)}
+</style>
+
+<div class="app"><nav class="rail" aria-label="Screens"><div style="height:40px;display:flex;align-items:center"><svg role="img" aria-label="Titan Dynamics" width="30.8" height="22" viewBox="-0.5 -0.5 34.96 25" style="flex:none;color:var(--t1)"><path d="M0.34 0.32 L15.78 1.58 L12.92 7.00 L0.30 2.89ZM16.98 2.49 L19.86 8.13 L16.98 22.49 L14.10 8.13ZM33.66 2.89 L21.04 7.00 L18.18 1.58 L33.62 0.32Z" fill="currentColor" stroke="currentColor" stroke-width="0.596" stroke-linejoin="round"/></svg></div><a class="rl" href="Main.html"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M12 3c1 0 1.6 1 1.6 2.4V9l7.4 4.3v2L13.6 13v4.2l2.4 1.8V21l-4-1.2L8 21v-2l2.4-1.8V13L3 15.300v-2L10.400 9V5.400C10.400 4 11 3 12 3z"/></svg><span>FLY</span></a><a class="rl" href="Plan.html"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8 16.500c3-2 1-7 4.500-8.500 1.200-.5 2.200-.8 3.200-1.200"/></svg><span>PLAN</span></a><a class="rl on" href="SetupFailsafe.html"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><rect x="7" y="7" width="10" height="10" rx="1.500"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span>SETUP</span></a><a class="rl" href="Params.html"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>CONFIG</span></a><a class="rl" href="Sitl.html"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>SITL</span></a><button class="rl"><svg aria-hidden="true" class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>HELP</span></button><div class="grow"></div><a class="rl sm" aria-label="Switch theme" href="SetupTerminal-Light.html"><svg aria-hidden="true" class="" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12h2.500M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg><span>LIGHT</span></a><a class="rl sm" href="Tools.html"><svg aria-hidden="true" class="" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg><span>TOOLS</span></a></nav><div class="main"><header class="top"><span class="grow"></span><a class="chip" aria-label="Search everything, Ctrl K" href="Search.html" style="padding:0 9px;"><svg aria-hidden="true" class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></a><button class="chip" aria-label="Connection" style="gap:8px;padding:0 9px;"><i class="dot" style="background:var(--t3)"></i><span class="t2">Not connected</span><svg aria-hidden="true" class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--t2)"><path d="M15 6l-6 6 6 6"/></svg></button></header><div class="body" style=""><nav class="pn tree" aria-label="Setup pages" style="width:216px"><a class="tr h" href="SetupFirmware.html" style="margin-top:0">Install Firmware</a><button class="tr h dis" style="width:100%">Mandatory Hardware<span class="t3" style="margin-left:auto"><svg aria-hidden="true" class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9 6l6 6-6 6"/></svg></span></button><button class="tr h" style="width:100%">Optional Hardware<span class="t3" style="margin-left:auto"><svg aria-hidden="true" class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9 6l6 6-6 6"/></svg></span></button><button class="tr h" style="width:100%">Web Tools<span class="t3" style="margin-left:auto"><svg aria-hidden="true" class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9 6l6 6-6 6"/></svg></span></button><button class="tr h" style="width:100%">Advanced<span class="t3" style="margin-left:auto"><svg aria-hidden="true" class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M6 9l6 6 6-6"/></svg></span></button><a class="tr c s12" href="Tools.html" style="height:26px;position:relative;padding-left:22px">Tools</a><a class="tr c s12 on" href="SetupTerminal.html" style="height:26px;position:relative;padding-left:22px"><i style="position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--cy)"></i>Terminal</a><a class="tr c s12" href="SetupTerminal.html" style="height:26px;position:relative;padding-left:22px">Script REPL</a><a class="tr c s12" href="SetupSecurity.html" style="height:26px;position:relative;padding-left:22px">Security</a></nav><div class="pn grow col g12" style="padding:18px 22px 18px;min-width:0"><div class="fx" style="min-height:36px"><h1 class="h1 grow">Terminal</h1></div><div class="fx g6"><button class="fld d" style="width:110px;height:28px;justify-content:space-between"><span class="el">COM7</span><svg aria-hidden="true" class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--t3)"><path d="M6 9l6 6 6-6"/></svg></button><button class="fld d" style="width:110px;height:28px;justify-content:space-between"><span class="el">115200</span><svg aria-hidden="true" class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--t3)"><path d="M6 9l6 6 6-6"/></svg></button><button class="btn sm" style="">Disconnect</button><button class="btn sm" style="">Reboot</button></div><div class="id s12" style="background:#0C0E11;border-radius:6px;padding:12px 14px;line-height:1.7;white-space:pre;flex:1 1 0;min-height:0;overflow:hidden"><div class="t2" style="white-space:pre;overflow:hidden">NuttShell (NSH)</div><div class="" style="white-space:pre;overflow:hidden">nsh&gt; ver all</div><div class="t2" style="white-space:pre;overflow:hidden">HW arch: CUBEORANGEPLUS</div><div class="t2" style="white-space:pre;overflow:hidden">FW git-hash: 4.6.0</div><div class="t2" style="white-space:pre;overflow:hidden">OS: ChibiOS</div><div class="" style="white-space:pre;overflow:hidden">nsh&gt; free</div><div class="t2" style="white-space:pre;overflow:hidden">             total       used       free    largest</div><div class="t2" style="white-space:pre;overflow:hidden">Mem:        929792     412336     517456     498752</div><div class="" style="white-space:pre;overflow:hidden">nsh&gt; <span style="background:#fff;color:#000">&nbsp;</span></div></div></div></div></div></div>
+
+
+</body>
+</html>

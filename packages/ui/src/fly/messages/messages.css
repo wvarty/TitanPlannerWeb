@@ -1,0 +1,13 @@
+.msgs{flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;overflow:auto;overflow-anchor:none;position:relative}
+.msgs:focus-visible{outline-offset:-2px}
+.msgs>.inner{position:relative}
+.msgs .row{position:absolute;left:0;right:0;height:27px;gap:8px;font-size:12px}
+.msgs .row>.at{width:56px;flex:none;color:var(--t3)}
+.msgs .row>.text{flex:1 1 0;min-width:0;font-weight:600}
+.msgs .row:hover:not(.on){background:var(--p2)}
+.msgs .row.warn{background:var(--warn-row)}
+.msgs .row.warn:not(.on)>.text{color:var(--yl)}
+.msgs .row.crit:not(.on)>.text{color:var(--rd)}
+.msgs .row.debug:not(.on)>.text{color:var(--t2)}
+.msgs .row.on{background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2);--gn:var(--sel-gn);--cy:var(--sel-cy);--yl:var(--sel-yl)}
+.msgs-none{flex:1 1 0;display:grid;place-items:center;color:var(--t3);height:100%}

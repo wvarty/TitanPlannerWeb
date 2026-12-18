@@ -1,0 +1,8 @@
+.opt-page .cards{max-width:1000px}
+.readings{display:flex;flex-wrap:wrap;gap:8px 28px}
+.reading{display:grid;grid-template-columns:auto 1fr;gap:0 5px;align-items:baseline}
+.reading>b{font-size:28px;font-weight:500;line-height:1.15;font-variant-numeric:tabular-nums}
+.reading>small{font-size:12px;color:var(--t2)}
+.reading>span{grid-column:1/-1;font-size:11.5px;color:var(--t2)}
+.opt-page .says{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.opt-page .flow{width:100%;max-width:512px;image-rendering:pixelated;border-radius:6px;background:var(--p1);aspect-ratio:1}

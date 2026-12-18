@@ -1,0 +1,6 @@
+.livedata{padding:8px;min-height:0}
+.livedata .far{margin-left:auto}
+.choose{height:60vh;columns:220px;column-gap:24px}
+.choose section{margin-bottom:14px}
+.choose h3{break-after:avoid;margin-bottom:4px}
+.choose section>div{break-inside:avoid;min-height:22px}

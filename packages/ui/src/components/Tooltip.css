@@ -1,0 +1,2 @@
+.tip{position:fixed;inset:auto;margin:0;border:0;background:var(--raised);color:var(--t1);border-radius:4px;padding:4px 8px;font-size:12px;box-shadow:var(--shade-toast);max-width:300px;pointer-events:none;white-space:pre-line}
+.tip-of{display:contents}

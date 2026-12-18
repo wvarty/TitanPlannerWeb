@@ -1,0 +1,3 @@
+.dwd{width:14px;height:14px;border-radius:50%;padding:0;background:var(--cy);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);cursor:pointer;position:relative}
+.dwd.on{background:var(--mg)}
+.dwd-tip{position:absolute;left:18px;top:-6px;white-space:pre;text-align:left;font-size:12px;line-height:1.35;padding:4px 7px;border-radius:6px;background:var(--p2);color:var(--t1);border:1px solid var(--p4);pointer-events:none}

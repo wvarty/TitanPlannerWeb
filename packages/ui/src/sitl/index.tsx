@@ -1,0 +1,165 @@
+import './sitl.css'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Button, Card, Checkbox, Combobox, confirm, Disclosure, Field, Icon, LinkButton, NumberField, ProgressBar, prompt, Select, showMessage, Tag } from '../components/index.ts'
+import { MapMarker, MapView, Scale, useMap, ZoomRail, type LngLat } from '../map/index.ts'
+import { useShortcut } from '../shell/shortcuts.ts'
+import { services, useSetting, useUnits } from '../stores/index.ts'
+import { addPlace, checkHeading, checkName, firstPlace, parsePlaces } from './locations.ts'
+import { releases, startSwarm, startVehicle, stopSitl, useSitl, type SitlVehicle } from './run.ts'
+
+/** `model`: what the tile starts while the Model box is empty; '' is the vehicle's own. */
+interface Tile { name: string; about: string; vehicle: SitlVehicle; model: string; picture: ReactNode }
+const arms = [[46.1, 17.9], [46.1, 46.1], [17.9, 46.1], [17.9, 17.9]] as const
+const plane = <path d="M32 8c2 0 3 3 3 6v8l20 11v5l-20-6v10l6 5v4l-9-3-9 3v-4l6-5V32L9 38v-5l20-11v-8c0-3 1-6 3-6z" />
+const tiles: readonly Tile[] = [
+  { name: 'Multirotor', about: 'Quad, hexa, octa', vehicle: 'copter', model: '', picture: <>{arms.map(([x, y]) => <g key={`${x}${y}`} fill="none" stroke="currentColor" strokeWidth="3"><line className="dim" x1="32" y1="32" x2={x} y2={y} /><circle cx={x} cy={y} r="8" /></g>)}<rect x="27" y="27" width="10" height="10" rx="2" /></> },
+  { name: 'Plane', about: 'Fixed wing', vehicle: 'plane', model: '', picture: plane },
+  { name: 'Rover', about: 'Car', vehicle: 'rover', model: '', picture: <><rect x="18" y="14" width="28" height="36" rx="6" />{[[10, 16], [48, 16], [10, 36], [48, 36]].map(([x, y]) => <rect key={`${x}${y}`} className="dim" fill="currentColor" x={x} y={y} width="6" height="12" rx="2" />)}</> },
+  { name: 'Helicopter', about: 'Traditional', vehicle: 'copter', model: 'heli', picture: <><rect x="4" y="18" width="52" height="3" rx="1.5" className="dim" fill="currentColor" /><rect x="28" y="20" width="3" height="8" /><ellipse cx="29" cy="35" rx="15" ry="9" /><path d="M42 32l17-1v4l-17 3z" /><rect x="57" y="25" width="3" height="14" rx="1.5" /></> },
+  { name: 'QuadPlane', about: 'Vertical take-off', vehicle: 'plane', model: 'quadplane', picture: <>{plane}{[[16, 22], [48, 22], [16, 46], [48, 46]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="5" fill="none" stroke="currentColor" strokeWidth="2.5" />)}</> },
+  { name: 'Sub', about: 'Underwater', vehicle: 'sub', model: '', picture: <><rect x="16" y="22" width="32" height="20" rx="8" />{[[8, 16], [48, 16], [8, 40], [48, 40]].map(([x, y]) => <rect key={`${x}${y}`} className="dim" fill="currentColor" x={x} y={y} width="8" height="8" rx="3" />)}</> },
+]
+
+/** The map goes to a place when one is chosen, not when home is put somewhere on it. */
+function Show({ at }: { at: LngLat }) {
+  const map = useMap()
+  useEffect(() => void map.jumpTo({ center: [at.lng, at.lat], zoom: 16 }), [map, at])
+  return null
+}
+const Line = ({ name, children }: { name: string; children: ReactNode }) => <div className="kv"><span className="k">{name}</span>{children}</div>
+
+/** TP GCSViews/SITL.cs, its SIMULATION screen. */
+export default function Sitl() {
+  const [saved, setSaved] = useSetting('sitl_saved_locations', '')
+  const [last, setLast] = useSetting('sitl_last_location', firstPlace.Name)
+  const places = [firstPlace, ...parsePlaces(saved)]
+  const chosen = places.find((p) => p.Name === last) ?? firstPlace
+  const [home, setHome] = useState({ lat: chosen.Lat, lng: chosen.Lng })
+  const [shown, setShown] = useState<LngLat>(home)
+  const [heading, setHeading] = useState(chosen.Heading)
+  const [version, setVersion] = useSetting('sitl_download_version', 0)
+  const [model, setModel] = useState('')
+  const [speedup, setSpeedup] = useState(1)
+  const [wipe, setWipe] = useState(false)
+  const [extra, setExtra] = useState('')
+  const [models, setModels] = useState<string[]>([])
+  const { status, starting } = useSitl()
+  const feet = useUnits().dist.name === 'ft'
+  useEffect(() => void services.call('sitl.options', {}).then((o) => setModels(o.models.filter(Boolean)), () => undefined), [])
+
+  const release = (releases[version] ?? releases[0])[0]
+  const at = { ...home, heading }
+  const goTo = (p: { lat: number; lng: number }) => {
+    setHome(p)
+    setShown({ lat: p.lat, lng: p.lng })
+  }
+  const choose = (name: string, list = places) => {
+    const p = list.find((x) => x.Name === name) ?? firstPlace
+    setLast(p.Name)
+    setHeading(p.Heading)
+    goTo({ lat: p.Lat, lng: p.Lng })
+  }
+  const start = (t: Tile) => void startVehicle(t.name, { vehicle: t.vehicle, model: model.trim() || t.model, home: at, speedup, wipe, extra, release })
+  const swarm = async (vehicle: SitlVehicle, oneLink: boolean) => {
+    const text = await prompt({ title: 'Swarm', label: 'How many vehicles?', value: '10', action: 'Start', check: (v) => (/^\s*\d+\s*$/.test(v) && Number(v) >= 1 && Number(v) <= 100 ? undefined : 'Enter a number from 1 to 100.') })
+    if (text !== null) await startSwarm(`Swarm of ${text.trim()}`, { vehicle, count: Number(text), oneLink, home: at, release })
+  }
+  useShortcut('Ctrl+S', 'Start a swarm of simulated vehicles, each following the one before', () => void swarm('copter', true))
+  useShortcut('Ctrl+D', 'Start a swarm of separate simulated copters', () => void swarm('copter', false))
+
+  const find = async () => {
+    const query = (await prompt({ title: 'Find Location', label: 'Enter a location to search for:', action: 'Find' }))?.trim()
+    if (!query) return
+    try {
+      const found = await services.call('geocode.search', { query })
+      if (found) goTo(found)
+      else await showMessage('Location Not Found', `Could not find location: '${query}'`)
+    } catch (e) {
+      await showMessage('Location Not Found', `Could not find location: '${query}'\nReason: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  const add = async () => {
+    const name = (await prompt({ title: 'Save Location', label: 'Enter a name for this location:', action: 'Save', check: checkName }))?.trim()
+    if (!name) return
+    const text = await prompt({ title: 'Heading', label: 'Enter the heading (0-360):', value: String(heading), action: 'Save', check: checkHeading })
+    if (text === null) return
+    const list = addPlace(parsePlaces(saved), { Name: name, Lat: home.lat, Lng: home.lng, Heading: Number(text) })
+    setSaved(JSON.stringify(list))
+    setLast(name)
+    setHeading(Number(text))
+  }
+  const remove = async () => {
+    if (!(await confirm({ title: 'Remove Location', text: `Remove location '${chosen.Name}'?`, action: 'Remove', danger: true }))) return
+    setSaved(JSON.stringify(parsePlaces(saved).filter((p) => p.Name !== chosen.Name)))
+    choose(firstPlace.Name)
+  }
+  const busy = starting !== undefined
+
+  return (
+    <div className="body sitl">
+      <div className="pn flat rel">
+        <MapView provider={useSetting('MapType', '')[0]} remember="sitl_map" label="Home location" onClick={({ lat, lng }) => setHome({ lat, lng })}>
+          <Show at={shown} />
+          <MapMarker at={home} draggable onDrop={({ lat, lng }) => setHome({ lat, lng })}><div className="sitl-home" role="img" aria-label="Home" data-tip="Home. Click on the map, or drag this, to put it somewhere else"><Icon name="home" size={15} /></div></MapMarker>
+          <div className="over">
+            <ZoomRail />
+            <div className="sitl-where col g6"><Scale feet={feet} /><span className="pill n" style={{ height: 30, padding: '0 12px' }}>{home.lat.toFixed(5)} {home.lng.toFixed(5)}</span></div>
+          </div>
+        </MapView>
+      </div>
+      <div className="pn side">
+        <div className="cards">
+          <div className="sitl-tiles">
+            {tiles.map((t) => (
+              <button key={t.name} type="button" className="card sitl-tile" disabled={busy} aria-label={`Start ${t.name}`} onClick={() => start(t)}>
+                <svg aria-hidden width="56" height="56" viewBox="0 0 64 64" fill="currentColor">{t.picture}</svg>
+                <span className="col grow"><span className="s15" style={{ fontWeight: 700 }}>{t.name}</span><span className="s12 t2">{t.about}</span></span>
+                <Tag>Start</Tag>
+              </button>
+            ))}
+          </div>
+          <Card title="Home Location">
+            <Line name="Location"><Select label="Location" onCard width={204} value={chosen.Name} onChange={(n) => choose(n)} options={places.map((p) => ({ value: p.Name, label: p.Name }))} /></Line>
+            <Line name="Heading"><NumberField aria-label="Heading" onCard width={96} unit="°" min={0} max={360} value={heading} onChange={setHeading} /></Line>
+            <div className="fx g4">
+              <Button size="small" className="grow" tip="Goes to a place or an address" onClick={() => void find()}>Find</Button>
+              <Button size="small" className="grow" tip="Keeps where home is now under a name you give" onClick={() => void add()}>Add</Button>
+              <Button size="small" className="grow" disabled={chosen === firstPlace} onClick={() => void remove()}>Remove</Button>
+            </div>
+          </Card>
+          <Card title="Options">
+            <Line name="Version"><Select label="Version" onCard width={168} value={releases[version] ? version : 0} onChange={setVersion} options={releases.map(([, label], value) => ({ value, label }))} /></Line>
+            <Line name="Model"><Combobox label="Model" onCard width={168} value={model} onChange={setModel} placeholder="Vehicle's own" options={models.map((m) => ({ value: m, label: m }))} allow={(t) => /^[\w+.:-]*$/.test(t)} /></Line>
+            <Line name="Speed"><NumberField aria-label="Simulation speed" onCard width={96} unit="x" min={1} max={100} value={speedup} onChange={setSpeedup} /></Line>
+            <Line name="Wipe"><Checkbox label="Wipe" tip="Start with default parameters" checked={wipe} onChange={setWipe} /></Line>
+            <Line name="Extra command line"><Field aria-label="Extra command line" onCard width={200} value={extra} onChange={setExtra} placeholder="--defaults my.parm" /></Line>
+          </Card>
+          <Card title="Swarm">
+            {([['Copters', 'copter'], ['Planes', 'plane'], ['Rovers', 'rover']] as const).map(([name, vehicle]) => (
+              <Line key={name} name={name}>
+                {vehicle !== 'rover' && <Button size="small" disabled={busy} aria-label={`${name}, one link`} onClick={() => void swarm(vehicle, true)}>One link</Button>}
+                <Button size="small" disabled={busy} aria-label={`${name}, a link each`} onClick={() => void swarm(vehicle, false)}>A link each</Button>
+              </Line>
+            ))}
+          </Card>
+        </div>
+        {(starting ?? (status.running || status.output.length > 0)) && (
+          <div style={{ padding: '0 12px 12px' }}>
+            {starting ? (
+              <Card role="status" aria-label="Starting the simulator">
+                <div className="fx g12"><span style={{ fontWeight: 700 }}>{starting.what}</span><span className="t2 s12 el grow">{starting.text}</span><LinkButton onClick={starting.cancel}>Cancel</LinkButton></div>
+                <ProgressBar value={starting.percent} label="Starting the simulator" />
+              </Card>
+            ) : (
+              <Card aria-label="Simulator">
+                <div className="fx g12"><span className="grow" style={{ fontWeight: 700 }}>{status.running ? `${status.vehicle ?? 'Simulator'}${status.model ? `, ${status.model}` : ''} is running` : 'The simulator ended'}</span>
+                  {status.running && <Button size="small" variant="danger-text" onClick={() => void stopSitl()}>Stop</Button>}</div>
+                <Disclosure title="Output"><div className="sitl-output">{status.output.join('\n')}</div></Disclosure>
+              </Card>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

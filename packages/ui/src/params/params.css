@@ -1,0 +1,53 @@
+.pageview>.scroll:has(>.param-list){padding:0;gap:0;overflow:hidden}
+.param-list{flex:1 1 0;min-width:0;min-height:0;display:flex;background:var(--p1)}
+.param-list>.col{min-width:0}
+.param-list .tools{height:48px;flex:none;padding:0 10px}
+.param-list .tools>.rule{width:1px;height:20px;background:var(--p3)}
+.param-list .groups{height:100%;padding:0 2px 8px 6px;gap:0}
+.param-list .tree.groups>.tr{height:27px;padding:0 8px;font-size:12px;font-weight:500;color:var(--t2);margin:0}
+.param-list .tree.groups>.tr.h{padding-left:8px}
+.param-list .groups .tr[aria-level="2"]{padding-left:18px}
+.param-list .groups .tr[aria-level="3"]{padding-left:28px!important}
+.param-list .tree.groups>.tr.on{color:var(--t1);font-weight:600}
+.param-list .groups .tr.on::before{display:none}
+.param-list .vt .row>.c>.col{min-width:0}
+.param-list .val{display:block;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.param-list .val>s{margin-right:6px}
+.param-list .val.failed>span{color:var(--rd)}
+.param-list .vt .row .fld{height:28px;padding:0 8px;background:var(--p3);color:var(--t1)}
+.param-list .vt .row .fld.changed input{color:var(--gn)}
+.param-list .vt .row.on .fld{--gn:inherit}
+.param-list .vt .row.on{--t3:var(--sel-t2)}
+.param-list .vt .row.on .btn,.param-list .vt .row.on .ib.f{color:var(--t1)}
+.param-list .vt .row.on .ib.f{width:26px;height:26px}
+.param-list .bits{max-width:100%;justify-content:flex-start;overflow:hidden}
+.param-list .ib.fav{width:24px;height:24px;color:var(--t3)}
+.param-list .ib.fav.on{color:var(--yl)}
+.param-list .ib.fav.on>svg{fill:currentColor}
+.param-list .vt .c:has(>.fav){overflow:visible}
+.param-list>.detail{width:302px;flex:none;border-left:6px solid var(--k);padding:18px;overflow:auto}
+.param-list>.detail>.h2{margin-top:-8px}
+.param-list .about{line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.lk.wrapping{white-space:normal;text-align:left;display:inline}
+.param-list .fld.big{height:52px;border-radius:6px;padding:0 12px}
+.param-list .fld.big>input{font-size:28px;font-weight:600}
+.param-list .ib.tall{width:40px;height:52px}
+.param-list .param-facts>.kv{height:32px;border-bottom:1px solid var(--sep)}
+.param-list:not(.embedded){container:params/inline-size}
+@container params (max-width:900px){.param-list>.detail{display:none}}
+.param-report .list{max-height:220px;overflow:auto}
+.param-report table{width:100%;border-collapse:collapse}
+.param-report th{position:sticky;top:0;background:var(--p2);text-align:left;font-size:11px;font-weight:600;color:var(--t3);padding:6px 12px}
+.param-report td{padding:5px 12px;border-top:1px solid var(--sep);overflow-wrap:anywhere}
+.param-report .r{text-align:right}
+.param-compare{display:flex}
+.param-compare .row.off>.c:not(:first-child){opacity:.5}
+.param-compare .none{position:absolute;padding:44px 12px}
+.pageview>.scroll:has(>.friendly){overflow:hidden}
+.friendly{flex:1 1 0;min-height:0}
+.friendly .groups{height:100%;padding:0 6px 8px 0;gap:0}
+.friendly .groups .tr{height:28px;font-size:12px}
+.friendly .list{min-width:0;height:100%}
+.friendly .prefixes{padding:0 12px 4px}
+.friendly .vt .row>.c>.col{min-width:0}
+.friendly .cells{justify-content:flex-end;width:100%}

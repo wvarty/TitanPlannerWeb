@@ -1,0 +1,265 @@
+import { once } from 'node:events'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createServer, type Socket } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type { ElectronApplication } from '@playwright/test'
+import { call, closedPort, expect, launch, resize, shot, test } from './app.ts'
+
+const popOut = ['desktop', 'window.popOut', { view: 'gallery', title: 'A title', width: 900, height: 700 }] as const
+
+test.describe('isolation', () => {
+  test('the page has no Node, no Electron and no way out', async ({ started: { app, page } }) => {
+    expect(await page.evaluate(() => ['require', 'process', 'module', 'Buffer', 'electron', 'ipcRenderer'].filter((n) => n in window))).toEqual([])
+    const preferences = await app.evaluate(({ BrowserWindow }) => {
+      // getLastWebPreferences is not in the typings
+      const p = (BrowserWindow.getAllWindows()[0]!.webContents as unknown as { getLastWebPreferences(): Record<string, unknown> }).getLastWebPreferences()
+      return { contextIsolation: p['contextIsolation'], nodeIntegration: p['nodeIntegration'], sandbox: p['sandbox'], webSecurity: p['webSecurity'] }
+    })
+    expect(preferences).toEqual({ contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true })
+
+    const before = page.url()
+    expect(await page.evaluate(() => window.open('https://example.invalid/'))).toBeNull()
+    await page.evaluate(() => {
+      location.href = 'https://example.invalid/'
+    })
+    await page.waitForTimeout(200)
+    expect(page.url()).toBe(before)
+    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
+    expect(await page.evaluate(() => Notification.requestPermission())).toBe('denied')
+  })
+})
+test.describe('content policy', () => {
+  test.use({ provokes: /inline script|127\.0\.0\.1:1/ })
+  test('it refuses inline script and other origins', async ({ started: { page } }) => {
+    const policy = await page.evaluate(async () => (await fetch(location.href)).headers.get('content-security-policy'))
+    expect(policy).toContain("default-src 'none'")
+    expect(policy).not.toContain('unsafe')
+    expect(await page.evaluate(async () => {
+      const s = document.createElement('script')
+      s.textContent = 'window.ran = true'
+      document.head.append(s)
+      const blocked = await fetch('http://127.0.0.1:1/').then(() => false, () => true)
+      return { ran: 'ran' in window, blocked }
+    })).toEqual({ ran: false, blocked: true })
+  })
+})
+
+test('the rail goes to each screen, and its keys do', async ({ started: { page } }) => {
+  const rail = page.getByRole('navigation', { name: 'Screens' })
+  for (const name of ['PLAN', 'SETUP', 'CONFIG', 'SITL', 'HELP', 'FLY']) {
+    await rail.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('main', { name })).toBeVisible()
+    await expect(rail.locator('[aria-current=page]')).toHaveText(name)
+    await expect(page.getByRole('main')).toHaveCount(1)
+  }
+  await page.keyboard.press('F3')
+  await expect(page.getByRole('main', { name: 'PLAN' })).toBeVisible()
+})
+
+test('the theme switches, is saved under its key, and lasts', async ({ started, relaunch }) => {
+  const theme = () => started.page.evaluate(() => document.documentElement.dataset['theme'])
+  expect(await theme()).toBe('dark')
+  const dark = await started.page.evaluate(() => getComputedStyle(document.querySelector('.app')!).backgroundColor)
+  await started.page.getByRole('button', { name: 'Use the light theme' }).click()
+  await expect.poll(theme).toBe('light')
+  expect(await started.page.evaluate(() => getComputedStyle(document.querySelector('.app')!).backgroundColor)).not.toBe(dark)
+  await expect.poll(async () => (JSON.parse(await readFile(join(started.userData, 'settings.json'), 'utf8')) as Record<string, string>)['ui_theme']).toBe('light')
+  const { page } = await relaunch()
+  await expect(page.getByRole('button', { name: 'Use the dark theme' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe('light')
+})
+
+test.describe('main to the page', () => {
+  test('a setting changed in one window arrives in the other', async ({ started: { app, page } }) => {
+    const opened = app.waitForEvent('window')
+    await page.evaluate(call, popOut)
+    const pop = await opened
+    await pop.getByRole('radio', { name: 'Light', exact: true }).click()
+    for (const p of [pop, page]) await expect.poll(() => p.evaluate(() => document.documentElement.dataset['theme'])).toBe('light')
+  })
+  test('the window comes back where it was left', async ({ started, relaunch }) => {
+    const bounds = (app: ElectronApplication) => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.getBounds())
+    await started.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setBounds({ x: 60, y: 80, width: 1000, height: 700 }))
+    const left = await bounds(started.app)
+    const { app } = await relaunch()
+    expect(await bounds(app)).toEqual(left)
+  })
+  test('no window is shown while testing', async ({ started: { app } }) => {
+    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map((w) => w.isVisible()))).toEqual([false])
+  })
+})
+
+test('an error nobody caught in main ends the app under test, with no window about it', async () => {
+  const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+  const { app, stop } = await launch(userData, 'fake=0')
+  const gone = once(app.process(), 'exit')
+  await app.evaluate(() => {
+    setTimeout(() => {
+      throw new Error('on purpose')
+    }, 10)
+  })
+  expect((await gone)[0]).toBe(1)
+  await expect(stop()).rejects.toThrow('on purpose')
+  await rm(userData, { recursive: true, force: true })
+})
+
+// the real link host, with sockets on this computer only
+test.describe('connecting', () => {
+  test.use({ query: '' })
+
+  test('a connect that fails says why', async ({ started: { page } }) => {
+    await page.getByRole('button', { name: 'Connection', exact: true }).click()
+    const panel = page.getByRole('complementary', { name: 'Connection' })
+    await expect(panel.getByText('Nothing connected')).toBeVisible()
+    const port = await closedPort()
+    await panel.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${port}`)
+    await panel.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    const error = page.getByRole('alertdialog')
+    await expect(error.getByRole('heading')).toHaveText(`Could not connect to TCP 127.0.0.1:${port}`)
+    await expect(error).toContainText(/ECONNREFUSED|refused/i)
+    await expect(error.getByRole('button', { name: 'OK' })).toBeFocused()
+    await shot(page, 'connect-failed')
+    await page.keyboard.press('Escape')
+    await expect(error).toHaveCount(0)
+  })
+
+  test('a connect that waits can be canceled', async ({ started: { page } }) => {
+    const sockets: Socket[] = []
+    const server = createServer((s) => sockets.push(s.on('error', () => undefined)))
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+    const { port } = server.address() as { port: number }
+    await page.getByRole('button', { name: 'Connection', exact: true }).click()
+    await page.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${port}`)
+    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    const wait = page.getByRole('dialog', { name: /Connecting to TCP/ })
+    await expect(wait).toBeVisible()
+    await expect.poll(() => sockets.length).toBe(1)
+    await page.keyboard.press('Escape')
+    await expect(wait).toHaveCount(0)
+    await expect(page.getByText('Canceling')).toHaveCount(0)
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    for (const s of sockets) s.destroy()
+    server.close()
+  })
+
+  test('a link process that dies is started again, and the page is told', async ({ started: { app, page } }) => {
+    const pid = () => app.evaluate(() => (globalThis as unknown as { tpnHosts: { link: { pid?: number } } }).tpnHosts.link.pid)
+    await expect.poll(pid).toBeGreaterThan(0)
+    const first = await pid()
+    process.kill(first!, 'SIGKILL')
+    await expect(page.getByText('The link process stopped and was started again')).toBeVisible()
+    expect(await pid()).not.toBe(first)
+    await page.getByRole('button', { name: 'Connection', exact: true }).click()
+    await page.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${await closedPort()}`)
+    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await expect(page.getByRole('alertdialog')).toContainText(/refused/i)
+  })
+})
+
+test.describe('services', () => {
+  const picture = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64')
+
+  test('a tile comes from the cache through tile://, and one that is not there is a 404', async ({ started: { page, userData } }) => {
+    const folder = join(userData, 'TitanPlanner', 'tiles', 'OpenStreetMap', '3', '2')
+    await mkdir(folder, { recursive: true })
+    await writeFile(join(folder, '1.jpg'), picture)
+    const tile = (url: string) => page.evaluate(async (u) => {
+      const r = await fetch(u)
+      return { status: r.status, type: r.headers.get('content-type'), size: (await r.arrayBuffer()).byteLength }
+    }, url)
+    expect(await tile('tile://OpenStreetMap/3/1/2')).toEqual({ status: 200, type: 'image/jpeg', size: picture.length })
+    expect((await tile('tile://OpenStreetMap/3/0/0')).status).toBe(404)
+    expect((await tile('tile://NoSuchProvider/3/0/0')).status).toBeGreaterThanOrEqual(404)
+  })
+
+  test("the map's worker runs", async ({ started: { page } }) => {
+    await expect.poll(() => page.workers().map((w) => new URL(w.url()).protocol)).toContain('app:')
+  })
+
+  test('they have the settings, and get them again when one changes', async ({ started: { page } }) => {
+    const providers = () => page.evaluate(call, ['services', 'tiles.providers', {}] as const) as Promise<{ id: string; configured?: boolean }[]>
+    const custom = async () => (await providers()).find((p) => p.id === 'Custom')?.configured
+    expect((await providers()).length).toBeGreaterThan(50)
+    expect(await custom()).toBe(false)
+    await page.evaluate(call, ['desktop', 'settings.set', { values: { map_custom_url: 'http://127.0.0.1:1/{z}/{x}/{y}.png' } }] as const)
+    await expect.poll(custom).toBe(true)
+  })
+
+  test('they end with the app', async ({ started: { app, stop } }) => {
+    const pids = await app.evaluate(() => {
+      const { link, services } = (globalThis as unknown as { tpnHosts: Record<'link' | 'services', { pid?: number }> }).tpnHosts
+      return [link.pid!, services.pid!]
+    })
+    await stop()
+    for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow('ESRCH')
+  })
+})
+
+test.describe('with a vehicle', () => {
+  test.use({ query: 'fake=1' })
+
+  test('arming asks first, and disarming does not', async ({ started: { page } }) => {
+    const bar = page.getByRole('banner')
+    await bar.getByRole('button', { name: 'Armed', exact: true }).click()
+    const arm = bar.getByRole('button', { name: 'Disarmed', exact: true })
+    await expect(arm).toBeVisible()
+    await arm.click()
+    const ask = page.getByRole('alertdialog', { name: 'Arm Vehicle' })
+    await expect(ask).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(ask).toHaveCount(0)
+    await expect(arm).toBeVisible()
+    await expect(arm).toBeFocused()
+    await arm.click()
+    await ask.getByRole('button', { name: 'Arm', exact: true }).click()
+    await expect(bar.getByRole('button', { name: 'Armed', exact: true })).toBeVisible()
+  })
+
+  test('the mode list searches, sets and pins', async ({ started: { page } }) => {
+    await page.getByRole('button', { name: /^Flight mode/ }).click()
+    const list = page.getByRole('dialog', { name: 'Flight modes' })
+    await shot(page, 'mode-menu')
+    await list.getByRole('option', { name: /^Drift/ }).hover()
+    await list.getByRole('button', { name: 'Pin Drift' }).click()
+    await expect(page.getByRole('group', { name: 'Pinned modes' }).getByRole('button', { name: 'Drift' })).toBeVisible()
+    await list.getByRole('combobox').fill('circ')
+    await page.keyboard.press('Enter')
+    await expect(list).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Flight mode: Circle' })).toBeVisible()
+  })
+
+  test('a pop-out has its own ports', async ({ started: { app, page } }) => {
+    // the HUD and the rest come with their screens; any view will do
+    const opened = app.waitForEvent('window')
+    await page.evaluate(call, popOut)
+    const pop = await opened
+    await expect(pop.locator('.gallery')).toBeVisible()
+    expect(await pop.title()).toBe('A title')
+  })
+})
+
+test.describe('looks', () => {
+  for (const [fake, name] of [['0', 'none'], ['1', 'one'], ['3', 'three']] as const) {
+    for (const theme of ['dark', 'light'] as const) {
+      test.describe(() => {
+        test.use({ query: `fake=${fake}`, settings: { ui_theme: theme, ModeSelectorPinAll: 'True', ModeSelectorPinned: 'Land,Brake' } })
+        test(`shell, ${name}, ${theme}`, async ({ started: { page } }) => {
+          await resize(page, 1440, 900)
+          await expect(page.getByRole('main')).toBeVisible()
+          await page.waitForTimeout(300)
+          await shot(page, `shell-${name}-${theme}`)
+          await page.locator('.top .conn').click()
+          await page.waitForTimeout(200)
+          await shot(page, `panel-${name}-${theme}`)
+          if (fake !== '3' || theme !== 'dark') return
+          for (const width of [1100, 820]) {
+            await resize(page, width, 700)
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+            await shot(page, `panel-${name}-${width}`)
+          }
+        })
+      })
+    }
+  }
+})

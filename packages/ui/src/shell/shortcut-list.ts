@@ -1,0 +1,47 @@
+/** Every keyboard shortcut with where it works, for CONFIG's TitanPlanner page, HELP and Search. A test keeps it as the code has them. */
+import { mac } from './shortcuts.ts'
+
+export const shortcutList: readonly { where: string; keys: string; text: string }[] = [
+  { where: 'Everywhere', keys: 'Ctrl+J', text: 'Open the joystick setup' },
+  { where: 'Everywhere', keys: 'Ctrl+K', text: 'Search everything' },
+  { where: 'Everywhere', keys: 'F2', text: 'Open the FLY screen' },
+  { where: 'Everywhere', keys: 'F3', text: 'Open the PLAN screen' },
+  { where: 'Everywhere', keys: 'F4', text: 'Open the CONFIG screen' },
+  { where: 'Everywhere', keys: 'Ctrl+F', text: 'Open the Tools window' },
+  { where: 'Everywhere', keys: 'Ctrl+G', text: 'Open the NMEA output' },
+  { where: 'Everywhere', keys: 'Ctrl+L', text: 'Open the LRH Dashboard' },
+  { where: 'Everywhere', keys: 'Ctrl+Shift+L', text: 'Open the spectrogram' },
+  { where: 'Everywhere', keys: 'F12', text: 'Connect or disconnect' },
+  { where: 'Everywhere', keys: 'Ctrl+T', text: 'Open the connection without downloading the parameters' },
+  { where: 'Everywhere', keys: 'Ctrl+R', text: 'Reboot the autopilot' },
+  { where: 'Everywhere', keys: 'F5', text: 'Download the parameters again and reload the screen' },
+  { where: 'Everywhere', keys: 'Ctrl+Y', text: 'Have the autopilot save its parameters to storage' },
+  { where: 'Everywhere', keys: 'Ctrl+X', text: 'Open the map cache' },
+  { where: 'Everywhere', keys: 'Ctrl+W', text: 'Open the propagation settings' },
+  { where: 'Everywhere', keys: 'Ctrl+P', text: 'Open the plugin manager' },
+  { where: 'Everywhere', keys: 'Alt+H', text: 'Show the HUD’s marks over the video, and hide them' },
+  { where: 'Everywhere', keys: 'Ctrl+Z', text: 'Ask the camera for its information and start its video stream' },
+  { where: 'FLY screen', keys: 'Ctrl+1 to 0', text: 'Open the tab at that place along the tabs (0 for the tenth)' },
+  { where: '3D map', keys: 'Alt+F', text: 'Look from the vehicle, and back' },
+  { where: '3D map', keys: 'Alt+H', text: 'Show the HUD over the 3D map, and hide it' },
+  { where: 'PLAN screen', keys: 'Ctrl+Z', text: 'Undo a change to the plan' },
+  { where: 'PLAN screen', keys: 'Ctrl+Y', text: 'Redo a change to the plan' },
+  { where: 'PLAN screen', keys: 'Ctrl+Shift+Z', text: 'Redo a change to the plan' },
+  { where: 'PLAN screen', keys: 'Ctrl+O', text: 'Load a plan from a file' },
+  { where: 'PLAN screen', keys: 'Ctrl+S', text: 'Save the plan to a file' },
+  { where: 'PLAN screen', keys: 'Ctrl+M', text: 'Take the plan as the vehicle’s, without sending it' },
+  { where: 'PLAN screen', keys: 'Ctrl+Shift+W', text: 'Write the plan to the vehicle' },
+  { where: 'PLAN screen', keys: 'Ctrl+Shift+F', text: 'Write the mission fast' },
+  { where: 'PLAN screen', keys: 'Ctrl+Shift+R', text: 'Read the plan from the vehicle' },
+  { where: 'PLAN screen', keys: 'Delete', text: 'Delete the waypoint or corner picked' },
+  { where: 'PLAN screen', keys: 'Backspace', text: 'Delete the waypoint or corner picked' },
+  { where: 'PLAN screen', keys: 'Escape', text: 'Leave what is being drawn or picked' },
+  { where: 'Motor Setup', keys: 'Escape', text: 'Stop all motors' },
+  { where: 'Parameter pages', keys: 'Ctrl+S', text: 'Write the changed parameters' },
+  { where: 'Log Browse', keys: 'Ctrl+G', text: 'Go to a line' },
+  { where: 'SITL screen', keys: 'Ctrl+S', text: 'Start a swarm of simulated vehicles, each following the one before' },
+  { where: 'SITL screen', keys: 'Ctrl+D', text: 'Start a swarm of separate simulated copters' },
+]
+/** "⌘ K" on a Mac, where Command is the key for these; "Ctrl K" elsewhere. */
+export const keysText = (keys: string, onMac = mac): string =>
+  (onMac ? keys.replace('Ctrl', '⌘').replace('Shift', '⇧').replace('Alt', '⌥') : keys).replaceAll('+', ' ')

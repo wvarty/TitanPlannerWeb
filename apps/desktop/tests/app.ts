@@ -1,0 +1,119 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { once } from 'node:events'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { _electron, expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
+
+export interface Started { app: ElectronApplication; page: Page; userData: string; stop(): Promise<void> }
+export interface Options { /** given on the command line */ args: string[]; env: Record<string, string>; /** console errors the test provokes */ provokes: RegExp | undefined; query: string; settings: Record<string, string> }
+const root = join(import.meta.dirname, '..')
+
+export async function launch(userData: string, query: string, o: { args?: string[]; env?: Record<string, string> } = {}): Promise<Started> {
+  // the runner's own variables would reach Electron: ELECTRON_RUN_AS_NODE makes it plain Node
+  const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env
+  // a build of its own: scripts/e2e.ts
+  const dist = process.env['TPN_DIST']
+  // a packaged app instead: TPN_APP is its program (scripts/package.ts)
+  const packaged = process.env['TPN_APP']
+  const app = await _electron.launch({ ...(packaged && { executablePath: packaged }), args: [...(packaged ? [] : [dist ? join(dist, 'main.mjs') : '.']), ...(o.args ?? [])], cwd: root, env: { ...env, TPN_TEST: '1', TPN_USER_DATA: userData, TPN_QUERY: query, ...o.env } as Record<string, string> })
+  const main = app.process()
+  let stderr = ''
+  main.stderr?.on('data', (d: Buffer) => (stderr += d.toString()))
+  let stopping = false
+  const exited = once(main, 'exit').then(([code]: (number | null)[]) => {
+    if (!stopping || code) throw new Error(`The app ended by itself or with an error, code ${code}\n${stderr}`)
+  })
+  exited.catch(() => undefined) // it is looked at in stop()
+  const stop = async () => {
+    if (stopping) return
+    if (main.exitCode === null && main.signalCode === null) {
+      stopping = true
+      const late = setTimeout(() => main.kill('SIGKILL'), 5000) // nothing is left running
+      await app.close().catch(() => undefined)
+      await exited.finally(() => clearTimeout(late))
+    } else await exited
+  }
+  try {
+    return { app, page: await app.firstWindow(), userData, stop }
+  } catch (e) {
+    await stop()
+    throw e
+  }
+}
+/** The built app with its own settings, and nothing from the internet. `query` is the page's: `fake=1` puts a made-up quad behind it, and no test needs a vehicle. */
+export const test = base.extend<Options & { started: Started; relaunch: () => Promise<Started> }>({
+  query: ['fake=0', { option: true }],
+  args: [[], { option: true }],
+  env: [{}, { option: true }],
+  settings: [{}, { option: true }],
+  provokes: [undefined, { option: true }],
+  started: async ({ query, settings, provokes, args, env }, use) => {
+    const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+    await writeFile(join(userData, 'settings.json'), JSON.stringify({ offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', MainWidth: '1440', MainHeight: '900', ...settings }))
+    const started = await launch(userData, query, { args, env })
+    const problems: string[] = []
+    started.page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+    started.page.on('pageerror', (e) => problems.push(String(e)))
+    try {
+      await started.page.locator('.app').waitFor()
+      await use(started)
+    } finally {
+      await started.stop().finally(() => rm(userData, { recursive: true, force: true }))
+    }
+    expect.soft(problems.filter((p) => /Content Security Policy|Warning:|Worker failed|is not a|Cannot read/.test(p) && !provokes?.test(p))).toEqual([])
+  },
+  relaunch: async ({ started, query, env }, use) => {
+    const again: Started[] = []
+    await use(async () => {
+      await started.stop()
+      again.push(await launch(started.userData, query, { env }))
+      return again.at(-1)!
+    })
+    for (const a of again) await a.stop()
+  },
+})
+export { expect }
+
+/** A size of page whatever the screen is. */
+export async function resize(page: Page, width: number, height: number): Promise<void> {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+}
+export const shot = (page: Page, name: string) => page.screenshot({ animations: 'disabled', path: join(root, 'test-results', 'shots', `${name}.png`) })
+
+/** A port on this computer that nothing listens on. */
+export async function closedPort(): Promise<number> {
+  const server = createServer()
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+  const address = server.address()
+  await new Promise((done) => server.close(done))
+  if (address === null || typeof address === 'string') throw new Error('No port')
+  return address.port
+}
+
+/** In the page: calls a process over a port of its own, `page.evaluate(call, ['desktop', 'window.popOut', {…}])`. The wire is core/src/rpc. */
+export const call = async ([name, m, p]: readonly [string, string, object]): Promise<unknown> => {
+  const port = await new Promise<MessagePort>((done) => {
+    addEventListener('message', (e: MessageEvent<{ type?: string; name?: string }>) => e.data.type === 'tpn:port' && e.data.name === name && done(e.ports[0]!))
+    postMessage('tpn:ready')
+  })
+  const answer = new Promise((done, fail) => {
+    // the app itself asks on the same port
+    port.onmessage = ({ data }: MessageEvent<{ t: string; id?: number; r?: unknown; e?: { message: string } }>) => {
+      if (data.id !== 987_654) return
+      if (data.t === 'res') done(data.r)
+      if (data.t === 'err') fail(new Error(data.e?.message))
+    }
+  })
+  port.postMessage({ t: 'req', id: 987_654, m, p })
+  return answer
+}
+
+/** SETUP, with every section of its list open. */
+export async function openSetup(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+  const list = page.getByRole('navigation', { name: 'Setup pages' })
+  await list.getByRole('button').first().waitFor()
+  for (const closed = list.locator('[aria-expanded=false]'); await closed.count();) await closed.first().click()
+}

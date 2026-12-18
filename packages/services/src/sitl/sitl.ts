@@ -1,0 +1,290 @@
+/** Runs ArduPilot's simulator. TP GCSViews/SITL.cs StartSITL, StartSwarmChain and StartSwarmSeperate. */
+import type { SitlStatus } from '@tpn/core/api/services.ts'
+import { spawn, type ChildProcess } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { delimiter, join } from 'node:path'
+import type { Fetch } from '../http.ts'
+import { copyAircraft, defaultParams, programFor, simulatorImage, type ImageOptions, type Release, type Vehicle } from './images.ts'
+
+type Report = (p: { percent: number; text: string }) => void
+export interface SitlStart {
+  vehicle: Vehicle; model: string; lat: number; lng: number; alt: number; heading: number
+  speedup: number; wipe: boolean; extra: string; release?: Release | undefined
+}
+export interface SwarmStart { vehicle: Vehicle; count: number; oneLink: boolean; lat: number; lng: number; heading: number; release?: Release | undefined }
+
+const HOST = '127.0.0.1'
+const FIRST_PORT = 5760
+const LINES = 200
+const READY_MS = 30_000
+const KILL_MS = 2000
+const STATUS_MS = 200
+
+/** TP's cmb_model */
+export const MODELS = ['', 'quadplane', 'xplane', 'xplane-heli', 'firefly', '+', 'quad', 'copter', 'x', 'hexa', 'octa', 'tri', 'y6', 'heli', 'heli-dual',
+  'heli-compound', 'singlecopter', 'coaxcopter', 'rover', 'crrcsim', 'jsbsim', 'flightaxis', 'gazebo', 'last_letter', 'tracker', 'balloon', 'plane',
+  'calibration', 'plane-jet', 'sailboat', 'motorboat', 'morse-rover', 'rover-skid', 'plane-3d']
+export const HOME = { name: 'Apollo XI Field', lat: 34.174424, lng: -118.480992, heading: 324 }
+/** What TP's four pictures start; vectored is ArduSub's own default. */
+const DEFAULT_MODEL: Record<Vehicle, string> = { copter: '+', plane: 'plane', rover: 'rover', sub: 'vectored' }
+
+/** A point some meters along a heading. TP PointLatLngAlt.newpos. */
+export function newPos(lat: number, lng: number, bearing: number, distance: number): { lat: number; lng: number } {
+  const rad = Math.PI / 180
+  const [a, b, d] = [lat * rad, bearing * rad, distance / 6_378_100]
+  const to = Math.asin(Math.sin(a) * Math.cos(d) + Math.cos(a) * Math.sin(d) * Math.cos(b))
+  const east = Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(a), Math.cos(d) - Math.sin(a) * Math.sin(to))
+  return { lat: to / rad, lng: lng + east / rad }
+}
+
+/** Words as a shell splits them, with quotes; nothing is expanded. */
+export function splitArgs(text: string): string[] {
+  return [...text.matchAll(/(?:[^\s"']|"[^"]*"|'[^']*')+/g)].map((m) => m[0].replace(/"([^"]*)"|'([^']*)'/g, (_, a?: string, b?: string) => a ?? b ?? ''))
+}
+
+/** TP BuildHomeLocation: the altitude to two decimals at most. */
+const homeText = (lat: number, lng: number, alt: number, heading: number): string => `${lat},${lng},${Math.round(alt * 100) / 100},${Math.trunc(heading)}`
+
+/** TP's arguments for one vehicle. */
+export function sitlArgs(o: SitlStart, instance: number, defaults: boolean): string[] {
+  return [`-M${o.model}`, `-O${homeText(o.lat, o.lng, o.alt, o.heading)}`, `-s${o.speedup}`, ...(instance ? ['--instance', String(instance)] : []),
+    '--serial0', 'tcp:0', ...(defaults ? ['--defaults', 'defaults.parm'] : []), ...splitArgs(o.extra), ...(o.wipe ? ['--wipe'] : [])]
+}
+/** TP's arguments for vehicle `index` of a swarm. The last one is the end of the chain. */
+export function swarmArgs(o: SwarmStart, index: number, first: number, home: string, defaults: boolean): string[] {
+  const instance = first + index
+  return ['--defaults', defaults ? 'defaults.parm,identity.parm' : 'identity.parm', `-M${DEFAULT_MODEL[o.vehicle]}`, '-s1', '--home', home,
+    '--instance', String(instance), '--serial0', 'tcp:0',
+    // the next vehicle's SERIAL1
+    ...(o.oneLink && index < o.count - 1 ? ['--serial2', `tcpclient:${HOST}:${FIRST_PORT + 12 + 10 * instance}`] : [])]
+}
+export const identity = (sysid: number): string => `SERIAL0_PROTOCOL=2
+SERIAL1_PROTOCOL=2
+SYSID_THISMAV=${sysid}
+MAV_SYSID=${sysid}
+SIM_TERRAIN=0
+TERRAIN_ENABLE=0
+SCHED_LOOP_RATE=50
+SIM_RATE_HZ=400
+SIM_DRIFT_SPEED=0
+SIM_DRIFT_TIME=0
+`
+
+interface Vehicle1 { instance: number; sysid: number; child: ChildProcess; ready: boolean; exited: Promise<void> }
+
+const isFree = (port: number, host: string): Promise<boolean> => new Promise((resolve) => {
+  const s = createServer()
+  s.once('error', () => resolve(false))
+  s.listen(port, host, () => s.close(() => resolve(true)))
+})
+/** Both ways something else can hold a port: for this computer only, or for all its addresses. */
+const portFree = async (port: number): Promise<boolean> => (await isFree(port, '0.0.0.0')) && (await isFree(port, HOST))
+
+export class Sitl {
+  ownDir: string | undefined
+  offline = false
+  readonly #dir: string
+  readonly #fetch: Fetch
+  readonly #emit: (s: SitlStatus) => void
+  readonly #altitude: (lat: number, lng: number) => Promise<number>
+  readonly #bundled: string | undefined
+  #running: Vehicle1[] = []
+  #what: { vehicle: Vehicle; model: string } | undefined
+  #output: string[] = []
+  #told = true
+  #starting: AbortController | undefined
+  /** One start or stop at a time: a second one waits for the first to leave nothing half done. */
+  #queue: Promise<unknown> = Promise.resolve()
+  readonly #onExit = () => this.#running.forEach((v) => v.child.kill('SIGKILL'))
+
+  constructor(dir: string, fetch: Fetch, altitude: (lat: number, lng: number) => Promise<number>, emit: (s: SitlStatus) => void, bundled?: string) {
+    this.#dir = dir
+    this.#fetch = fetch
+    this.#altitude = altitude
+    this.#emit = emit
+    this.#bundled = bundled
+  }
+
+  status(): SitlStatus {
+    return {
+      running: this.#running.length > 0, ...this.#what, output: [...this.#output],
+      instances: this.#running.map((v) => ({ instance: v.instance, port: FIRST_PORT + 10 * v.instance, sysid: v.sysid, running: v.ready })),
+    }
+  }
+
+  start(o: SitlStart, signal: AbortSignal, report: Report): Promise<{ host: string; port: number }> {
+    // the model names a folder
+    if (!/^[\w+.:-]*$/.test(o.model) || o.model.startsWith('.')) return Promise.reject(new Error(`Invalid model ${o.model}`))
+    const run = { ...o, model: o.model || DEFAULT_MODEL[o.vehicle] }
+    return this.#exclusive(signal, async (abort) => {
+      const { image, defaults, options } = await this.#prepare(run.vehicle, run.model, run.release ?? 'DEV', abort, report)
+      const instance = await this.#freeInstances(1)
+      const cwd = join(this.#dir, run.model.replaceAll(':', '_'))
+      await mkdir(cwd, { recursive: true })
+      if (defaults) await writeFile(join(cwd, 'defaults.parm'), defaults)
+      const args = sitlArgs(run, instance, defaults !== '')
+      if (run.model.startsWith('jsbsim') && !args.includes('--autotest-dir') && (await copyAircraft(run.model, cwd, options))) args.push('--autotest-dir', '.')
+      this.#what = { vehicle: run.vehicle, model: run.model }
+      report({ percent: -1, text: 'Starting the simulator' })
+      const v = this.#spawn(image, args, cwd, instance, 1, '')
+      await this.#ready(v, abort)
+      return { host: HOST, port: FIRST_PORT + 10 * instance }
+    })
+  }
+
+  startSwarm(o: SwarmStart, signal: AbortSignal, report: Report): Promise<{ host: string; ports: number[] }> {
+    const model = DEFAULT_MODEL[o.vehicle]
+    return this.#exclusive(signal, async (abort) => {
+      const { image, defaults } = await this.#prepare(o.vehicle, model, o.release ?? 'DEV', abort, report)
+      const first = await this.#freeInstances(o.count)
+      this.#what = { vehicle: o.vehicle, model }
+      // from the far end of the chain, so that each finds the next one listening
+      for (let i = o.count - 1; i >= 0; i--) {
+        abort.throwIfAborted()
+        report({ percent: ((o.count - 1 - i) * 100) / o.count, text: `Starting vehicle ${i + 1}` })
+        const at = newPos(o.lat, o.lng, o.heading, i * 4)
+        const cwd = join(this.#dir, `${model}${i + 1}`)
+        await mkdir(cwd, { recursive: true })
+        if (defaults) await writeFile(join(cwd, 'defaults.parm'), defaults)
+        await writeFile(join(cwd, 'identity.parm'), identity(i + 1))
+        const home = homeText(at.lat, at.lng, await this.#altitude(at.lat, at.lng), o.heading)
+        const v = this.#spawn(image, swarmArgs(o, i, first, home, defaults !== ''), cwd, first + i, i + 1, `${i + 1}: `)
+        await this.#ready(v, abort)
+      }
+      const ports = this.#running.map((v) => FIRST_PORT + 10 * v.instance).sort((a, b) => a - b)
+      return { host: HOST, ports: o.oneLink ? ports.slice(0, 1) : ports }
+    })
+  }
+
+  stop(): Promise<void> {
+    this.#starting?.abort(new Error('SITL was stopped'))
+    const run = this.#queue.then(() => this.#kill())
+    this.#queue = run.catch(() => undefined)
+    return run
+  }
+
+  #exclusive<T>(signal: AbortSignal, work: (abort: AbortSignal) => Promise<T>): Promise<T> {
+    const run = this.#queue.then(async () => {
+      const starting = new AbortController()
+      this.#starting = starting
+      const abort = AbortSignal.any([signal, starting.signal])
+      try {
+        abort.throwIfAborted()
+        await this.#kill()
+        this.#output = []
+        return await work(abort)
+      } catch (e) {
+        await this.#kill()
+        throw e
+      } finally {
+        this.#starting = undefined
+      }
+    })
+    this.#queue = run.catch(() => undefined)
+    return run
+  }
+
+  async #prepare(vehicle: Vehicle, model: string, release: Release, signal: AbortSignal, progress: Report): Promise<{ image: string; defaults: string; options: ImageOptions }> {
+    const o: ImageOptions = {
+      fetch: this.#fetch, dir: this.#dir, own: this.ownDir || process.env['TPN_SITL_DIR'] || undefined, bundled: this.#bundled, offline: this.offline,
+      platform: process.platform, arch: process.arch, signal, progress,
+    }
+    const kind = await programFor(vehicle, model, o)
+    const image = await simulatorImage(kind, release, o)
+    return { image, defaults: await defaultParams(kind, model, o), options: o }
+  }
+
+  /** The first of `count` instances in a row whose ports nothing else has: someone may be running their own SITL. */
+  async #freeInstances(count: number): Promise<number> {
+    let run = 0
+    for (let i = 0; i < 200; i++) {
+      const port = FIRST_PORT + 10 * i
+      const free = (await portFree(port)) && (await portFree(port + 2)) && (await portFree(port + 3))
+      run = free ? run + 1 : 0
+      if (run === count) return i - count + 1
+    }
+    throw new Error('No free ports for SITL')
+  }
+
+  #spawn(image: string, args: string[], cwd: string, instance: number, sysid: number, prefix: string): Vehicle1 {
+    const path = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH'
+    const child = spawn(image, args, {
+      cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
+      env: { ...process.env, [path]: [this.#dir, cwd, process.env[path]].filter(Boolean).join(delimiter), HOME: cwd },
+    })
+    this.#print(`${prefix}${image} ${args.join(' ')}`)
+    const v: Vehicle1 = {
+      instance, sysid, child, ready: false,
+      exited: new Promise((resolve) => {
+        child.once('error', (e) => {
+          this.#print(`${prefix}${e.message}`)
+          resolve()
+        })
+        child.once('close', (code, sig) => {
+          this.#print(`${prefix}SITL ended (${sig ?? code})`)
+          resolve()
+        })
+      }),
+    }
+    if (!this.#running.length) process.on('exit', this.#onExit)
+    this.#running.push(v)
+    void v.exited.then(() => {
+      this.#running = this.#running.filter((r) => r !== v)
+      if (!this.#running.length) process.off('exit', this.#onExit)
+      this.#changed()
+    })
+    for (const stream of [child.stdout!, child.stderr!]) {
+      let part = ''
+      stream.setEncoding('utf8').on('data', (text: string) => {
+        const lines = (part + text).split(/\r?\n/)
+        part = lines.pop()!.slice(-4096)
+        for (const line of lines) {
+          this.#print(prefix + line)
+          if (/SERIAL0 on TCP port/i.test(line)) v.ready = true
+        }
+      })
+    }
+    this.#changed()
+    return v
+  }
+
+  /** Waits until a vehicle takes connections. TP waits two seconds and tries. */
+  async #ready(v: Vehicle1, signal: AbortSignal): Promise<void> {
+    let gone = false
+    void v.exited.then(() => (gone = true))
+    const until = Date.now() + READY_MS
+    for (let i = 1; !v.ready; i++) {
+      signal.throwIfAborted()
+      if (gone) throw new Error(`SITL did not start: ${this.#output.slice(-4, -1).join(' ') || 'it ended at once'}`)
+      if (Date.now() > until) throw new Error('SITL did not start in 30 seconds')
+      await new Promise((r) => setTimeout(r, 50))
+      // builds that don't say so; looking doesn't use up the one connection it takes
+      if (i % 20 === 0 && !(await portFree(FIRST_PORT + 10 * v.instance))) v.ready = true
+    }
+    this.#emit(this.status())
+  }
+
+  async #kill(): Promise<void> {
+    await Promise.all(this.#running.map(async (v) => {
+      v.child.kill()
+      const force = setTimeout(() => v.child.kill('SIGKILL'), KILL_MS)
+      await v.exited
+      clearTimeout(force)
+    }))
+  }
+
+  #print(line: string): void {
+    this.#output.push(line)
+    if (this.#output.length > LINES) this.#output.splice(0, this.#output.length - LINES)
+    this.#changed()
+  }
+  #changed(): void {
+    if (!this.#told) return
+    this.#told = false
+    setTimeout(() => {
+      this.#told = true
+      this.#emit(this.status())
+    }, STATUS_MS).unref()
+  }
+}

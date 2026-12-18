@@ -1,0 +1,9 @@
+.xpdr{padding:8px;container-type:inline-size}
+.xpdr>*{flex:none}
+.xpdr .card{padding:10px 12px}
+.xpdr-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@container (max-width:460px){.xpdr-two{grid-template-columns:1fr}}
+.xpdr-big{font-size:28px;font-weight:500;line-height:1.1}
+.xpdr .stale{opacity:.6}
+.xpdr-fault{background:var(--p3);color:var(--t2);border-radius:4px;padding:3px 9px;font-size:11px;font-weight:600}
+.xpdr-fault.on{background:var(--rd);color:var(--on)}

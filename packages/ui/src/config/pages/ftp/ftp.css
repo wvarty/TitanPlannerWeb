@@ -1,0 +1,16 @@
+.crumbs{gap:8px;overflow:hidden}
+.crumbs button:hover{color:var(--cy)}
+.ftp{border:1px solid var(--p3);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;min-height:180px;flex:0 1 auto}
+.ftp.over{border-color:var(--cy);box-shadow:inset 0 0 0 1px var(--cy)}
+.ftp>.hd{display:flex;height:30px;align-items:center;gap:12px;padding:0 12px;background:var(--p2);flex:none}
+.ftp .list{overflow:auto;min-height:0;flex:1 1 auto}
+.ftp .row{display:flex;align-items:center;gap:12px;height:34px;padding:0 12px;border-bottom:1px solid var(--sep);content-visibility:auto;contain-intrinsic-height:34px}
+.ftp .row.on{background:var(--sel);color:var(--on-sel)}
+.ftp .row.on .t2{color:inherit}
+.ftp .c{flex:none;white-space:nowrap}
+.ftp .c.name{flex:1 1 0;min-width:0}
+.ftp .c.type{width:100px}
+.ftp .c.size{width:90px;justify-content:flex-end;text-align:right}
+.ftp .c.date{width:130px;justify-content:flex-end;text-align:right}
+.ftp .none{padding:18px;text-align:center}
+@container screen (max-width:760px){.ftp .c.type,.ftp .c.date{display:none}}

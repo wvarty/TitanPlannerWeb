@@ -1,0 +1,9 @@
+.multiplot{height:min(700px,calc(100vh - 150px));min-height:240px}
+.popped>.multiplot{height:100%}
+.multiplot .tile{padding:10px 12px;overflow:hidden}
+.plot-stats{flex:none;overflow:hidden}
+.offers{height:min(420px,50vh);border:1px solid var(--sep);border-radius:6px}
+.offers>p{padding:10px 12px}
+.offer{position:absolute;left:0;right:0;height:28px;line-height:28px;padding:0 12px}
+.offer:hover{background:var(--p2)}
+.offer.on{background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2)}

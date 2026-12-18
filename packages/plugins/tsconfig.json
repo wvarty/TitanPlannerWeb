@@ -1,0 +1,4 @@
+{ "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "./.tsbuild", "rootDir": ".", "types": ["geojson"], "lib": ["ES2024","WebWorker"] },
+  "include": ["src"],
+  "references": [{"path":"../core"}] }

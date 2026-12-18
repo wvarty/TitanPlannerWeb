@@ -1,0 +1,47 @@
+import { Suspense, type ReactNode } from 'react'
+import { create } from 'zustand'
+import { Dialog } from '../components/Dialog.tsx'
+import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
+import { appWindows, popOutWindow, type AppWindow } from './registry.ts'
+
+interface Open { id: string; at: { x: number; y: number }; node: ReactNode }
+/** The last one is in front. */
+const useOpen = create<{ open: readonly Open[]; order: readonly string[] }>(() => ({ open: [], order: [] }))
+
+const front = (id: string) => useOpen.setState((s) => (s.order.at(-1) === id ? s : { order: [...s.order.filter((o) => o !== id), id] }))
+/** Shows any window that is not modal. One that is open already comes to the front as it is. `node` is the whole window, a <Dialog modal={false}>. */
+export function showNode(id: string, node: (at: { x: number; y: number }) => ReactNode): void {
+  const { open } = useOpen.getState()
+  if (!open.some((o) => o.id === id)) {
+    const n = open.length % 8
+    const at = { x: 120 + n * 28, y: 72 + n * 28 }
+    useOpen.setState({ open: [...open, { id, at, node: node(at) }] })
+  }
+  front(id)
+}
+export const closeWindow = (id: string): void => useOpen.setState((s) => ({ open: s.open.filter((o) => o.id !== id), order: s.order.filter((o) => o !== id) }))
+export const isWindowOpen = (id: string): boolean => useOpen.getState().open.some((o) => o.id === id)
+
+/** Opens one of the app's windows (windows/registry.ts), or runs the tool that has none. */
+export function showWindow(id: string): void {
+  const w = appWindows.find((a) => a.id === id)
+  if (!w) throw new Error(`There is no window ${id}`)
+  if (w.run) void w.run()
+  else showNode(id, (at) => <Shown w={w} at={at} />)
+}
+const Shown = ({ w, at }: { w: AppWindow; at: { x: number; y: number } }) => (
+  <Dialog title={w.title} width={w.width ?? 520} modal={false} at={at} onClose={() => closeWindow(w.id)}
+    onPopOut={w.popOut && (() => {
+      popOutWindow(w)
+      closeWindow(w.id)
+    })}>
+    <ErrorBoundary name={w.title}><Suspense fallback={null}><w.View /></Suspense></ErrorBoundary>
+  </Dialog>
+)
+
+export function WindowHost() {
+  const { open, order } = useOpen()
+  return open.map((o) => (
+    <div key={o.id} style={{ position: 'fixed', inset: 'auto', zIndex: 10 + order.indexOf(o.id) }} onPointerDownCapture={() => front(o.id)}>{o.node}</div>
+  ))
+}

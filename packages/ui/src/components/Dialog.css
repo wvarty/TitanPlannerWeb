@@ -1,0 +1,12 @@
+.win{background:var(--float);color:var(--t1);border-radius:8px;box-shadow:var(--shade-win);border:0;padding:0;margin:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:hidden;animation:win-in .14s ease-out}
+.win[open]{display:flex;flex-direction:column}
+.win::backdrop{background:var(--scrim);animation:scrim-in .14s ease-out}
+.win:focus-visible{outline:0}
+.win.free{position:fixed;inset:auto;margin:0;z-index:6}
+@keyframes win-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes scrim-in{from{opacity:0}}
+.win>.wt{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 18px}
+.win.free>.wt{cursor:move}
+.win>.wb{padding:0 18px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.win>.wf{flex:none;display:flex;align-items:center;gap:8px;padding:0 18px 18px}
+.win .msg-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--t2);user-select:text}

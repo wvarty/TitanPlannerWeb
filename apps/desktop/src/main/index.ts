@@ -1,0 +1,119 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { app, nativeTheme } from 'electron'
+import type { ToServices } from '../shared/ports.ts'
+import { besideApp, folders } from './desktop.ts'
+import { catchErrors, underTest } from './errors.ts'
+import { Flashing } from './flashing.ts'
+import { Host } from './hosts.ts'
+import { AppLog, clearLogs, errorLogs, logLimit } from './logging.ts'
+import { Launches, ownArguments } from './launch.ts'
+import { setMenu } from './menu.ts'
+import { keepCrashes } from './platform.ts'
+import { registerSchemes, serveApp, serveTiles } from './protocols.ts'
+import { lockDown } from './security.ts'
+import { servicesConfig } from './services-config.ts'
+import { parseTpConfig, Settings } from './settings.ts'
+import { Windows } from './windows.ts'
+
+// the tests run beside an installed copy, with settings and logs of their own
+const userData = process.env['TPN_USER_DATA']
+if (userData) {
+  app.setPath('userData', userData)
+  app.setPath('documents', userData)
+} else if (underTest) {
+  console.error('TPN_TEST needs TPN_USER_DATA: a test must not use the real settings')
+  process.exit(1)
+}
+/** Settings a build comes with: TP's custom.config.xml beside the app. */
+function builtIn(): Record<string, string> {
+  try {
+    return parseTpConfig(readFileSync(besideApp('custom.config.xml'), 'utf8'))
+  } catch {
+    return {}
+  }
+}
+/** What comes with the app besides its code: SITL's files. Beside the source until it is packaged. */
+function resources(): string {
+  if (app.isPackaged) return process.resourcesPath
+  return ['..', '../..'].map((up) => join(import.meta.dirname, up, 'resources')).find((d) => existsSync(d)) ?? ''
+}
+keepCrashes()
+catchErrors(join(app.getPath('userData'), 'main-errors.log'))
+if (underTest && process.platform === 'darwin') {
+  app.setActivationPolicy('prohibited')
+  app.dock?.hide()
+}
+
+const launches = new Launches()
+launches.add(ownArguments(), process.cwd())
+// macOS hands over a document this way, before the app is ready too
+app.on('open-file', (e, path) => {
+  e.preventDefault()
+  launches.add([path], '/')
+})
+if (process.platform === 'win32') app.setAppUserModelId('com.titandynamics.titanplannernext')
+
+// the arguments go along whole: in the event's own, Chromium puts switches between them
+if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd() })) {
+  app.quit()
+} else {
+  registerSchemes()
+  void app.whenReady().then(() => {
+    clearLogs(app.getPath('userData'), [errorLogs], logLimit)
+    const log = new AppLog(join(app.getPath('userData'), 'app-logs'))
+    log.followConsole()
+    const settings = new Settings(join(app.getPath('userData'), 'settings.json'), builtIn())
+    const follow = () => {
+      const theme = settings.get('ui_theme')
+      nativeTheme.themeSource = theme === 'light' || theme === 'system' ? theme : 'dark'
+      log.debug = settings.bool('debug_log', false)
+    }
+    follow()
+    settings.onChange(follow)
+
+    lockDown()
+    setMenu()
+    const flashing = new Flashing()
+    const windows = new Windows(settings, log, launches, flashing)
+    // the link host reads the ground for vehicles that ask for it (TERRAIN_REQUEST), from the services' elevation folder
+    const link = new Host('link', 'linkhost.mjs', (n) => windows.hostDown(n), (n) => windows.hostRestarted(n), () => [folders(settings).dataDir, servicesConfig(settings).offline ? 'offline' : 'online'])
+    const services = new Host('services', 'services.mjs', (n) => {
+      tiles.fail()
+      windows.hostDown(n)
+    }, (n) => windows.hostRestarted(n), () => [...Object.values(folders(settings)), resources()])
+    const configure = () => services.send({ configure: servicesConfig(settings) } satisfies ToServices)
+    services.onStart = configure
+    configure()
+    settings.onChange(configure)
+    const tiles = serveTiles(services)
+    for (const h of [link, services]) h.onFlashing = (busy) => flashing.set(h.name, busy)
+    // the link host keeps off the serial ports while the services write to a board; of its own writing it knows
+    const tellLink = () => link.send({ flashing: flashing.by('services') })
+    flashing.onChange = link.onStart = tellLink
+    app.on('before-quit', (e) => {
+      if (!flashing.allows(undefined, () => app.quit())) e.preventDefault()
+    })
+    for (const h of [link, services]) h.onOutput = (text, error) => log.write(h.name, error ? 'error' : 'info', text)
+    windows.setHosts([link, services])
+    serveApp(join(folders(settings).dataDir, 'plugins'))
+    windows.openMain(Object.fromEntries(new URLSearchParams(process.env['TPN_QUERY'] ?? '')))
+
+    app.on('second-instance', (_e, _argv, _folder, data) => {
+      const { args, folder } = data as { args: string[]; folder: string }
+      launches.add(args, folder)
+      windows.focusMain()
+    })
+    app.on('activate', () => windows.focusMain())
+    let stopped = false
+    app.on('will-quit', (e) => {
+      if (stopped) return
+      e.preventDefault()
+      stopped = true
+      void Promise.all([link.stop(), services.stop()]).then(() => log.close()).finally(() => app.quit())
+    })
+    Object.assign(globalThis, { tpnHosts: { link, services } }) // for the end-to-end tests, which can evaluate in main
+  })
+  // a ground station without a window is no use, on macOS too
+  app.on('window-all-closed', () => app.quit())
+}

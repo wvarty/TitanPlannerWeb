@@ -1,0 +1,253 @@
+import { useEffect, useMemo, useState } from 'react'
+import { DowdingLayer, dowdingMenu } from '../dowding/index.tsx'
+import { speechConversion } from '@tpn/core/state/speech.ts'
+import type { CurrentState } from '@tpn/core/state/current-state.ts'
+import type { LatLngAlt } from '@tpn/core/state/geo.ts'
+import { Disc, Menu, type MenuEntry } from '../../components/index.ts'
+import { AreaSelect, MapView, PropagationLayer, GeoLayer, lineFeature, collection, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat } from '../../map/index.ts'
+import { navigate } from '../../shell/navigation.ts'
+import { desktop, fastRef, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
+import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
+import { distance } from '@tpn/core/mission/geodesy.ts'
+import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
+import { Follow, Rotate } from './Follow.tsx'
+import { MapSettings } from './MapSettings.tsx'
+import { RemoteIdStatus } from '../../windows/outputs/RemoteIdStatus.tsx'
+import { MapPictures } from '../../windows/outputs/web-images.ts'
+import { Airspace } from '../../map/airspace/Airspace.tsx'
+import { AdsbLayer } from '../../map/airspace/AdsbLayer.tsx'
+import { AisLayer } from '../../map/airspace/AisLayer.tsx'
+import { PoiLayer, poiMenu } from '../../map/poi/PoiLayer.tsx'
+import { KmlLayer } from '../../plan/kml-overlay.tsx'
+import { MissionOnMap, MissionProgressBar } from './MissionOnMap.tsx'
+import { OrbitLayer } from '../stacked-orbit/OrbitLayer.tsx'
+import { stackedOrbitHere } from '../stacked-orbit/state.ts'
+import { gimbalMenu, GimbalPointer, GimbalStage } from '../../video/GimbalOnMap.tsx'
+import { PhotoLayer } from '../photos/PhotoLayer.tsx'
+import { PluginLayers, pluginMenu } from '../../plugins/parts.tsx'
+import { usePhotos } from '../photos/photos.ts'
+
+recordTracks()
+
+/** The 2D map of the FLY screen. TP FlightData.cs gMapControl1 and DataMapOverlay.cs. */
+export function FlyMap() {
+  const [provider] = useSetting('MapType', '')
+  const [doubleClick] = useSetting('DoubleClickFlyToHere', true)
+  const [follows, setFollows] = useSetting('CHK_autopan', true)
+  // dragging the map stops it until Follow is pressed, or the app starts again
+  const [dragged, setDragged] = useState(false)
+  const following = follows && !dragged
+  const [menu, setMenu] = useState<{ at: LngLat; x: number; y: number }>()
+  const [settings, setSettings] = useState(false)
+  const overlap = usePhotos((s) => s.overlap)
+  const vehicle = useSelectedKey()
+  const wind = useSetting('Map2D_ShowWind', true)[0]
+  const where = useSetting('Map2D_ShowPosition', true)[0]
+  const [rotate, setRotate] = useSetting('CHK_maprotation', false)
+  const several = useVehicleList().length > 1
+  // TP turns the setting itself off with a second vehicle
+  useEffect(() => { if (rotate && several) setRotate(false) }, [rotate, several, setRotate])
+  const [toHome] = useSetting('CHK_disttohomeflightdata', false)
+  const [pointer, setPointer] = useState<LngLat>()
+  return (
+    <>
+      <GimbalStage>
+      <MapView provider={provider} label="Map" {...(toHome && { onPointer: setPointer })}
+        onDoubleClick={(at, e) => {
+          // a waypoint's own click is the one that counts there
+          if (doubleClick && !(e.originalEvent.target as Element).closest('.wpm')) void flyToHere(at)
+        }}
+        onClick={(at, e) => { if (e.originalEvent.ctrlKey) void flyToHere(at) }}
+        onContextMenu={(at, e) => setMenu({ at, x: e.clientX, y: e.clientY })}>
+        <AreaSelect />
+        <PropagationLayer />
+        <MapPictures />
+        <Airspace />
+        <Track />
+        <KmlLayer fly />
+        <MissionOnMap />
+        <PhotoLayer />
+        <GimbalPointer />
+        <OrbitLayer />
+        <PluginLayers />
+        <DowdingLayer />
+        <PoiLayer first={{ label: 'Fly To Here', run: (p) => void flyToHere(p) }} />
+        <AdsbLayer />
+        <AisLayer />
+        <VehicleLayer />
+        <Vehicles />
+        {toHome && pointer && <HomeDistance from={pointer} />}
+        {rotate && !several && vehicle !== undefined && <Rotate vehicle={vehicle} />}
+        <Follow vehicle={vehicle} on={following} onDragged={() => setDragged(true)} />
+        <div className="over">
+          <div className="fly-left col g8">
+            <Disc icon="wrench" label="2D Map Settings" onClick={() => setSettings(true)} />
+            <Disc icon="follow" label="Follow" pressed={following} className={following ? 'on' : ''} onClick={() => {
+              setFollows(!following)
+              setDragged(false)
+            }} />
+          </div>
+          <MissionProgressBar />
+          <ZoomRail />
+          <div className="fly-where col g6">
+            {wind && <Wind />}
+            <RemoteIdStatus />
+            <MapScale />
+            {where && <Where />}
+          </div>
+        </div>
+      </MapView>
+      </GimbalStage>
+      {menu && <Menu anchor={menu} entries={mapMenu(menu.at, doubleClick, overlap)} label="Map" onClose={() => setMenu(undefined)} />}
+      {settings && <MapSettings onClose={() => setSettings(false)} />}
+    </>
+  )
+}
+
+/** TP's menu by ArrangeMapMenu, in the mock's groups. */
+function mapMenu(at: LngLat, doubleClick: boolean, overlap: boolean): MenuEntry[] {
+  return [
+    { label: 'Fly To Here', ...(doubleClick && { shortcut: 'Double-click' }), onSelect: () => void flyToHere(at) },
+    { label: 'Fly To Here Alt', onSelect: () => void flyToHereAlt() },
+    { label: 'Fly To Coords', onSelect: () => void flyToCoords() },
+    { label: 'Takeoff', onSelect: () => void takeoff() },
+    { label: 'Stacked Orbit Here', onSelect: () => stackedOrbitHere(at) },
+    'divider',
+    { label: 'Camera/Gimbal', items: [
+      { label: 'Point Here', onSelect: () => void pointCameraHere(at) },
+      { label: 'Point At Coords', onSelect: () => void pointCameraAtCoords() },
+      { label: 'Trigger Now', onSelect: () => void triggerCamera() },
+      'divider',
+      ...gimbalMenu(),
+    ] },
+    { label: 'Home', items: [
+      { label: 'Set Home Here', onSelect: () => void setHomeHere(at) },
+      { label: 'Set EKF Origin Here', onSelect: () => void setOriginHere(at) },
+    ] },
+    'divider',
+    poiMenu(at),
+    { label: 'Show Photo Overlap', checked: overlap, onSelect: () => usePhotos.setState((s) => ({ overlap: !s.overlap })) },
+    { label: 'Jump To Tag', onSelect: () => void jumpToTag() },
+    { label: 'Flight Planner', onSelect: () => navigate('plan') },
+    ...dowdingMenu(at),
+    ...pluginMenu('mapMenu', at),
+  ]
+}
+
+const trackLayers = [
+  { id: 'track-case', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': '#000', 'line-opacity': 0.45, 'line-width': 5 } },
+  { id: 'track', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': '#B48CFF', 'line-width': 2.5 } },
+]
+/** The way the selected vehicle came. */
+function Track() {
+  const points = useTrack(useSelectedKey())
+  const data = useMemo(() => collection(points.length > 1 ? [lineFeature(points)] : []), [points])
+  return <GeoLayer id="track" data={data} layers={trackLayers} />
+}
+
+function MapScale() {
+  return <Scale feet={useUnits().dist.name === 'ft'} />
+}
+
+/** The distance from the pointer to home. */
+function HomeDistance({ from }: { from: LngLat }) {
+  const home = useField<LatLngAlt | undefined>('HomeLocation', undefined)
+  const unit = useUnits().dist
+  if (!home || (home.lat === 0 && home.lng === 0)) return null
+  return (
+    <MapMarker at={from} anchor="left" z={5}>
+      <div className="pill ghost n s12 nw" style={{ marginLeft: 14 }}>Dist to Home: {(distance({ ...from, alt: home.alt }, home) * unit.multiplier).toFixed(0)} {unit.name}</div>
+    </MapMarker>
+  )
+}
+
+/** What the mouse does to the vehicles: the tooltip of each (TP's setting mapicondesc), and a press that selects one (ClickSwapMAV). */
+function Vehicles() {
+  const map = useMap()
+  const list = useVehicleList()
+  const [swap] = useSetting('ClickSwapMAV', false)
+  const [template] = useSetting('mapicondesc', '')
+  useEffect(() => {
+    if (!swap) return
+    const click = (e: { point: { x: number; y: number } }) => {
+      const hit = list.map((v) => ({ v, f: fastRef(v.key).current })).filter(({ f }) => f && (f.lat !== 0 || f.lng !== 0))
+        .map(({ v, f }) => ({ v, p: map.project([f!.lng, f!.lat]) })).map(({ v, p }) => ({ v, away: Math.hypot(p.x - e.point.x, p.y - e.point.y) }))
+        .filter((h) => h.away <= 18).sort((a, b) => a.away - b.away)[0]
+      if (hit) void selectVehicle(hit.v.key)
+    }
+    map.on('click', click)
+    return () => { map.off('click', click) }
+  }, [map, list, swap])
+  return template ? <VehicleTip template={template} /> : null
+}
+function VehicleTip({ template }: { template: string }) {
+  const vehicle = useSelectedVehicle(), fields = useAllFields(), units = useUnits()
+  const { lat, lng } = fields as { lat?: number; lng?: number }
+  if (!vehicle || !lat || !lng) return null
+  // the mirror of a CurrentState has its fields and no more
+  const state = { ...fields, options: { units }, vehicle: { sysid: vehicle.sysid, compid: vehicle.compid } } as unknown as CurrentState
+  return <MapMarker at={{ lat, lng }} anchor="left" z={4}><div className="pill ghost s12" style={{ marginLeft: 26, height: 'auto', padding: '5px 10px', whiteSpace: 'pre-line' }}>{speechConversion(state, template)}</div></MapMarker>
+}
+
+/** The wind: its speed, and a mark on the rim where it blows to, larger the stronger it is. None when it is calm. TP DataMapOverlay.DrawWind. */
+function Wind() {
+  const from = useField('wind_dir', 0), speed = useField('wind_vel', 0)
+  const unit = useUnits().speed
+  const map = useMap()
+  const [turned, setTurned] = useState(() => map.getBearing())
+  useEffect(() => {
+    const turn = () => { setTurned(map.getBearing()) }
+    map.on('rotate', turn)
+    return () => { map.off('rotate', turn) }
+  }, [map])
+  const shown = speed * unit.multiplier
+  const size = 6 + 4 * Math.min(1, speed / 10)
+  const text = shown.toFixed(shown < 10 ? 1 : 0)
+  return (
+    <svg className="fly-wind" viewBox="-27 -27 54 54" role="img" aria-label={`Wind ${text} ${unit.name} from ${from.toFixed(0)} degrees`}>
+      <circle r="26.5" fill="rgba(16,19,22,.86)" />
+      <circle r="22" fill="none" stroke="#8B9199" strokeDasharray="1 3" />
+      {speed >= 0.5 && (
+        <g transform={`rotate(${from + 180 - turned})`} fill="#3CC8FF">
+          <path d={`M0 -25L${size * 0.8} ${-25 + size * 1.1}H${-size * 0.8}Z`} />
+          <circle cy="22" r="2.5" opacity=".65" />
+        </g>
+      )}
+      <text textAnchor="middle" y="3" fill="#fff" fontSize="14" fontWeight="600">{text}</text>
+      <text textAnchor="middle" y="13" fill="#B2B8BF" fontSize="9" fontWeight="600">{unit.name}</text>
+    </svg>
+  )
+}
+
+/** The vehicle's position and its height above home. A press shows the next coordinate system; its menu copies it. */
+function Where() {
+  const lat = useField('lat', 0), lng = useField('lng', 0), alt = useField('alt', 0)
+  const unit = useUnits().alt
+  const [text, setText] = useSetting('Map2D_CoordinateSystem', 'GEO')
+  const [menu, setMenu] = useState<{ x: number; y: number }>()
+  const system = coordSystem(text)
+  const fix = lat !== 0 || lng !== 0
+  const place = fix ? coordText({ lat, lng }, system) ?? '-' : 'No position'
+  const height = `${(alt * unit.multiplier).toFixed(1)} ${unit.name}`
+  const copy = (s: string) => void desktop.call('clipboard.write', { text: s }).catch(console.error)
+  return (
+    <>
+      <button type="button" className="pill n s12" data-tip="The vehicle's position: press for the next coordinate system, right-click to copy it" onClick={() => setText(nextSystem(system))}
+        onContextMenu={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          setMenu({ x: e.clientX, y: e.clientY })
+        }}>
+        <span>{place}</span>
+        {fix && <span className="t2 note">{height} above home</span>}
+        <span className="cy">{system}</span>
+      </button>
+      {menu && (
+        <Menu anchor={menu} label="Position" onClose={() => setMenu(undefined)} entries={[
+          { label: 'Copy Location', disabled: !fix, onSelect: () => copy(copyText({ lat, lng }, system)) },
+          { label: 'Copy All', disabled: !fix, onSelect: () => copy(`${system} ${place.replace(/\s+/g, ' ')} Alt ${height}`) },
+        ]} />
+      )}
+    </>
+  )
+}

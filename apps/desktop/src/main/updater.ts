@@ -1,0 +1,182 @@
+/**
+ * Looks for a new version, gets it and puts it in place. TP Utilities/Update.cs; the whole package at once, where TP gets the
+ * files that changed (UpdateDownload.cs). The address is that of a releases page as GitHub has it:
+ * <address>/latest/download/version.txt, and <address>/download/development-build/version.txt for Dev updates.
+ */
+import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { createWriteStream, existsSync } from 'node:fs'
+import { access, chmod, constants, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import type { ImportProgress, UpdateCheck } from '@tpn/core/api/platform.ts'
+import { compareVersions, isVersion, packageFor, parseChangeLog, parseChecksums } from '@tpn/core/updates/release.ts'
+
+export interface UpdaterOptions {
+  /** the releases page; '' turns updates off */
+  address: () => string
+  version: string
+  /** where downloads are kept */
+  folder: string
+  fetch: typeof fetch
+  platform?: string
+  arch?: string
+  /** what is running, when it can be replaced: the .app folder, the installed .exe, the .AppImage */
+  installed: string | undefined
+  /** starts the new one when this one is gone */
+  restart: (program?: string) => void
+}
+const quiet = 30_000
+
+export class Updater {
+  readonly #o: UpdaterOptions
+  #offer: { base: string; version: string } | undefined
+  #ready: string | undefined
+  constructor(o: UpdaterOptions) {
+    this.#o = o
+  }
+
+  #address(): string {
+    const address = this.#o.address().trim().replace(/\/+$/, '')
+    if (!address) throw new Error('This build has no address to get updates from. New versions are installed by hand.')
+    const { protocol, hostname } = new URL(address)
+    // what is downloaded is run
+    if (protocol !== 'https:' && !(protocol === 'http:' && hostname === '127.0.0.1')) throw new Error(`Updates are only taken over https, not from ${address}`)
+    return address
+  }
+  async #text(url: string): Promise<string> {
+    const r = await this.#o.fetch(url, { signal: AbortSignal.timeout(quiet) })
+    if (!r.ok) throw new Error(`${new URL(url).host} answered ${r.status} for ${url.split('/').pop()}`)
+    return r.text()
+  }
+  async #version(base: string): Promise<string> {
+    const v = (await this.#text(`${base}/version.txt`)).split('\n')[0]!.trim()
+    if (!isVersion(v)) throw new Error('Unable to check for updates: Invalid version information from server.')
+    return v
+  }
+
+  /** Update.CheckForUpdate and DescribeRunningBuild. A build newer than the last release is a development one, updated as such. */
+  async check(dev: boolean): Promise<UpdateCheck> {
+    const address = this.#address()
+    const { version } = this.#o
+    const stable = `${address}/latest/download`
+    const development = `${address}/download/development-build`
+    const release = await this.#version(stable)
+    const isDev = compareVersions(version, release) > 0
+    const behind = compareVersions(version, release) < 0
+    let offered = behind ? release : undefined
+    let base = stable
+    if (dev || isDev) {
+      // there may be none
+      const build = await this.#version(development).catch(() => undefined)
+      if (build !== undefined && compareVersions(build, offered ?? version) > 0) [offered, base] = [build, development]
+    }
+    const running = `Running ${isDev ? 'development build ' : ''}${version}. ${isDev ? 'Newer than the latest release.' : behind ? `The latest release is ${release}.` : 'This is the latest release.'}`
+    if (offered === undefined) {
+      this.#offer = undefined
+      return { running }
+    }
+    if (this.#offer?.version !== offered) this.#ready = undefined
+    this.#offer = { base, version: offered }
+    const changes = parseChangeLog(await this.#text(`${base}/ChangeLog.txt`).catch(() => ''), 5)
+    const onDev = base === development
+    return { running, offered: { version: offered, dev: onDev, changes, page: onDev ? `${address}/tag/development-build` : `${address}/latest` } }
+  }
+
+  async download(signal: AbortSignal, onProgress: (p: ImportProgress) => void): Promise<{ install: boolean; file: string }> {
+    const offer = this.#offer
+    if (!offer) throw new Error('Check for updates first')
+    const { platform = process.platform, arch = process.arch, folder } = this.#o
+    onProgress({ text: 'Getting the list of files', percent: -1 })
+    const sums = parseChecksums(await this.#text(`${offer.base}/checksums.txt`))
+    const name = packageFor(sums.keys(), platform, arch)
+    if (!name) throw new Error(`Version ${offer.version} has no package for this computer`)
+    await rm(folder, { recursive: true, force: true })
+    await mkdir(folder, { recursive: true })
+    const file = join(folder, name)
+    const temp = `${file}.new`
+    const hash = createHash('sha256')
+    // it may take long, but not be silent long
+    const silent = new AbortController()
+    let timer = setTimeout(() => silent.abort(), quiet)
+    try {
+      const r = await this.#o.fetch(`${offer.base}/${encodeURIComponent(name)}`, { signal: AbortSignal.any([signal, silent.signal]) })
+      if (!r.ok || !r.body) throw new Error(`The server answered ${r.status} for ${name}`)
+      const size = Number(r.headers.get('content-length')) || 0
+      let [got, shown] = [0, 0]
+      const mb = (n: number) => (n / 1e6).toFixed(0)
+      await pipeline(Readable.fromWeb(r.body as never), async function* (parts: AsyncIterable<Uint8Array>) {
+        for await (const part of parts) {
+          clearTimeout(timer)
+          timer = setTimeout(() => silent.abort(), quiet)
+          hash.update(part)
+          got += part.length
+          if (Date.now() - shown > 100) {
+            shown = Date.now()
+            onProgress({ text: size ? `${mb(got)} of ${mb(size)} MB` : `${mb(got)} MB`, percent: size ? (got / size) * 100 : -1 })
+          }
+          yield part
+        }
+      }, createWriteStream(temp))
+      if (hash.digest('hex') !== sums.get(name)) throw new Error(`${name} doesn't match the update's checksum`)
+      await rename(temp, file)
+    } catch (e) {
+      if (silent.signal.aborted) throw new Error(`Nothing arrived for ${quiet / 1000} s`, { cause: e })
+      throw e
+    } finally {
+      clearTimeout(timer)
+      await rm(temp, { force: true })
+    }
+    this.#ready = file
+    return { install: await this.#replaceable(), file }
+  }
+  async #replaceable(): Promise<boolean> {
+    const { installed } = this.#o
+    if (installed === undefined) return false
+    return access(dirname(installed), constants.W_OK).then(() => true, () => (this.#o.platform ?? process.platform) === 'win32') // the installer asks for what it needs
+  }
+
+  async install(): Promise<void> {
+    const { installed, platform = process.platform, restart } = this.#o
+    const file = this.#ready
+    if (!file || !existsSync(file)) throw new Error('The update has not been downloaded')
+    if (!(await this.#replaceable()) || installed === undefined) throw new Error(`This copy can't replace itself. Install ${file} by hand.`)
+    if (platform === 'win32') {
+      // electron-builder's installer: waits for the app to be gone, keeps the folder it is in, and starts it again
+      const child = spawn(file, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' })
+      await new Promise<void>((done, fail) => child.once('spawn', done).once('error', fail))
+      child.unref()
+      return restart()
+    }
+    if (platform === 'linux') {
+      await chmod(file, 0o755)
+      const next = `${installed}.new`
+      await (await import('node:fs/promises')).copyFile(file, next)
+      await rename(next, installed)
+      return restart(installed)
+    }
+    const beside = await mkdtemp(join(dirname(installed), '.titan-planner-update-'))
+    try {
+      await run('/usr/bin/ditto', ['-xk', file, beside])
+      const app = (await readdir(beside)).find((n) => n.endsWith('.app'))
+      if (!app) throw new Error('The update has no app in it')
+      await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', join(beside, app)])
+      const old = join(beside, 'old')
+      await rename(installed, old)
+      await rename(join(beside, app), installed).catch(async (e: unknown) => {
+        await rename(old, installed)
+        throw e
+      })
+    } finally {
+      await rm(beside, { recursive: true, force: true })
+    }
+    restart()
+  }
+}
+const run = (program: string, args: string[]) => new Promise<void>((done, fail) => {
+  const child = spawn(program, args, { stdio: ['ignore', 'ignore', 'pipe'] })
+  let said = ''
+  child.stderr.on('data', (d: Buffer) => (said += d.toString()))
+  child.once('error', fail).once('close', (code) => (code === 0 ? done() : fail(new Error(`${program} failed: ${said.trim() || `code ${code}`}`))))
+})

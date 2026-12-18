@@ -1,0 +1,19 @@
+.tree{display:flex;flex-direction:column;gap:1px;padding:8px;overflow:auto}
+.tr{height:26px;width:100%;flex:none;padding:0 10px 0 22px;border-radius:4px;display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12px;white-space:nowrap;position:relative;cursor:pointer}
+.tr.h{height:28px;padding-left:10px;color:var(--t1);font-weight:700;font-size:13px;margin-top:4px}
+.tr.h:first-child{margin-top:0}
+.tree.flat>.tr.h{height:32px;margin-top:0;padding-left:22px}
+.tr:hover{color:var(--t1)}
+.tr.on{background:var(--p3);color:var(--t1);font-weight:600}
+.tr.on::before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--cy)}
+.tree:not(.flat)>.tr.h.on{padding-left:22px}
+.tr.dis{color:var(--dis);cursor:default}
+.tr:focus-visible{outline-offset:-2px}
+.tr>svg{margin-left:auto;color:var(--t3);transition:transform .12s ease-out}
+.tr[aria-expanded="true"]>svg{transform:rotate(90deg)}
+.tr>.end{margin-left:auto;color:var(--t3);font-weight:600}
+.tr>.end+svg{margin-left:0}
+.tr>.fold{margin-left:auto;padding:4px;margin-right:-6px;color:var(--t3)}
+.tr>.end+.fold{margin-left:-4px}
+.tr>.fold>svg{transition:transform .12s ease-out}
+.tr[aria-expanded="true"]>.fold>svg{transform:rotate(90deg)}

@@ -1,0 +1,5 @@
+.sw{width:32px;height:18px;border-radius:9px;background:var(--track);position:relative;flex:none;display:inline-block}
+.sw>i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--knob);transition:left .12s ease-out}
+.sw[aria-checked="true"]{background:var(--cy)}
+.sw[aria-checked="true"]>i{left:16px;background:var(--knob-on)}
+.sw:disabled{opacity:.45}

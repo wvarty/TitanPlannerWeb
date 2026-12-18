@@ -1,0 +1,95 @@
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { defaultHudOptions, type HudData, type HudOptions } from './data.ts'
+import { drawHud, type Zone } from './draw.ts'
+
+const names: Record<Zone['id'], string> = { ekf: 'EKF Status', vibe: 'Vibration', gps1: 'GPS 1', gps2: 'GPS 2', prearm: 'Prearm Status' }
+
+export interface HudProps {
+  data: HudData
+  options?: HudOptions
+  /** EKF, VIBE, GPS or the pre-arm text was pressed */
+  /** `at`: the mark that was pressed */
+  onZone?: (id: Zone['id'], at: Element) => void
+  onContextMenu?: (e: MouseEvent) => void
+  onDoubleClick?: () => void
+  /** the marks are off, over a video; the menu still opens here */
+  hidden?: boolean
+  /** draws over the HUD, in CSS pixels: the plugins */
+  onPaint?: ((ctx: CanvasRenderingContext2D, width: number, height: number) => void) | undefined
+}
+
+/** The head-up display. It fills its parent; the parent sets the aspect ratio. */
+export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, onDoubleClick, hidden = false, onPaint }: HudProps) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const latest = useRef({ data, options, onPaint })
+  const redraw = useRef<() => void>(undefined)
+  const [zones, setZones] = useState<Zone[]>([])
+
+  useEffect(() => {
+    const el = canvas.current!
+    const ctx = el.getContext('2d')!
+    let frame = 0
+    let key = ''
+    const draw = () => {
+      frame = 0
+      const { clientWidth: w, clientHeight: h } = el
+      if (!w || !h) return
+      const dpr = window.devicePixelRatio || 1
+      const pw = Math.round(w * dpr), ph = Math.round(h * dpr)
+      if (el.width !== pw || el.height !== ph) {
+        el.width = pw
+        el.height = ph
+      }
+      const next = drawHud(ctx, w, h, dpr, latest.current.data, latest.current.options, Date.now())
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      latest.current.onPaint?.(ctx, w, h)
+      const k = next.map((z) => `${z.id},${z.x | 0},${z.y | 0},${z.w | 0}`).join()
+      if (k !== key) {
+        key = k
+        setZones(next)
+      }
+    }
+    redraw.current = () => { frame ||= requestAnimationFrame(draw) }
+    const sizes = new ResizeObserver(() => {
+      // drawn at once: waiting a frame would show the old picture stretched
+      cancelAnimationFrame(frame)
+      draw()
+    })
+    sizes.observe(el)
+    void document.fonts.ready.then(() => redraw.current?.())
+    return () => {
+      sizes.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  useEffect(() => {
+    latest.current = { data, options, onPaint }
+    redraw.current?.()
+  }, [data, options, onPaint])
+
+  // ARMED goes 8 s after arming, though nothing else may change by then
+  useEffect(() => {
+    if (!data.armed || data.armedAt === undefined) return
+    const left = data.armedAt + 8000 - Date.now()
+    if (left <= 0) return
+    const timer = setTimeout(() => redraw.current?.(), left + 20)
+    return () => { clearTimeout(timer) }
+  }, [data.armed, data.armedAt])
+
+  return (
+    <div className="hud" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick}>
+      <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : data.connected ? 1 : 0.45 }} />
+      {onZone && !hidden && zones.map((z) => (
+        <button key={z.id} type="button" aria-label={names[z.id]} data-tip={names[z.id]} onClick={(e) => { onZone(z.id, e.currentTarget) }} onDoubleClick={(e) => { e.stopPropagation() }}
+          style={{ position: 'absolute', left: z.x, top: z.y, width: z.w, height: z.h, background: 'none', border: 0, padding: 0, cursor: 'pointer' }} />
+      ))}
+    </div>
+  )
+}
+
+function describe(d: HudData): string {
+  if (!d.connected) return 'Head-up display: not connected'
+  const n = (v: number) => v.toFixed(0)
+  return `Head-up display: ${d.armed ? 'armed' : 'disarmed'}, airspeed ${n(d.airspeed)} ${d.speedUnit}, altitude ${n(d.alt)} ${d.altUnit}, heading ${n(d.heading)} degrees`
+}

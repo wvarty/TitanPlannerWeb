@@ -1,0 +1,226 @@
+# 11. Decisions needed, risks and known gaps
+
+Things this spec cannot settle. Each decision has the options, a recommendation and when it blocks. Record the answer here and in an ADR.
+
+## Decisions
+
+| ID | Decision | Blocks |
+|---|---|---|
+| D-01 | Licence | Phase 0 |
+| D-02 | Product name, app identity, coexistence with TP | Phase 0 |
+| D-03 | Plugin model | Phase 0 (design), Phase 10 (build) |
+| D-04 | Scripting | Phase 0 (spike), Phase 10 |
+| D-05 | Map providers | Phase 2 |
+| D-06 | 3D engine | Phase 0 (spike), Phase 7 |
+| D-07 | Recording format | Phase 6 |
+| D-08 | GStreamer distribution | Phase 0 |
+| D-09 | Usage statistics | Phase 10 |
+| D-10 | Windows-only and native-dependent features | per feature |
+| D-11 | Web Tools pages | Phase 5 |
+| D-12 | Interface Size setting | Phase 2 |
+| D-13 | Brand assets | Phase 2 |
+| D-14 | Data folders, updates, release hosting | Phase 10 |
+| D-15 | Tablets | after this project |
+| D-16 | Test data and reference hardware | Phase 0 |
+| D-17 | HUD details the mock leaves open | Phase 2 |
+| D-18 | Customer security requirements | Phase 0 |
+
+### Provisional answers
+
+Building went ahead on the recommended options. None of these has been confirmed by Titan Dynamics; each is still open until it is.
+
+| ID | Built as | Where |
+|---|---|---|
+| D-01 | GPL-3.0-only | `package.json` in every package |
+| D-02 | "Titan Planner Next", `com.titandynamics.titanplannernext`, own data folder, installs beside TP | `apps/desktop/electron-builder.yml` |
+| D-03 | A, TypeScript plugins | built: JS modules in workers, TP's samples ported (docs/adr/0013-plugins.md) |
+| D-04 | A, Pyodide | built: bundled, offline, in a thread of the link process (docs/adr/0012-python-scripts.md) |
+| D-05 | Every provider carried; those with restrictive terms are marked and never the default | `packages/services/src/tiles` |
+| D-06 | A, three.js | not built yet |
+| D-07 | MP4 where the platform encodes it, else WebM | not built yet |
+| D-08 | A on Windows and macOS, C on Linux | not built yet |
+| D-09 | No statistics are sent. Nothing is built | |
+
+### D-01. Licence
+
+Titan Planner is GPL v3 (`COPYING.txt`), as is Mission Planner. This project ports TP's code function by function, so the result is, on any ordinary reading, a derived work and would also have to be GPL v3 when distributed: recipients get the source and the right to modify and redistribute it.
+
+- **Option A (recommended): GPL v3.** Same position TP is in today. Check every dependency for GPL v3 compatibility (MIT, BSD, Apache 2.0 and LGPL are compatible; check anything else).
+- **Option B: a different licence.** Would need a clean-room rewrite that does not read TP's or MP's code, which contradicts the method of this spec and the "no regressions" goal.
+
+This is not legal advice. Have counsel confirm before the first external release, particularly for defence customers and export.
+
+### D-02. Product identity
+
+"Titan Planner Next" is a working title. Decide the product name, application ID, installer identity, whether it installs beside TP (recommended during the transition) and when TP is retired.
+
+### D-03. Plugins
+
+TP loads C# plugins (`.dll`, or `.cs` compiled at run time) against `Plugin/Plugin.cs`. A TypeScript application cannot load them. **This is the one unavoidable break**: any third-party or customer C# plugin stops working unless ported.
+
+- **Option A (recommended):** a TypeScript plugin API with the same lifecycle and hooks (init, loaded, loop at a rate, exit; add Actions, FLY tabs, map layers and menu items; draw on the HUD; override HUD icon slots; subscribe to MAVLink messages; add port providers). Plugins are ES modules in a sandbox with declared permissions. Port every plugin TP bundles (`plugins/`, `Plugins/`) as first-party plugins. Publish a porting guide.
+- **Option B:** additionally run C# plugins in a separate .NET process bridged to the app. Keeps old plugins alive but brings back a .NET runtime, and WinForms plugin UI still would not appear.
+
+Before deciding, **inventory which plugins Titan Dynamics and its customers actually use.**
+
+### D-04. Scripting
+
+TP runs IronPython scripts (`Script.cs`, `Scripts/*.py`) with objects such as `cs` (state), `MAV` and `Script` helpers.
+
+- **Option A (recommended):** Python through Pyodide (CPython compiled to WebAssembly) in a worker, with a shim that exposes TP's script objects and functions under the same names. Scripts that use only that API run unchanged; scripts that import .NET types (`clr`) need edits. Add TypeScript scripting on the plugin API as well.
+- **Option B:** TypeScript only. Every existing script must be rewritten.
+
+Verify Pyodide's suitability in spike S6 (start-up time, blocking `Script.Sleep`, offline packaging).
+
+### D-05. Map providers
+
+TP inherits GMap.NET's provider list (Google, Bing, Yandex, OpenStreetMap, ArcGIS, NearMap and others) plus custom, WMS and WMTS. Several of those services restrict tile access outside their own APIs or without a key, and the public OpenStreetMap tile servers have a usage policy that restricts bulk download. "Every provider TP has" is the parity requirement; whether each may lawfully ship enabled by default, especially with offline prefetch, is a question for Titan Dynamics.
+
+- **Recommended:** carry every provider over; default to sources whose terms allow the use; require the user's own key or URL for the rest; keep custom, WMS and WMTS first-class so customers can point at their own imagery servers.
+
+The Queensland Government imagery used in the mocks is sample imagery for the drawings only. Its licence terms were not reviewed. Do not ship it as a default provider without checking.
+
+### D-06. 3D engine
+
+- **Option A: port TP's Map3D to three.js (WebGL2).** TP's engine is about 40 files and its behaviour is specified in detail in TP_CHANGES; porting keeps every behaviour, the shared tile cache and offline use. More work.
+- **Option B: CesiumJS.** A mature globe with quadtree terrain and imagery. Less engine work, but each of TP's specific behaviours (grid floor while loading, SRTM as the elevation source, the cache layout, clouds, haze, tile origins, idle rendering) must be reproduced on top of it, and some may fight the library.
+
+Decide by spike S3. Leaning A, because the parity list is so specific.
+
+### D-07. Recording format
+
+TP records the HUD to AVI (`ExtLibs/Utilities/AviWriter.cs`). Chromium's recorder writes WebM, and MP4 on some builds. **Recommended:** record MP4 (H.264) where available, else WebM; do not reproduce AVI. Confirm nobody's workflow depends on AVI.
+
+### D-08. GStreamer distribution
+
+- **A:** bundle a current GStreamer with the installer on Windows and macOS (larger download; LGPL obligations: ship the licence, allow replacement of the libraries).
+- **B:** download on first use, as TP does (smaller installer; fails offline).
+- **C:** use the system's GStreamer on Linux.
+
+**Recommended:** A on Windows and macOS, C on Linux with a bundled fallback in the AppImage. Offline installs must include it. Note TP pins GStreamer 1.14.4; move to a current release and retest every default pipeline (`decodebin3`, `rtspsrc` options).
+
+### D-09. Usage statistics
+
+TP sends anonymous usage statistics to PostHog with an opt-out, including per-flight summaries (vehicle type, firmware, board, frame, battery, distances). For defence users this may be unacceptable. **Recommended:** keep the module, make it opt-in, and provide a build flag that removes it entirely.
+
+### D-10. Windows-only and native-dependent features
+
+Decide for each: port, replace, or leave Windows-only for now.
+
+| Feature | Recommendation |
+|---|---|
+| MAVFTP mounted as a drive (Dokan) | Keep on Windows if used; otherwise drop the mount and keep the MAVFtp page. Ask who uses it. |
+| Log auto analysis (frozen Python program) | Run the Python sources under Pyodide if D-04 picks Pyodide; else bundle the frozen program per OS |
+| Custom GDAL imagery, GeoTIFF elevation | GDAL as WebAssembly in the services process; spike |
+| SITL on macOS | Confirm whether TP offers it. If not, it is not a regression; consider native macOS builds or a container later. |
+| Joystick while unfocused | Decide by spike S5 |
+| BLE library | Decide by spike S5 |
+| LibVLC paths | Replace with GStreamer after the P-VID-13 audit |
+| Garmin tracker home (`ExtLibs/TrackerHome/`) | Ask whether anyone uses it |
+| Cygwin SITL console, Windows terminal features | Match behaviour, not mechanism |
+
+### D-11. Web Tools pages
+
+TP embeds vendor web apps (AM32 configurator, TitanLRS web flasher, Backpack, EdgeTX Buddy) that talk to hardware through WebSerial and WebUSB. Electron can grant those to an embedded view through its device-permission handlers. **Recommended:** embed in an isolated view with serial and USB permission prompts handled by the app, and an "Open in browser" button. These pages need the internet unless Titan Dynamics ships local copies.
+
+### D-12. Interface Size setting
+
+Proposed in the design: a setting from 85% to 150% that scales the whole interface. Not in TP. Accept or drop.
+
+### D-13. Brand assets
+
+Needed from Titan Dynamics: the official logo as vector (the mark in `design/icons/td-mark.svg` is a redraw from a PNG), app icon, splash, the Tornado and Proton vehicle icons, and confirmation that the Long Range Hooligans logo may ship (TP ships it).
+
+### D-14. Data folders, updates, hosting
+
+- Share `Documents/TitanPlanner` with TP for logs and user files (recommended), or keep fully separate?
+- Accept Electron-style whole-bundle updates in place of TP's changed-files-only updates (recommended), or build file-level updates?
+- Where are releases hosted; who holds the Windows signing certificate and the Apple developer account?
+
+### D-15. Tablets
+
+The brief mentions Android "maybe". Electron cannot produce it. When wanted: a separate shell (for example Capacitor or a native WebView host) reusing `core` and `ui`, with platform transports (USB serial through the Android USB host API, UDP and TCP through native sockets, Bluetooth). Video needs a native decoder path. Keep the door open by obeying the `core` import rule; do no other work now.
+
+### D-16. Test data and reference hardware
+
+Needed from Titan Dynamics: real tlogs and dataflash logs from each airframe; mission, fence, parameter and `.mappack` files; a PPS export; the list of flight controllers, radios, cameras, controllers and laptops to certify against; the reference laptop for the performance budgets.
+
+### D-17. HUD details
+
+- When the HUD is popped out it has no top bar above it, so no flight mode. Proposed: show the mode in the pop-out's title strip.
+- The mock draws a subset of TP's HUD elements (`06`, section 1 lists the rest). Their placement in the new style needs a design pass and sign-off before Phase 2 closes.
+- No mock shows the grey "joystick off" chip in a real top bar; it is defined on the `Colour` board only.
+
+### D-18. Customer security requirements
+
+Ask early whether any customer requires: no outbound connections at all, FIPS-validated cryptography, a specific OS hardening baseline, a software bill of materials, source escrow, or accreditation evidence. These change packaging and dependency choices.
+
+---
+
+## Risks
+
+| Risk | Why it matters | Mitigation |
+|---|---|---|
+| The size of the port | TP is about 7,500 files. `MAVLinkInterface.cs`, `CurrentState.cs`, `FlightData.cs`, `FlightPlanner.cs` and `MainV2.cs` are each thousands of lines with behaviour that is nowhere documented. | Port by region with a ledger; the oracle; the Phase 11 menu-by-menu audit; pilots using it from Phase 2 |
+| Behaviour hidden in designer files and event wiring | WinForms puts logic in `.Designer.cs`, `.resx` and event handlers | The audit script that extracts every control and menu item |
+| "No regressions" is unprovable by inspection | A missed behaviour shows up in the field | Proof per parity row; side-by-side flights; keep TP installable beside Next |
+| Video latency or CPU through raw frames | Could miss the budget at 1080p | Spike S1 before commitment; H.264 fast path as fallback |
+| Native modules across three OSes and two architectures | Build breakage, signing, notarisation | Few modules, prebuilt in CI, fakes for tests |
+| Safety of command paths | A duplicated or misrouted command can crash an aircraft | Single command path, no silent retries, explicit vehicle target on every command, confirmation before switching to an armed vehicle, SITL tests for every command |
+| Firmware flashing | A bad flash bricks a board | Port the protocol exactly; simulated bootloader tests; verify-after-write; hardware matrix |
+| 3D map performance in WebGL | TP's engine is tuned for native OpenGL | Spike S3; performance tests on integrated GPUs |
+| Floating point and units | JavaScript numbers are 64-bit; TP mixes `float` and `double` | `Math.fround` where TP uses `float`; oracle tolerances per field |
+| Drift from TP while the port is under way | TP keeps shipping | Pin the reference commit; diff `CHANGES.md` on each TP release and add rows |
+| Agent context limits | Large files and long phases | Small parity areas, checklists reviewed before code, ledgers |
+
+---
+
+## Known gaps in this spec
+
+Stated so nobody mistakes the package for more than it is.
+
+1. **The parity matrix is not exhaustive.** It was built from TP's `CHANGES.md`, the folder structure and a read of the main files. It was not checked against every menu item, dialog and setting in every form. Upstream Mission Planner features the fork did not touch are represented only at the level of pages and tools. The Phase 11 audit exists to close this.
+2. **Not every screen has a mock.** No mock for: Heli Setup, Log Browse, FFT and Spectrogram, Geotag Photos, plugin manager, map cache, Propagation settings, 2D Map Settings, 3D Map Settings, the gimbal video window, the small link windows, Mission Command List, signing, the firmware picker's filters, the Swarm formation tools, antenna tracker windows, and several CONFIG and Advanced pages. They follow the nearest mocked pattern.
+3. **Responsive layouts are drawn for FLY and one SETUP page only.** PLAN, CONFIG, the rest of SETUP and the pop-up windows at 1024 px and below follow the rules in `05` but were not drawn.
+4. **The mocks show sample data.** Vehicle names, parameters, coordinates and tool counts are illustrative. Where a mock and TP disagree on content, TP wins.
+5. **The mocks were checked in a headless browser at their drawn size.** The light theme and the most recent changes were reviewed as rendered images, not in the design tool's viewer.
+6. **Library names are recommendations from general knowledge**, not from a review of their current releases. `CLAUDE.md` rule 6 requires checking each.
+7. **Line numbers in `MainV2.cs`** are approximate and will drift; search for the named symbols.
+8. **Some TP source paths point at a folder or a likely file** where the exact class was not confirmed. All paths were checked to exist in `reference/tp-file-index.txt`; whether each is the best starting file was not.
+9. **Platform claims about macOS SITL, BLE and joystick behaviour** are flagged as needing confirmation, not established.
+10. **Performance budgets are proposals.**
+
+## Found while building
+
+Things in Titan Planner, or between it and ArduPilot, that the port had to take a side on. Each is open for Titan Dynamics to settle.
+
+| ID | What | What the port does |
+|---|---|---|
+| F-01 | **Set Altitude does nothing on a Copter.** TP's button sends a mission item with `current` 3. ArduCopter 4.7 accepts it and ignores it (seen in SITL), so the pilot is told it worked. Plane acts on it. | A Copter in Guided mode flies to the new height, sent as a Guided target. In another mode the button says why it can't, in place of reporting success. Other vehicles get what TP sends. |
+| F-02 | **The map's menu hides two of its items.** TP's `ArrangeMapMenu` leaves "Takeoff" and "Flight Planner" out of the FLY map's menu, though both exist and work. The mock shows them. | Shows both. |
+| F-03 | **2D Map Settings pairs two lines with the wrong boxes.** "Direction to WP" and "Target Heading" each turn off the other's line (`GMapMarkerPlane.cs` draws `DisplayNavBearing` green and `DisplayTarget` orange; the window has them the other way round). | Fixed: each box turns off the line beside it. |
+| F-04 | **The distance-to-home balloon has no unit**, and it is measured from 0, 0 before the vehicle has a home. | Shows the unit, and nothing until home is known. |
+| F-05 | **TP's theme editor edits WinForms colors**, which this interface doesn't have. | Not ported. Dark and light come from the design tokens. |
+| F-06 | **TP sends usage statistics and crash reports** unless they are turned off. | Sends none (D-09), so the opt-out is not there either. |
+| F-07 | **The order of Messages.** TP at the pinned commit puts the newest at the bottom; the mock has it at the top. | Newest at the top, as in the mock. |
+| F-08 | **The OSD page writes when it is left**, by a box that is on by default. | The box is there and off by default: leaving a page does not write to the vehicle by itself. |
+| F-09 | **Copter Basic Tuning writes 400 ms after a slider moves.** The mock has Write Params. | Waits for Write Params. |
+| F-10 | **Mount as Drive (Dokan)** on MAVFtp needs a Windows kernel driver. | Not ported. Whole folders download and upload instead. |
+| F-11 | **Standard Params and Advanced Params** are hidden by every layout TP has. The mock and P-CFG-04 have them. | Shown. |
+| F-12 | **Video recordings are AVI in TP.** | MP4 or WebM (D-07). |
+| F-13 | **TP downloads GStreamer as a zip that nothing signs or sums.** | Not downloaded and not bundled (D-08 is open): an installed GStreamer is found or its path typed, and the window says what is missing. UDP, RTSP and MJPEG play without it. |
+| F-14 | **OpenStreetMap's tile policy forbids bulk downloads.** TP offers them. | Offered as in TP, one tile at a time and with a warning. Whether to switch it off for OpenStreetMap is open (D-05). |
+| F-15 | **Dead map addresses.** YandexMap's and the Google China maps' hosts no longer exist. | Still listed, so that tiles in a cache show. |
+| F-16 | **GDAL.** TP reads whatever GDAL does. | GeoTIFF heights and 8-bit GeoTIFF pictures are read; other formats and world files are not (D-10). KML Overlay has no .dxf or .gpkg. |
+| F-17 | **The 3D map's imagery** is always Google satellite in TP. | The map chosen for 2D. |
+| F-18 | **Clean Drivers and Translation Editor**, a Windows driver removal tool and an editor of TP's .resx files. | Not ported. |
+| F-19 | **Log Browse's X axis by line number.** | Not ported: it is by time, and the table has the line numbers. |
+| F-20 | **View Log** after a flight opens the UAV Log Viewer web page in TP. | Opens Log Browse. |
+| F-21 | **Map Logs** writes an image file beside each log in TP. | Not written: the Log Index draws the same track itself. |
+| F-22 | **Review Log [Legacy]**, TP's older log window. | Not ported: Log Browse does what it did. |
+| F-23 | **"1,500" in a field that takes decimals** is 1.5 in TP. It may be an altitude. | Refused, and the field says to type 1500 or 1.500. "12,34" and "0,135" are read as in TP. |
+| F-24 | **A script's RC override on Abort.** TP leaves it in place; the vehicle keeps the script's last values until ArduPilot's `RC_OVERRIDE_TIME` runs out. | As in TP. Giving the channels back on Abort is a small change, if wanted (docs/parity/safety.md). |
+| F-25 | **Signing keys at rest.** | Encrypted, with the secret in a file beside them: it protects a copied key file, not against a program run as the same user. Electron's safeStorage (the system keychain) would be stronger. |
+| F-26 | **TP's Shortcuts plugin is on in a fresh install**, as in TP: Alt+T takes off and Alt+0 sets the throttle to 1000, each from one key press. | As in TP. Turning it off by default is a one-line change, if wanted. |
+| F-27 | **Dashboard tiles the default layout gives no color.** TP gives each a random color from `colorsForDefaultQuickView` (FlightData.cs 300, 6623), so they change at each reset. | Taken from TP's list in turn, without Blue (unreadable on dark), so they stay the same. |
+| F-28 | **The gear icon.** The spec's `gear.svg` is a circle with rays, the same shape as `sun.svg`, so the map settings buttons read as the theme switch. | The gear is drawn as a cog with teeth, and the 2D and 3D map settings buttons use a wrench. |

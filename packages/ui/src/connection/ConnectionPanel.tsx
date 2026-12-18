@@ -1,0 +1,343 @@
+import { showWindow } from '../windows/WindowHost.tsx'
+import './ConnectionPanel.css'
+import { useEffect, useState, type ReactNode } from 'react'
+import type { LinkInfo, SerialPortInfo, TransportSpec, VehicleInfo } from '@tpn/core/api/link.ts'
+import { Button, IconButton, LinkButton } from '../components/Button.tsx'
+import { Card } from '../components/Card.tsx'
+import { Checkbox } from '../components/Checkbox.tsx'
+import { Dialog } from '../components/Dialog.tsx'
+import { confirm, showError } from '../components/dialogs.tsx'
+import { Field } from '../components/Field.tsx'
+import { NumberField } from '../components/NumberField.tsx'
+import { Dot } from '../components/Pill.tsx'
+import { ProgressBar } from '../components/ProgressBar.tsx'
+import { Combobox } from '../components/Select.tsx'
+import { Tag } from '../components/Tag.tsx'
+import { Icon } from '../theme/Icon.tsx'
+import { desktop, link } from '../stores/clients.ts'
+import { baudKey, connect, connectAuto, disconnect, leave, linkQuality, reopen, useConnectOptions, useConnects } from '../stores/connect.ts'
+import { readSetting, useSetting } from '../stores/settings.ts'
+import { isPlane, readField, selectVehicle, useField, useLinkList, useLinks, useSelectedKey, useVehicleList, vehicleName } from '../stores/vehicles.ts'
+import { useShellActions } from '../shell/actions.ts'
+import { AutoListEditor } from './AutoListEditor.tsx'
+import { connectToService, networkLabel, useNetwork } from './auto-connect.ts'
+import { chooseBluetooth, findBluetooth, listUsbRadios, useBluetooth } from './radios.ts'
+import { bauds, formatEndpoint, isFlightController, parseEndpoint, portName, qualityTone, rate } from './format.ts'
+
+const open = (transport: TransportSpec, label: string) => void connect(transport, label, useConnectOptions.getState())
+
+export function ConnectionPanel({ onClose }: { onClose(): void }) {
+  const vehicles = useVehicleList()
+  const links = useLinkList()
+  const key = useSelectedKey()
+  const current = vehicles.find((v) => v.key === key)
+  const connects = useConnects((s) => s.list)
+  const options = useConnectOptions()
+  const swarm = useShellActions((s) => s.swarm)
+  const [ask, setAsk] = useSetting('ask_switch_armed', true)
+  const [auto, setAuto] = useSetting('auto_connect_usb', true) // TP's key
+  const [dialog, setDialog] = useState<'options'>()
+  const { ports, error } = useSerialPorts()
+  const any = links.length > 0
+  const free = ports.filter((p) => !links.some((l) => l.state !== 'closed' && l.label === p.path))
+
+  const choose = async (v: VehicleInfo) => {
+    const name = vehicleName(v)
+    if (ask && readField<boolean>('armed', v.key) && !(await confirm({ title: `Switch to ${name}?`, text: `${name}, system ${v.sysid}, is armed. Commands will go to it.`, action: 'Switch To' }))) return
+    selectVehicle(v.key).catch((e: unknown) => showError(`Could not switch to ${name}`, e))
+  }
+  const footer = (
+    <div className="feet">
+      <LinkButton onClick={() => setDialog('options')}>Connection Options…</LinkButton>
+      <span className="grow" />
+      <LinkButton onClick={() => void openTlog()}>Open a Tlog</LinkButton>
+    </div>
+  )
+  return (
+    <aside className="pn flat conn-panel" aria-label="Connection">
+      <div className="fx" style={{ height: 28, flex: 'none' }}>
+        <h2 className="h2 grow">Connection</h2>
+        <span className="s12 t2 el">{current ? `Commands go to ${vehicleName(current)}` : any ? 'No vehicle chosen' : 'Nothing connected'}</span>
+        <IconButton icon="x" label="Close" onClick={onClose} style={{ width: 24, height: 24, marginLeft: 6 }} />
+      </div>
+      <div className="list">
+        {any && <>
+          <Section title="Vehicles">{swarm && <LinkButton className="s12" onClick={swarm}>Swarm</LinkButton>}</Section>
+          {vehicles.map((v) => <VehicleCard key={v.key} vehicle={v} active={v === current} onSwitch={() => void choose(v)} />)}
+          {vehicles.length === 0 && <span className="s12 t2">No vehicle has been heard yet.</span>}
+          <Checkbox checked={ask} onChange={setAsk}><span className="s12 b nw">Ask before switching to an armed vehicle</span></Checkbox>
+          <Section title="Links"><LinkButton className="s12" onClick={() => showWindow('linkstats')} data-tip="TP's Link Stats window: rates, quality, the graph, MAVLink 2 and signing">Link Stats</LinkButton></Section>
+          {links.map((l) => <LinkCard key={l.id} link={l} port={ports.find((p) => p.path === l.label)} vehicles={vehicles.filter((v) => v.linkId === l.id)} />)}
+        </>}
+        {connects.filter((c) => c.quiet || c.canceling).map((c) => (
+          <Card key={c.id} className="lcard">
+            <div className="fx g8"><span className="bb el grow">{c.label}</span><Button size="small" disabled={c.canceling} onClick={() => c.cancel()}>Cancel</Button></div>
+            <span className="s12 t2 el" role="status">{c.text}</span>
+            <ProgressBar label={`Connecting to ${c.label}`} value={c.percent} />
+          </Card>
+        ))}
+        <Section title={any ? 'Add a link' : 'Found on this computer'}>{free.length > 0 && <LinkButton className="s12" data-tip="Listen on every serial port for a vehicle" disabled={connects.length > 0} onClick={() => void connectAuto()}>AUTO</LinkButton>}</Section>
+        {free.map((p, i) => <SerialCard key={p.path} port={p} main={!any && i === 0 && isFlightController(p)} />)}
+        {free.length === 0 && <span className="s12 t2" role="status">{error ?? (ports.length ? 'Every serial port is in use.' : 'No serial ports. They appear here as they are plugged in.')}</span>}
+        {!any && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
+        <UsbRadios ports={ports} />
+        <Announced />
+        {(!options.getParams || options.readOnly) && (
+          <span className="s12 yl">{[!options.getParams && 'Connects without getting the parameters.', options.readOnly && 'Connects to listen only: nothing is sent.'].filter(Boolean).join(' ')}</span>
+        )}
+        {any ? <MoreLinks /> : <>
+          <Section title="Network" />
+          <div className="col"><UdpRow /><TcpRow /><UdpClientRow /><WebSocketRow /></div>
+          <Bluetooth />
+        </>}
+      </div>
+      {footer}
+      {dialog === 'options' && <OptionsDialog onClose={() => setDialog(undefined)} />}
+    </aside>
+  )
+}
+const Section = ({ title, children }: { title: string; children?: ReactNode }) => <div className="sec"><h3 className="cap">{title}</h3>{children}</div>
+
+/** The serial ports while the panel shows, so the list follows plugging and unplugging. */
+function useSerialPorts(): { ports: SerialPortInfo[]; error: string | undefined } {
+  const [found, setFound] = useState<{ ports: SerialPortInfo[]; error: string | undefined }>({ ports: [], error: undefined })
+  useEffect(() => {
+    let timer: number | undefined
+    let stopped = false
+    const look = async () => {
+      const next = await link.call('ports.list', {}).then((ports) => ({ ports, error: undefined }), (e: Error) => ({ ports: [], error: e.message }))
+      if (stopped) return
+      setFound((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next))
+      timer = window.setTimeout(look, 2000)
+    }
+    void look()
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
+  }, [])
+  // flight controllers first
+  return { ...found, ports: found.ports.toSorted((a, b) => Number(isFlightController(b)) - Number(isFlightController(a))) }
+}
+
+function VehicleCard({ vehicle, active, onSwitch }: { vehicle: VehicleInfo; active: boolean; onSwitch(): void }) {
+  const armed = useField('armed', false, vehicle.key)
+  const mode = useField('mode', '', vehicle.key)
+  const battery = useField('battery_remaining', 0, vehicle.key)
+  const quality = useField('linkqualitygcs', 0, vehicle.key)
+  const on = useLinks((s) => s.links[vehicle.linkId]?.label)
+  const lost = useLinks((s) => s.links[vehicle.linkId]?.state === 'closed')
+  return (
+    <Card active={active} className="vcard" aria-label={vehicleName(vehicle)}>
+      <div className="fx g8" style={{ height: 26 }}>
+        <Icon name={isPlane(vehicle) ? 'fly' : 'cube'} />
+        <span className="bb s14 el">{vehicleName(vehicle)}</span>
+        <Tag style={{ height: 18, padding: '0 6px' }}>{vehicle.sysid}</Tag>
+        <span className="grow" />
+        {lost && <Tag tone="bad">Link lost</Tag>}
+        {active ? <Tag tone="accent">Active</Tag> : <Button size="small" onClick={onSwitch}>Switch To</Button>}
+      </div>
+      {mode !== '' && (
+        <div className="fx g8">
+          <Tag tone={armed ? 'bad' : undefined} style={{ flex: '0 1 66px', minWidth: 56 }}>{armed ? 'Armed' : 'Disarmed'}</Tag>
+          <span className="bb el" style={{ flexShrink: 0.2 }}>{mode}</span>
+          <span className="grow" />
+          <span className="s12 t2">Battery</span><span className="n s14">{battery}%</span>
+          <span className="s12 t2" style={{ marginLeft: 6 }}>Link</span><span className={`n s14 ${qualityTone(quality)}`}>{quality}%</span>
+        </div>
+      )}
+      <span className="s12 t2 el">{[vehicle.versionString, vehicle.frameString, on && `on ${on}`].filter(Boolean).join(', ')}</span>
+    </Card>
+  )
+}
+
+const kinds: Record<string, string> = { serial: 'Serial', tcp: 'TCP', udp: 'UDP, listening', udpcl: 'UDP client', ws: 'WebSocket', ble: 'Bluetooth', winusb: 'WinUSB' }
+function LinkCard({ link: l, port, vehicles }: { link: LinkInfo; port: SerialPortInfo | undefined; vehicles: VehicleInfo[] }) {
+  const lost = l.state === 'closed'
+  // nothing comes over a lost link: its count of what came is no quality any more
+  const quality = lost ? 0 : linkQuality(l)
+  const again = lost ? reopen(l.id) : undefined
+  const names = vehicles.map((v) => `${vehicleName(v)} ${v.sysid}`)
+  return (
+    <Card className="lcard" aria-label={l.label}>
+      <div className="fx g8" style={{ height: 26 }}>
+        <Dot tone={l.state === 'closed' ? 'bad' : l.state === 'connecting' ? 'caution' : 'good'} />
+        <span className="bb el">{port && portName(port) !== l.label ? `${portName(port)} on ${l.label}` : l.label}</span>
+        <span className="grow" />
+        {again && <Button size="small" onClick={() => void again()}>Connect</Button>}
+        <Button size="small" onClick={() => void (lost ? disconnect(l.id) : leave(l.id))}>{lost ? 'Dismiss' : l.state === 'playback' ? 'Close' : 'Disconnect'}</Button>
+      </div>
+      <span className="s12 t2 el">{[l.state === 'playback' ? 'Telemetry log' : kinds[l.kind] ?? l.kind, l.readOnly && 'listening only'].filter(Boolean).join(', ')}</span>
+      {l.error && <span className="s12 rd">{l.error}</span>}
+      <div className="fx g6 s12 nw">
+        {quality !== undefined && <><span className={`n s14 ${qualityTone(quality)}`}>{quality}%</span><span className="t2">quality</span></>}
+        <span className="grow" />
+        <span className="n s14">{rate(l.bytesInPerSecond)}</span><span className="t2">down</span>
+        <span className="n s14" style={{ marginLeft: 4 }}>{rate(l.bytesOutPerSecond)}</span><span className="t2">up</span>
+      </div>
+      <span className="s12 t2 el">{names.length ? `${lost ? 'Carried' : 'Carries'} ${new Intl.ListFormat('en').format(names)}` : lost ? 'Carried no vehicle' : 'Carries no vehicle yet'}</span>
+    </Card>
+  )
+}
+
+function SerialCard({ port, main }: { port: SerialPortInfo; main: boolean }) {
+  const board = isFlightController(port)
+  const [baud, setBaud] = useSetting(baudKey(port.path), board ? 115200 : 57600)
+  const name = portName(port)
+  return (
+    <Card row>
+      <Icon name={board ? 'plug' : 'radio'} className="t2" />
+      <div className="col grow"><span className="bb el" data-tip={name}>{name}</span><span className="s12 t2 el" data-tip={port.path}>{port.path}, serial</span></div>
+      <Combobox
+        onCard small width={86} label={`Baud rate of ${name}`} value={String(baud)} options={bauds.map((b) => ({ value: String(b), label: String(b) }))}
+        allow={(t) => /^[1-9]\d{2,7}$/.test(t)} onChange={(b) => setBaud(Number(b))}
+      />
+      <Button size="small" variant={main ? 'primary' : 'default'} aria-label={`Connect to ${name}`} onClick={() => open({ kind: 'serial', path: port.path, baud }, port.path)}>Connect</Button>
+    </Card>
+  )
+}
+
+function NetworkRow({ name, spec, label, children }: { name: string; spec: TransportSpec | undefined; label: string; children: ReactNode }) {
+  return (
+    <form className="net" onSubmit={(e) => {
+      e.preventDefault()
+      if (spec) open(spec, label)
+    }}>
+      <span className="name">{name}</span>
+      {children}
+      <span className="grow" />
+      <Button size="small" disabled={!spec} aria-label={`Connect by ${name}`} onClick={() => spec && open(spec, label)}>Connect</Button>
+    </form>
+  )
+}
+function UdpRow() {
+  const [saved] = useSetting('UDP_port', 14550)
+  const [port, setPort] = useState(saved)
+  return (
+    <NetworkRow name="UDP" spec={{ kind: 'udp', port }} label={`UDP ${port}`}>
+      <NumberField onCard small aria-label="UDP port to listen on" start="Listen on" min={1} max={65535} value={port} onChange={setPort} />
+    </NetworkRow>
+  )
+}
+/** TP keeps the last host and port of each: TCP 127.0.0.1:5760, UDP 127.0.0.1:14550 until there is one. */
+function HostRow({ name, kind, prefix, port }: { name: string; kind: 'tcp' | 'udpcl'; prefix: 'TCP' | 'UDP'; port: number }) {
+  const [host] = useSetting(`${prefix}_host`, '127.0.0.1')
+  const [last] = useSetting(`${prefix}_port`, port)
+  const [text, setText] = useState(formatEndpoint(host, last))
+  const to = parseEndpoint(text, port)
+  return (
+    <NetworkRow name={name} spec={to && { kind, ...to }} label={`${name} ${text.trim()}`}>
+      <Field onCard small className="num" aria-label={`${name} host and port`} value={text} onChange={setText} error={to ? undefined : 'A host and a port, as in 127.0.0.1:5760'} />
+    </NetworkRow>
+  )
+}
+const TcpRow = () => <HostRow name="TCP" kind="tcp" prefix="TCP" port={5760} />
+const UdpClientRow = () => <HostRow name="UDP client" kind="udpcl" prefix="UDP" port={14550} />
+function WebSocketRow() {
+  const [last] = useSetting('WS_url', 'ws://')
+  const [url, setUrl] = useState(last)
+  const good = /^wss?:\/\/[^\s/]+/i.test(url.trim())
+  return (
+    <NetworkRow name="WebSocket" spec={good ? { kind: 'ws', url: url.trim() } : undefined} label={url.trim()}>
+      <Field onCard small className="num" aria-label="WebSocket address" value={url} onChange={setUrl} />
+    </NetworkRow>
+  )
+}
+const rows = { UDP: UdpRow, TCP: TcpRow, 'UDP client': UdpClientRow, WebSocket: WebSocketRow, Bluetooth }
+function MoreLinks() {
+  const [kind, setKind] = useState<keyof typeof rows>()
+  const Chosen = kind && rows[kind]
+  return (
+    <>
+      <div className="feet">{(Object.keys(rows) as (keyof typeof rows)[]).map((k) => <LinkButton key={k} aria-expanded={k === kind} onClick={() => setKind(k === kind ? undefined : k)}>{k}</LinkButton>)}</div>
+      {Chosen && <Chosen />}
+    </>
+  )
+}
+
+/** Vehicles that announced themselves on this network: MainV2.cs adds each to its port list as "ZeroConf …". */
+function Announced() {
+  const links = useLinkList()
+  const services = useNetwork((s) => s.services).filter((s) => s.kind === 'mavlink' && !links.some((l) => l.state !== 'closed' && l.label === networkLabel(s)))
+  if (!services.length) return null
+  return (
+    <>
+      <Section title="Found on this network" />
+      {services.map((s) => (
+        <Card row key={s.id}>
+          <Icon name="link" className="t2" />
+          <div className="col grow"><span className="bb el">{s.name}</span><span className="s12 t2 el">{s.host}:{s.port}</span></div>
+          <Button size="small" aria-label={`Connect to ${s.name}`} onClick={() => connectToService(s)}>Connect</Button>
+        </Card>
+      ))}
+    </>
+  )
+}
+/** Devices whose driver is WinUSB, on Windows: TP's WINUSB_VID_… ports. */
+function UsbRadios({ ports }: { ports: SerialPortInfo[] }) {
+  const links = useLinkList()
+  const [radios, setRadios] = useState<{ id: string; label: string }[]>([])
+  useEffect(() => {
+    let stopped = false
+    void listUsbRadios(ports, (label) => readSetting(baudKey(label), 115200)).then((r) => stopped || setRadios(r.map(({ id, label }) => ({ id, label }))))
+    return () => {
+      stopped = true
+    }
+  }, [ports])
+  return radios.filter((r) => !links.some((l) => l.state !== 'closed' && l.label === r.label)).map((r) => (
+    <Card row key={r.id}>
+      <Icon name="plug" className="t2" />
+      <div className="col grow"><span className="bb el" data-tip={r.label}>{r.label}</span><span className="s12 t2 el">WinUSB</span></div>
+      <Button size="small" aria-label={`Connect to ${r.label}`} onClick={() => open({ kind: 'winusb', ...r }, r.label)}>Connect</Button>
+    </Card>
+  ))
+}
+/** Radios with a Bluetooth LE serial service. The search goes on until one is chosen. */
+function Bluetooth() {
+  const { looking, found } = useBluetooth()
+  const use = async (id: string) => {
+    try {
+      const radio = await chooseBluetooth(id)
+      if (radio !== undefined) open({ kind: 'ble', id: radio, label: `BLE ${found.find((d) => d.id === id)?.name ?? radio}` }, `BLE ${found.find((d) => d.id === id)?.name ?? radio}`)
+    } catch (e) {
+      await showError('Bluetooth', e)
+    }
+  }
+  return (
+    <>
+      <div className="net">
+        <span className="name">Bluetooth</span>
+        <span className="s12 t2 el grow" role="status">{looking ? (found.length ? 'Choose a radio' : 'Looking for radios…') : 'Bluetooth LE radios'}</span>
+        <Button size="small" aria-label={looking ? 'Stop looking for Bluetooth radios' : 'Look for Bluetooth radios'} onClick={() => void (looking ? chooseBluetooth(null) : findBluetooth().catch((e: unknown) => showError('Bluetooth', e)))}>{looking ? 'Stop' : 'Look'}</Button>
+      </div>
+      {looking && found.map((d) => (
+        <Card row key={d.id}>
+          <Icon name="radio" className="t2" />
+          <div className="col grow"><span className="bb el">{d.name || 'Unnamed'}</span><span className="s12 t2 el">{d.id}</span></div>
+          <Button size="small" aria-label={`Connect to ${d.name || d.id}`} onClick={() => void use(d.id)}>Connect</Button>
+        </Card>
+      ))}
+    </>
+  )
+}
+
+async function openTlog(): Promise<void> {
+  try {
+    const file = await desktop.call('file.choosePath', { title: 'Open a Tlog', filters: [{ name: 'Telemetry logs', extensions: ['tlog'] }], directory: false })
+    if (file !== null) await link.call('playback.open', { file })
+  } catch (e) {
+    await showError('Could not open the log', e)
+  }
+}
+
+function OptionsDialog({ onClose }: { onClose(): void }) {
+  const { getParams, readOnly } = useConnectOptions()
+  return (
+    <Dialog title="Connection Options" width={520} onClose={onClose} footer={<Button variant="primary" onClick={onClose}>OK</Button>}>
+      <Checkbox checked={getParams} onChange={(on) => useConnectOptions.setState({ getParams: on })}>Get the parameters when connecting</Checkbox>
+      <Checkbox checked={readOnly} onChange={(on) => useConnectOptions.setState({ readOnly: on })}>Listen only: send nothing to the vehicle</Checkbox>
+      <AutoListEditor />
+      <p className="s12 t2">The first two hold for the links you open from now on, until Titan Planner is closed.</p>
+    </Dialog>
+  )
+}

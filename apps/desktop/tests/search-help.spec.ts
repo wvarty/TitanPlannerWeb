@@ -1,0 +1,70 @@
+import type { Page } from '@playwright/test'
+import { expect, resize, shot, test } from './app.ts'
+
+const open = async (page: Page) => {
+  await page.keyboard.press('ControlOrMeta+k')
+  const box = page.getByRole('dialog', { name: 'Search everything' })
+  await expect(box.getByRole('combobox', { name: 'Search everything' })).toBeFocused()
+  return box
+}
+test.describe('with a vehicle', () => {
+test.use({ query: 'fake=1' })
+test('Search finds pages, parameters, modes and tools, and opens them by the keyboard', async ({ started: { page } }) => {
+  const box = await open(page)
+  await page.keyboard.type('rtl')
+  await expect(box.getByRole('group', { name: 'Do' }).getByRole('option').first()).toContainText('Set mode RTL')
+  await expect(box.getByRole('group', { name: 'Parameters' }).getByRole('option').first()).toContainText('RTL')
+  expect((await box.getByRole('listbox').boundingBox())!.height).toBeGreaterThan(400)
+    await shot(page, 'search')
+  // nothing is sent by looking: only Enter runs the one that is chosen
+  await page.keyboard.press('Escape')
+  await expect(box).toHaveCount(0)
+
+  await open(page)
+  await page.keyboard.type('telemetry rates')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'TitanPlanner', level: 1 })).toBeVisible()
+
+  await open(page)
+  await page.keyboard.type('ekf status')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog', { name: 'EKF Status' })).toBeVisible()
+  await page.keyboard.press('Escape')
+})
+test('a parameter is changed right in Search, by Enter and not by typing', async ({ started: { page } }) => {
+  const box = await open(page)
+  await page.keyboard.type('rtl_alt')
+  const first = box.getByRole('group', { name: 'Parameters' }).getByRole('option').first()
+  await expect(first).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Tab')
+  const field = box.getByRole('textbox', { name: /^New value of RTL_ALT/ })
+  await expect(field).toBeFocused()
+  await field.fill('37')
+  await expect(first).not.toContainText('37')
+  await page.keyboard.press('Enter')
+  await expect(first).toContainText('37')
+  await expect(page.getByText('Parameter written')).toBeVisible()
+})
+})
+test('HELP shows the build, the shortcuts, the console and the licenses', async ({ started: { page, app } }) => {
+  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'HELP', exact: true }).click()
+  const help = page.getByRole('main', { name: 'HELP' })
+  await expect(help.getByRole('heading', { name: 'Help' })).toBeVisible()
+  const version = await app.evaluate(({ app: a }) => a.getVersion())
+  await expect(help.getByText(version, { exact: true }).first()).toBeVisible()
+  await expect(help.getByText('Search everything')).toBeVisible()
+  await shot(page, 'help')
+  await help.getByRole('button', { name: 'Show the Console' }).click()
+  const log = page.getByRole('log', { name: 'Console' })
+  await page.evaluate(() => { console.info('written by the test') })
+  await expect(log.getByText(/written by the test/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await help.getByRole('button', { name: 'Open Source Licenses' }).click()
+  await page.getByRole('textbox', { name: 'Find a package' }).fill('maplibre-gl')
+  await page.getByRole('button', { name: /^maplibre-gl/ }).first().click()
+  await expect(page.getByText(/Redistribution and use/).first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Use the light theme' }).click()
+  await resize(page, 1024, 700)
+  await shot(page, 'help-light-1024')
+})

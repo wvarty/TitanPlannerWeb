@@ -1,0 +1,158 @@
+import { join } from 'node:path'
+import { app, BrowserWindow, MessageChannelMain, ipcMain, nativeTheme, screen, type Rectangle } from 'electron'
+import type { DesktopEvents } from '@tpn/core/api/desktop.ts'
+import type { Server } from '@tpn/core/rpc/index.ts'
+import { portOf } from '../shared/ports.ts'
+import { underTest } from './errors.ts'
+import { folders, serveDesktop } from './desktop.ts'
+import type { Host, HostName } from './hosts.ts'
+import type { platformMethods } from '@tpn/core/api/platform.ts'
+import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { Flashing } from './flashing.ts'
+import type { Launches } from './launch.ts'
+import { platformHandlers } from './platform.ts'
+import type { AppLog } from './logging.ts'
+import { origin } from './protocols.ts'
+import type { Settings } from './settings.ts'
+
+const onScreen = (x: number, y: number): boolean => screen.getAllDisplays().some(({ workArea: a }) => x >= a.x && y >= a.y && x < a.x + a.width && y < a.y + a.height)
+
+export class Windows {
+  readonly #settings: Settings
+  readonly #log: AppLog
+  readonly #launches: Launches
+  readonly #platform: Handlers<typeof platformMethods>
+  readonly #hosts = new Map<HostName, Host>()
+  /** the windows whose page has asked for its ports, with what main serves each */
+  readonly #served = new Map<BrowserWindow, Server<DesktopEvents>>()
+  readonly #popOuts = new Map<string, BrowserWindow>()
+  #main: BrowserWindow | undefined
+
+  readonly flashing: Flashing
+
+  constructor(settings: Settings, log: AppLog, launches: Launches, flashing: Flashing) {
+    this.flashing = flashing
+    this.#launches = launches
+    this.#platform = platformHandlers(settings, folders(settings).dataDir, flashing)
+    launches.onAdd = () => {
+      if (this.#main) this.#served.get(this.#main)?.emit('launch', {})
+    }
+    this.#settings = settings
+    this.#log = log
+    log.onLine((line) => {
+      for (const s of this.#served.values()) s.emit('log', line)
+    })
+    settings.onChange((changed) => {
+      for (const s of this.#served.values()) s.emit('settings', changed)
+    })
+    ipcMain.on('tpn:ready', (e) => {
+      const win = BrowserWindow.fromWebContents(e.sender)
+      if (!win || e.senderFrame !== e.sender.mainFrame || !e.senderFrame.url.startsWith(`${origin}/`)) return
+      this.#connect(win)
+    })
+  }
+
+  setHosts(hosts: Host[]): void {
+    for (const h of hosts) this.#hosts.set(h.name, h)
+  }
+  hostDown(name: HostName): void {
+    for (const win of this.#served.keys()) win.webContents.send('tpn:down', { name })
+  }
+  hostRestarted(name: HostName): void {
+    for (const win of this.#served.keys()) this.#connectHost(win, name, true)
+  }
+
+  #connect(win: BrowserWindow): void {
+    this.#served.get(win)?.close()
+    const { port1, port2 } = new MessageChannelMain()
+    this.#served.set(win, serveDesktop(portOf(port2), win, this.#settings, this, this.#log, this.#launches, this.#platform))
+    win.webContents.postMessage('tpn:port', { name: 'desktop' }, [port1])
+    for (const name of this.#hosts.keys()) this.#connectHost(win, name, false)
+  }
+  #connectHost(win: BrowserWindow, name: HostName, restarted: boolean): void {
+    const host = this.#hosts.get(name)
+    if (!host?.running) return // its restart will connect the window
+    const { port1, port2 } = new MessageChannelMain()
+    host.connect(port2)
+    win.webContents.postMessage('tpn:port', { name, restarted }, [port1])
+  }
+
+  #create(query: Record<string, string>, bounds: Partial<Rectangle>, title: string): BrowserWindow {
+    const win = new BrowserWindow({
+      ...bounds, title, show: false,
+      minWidth: query['view'] ? 320 : 800, minHeight: query['view'] ? 240 : 600,
+      backgroundColor: nativeTheme.shouldUseDarkColors ? '#040507' : '#D9DDE1',
+      webPreferences: {
+        preload: join(import.meta.dirname, 'preload.cjs'),
+        contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false,
+        // warnings and the link's display go on while another window covers this one
+        backgroundThrottling: false,
+      },
+    })
+    win.webContents.on('console-message', ({ level, message, sourceId, lineNumber }) =>
+      this.#log.write(query['view'] ?? 'window', level === 'error' || level === 'warning' ? level : 'info', `${message}${level === 'error' && sourceId ? ` (${sourceId}:${lineNumber})` : ''}`))
+    // hidden, it still paints: paintWhenInitiallyHidden is on unless told otherwise, and nothing is throttled
+    if (!underTest) win.once('ready-to-show', () => win.show())
+    win.on('closed', () => {
+      this.#served.get(win)?.close()
+      this.#served.delete(win)
+    })
+    const page = new URL(`${origin}/`)
+    for (const [k, v] of Object.entries(query)) page.searchParams.set(k, v)
+    void win.loadURL(page.href)
+    return win
+  }
+
+  /** TP MainV2.cs: maximized unless `always_fullscreen` is off, then where it was left, if a screen still shows that. */
+  openMain(query: Record<string, string>): void {
+    const s = this.#settings
+    const [x, y] = [s.int('MainLocX'), s.int('MainLocY')]
+    const win = this.#create(query, { width: s.int('MainWidth') ?? 1440, height: s.int('MainHeight') ?? 900, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, 'Titan Planner Next')
+    // maximizing shows a window
+    if (!underTest && (s.bool('always_fullscreen', true) || (s.get('MainMaximised') ?? 'Maximized') === 'Maximized')) win.maximize()
+    win.on('close', (e) => {
+      if (!this.flashing.allows(win, () => win.close())) return e.preventDefault()
+      const b = win.getNormalBounds()
+      s.set({
+        MainWidth: String(b.width), MainHeight: String(b.height), MainLocX: String(b.x), MainLocY: String(b.y),
+        MainMaximised: win.isMaximized() || win.isFullScreen() ? 'Maximized' : 'Normal',
+      })
+    })
+    win.on('closed', () => {
+      this.#main = undefined
+      // destroy() would not tell where they were
+      for (const w of this.#popOuts.values()) w.close()
+    })
+    // a page that writes to a board holds on when it is reloaded, or closed; that is let go once the person insisted
+    win.webContents.on('will-prevent-unload', (e) => {
+      if (this.flashing.allows(win, () => win.webContents.reload())) e.preventDefault()
+    })
+    // Windows is shutting down
+    win.on('query-session-end', (e) => {
+      if (!this.flashing.allows(win, () => app.quit())) e.preventDefault()
+    })
+    this.#main = win
+  }
+
+  focusMain(): void {
+    if (underTest) return
+    if (this.#main?.isMinimized()) this.#main.restore()
+    this.#main?.focus()
+  }
+
+  popOut(view: string, title: string, width: number, height: number): void {
+    const open = this.#popOuts.get(view)
+    if (open) return underTest ? undefined : open.focus()
+    // where it was left, if a screen still shows that
+    const key = `popout_${view}`
+    const [x, y, w, h] = (/^-?\d+(,-?\d+){3}$/.exec(this.#settings.get(key) ?? '')?.[0].split(',').map(Number) ?? []) as (number | undefined)[]
+    const kept = x !== undefined && y !== undefined && w !== undefined && h !== undefined && w > 0 && h > 0
+    const win = this.#create({ view, title }, kept ? { width: w, height: h, ...(onScreen(x, y) ? { x, y } : {}) } : { width: Math.round(width), height: Math.round(height) }, title)
+    this.#popOuts.set(view, win)
+    win.on('close', () => {
+      const b = win.getNormalBounds()
+      this.#settings.set({ [key]: [b.x, b.y, b.width, b.height].join() })
+    })
+    win.on('closed', () => this.#popOuts.delete(view))
+  }
+}

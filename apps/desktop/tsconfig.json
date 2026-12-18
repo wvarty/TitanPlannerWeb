@@ -1,0 +1,4 @@
+{ "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "./.tsbuild", "rootDir": "../..", "types": ["node","vite/client"], "lib": ["ES2024","DOM","DOM.Iterable"] , "jsx": "react-jsx" },
+  "include": ["../../packages/transports/test/sitl.ts","../../packages/core/test/firmware/image.ts","../../packages/core/test/rtcm/frames.ts","../../packages/core/test/sik/fake-radio.ts","../../packages/core/test/dronecan/fake-node.ts","../../packages/core/test/sik/fake-radio.ts","test/bench.ts","src","renderer","scripts","tests","playwright.config.ts"],
+  "references": [{"path":"../../packages/core"},{"path":"../../packages/transports"},{"path":"../../packages/services"},{"path":"../../packages/outputs"},{"path":"../../packages/ui"}] }

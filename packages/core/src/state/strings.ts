@@ -1,0 +1,27 @@
+/** What messageHigh says, in English. TP ExtLibs/Strings/Strings.resx, by the same keys. */
+export const STATE_STRINGS = {
+  ERROR: 'Error',
+  velocity_variance: 'velocity variance',
+  compass_variance: 'compass variance',
+  pos_horiz_variance: 'pos horiz variance',
+  pos_vert_variance: 'pos vert variance',
+  terrain_alt_variance: 'terrain alt variance',
+  ekf_accel_error: 'EKF accelerometer error',
+  BadGPSHealth: 'Unhealthy GPS Signal',
+  BadGyroHealth: 'Bad Gyro Health',
+  BadAccelHealth: 'Bad Accel Health',
+  BadCompassHealth: 'Bad Compass Health',
+  BadBaroHealth: 'Bad Baro Health',
+  BadLiDARHealth: 'Bad LiDAR Health',
+  BadOptFlowHealth: 'Bad OptFlow Health',
+  Bad_Vision_Position: 'Bad Vision Position',
+  BadorNoTerrainData: 'Bad or No Terrain Data',
+  GeofenceBreach: 'Geofence Breach',
+  BadAHRS: 'Unhealthy AHRS',
+  NORCReceiver: 'NO RC Receiver',
+  Bad_Battery: 'Bad Battery',
+  Bad_Proximity: 'Bad Proximity',
+  Bad_SatCom: 'Bad SatCom',
+  BadAirspeed: 'Unhealthy Airspeed',
+}
+export type StateStrings = typeof STATE_STRINGS

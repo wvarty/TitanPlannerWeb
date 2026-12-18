@@ -1,0 +1,14 @@
+.tlogs{padding:8px;gap:6px}
+.tlogs .tb{display:flex;flex-direction:column;min-height:0;flex:1 1 0}
+.tlogs .list{flex:1 1 0;min-height:60px;overflow:auto;position:relative}
+/* around the whole, as the rows cover an outline of the list's own */
+.tlogs .list:focus-visible{outline:none}
+.tlogs .tb:has(>.list:focus-visible){outline:2px solid var(--cy)}
+.tlogs .list .row{position:absolute;left:0;right:0}
+.tlogs .list .row.cap{background:var(--p2)}
+.tlogs .sys{width:64px;flex:none}
+.tlogs .len{width:60px;flex:none;text-align:right}
+.tlogs .sz{width:66px;flex:none;text-align:right}
+.tlogs svg.turn{transform:rotate(90deg)}
+.tlogs .seg{height:30px;padding:3px}
+.tlogs .seg>.sg{height:24px}

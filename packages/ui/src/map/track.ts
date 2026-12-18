@@ -1,0 +1,41 @@
+import { useSyncExternalStore } from 'react'
+import type { VehicleKey } from '@tpn/core/api/link.ts'
+import { fastRef, readSetting, useVehicles } from '../stores/index.ts'
+import type { LngLat } from './MapView.tsx'
+import { addPoint } from './track-math.ts'
+
+/** The way each vehicle came, kept for as long as the app runs, whichever page is open. TP keeps NUM_tracklength points (200), one each 0.3 s. */
+const tracks = new Map<VehicleKey, LngLat[]>()
+const listeners = new Set<() => void>()
+const empty: LngLat[] = []
+let timer: ReturnType<typeof setInterval> | undefined
+
+function tick(): void {
+  const limit = Math.max(2, readSetting('NUM_tracklength', 200))
+  let any = false
+  for (const key of Object.keys(useVehicles.getState().vehicles)) {
+    const f = fastRef(key).current
+    const next = f && addPoint(tracks.get(key) ?? empty, f, limit)
+    if (next) {
+      tracks.set(key, next)
+      any = true
+    }
+  }
+  if (any) for (const l of listeners) l()
+}
+/** Starts recording. Called once, by the app. */
+export function recordTracks(): void {
+  timer ??= setInterval(tick, 300)
+}
+/** Clear Track. */
+export function clearTrack(key?: VehicleKey): void {
+  if (key === undefined) tracks.clear()
+  else tracks.delete(key)
+  for (const l of listeners) l()
+}
+const subscribe = (cb: () => void) => {
+  listeners.add(cb)
+  return () => { listeners.delete(cb) }
+}
+export const useTrack = (key: VehicleKey | undefined): readonly LngLat[] =>
+  useSyncExternalStore(subscribe, () => (key === undefined ? empty : tracks.get(key) ?? empty))

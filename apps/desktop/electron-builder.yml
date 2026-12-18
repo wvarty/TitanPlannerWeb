@@ -1,0 +1,71 @@
+# Run by scripts/package.ts, which makes the build first and checks the packages after.
+appId: com.titandynamics.titanplannernext
+productName: Titan Planner Next
+copyright: GPL-3.0
+directories:
+  output: release
+  buildResources: resources
+# esbuild and Vite have put everything into dist, serialport's native parts too: no package's folder is shipped
+# what a packaged app of ours has no use for, and others might
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  onlyLoadAppFromAsar: true
+files:
+  - dist/**
+  - package.json
+  - '!node_modules/**'
+  - '!**/*.map'
+asarUnpack:
+  - dist/native/**
+  - dist/scripts/**
+publish: null
+npmRebuild: false
+electronLanguages: [en, en-US, en_GB]
+artifactName: TitanPlannerNext-${version}-${os}-${arch}.${ext}
+# a file of these kinds opens here, and from the command line too; the system's other choices stay
+fileAssociations:
+  - { ext: tlog, name: Telemetry Log, role: Viewer, rank: Alternate }
+  - { ext: bin, name: DataFlash Log, role: Viewer, rank: Alternate }
+  - { ext: waypoints, name: Mission, role: Editor, rank: Alternate }
+  - { ext: param, name: Parameter List, role: Editor, rank: Alternate }
+mac:
+  category: public.app-category.utilities
+  icon: resources/icon.icns
+  # ad-hoc: it opens on the Mac that made it. There is no Apple developer certificate yet (D-14).
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  target: [dmg, zip]
+  extraResources:
+    - { from: resources/sitl, to: sitl }
+  extendInfo:
+    NSBluetoothAlwaysUsageDescription: Titan Planner connects to telemetry radios over Bluetooth.
+    NSCameraUsageDescription: Titan Planner shows video from a capture device behind the HUD.
+    NSMicrophoneUsageDescription: Titan Planner records the sound of a capture device with its video.
+    NSLocalNetworkUsageDescription: Titan Planner connects to vehicles and video streams on your network.
+    NSBonjourServices: [_mavlink._udp, _rtsp._udp]
+    # the LRS backpack's own page, and vehicles' video and tiles, are plain http
+    NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
+win:
+  icon: resources/icon.ico
+  target:
+    - { target: nsis, arch: x64 }
+    - { target: zip, arch: x64 }
+  extraResources:
+    - { from: resources/sitl, to: sitl, filter: ['**/*', '!{darwin,linux}-*/**'] }
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: TitanPlannerNext-${version}-${os}-${arch}-setup.${ext}
+  # TP's own settings, logs and maps are in the person's folders and stay
+  deleteAppDataOnUninstall: false
+linux:
+  executableName: titan-planner-next
+  syncDesktopName: true
+  maintainer: Titan Dynamics
+  icon: resources/icon.png
+  category: Science
+  target: [AppImage, deb]
+  extraResources:
+    - { from: resources/sitl, to: sitl, filter: ['**/*', '!{darwin,win32}-*/**'] }

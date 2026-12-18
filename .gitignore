@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+.tsbuild/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.DS_Store
+.sitl/
+.builds/
+.cache/
+release/

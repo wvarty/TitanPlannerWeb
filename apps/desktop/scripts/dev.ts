@@ -1,0 +1,59 @@
+// Vite serves the interface and updates it in place; a change to the other processes rebuilds them and restarts Electron.
+import { spawn, type ChildProcess } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { context } from 'esbuild'
+import { createServer } from 'vite'
+import { copyNative, copyPython, nodeBuilds, renderer, root, type NativeSystem } from './build.ts'
+
+const electron = createRequire(import.meta.url)('electron') as unknown as string
+const server = await createServer({ ...renderer, logLevel: 'info', server: { port: 5173, host: 'localhost' } })
+await server.listen()
+const url = server.resolvedUrls?.local[0]
+if (!url) throw new Error('Vite gave no address')
+
+let app: ChildProcess | undefined
+let timer: NodeJS.Timeout | undefined
+const unbuilt = new Set(nodeBuilds.map((b) => b.outfile))
+
+function start(): void {
+  const child = spawn(electron, ['.', ...process.argv.slice(2)], { cwd: root, stdio: 'inherit', env: { ...process.env, TPN_DEV_URL: url } })
+  app = child
+  child.on('exit', (code) => {
+    if (app === child) process.exit(code ?? 0) // closed by the person, not by a restart
+  })
+}
+function restart(): void {
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    const old = app
+    app = undefined
+    if (!old) return start()
+    old.once('exit', start)
+    old.kill()
+  }, 150)
+}
+// Electron goes with this script, however the script is ended
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => {
+  app?.kill()
+  process.exit(0)
+})
+process.on('exit', () => app?.kill())
+
+await copyPython()
+// serial ports and USB, for this computer only
+await copyNative([`${process.platform}-${process.arch}` as NativeSystem])
+for (const options of nodeBuilds) {
+  const c = await context({
+    ...options,
+    // the build's own plugins first: the one for native modules most of all
+    plugins: [...(options.plugins ?? []), {
+      name: 'restart',
+      setup: (b) => b.onEnd((r) => {
+        if (r.errors.length) return
+        unbuilt.delete(options.outfile)
+        if (unbuilt.size === 0) restart()
+      }),
+    }],
+  })
+  await c.watch()
+}

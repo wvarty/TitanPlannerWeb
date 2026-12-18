@@ -1,0 +1,7 @@
+.preflight{padding:8px;min-height:0}
+.preflight .checks{border:1px solid var(--sep);border-radius:6px}
+.check{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 12px;position:relative}
+.preflight .checks>*+*{border-top:1px solid var(--sep)}
+.check input{position:absolute;opacity:0;pointer-events:none}
+.check:has(input:focus-visible) .ck{outline:2px solid var(--cy);outline-offset:1px}
+.check>.grow{overflow-wrap:anywhere}

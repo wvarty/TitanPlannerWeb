@@ -1,0 +1,8 @@
+.ck{width:16px;height:16px;border-radius:3px;background:var(--p3);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--on)}
+.ck.on{background:var(--cy)}
+.ckl{display:inline-flex;align-items:center;gap:8px;min-height:24px;cursor:pointer}
+.ckl>input{position:absolute;opacity:0;width:1px;height:1px}
+.ckl>input:focus-visible+.ck{outline:2px solid var(--cy);outline-offset:1px}
+.ckl.small{gap:6px;font-size:12px;color:var(--t2)}
+.ckl.off{cursor:default;color:var(--dis)}
+.ckl.off>.ck{opacity:.5}

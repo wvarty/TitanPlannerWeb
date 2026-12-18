@@ -1,0 +1,8 @@
+.modes{width:250px}
+.modes>[role=listbox]{max-height:min(600px,calc(100vh - 170px));overflow:auto;margin:0 -6px;padding:0 6px}
+.modes>.fld{margin-bottom:6px;height:28px}
+.modes .mi>button{padding:4px;margin:-4px;border-radius:3px;color:var(--t3)}
+.modes .mi>button[aria-pressed="true"]{color:var(--cy)}
+.modes .mi.on>button{color:var(--sel-t2)}
+.modes .mi.on>button[aria-pressed="true"]{color:var(--sel-cy)}
+.modes .mi:not(:hover,.on)>button.quiet[aria-pressed="false"]{visibility:hidden}

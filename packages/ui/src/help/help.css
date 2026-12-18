@@ -1,0 +1,7 @@
+.help{padding:22px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.help-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}
+.help-link{display:flex;align-items:center;gap:8px;min-height:30px;text-align:left;cursor:pointer;border-radius:4px}
+.help-link:hover>:first-child{color:var(--cy)}
+.help-link svg{flex:none;color:var(--t2)}
+@container screen (max-width:1000px){.help-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container screen (max-width:680px){.help-cards{grid-template-columns:minmax(0,1fr)}}

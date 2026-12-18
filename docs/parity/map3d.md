@@ -1,0 +1,67 @@
+# The 3D map
+
+Sources read: `Controls/Map3D/**` (TP), the section "3D Map (Map3D)" of `spec/reference/TP_CHANGES.md`, the mock `Fly3D`.
+
+Ours: `packages/core/src/map3d/` (what can be computed without a screen), `packages/core/src/host/map3d.ts` (which vehicles have a position, their model, the tailsitter's frame), `packages/ui/src/map3d/` (the picture, the settings, the window).
+
+Tests: **U** `packages/core/test/map3d/{terrain,scene}.test.ts` (TP's Map3DTerrainTests, TailsitterFrameTests and VehiclePositionTests are among them) and `packages/core/test/host/map3d.test.ts`; **E** `apps/desktop/tests/map3d.spec.ts` (the real app with made-up vehicles, tiles and heights, offline); **S** `apps/desktop/tests/map3d.sitl.spec.ts` (ArduCopter in SITL); **L** looked at in the pictures those make.
+
+| Row | What | TP | Proof |
+|---|---|---|---|
+| P-3D-01 | Quadtree, level of detail, order of loading, no holes or overlaps, skirts, coarse ground fading, antimeridian | `Terrain/` | U |
+| P-3D-01 | Grid floor of 10, 100 and 1000 m where there is no ground | `Rendering/` | L (S) |
+| P-3D-01 | Tiles are fetched, decoded and meshed in workers (up to 14) | `Terrain/` | E: frame rate below |
+| P-3D-02 | The 2D map's tiles and cache; works offline | `Terrain/` | E. A `.mappack` fills the same cache; not tried in 3D |
+| P-3D-03 | Heights from the elevation service; a tile waits with its parent's or its known heights and is meshed again | `Terrain/` | U; seen over the Alps while SRTM cells came |
+| P-3D-04 | A model for each type; a quadplane by `Q_ENABLE` too | `Map3D.Vehicles.cs` | U; plane and copter L. Quadplane, helicopter, rover, boat and sub not looked at |
+| P-3D-04 | Tailsitter attitude, through both transitions | `Scene/TailsitterModel.cs` | U. Not flown in SITL |
+| P-3D-04 | Other vehicles, half transparent, with rings | `Map3D.Vehicles.cs` | U (rings); L, from afar only |
+| P-3D-04 | Own STL file | `Rendering/STLModelLoader.cs` | U (reading). Choosing one in the dialog: not proven |
+| P-3D-05 | Chase, FPV, Alt+F, orbit; drag, wheel | `Map3D.Input.cs` | U, E |
+| P-3D-05 | The camera's place kept when the map closes | `Map3D.cs` | not proven |
+| P-3D-06, P-FIX-10 | Trail, its length, its end at the vehicle | `Overlays/` | U, L |
+| P-3D-06, P-FIX-41 | Heading, GPS heading and bearing lines, turn arc | `Overlays/` | U; lines L, arc not looked at |
+| P-3D-06 | Waypoints at their frame's height, legs that follow the ground, fading, yellow dots | `Overlays/MissionOverlay.cs` | U, L |
+| P-3D-07 | ADS-B, hidden by terrain, facts under the mouse | `Overlays/AdsbOverlay.cs` | U; E with one made-up aircraft. One behind a hill: not looked at |
+| P-3D-08 | Three cloud layers, haze, sky | `Rendering/` | U (clouds), L |
+| P-3D-09, P-VID-26 | HUD Overlay, Alt+H | `Map3D.cs` | E, L |
+| P-3D-09 | Settings under TP's keys, Reset, Camera Dist and Height off in FPV | `Map3DSettingsDialog.cs` | E |
+| P-3D-09 | Smooth Movement | `Scene/` | U |
+| P-3D-10 | A telemetry log shows in it | `Map3D.Vehicles.cs` | S, with a log of a vehicle on the ground. Speed, pause and rewind: not proven |
+| P-3D-11 | Stats For Nerds | `Map3D.cs` | E |
+| P-3D-12 | Hidden: nothing is drawn. No vehicle: one picture a second | `Map3D.cs` | E |
+| P-3D-12 | Memory freed after a minute hidden | `Map3D.cs` | not proven in the app; U for the terrain's own |
+| P-3D-12 | Goes back to the 2D map's place on disconnect | `Map3D.cs` | S |
+| P-3D-12 | Comes back from a lost graphics context | none | E |
+| P-3D-13 | Without a vehicle it follows the 2D map; a vehicle counts once it has a position | `Scene/VehiclePosition.cs` | U, E, S |
+
+## Speed
+
+Apple M4, macOS, a hidden window of 1440 by 900, Google satellite over Zermatt, three vehicles, Stats For Nerds open: 144 frames a second on average (the screen's rate), 113 to 118 in the slowest, 0.5 to 1.0 ms of the interface's time for each, while 30 to 50 tiles a second loaded. Repeat it with
+
+`TPN_ONLINE=<folder> corepack pnpm --filter @tpn/desktop test:e2e tests/map3d.spec.ts -g "60 frames"`
+
+The folder keeps the tiles and heights. Not measured: Windows, Linux, weaker graphics, long flights.
+
+## Differences from TP
+
+- Orbit is a button beside Chase and FPV, as in the mock. Its setting is our own, `map3d_orbit_mode`.
+- The picture is that of the map chosen for 2D. TP's is always Google's satellite.
+- A log's or a vehicle's clock is not used: a position is as old as the moment it came.
+- The mock's small 2D map in the corner is not made: FLY has the 2D map beside it.
+- The registry entry that asks Windows for the faster graphics card is not made. The map asks the browser engine for it (`powerPreference`); whether Windows follows was not tried.
+
+## Bugs in TP fixed here
+
+- `Overlays/MissionOverlay.cs:404`: a marker's number was its place in the list, so every number after a command without a position was wrong. It is the item's number.
+- `Overlays/MissionOverlay.cs:176, 373`: home's altitude was added to the guided target's whatever its frame. It is drawn at its frame's height.
+- `Overlays/MissionOverlay.cs:373-382`: the guided target was drawn twice when the vehicle also reported it. Once.
+- `Overlays/MissionOverlay.cs:396`: markers were sorted by distance from the vehicle, so near ones could be behind far ones. By distance from the eye.
+- `Overlays/MissionOverlay.cs:131, 147`: only DO_SET_ROI was left out of the route. So are DO_SET_ROI_LOCATION and the older ROI.
+- `Overlays/AdsbOverlay.cs:240`: Alt Delta compared the aircraft's height above the sea with the vehicle's above home. Both are above the sea.
+- `Map3D.Input.cs:115, 145`: dragging and the wheel snapped the camera back to 5 m high and 10 m away, though the dialog takes 100. They go as far as the dialog.
+- `Rendering/STLModelLoader.cs:304`: only text STL files could be read. Binary ones too.
+
+## For others to use
+
+`?home=lat,lng,alt` puts the made-up vehicles elsewhere, and `?traffic=1` adds an aircraft.

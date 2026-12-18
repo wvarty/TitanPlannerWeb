@@ -1,0 +1,1090 @@
+{
+"P-CORE-01": [
+"done",
+"core/test/mavlink"
+],
+"P-CORE-02": [
+"done",
+"core/test/mavlink, outputs.sitl.test: a signed link"
+],
+"P-CORE-03": [
+"done",
+"core/test/mavlink, core/test/link"
+],
+"P-CORE-04": [
+"done",
+"transports/test SITL, link-tools.sitl.spec"
+],
+"P-CORE-05": [
+"done",
+"transports/test SITL: both ways and a lossy link"
+],
+"P-CORE-06": [
+"done",
+"swarm.sitl.test, vehicles.sitl.spec"
+],
+"P-CORE-07": [
+"done",
+"core/test/link, actions.sitl.spec"
+],
+"P-CORE-08": [
+"done",
+"modes.sitl.test: every mode of copter, plane, quadplane, rover and sub, taken or its refusal shown"
+],
+"P-CORE-09": [
+"open: U",
+"core/test/state against the C# as read; a replay comparison needs Titan Planner running"
+],
+"P-CORE-10": [
+"done",
+"core/test/units"
+],
+"P-CORE-11": [
+"done",
+"plan.sitl.test, plan.sitl.spec"
+],
+"P-CORE-12": [
+"done",
+"core/test/state"
+],
+"P-CORE-13": [
+"open: U",
+"our logs are read back by us; not yet opened by Titan Planner or MAVProxy"
+],
+"P-CORE-14": [
+"done",
+"config-pages.sitl.test, config-pages.sitl.spec"
+],
+"P-CORE-15": [
+"done",
+"core/test/camera, camera.sitl.test"
+],
+"P-CORE-16": [
+"done",
+"services/test/params, core/test/params"
+],
+"P-CORE-17": [
+"done",
+"core/test/link"
+],
+"P-CORE-18": [
+"done",
+"ui/test/windows"
+],
+"P-CONN-01": [
+"open: H",
+"no board was attached"
+],
+"P-CONN-02": [
+"open: H",
+"no board was attached"
+],
+"P-CONN-03": [
+"done",
+"every SITL test"
+],
+"P-CONN-04": [
+"done",
+"transports/test SITL, connections.spec"
+],
+"P-CONN-05": [
+"done",
+"transports/test SITL"
+],
+"P-CONN-06": [
+"done",
+"transports/test SITL"
+],
+"P-CONN-07": [
+"open: H",
+"unit tests; no board was attached"
+],
+"P-CONN-08": [
+"open: H",
+"connections.spec with a made-up radio"
+],
+"P-CONN-09": [
+"open: H",
+"unit tests"
+],
+"P-CONN-10": [
+"done",
+"around.spec"
+],
+"P-CONN-11": [
+"open: H",
+"unit tests"
+],
+"P-CONN-12": [
+"done",
+"connections.spec and its tests"
+],
+"P-CONN-13": [
+"done",
+"actions.sitl.spec"
+],
+"P-CONN-14": [
+"done",
+"connections.spec, packaged.spec"
+],
+"P-CONN-15": [
+"done",
+"connections.spec"
+],
+"P-CONN-16": [
+"done",
+"vehicles.sitl.spec"
+],
+"P-CONN-17": [
+"done",
+"swarm.sitl.test"
+],
+"P-VID-01": [
+"open: H",
+"video.spec with Chromium's own camera"
+],
+"P-VID-02": [
+"open: H",
+"unit tests, and by hand against GStreamer's RTSP server"
+],
+"P-VID-03": [
+"open: H",
+"services/test/video"
+],
+"P-VID-04": [
+"done",
+"video.spec"
+],
+"P-VID-05": [
+"done",
+"video.spec"
+],
+"P-VID-06": [
+"done",
+"video.spec"
+],
+"P-VID-07": [
+"done",
+"video.spec"
+],
+"P-VID-08": [
+"done",
+"services/test/video"
+],
+"P-VID-09": [
+"open: H",
+"services/test/video"
+],
+"P-VID-10": [
+"done",
+"core/test/camera, camera.sitl.test"
+],
+"P-VID-11": [
+"done",
+"around.spec"
+],
+"P-VID-12": [
+"done",
+"camera.sitl.test, video.spec; by hand on a real gimbal is open"
+],
+"P-VID-13": [
+"open: M",
+"docs/parity/video.md lists what was found"
+],
+"P-VID-20": [
+"open: V",
+"video.spec plays behind the HUD; looked at"
+],
+"P-VID-21": [
+"done",
+"video.spec"
+],
+"P-VID-22": [
+"open: V",
+"looked at"
+],
+"P-VID-23": [
+"done",
+"video.spec"
+],
+"P-VID-24": [
+"done",
+"video.spec, services/test/video"
+],
+"P-VID-26": [
+"open: V",
+"map3d.spec; looked at"
+],
+"P-SHELL-01": [
+"done",
+"shell.spec"
+],
+"P-SHELL-02": [
+"done",
+"shell.spec, flight.sitl.spec; looked at"
+],
+"P-SHELL-03": [
+"done",
+"shell.spec, flight.sitl.spec"
+],
+"P-SHELL-04": [
+"done",
+"shell.spec; looked at"
+],
+"P-SHELL-05": [
+"done",
+"joystick.spec; looked at"
+],
+"P-SHELL-06": [
+"done",
+"shell.spec, vehicles.sitl.spec"
+],
+"P-SHELL-07": [
+"done",
+"search-help.spec"
+],
+"P-SHELL-10": [
+"done",
+"shell.spec, link-tools.sitl.spec"
+],
+"P-SHELL-11": [
+"done",
+"platform.spec, shell.spec"
+],
+"P-SHELL-12": [
+"done",
+"components.spec, screens.spec; looked at in both themes"
+],
+"P-SHELL-13": [
+"done",
+"components.spec, enter-key.spec"
+],
+"P-SHELL-14": [
+"done",
+"components.spec, shell.spec"
+],
+"P-SHELL-15": [
+"done",
+"components.spec, params.sitl.spec"
+],
+"P-SHELL-16": [
+"done",
+"components.spec, params.spec"
+],
+"P-SHELL-17": [
+"done",
+"shortcuts.spec, connections.spec, video.spec, map3d.spec"
+],
+"P-SHELL-18": [
+"done",
+"components.spec"
+],
+"P-SHELL-20": [
+"open: M",
+"core/test/host/speech, ui tests; nobody has listened"
+],
+"P-SHELL-21": [
+"open: V",
+"looked at"
+],
+"P-HUD-01": [
+"done",
+"ui/test HUD geometry, screens.spec; looked at in both themes"
+],
+"P-HUD-02": [
+"done",
+"ui/test HUD geometry, screens.spec; looked at in both themes"
+],
+"P-HUD-03": [
+"done",
+"ui/test HUD geometry, screens.spec; looked at in both themes"
+],
+"P-HUD-04": [
+"done",
+"hud-states.spec: failsafe, low speed, AOA, pre-arm, two batteries and the three shapes, on a quad and a plane in both themes; looked at"
+],
+"P-HUD-05": [
+"done",
+"hud-states.spec: failsafe, low speed, AOA, pre-arm, two batteries and the three shapes, on a quad and a plane in both themes; looked at"
+],
+"P-HUD-06": [
+"done",
+"ui/test HUD geometry, screens.spec; looked at in both themes"
+],
+"P-HUD-07": [
+"done",
+"ui/test HUD geometry, screens.spec; looked at in both themes"
+],
+"P-HUD-08": [
+"done",
+"fly-screen.spec"
+],
+"P-HUD-09": [
+"done",
+"hud-states.spec: failsafe, low speed, AOA, pre-arm, two batteries and the three shapes, on a quad and a plane in both themes; looked at"
+],
+"P-HUD-10": [
+"done",
+"hud-states.spec: failsafe, low speed, AOA, pre-arm, two batteries and the three shapes, on a quad and a plane in both themes; looked at"
+],
+"P-HUD-11": [
+"done",
+"fly-screen.spec"
+],
+"P-HUD-13": [
+"done",
+"hud-states.spec: failsafe, low speed, AOA, pre-arm, two batteries and the three shapes, on a quad and a plane in both themes; looked at"
+],
+"P-FLY-01": [
+"done",
+"shell.spec, fly tests"
+],
+"P-FLY-02": [
+"done",
+"fly-screen.spec (with screenshots in both themes)"
+],
+"P-FLY-03": [
+"done",
+"fly-screen.spec (with screenshots in both themes)"
+],
+"P-FLY-04": [
+"done",
+"fly-screen.spec"
+],
+"P-FLY-05": [
+"done",
+"ui/test/dashboard, core/test/state"
+],
+"P-FLY-06": [
+"done",
+"commands.sitl.spec: each command of the list and its answer; actions.sitl.spec"
+],
+"P-FLY-07": [
+"done",
+"actions.sitl.spec (servo), actions.test"
+],
+"P-FLY-09": [
+"done",
+"fly-screen.spec"
+],
+"P-FLY-10": [
+"done",
+"fly-screen.spec"
+],
+"P-FLY-11": [
+"done",
+"inspector.test, link-tools.sitl.spec"
+],
+"P-FLY-12": [
+"done",
+"fly-extras.spec and its unit tests"
+],
+"P-FLY-13": [
+"done",
+"config-pages.sitl.test"
+],
+"P-FLY-14": [
+"done",
+"params.spec"
+],
+"P-FLY-15": [
+"done",
+"fly-extras.spec, ported MultiPlotTests"
+],
+"P-FLY-16": [
+"done",
+"fly-extras.spec, screens.spec; looked at in both themes"
+],
+"P-FLY-17": [
+"open: S",
+"fly-extras.spec and a scripted vehicle; SITL has no such transponder"
+],
+"P-FLY-19": [
+"done",
+"fly-extras.sitl.test"
+],
+"P-FLY-20": [
+"done",
+"fly-extras.sitl.test, fly-extras.spec"
+],
+"P-FLY-21": [
+"done",
+"windows.test, screens.spec; looked at in both themes"
+],
+"P-FLY-22": [
+"done",
+"windows.test, link-tools.sitl.spec, screens.spec; looked at in both themes"
+],
+"P-FLY-23": [
+"done",
+"actions.sitl.spec"
+],
+"P-MAP-01": [
+"open: E",
+"maps.spec with a local server; a tile from each of the 90 was not fetched"
+],
+"P-MAP-02": [
+"done",
+"services/test/tiles, maps.spec"
+],
+"P-MAP-03": [
+"open: V",
+"ui/test/fly-map, flight.sitl.spec; looked at"
+],
+"P-MAP-04": [
+"done",
+"fly-screen.spec"
+],
+"P-MAP-05": [
+"done",
+"fly-screen.spec (with screenshots in both themes)"
+],
+"P-MAP-06": [
+"done",
+"commands.sitl.spec: each item of the menu; generators.sitl.test (Stacked Orbit); modes.sitl.test (EKF origin without a GPS)"
+],
+"P-MAP-07": [
+"done",
+"flight.sitl.spec, actions.sitl.spec"
+],
+"P-MAP-08": [
+"done",
+"commands.sitl.spec: a press on a waypoint; flight.sitl.spec"
+],
+"P-MAP-09": [
+"done",
+"fly-screen.spec (with screenshots in both themes)"
+],
+"P-MAP-10": [
+"done",
+"fly-screen.spec"
+],
+"P-MAP-11": [
+"done",
+"fly-screen.spec"
+],
+"P-MAP-16": [
+"done",
+"swarm.sitl.test, tools.spec"
+],
+"P-MAP-17": [
+"open: V",
+"core/test/propagation, maps.spec; looked at"
+],
+"P-MAP-18": [
+"open: U",
+"services/test/elevation, geotiff; values of Titan Planner itself were not to be had"
+],
+"P-MAP-19": [
+"done",
+"maps.spec; formats: F-16"
+],
+"P-MAP-20": [
+"open: V",
+"core/test/grid"
+],
+"P-3D-01": [
+"open: V",
+"core/test/map3d, map3d.spec; 144 fps on an M4; looked at"
+],
+"P-3D-02": [
+"done",
+"map3d.spec"
+],
+"P-3D-03": [
+"done",
+"core/test/map3d"
+],
+"P-3D-04": [
+"open: V, S",
+"core/test/map3d; plane and quad looked at"
+],
+"P-3D-05": [
+"done",
+"map3d.spec"
+],
+"P-3D-06": [
+"open: V",
+"map3d.sitl.spec; looked at"
+],
+"P-3D-07": [
+"open: V",
+"map3d.spec"
+],
+"P-3D-08": [
+"open: V",
+"looked at"
+],
+"P-3D-09": [
+"done",
+"map3d.spec"
+],
+"P-3D-10": [
+"done",
+"map3d.sitl.spec"
+],
+"P-3D-11": [
+"done",
+"map3d.spec"
+],
+"P-3D-12": [
+"done",
+"map3d.spec, map3d.sitl.spec"
+],
+"P-3D-13": [
+"done",
+"map3d.spec"
+],
+"P-PLAN-01": [
+"done",
+"plan.spec"
+],
+"P-PLAN-02": [
+"done",
+"core/test/mission"
+],
+"P-PLAN-03": [
+"done",
+"plan.sitl.test, plan.sitl.spec, mission-flight.sitl.spec"
+],
+"P-PLAN-04": [
+"done",
+"core/test/mission; plan.spec"
+],
+"P-PLAN-05": [
+"done",
+"plan.spec, core/test/mission/editor"
+],
+"P-PLAN-06": [
+"done",
+"plan.spec"
+],
+"P-PLAN-07": [
+"done",
+"core/test/mission"
+],
+"P-PLAN-08": [
+"done",
+"plan-menu.spec"
+],
+"P-PLAN-09": [
+"open: U",
+"generators.test, generators.sitl.test; compared with the C# as read, not with its output"
+],
+"P-PLAN-10": [
+"done",
+"core/test/mission/autoland, generators.sitl.test, plan-generators.spec"
+],
+"P-PLAN-11": [
+"done",
+"plan.spec, core/test/mission"
+],
+"P-PLAN-12": [
+"done",
+"plan.sitl.spec, core/test/mission"
+],
+"P-PLAN-13": [
+"done",
+"plan.sitl.spec, core/test/mission"
+],
+"P-PLAN-14": [
+"open: V",
+"core/test/mission, plan.spec; looked at without terrain (no internet in the test)"
+],
+"P-PLAN-15": [
+"done",
+"core/test/mission"
+],
+"P-PLAN-16": [
+"open: U",
+"matches a transcription of the C# on 597 of 600 areas; not Titan Planner's own output"
+],
+"P-PLAN-17": [
+"done",
+"core/test/grid"
+],
+"P-PLAN-18": [
+"done",
+"shortcuts.spec (Find Location), geocode.test"
+],
+"P-PLAN-19": [
+"done",
+"plan.spec"
+],
+"P-PLAN-20": [
+"done",
+"plan.spec, plan.sitl.spec"
+],
+"P-PLAN-21": [
+"done",
+"shortcuts.spec"
+],
+"P-PLAN-22": [
+"done",
+"plan.sitl.test"
+],
+"P-PLAN-23": [
+"open: U",
+"geotag.spec, services/test/geotag; a sample set tagged by Titan Planner is needed"
+],
+"P-OFF-01": [
+"done",
+"maps.spec"
+],
+"P-OFF-02": [
+"done",
+"maps.spec"
+],
+"P-OFF-03": [
+"open: U",
+"services/test/offline; no pack made by Titan Planner was to hand"
+],
+"P-OFF-04": [
+"done",
+"platform.spec; every app test runs offline"
+],
+"P-SETUP-01": [
+"open: H",
+"services/test/firmware, firmware.spec"
+],
+"P-SETUP-02": [
+"open: H",
+"core/test/firmware against simulated bootloaders"
+],
+"P-SETUP-03": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-04": [
+"done",
+"core/test/setup"
+],
+"P-SETUP-05": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-06": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-07": [
+"done",
+"setup-pages.sitl.spec, with the simulator's RC input as the transmitter"
+],
+"P-SETUP-08": [
+"done",
+"setup.sitl.test, setup-mandatory.spec"
+],
+"P-SETUP-09": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-10": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-11": [
+"open: S",
+"core/test/setup; needs real ESCs"
+],
+"P-SETUP-12": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-13": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-14": [
+"done",
+"setup.sitl.test"
+],
+"P-SETUP-15": [
+"done",
+"core/test/setup, setup-mandatory.spec"
+],
+"P-SETUP-16": [
+"done",
+"setup-pages.sitl.spec, setup.sitl.test; a transponder's own answer needs hardware"
+],
+"P-SETUP-17": [
+"done",
+"setup-pages.sitl.spec: ailerons, elevons and V-tail from start to finish"
+],
+"P-SETUP-19": [
+"open: H",
+"unit tests"
+],
+"P-SETUP-18": [
+"open: H",
+"as P-OUT-08"
+],
+"P-SETUP-20": [
+"open: H",
+"as P-OUT-12"
+],
+"P-SETUP-21": [
+"open: S",
+"ui tests; no CAN GPS"
+],
+"P-SETUP-22": [
+"open: H",
+"as P-OUT-13"
+],
+"P-SETUP-23": [
+"open: H",
+"as P-JOY"
+],
+"P-SETUP-24": [
+"done",
+"setup-optional.sitl.test"
+],
+"P-SETUP-25": [
+"done",
+"setup-optional.sitl.test, joystick and setup specs"
+],
+"P-SETUP-26": [
+"done",
+"setup-pages.sitl.spec: the rates are on the vehicle"
+],
+"P-SETUP-27": [
+"done",
+"setup-pages.sitl.spec: the gimbal's output moves"
+],
+"P-SETUP-28": [
+"done",
+"setup-pages.sitl.spec on an antenna tracker"
+],
+"P-SETUP-29": [
+"open: H",
+"radios.spec with simulated modules"
+],
+"P-SETUP-30": [
+"done",
+"setup-pages.sitl.spec: its settings are on the vehicle"
+],
+"P-SETUP-31": [
+"done",
+"setup-pages.sitl.spec on a helicopter; setup.sitl.test"
+],
+"P-SETUP-32": [
+"done",
+"platform.spec, with sites of the test's own"
+],
+"P-SETUP-33": [
+"open: H",
+"radios.spec, core tests"
+],
+"P-SETUP-34": [
+"done",
+"setup-mandatory.spec, firmware.spec"
+],
+"P-CFG-01": [
+"done",
+"params.sitl.spec, params.spec"
+],
+"P-CFG-02": [
+"done",
+"params.sitl.spec: Commit, and the value there after a reboot"
+],
+"P-CFG-03": [
+"done",
+"core/test/params/files, params.sitl.spec"
+],
+"P-CFG-04": [
+"done",
+"params.spec, params.sitl.test"
+],
+"P-CFG-05": [
+"done",
+"config-pages.sitl.test on copter, plane, quadplane and rover: each row written and read back"
+],
+"P-CFG-06": [
+"done",
+"config-pages.sitl.test, config-pages.sitl.spec"
+],
+"P-CFG-07": [
+"done",
+"config-pages.sitl.spec"
+],
+"P-CFG-08": [
+"done",
+"config-pages.sitl.spec"
+],
+"P-CFG-09": [
+"open: E",
+"planner-restart.spec changes each and restarts (language.spec the language); the voice not changed, and the effect of these not proven: track length, full screen at start, flight summary, USB auto-connect, Dev updates"
+],
+"P-SIM-01": [
+"open: E",
+"sitl-screen.sitl.spec and 34 models on macOS; not on Windows"
+],
+"P-SIM-02": [
+"done",
+"services/test/sitl"
+],
+"P-SIM-03": [
+"done",
+"sitl-screen.sitl.spec"
+],
+"P-SIM-04": [
+"done",
+"swarm.sitl.test"
+],
+"P-LOG-01": [
+"done",
+"logs.sitl.spec"
+],
+"P-LOG-02": [
+"done",
+"services/test logs, logs.spec"
+],
+"P-LOG-03": [
+"done",
+"logs.spec, logs.sitl.spec"
+],
+"P-LOG-04": [
+"open: U",
+"core/test/logs, 110 MB in the app and 2 GB in a test; values not compared with Titan Planner"
+],
+"P-LOG-05": [
+"open: U",
+"core tests; not compared with Titan Planner's program"
+],
+"P-LOG-06": [
+"done",
+"core/test FFT, logs.spec"
+],
+"P-LOG-07": [
+"done",
+"services/test logs, logs.spec"
+],
+"P-LOG-08": [
+"done",
+"core tests"
+],
+"P-LOG-09": [
+"done",
+"core tests, logs.spec"
+],
+"P-LOG-10": [
+"done",
+"logs.spec with an SSH server of its own"
+],
+"P-TOOL-01": [
+"done",
+"tools.spec"
+],
+"P-TOOL-02": [
+"done",
+"tools-use.spec, tools.spec, outputs.spec (Signing)"
+],
+"P-TOOL-03": [
+"done",
+"tools-use.spec, firmware tests"
+],
+"P-TOOL-04": [
+"done",
+"logs.spec, geotag.spec, tools.spec"
+],
+"P-TOOL-05": [
+"done",
+"maps.spec, map3d.spec, tools.spec"
+],
+"P-TOOL-07": [
+"done",
+"tools-use.spec, tools.spec (Formation), swarm.sitl.test"
+],
+"P-TOOL-08": [
+"done",
+"video.spec"
+],
+"P-TOOL-09": [
+"done",
+"tools.spec, fly-extras.spec"
+],
+"P-TOOL-10": [
+"done",
+"tools.spec, logs.spec"
+],
+"P-SWARM-01": [
+"done",
+"swarm.sitl.test: three planes"
+],
+"P-SWARM-02": [
+"done",
+"core/test ported StackedOrbitTests, generators.sitl.test"
+],
+"P-SWARM-03": [
+"done",
+"swarm.sitl.test: formation with three planes; the ground master, the path and the sequence with three copters"
+],
+"P-LRH-01": [
+"done",
+"setup-pages.sitl.spec: on a flying plane, with range enough, close and short"
+],
+"P-LRH-02": [
+"done",
+"ported PpsTests"
+],
+"P-LRH-03": [
+"done",
+"core/test/lrh, tools.spec"
+],
+"P-JOY-01": [
+"open: H",
+"core/test/joystick, joystick.spec with a made-up gamepad"
+],
+"P-JOY-02": [
+"done",
+"setup-optional.sitl.test: MANUAL_CONTROL drives a sub's thrusters"
+],
+"P-JOY-03": [
+"open: H",
+"macOS kept polling unfocused, without a joystick"
+],
+"P-CONN-18": [
+"done",
+"serial-control.sitl.test: a made-up radio on TELEM1, and the GPS, through the vehicle"
+],
+"P-CONN-19": [
+"done",
+"outputs.spec and logs.spec with SSH servers of their own"
+],
+"P-CONN-20": [
+"done",
+"outputs.spec, outputs.sitl.test"
+],
+"P-OUT-01": [
+"done",
+"outputs.sitl.test; a serial port is not proven"
+],
+"P-OUT-02": [
+"open: U",
+"bytes by the C# as read; no reference from Titan Planner was to be had"
+],
+"P-OUT-03": [
+"done",
+"outputs/test on loopback, outputs.spec; TAK itself is not proven"
+],
+"P-OUT-04": [
+"done",
+"outputs/test"
+],
+"P-OUT-05": [
+"open: M",
+"outputs.spec opens it; ArduPilot's server was not used"
+],
+"P-OUT-06": [
+"done",
+"outputs.sitl.test"
+],
+"P-OUT-07": [
+"done",
+"outputs.sitl.test"
+],
+"P-OUT-08": [
+"open: H",
+"rtk.spec with a made-up caster, core tests"
+],
+"P-OUT-09": [
+"done",
+"outputs/test/web, outputs.sitl.test, outputs.spec"
+],
+"P-OUT-10": [
+"open: E",
+"outputs/test, outputs.spec, around.spec, from a made-up feed; with a made-up feed, the row asks for a recorded one"
+],
+"P-OUT-11": [
+"open: H",
+"outputs/test"
+],
+"P-OUT-12": [
+"open: H",
+"core/test/sik, radios.spec with simulated modules"
+],
+"P-OUT-13": [
+"open: H",
+"dronecan.sitl.spec"
+],
+"P-OUT-14": [
+"done",
+"remoteid.sitl.test: ArduPilot's OpenDroneID passes it on and arms only with it; the transmitter is made up"
+],
+"P-VID-25": [
+"done",
+"outputs.sitl.spec decodes the pictures"
+],
+"P-MAP-12": [
+"open: E",
+"around.spec, from a made-up feed; with a made-up feed, the row asks for a recorded one"
+],
+"P-MAP-13": [
+"done",
+"around.spec"
+],
+"P-MAP-14": [
+"done",
+"outputs/test, with Titan Planner's own tests"
+],
+"P-MAP-15": [
+"done",
+"around.spec (with screenshots in both themes)"
+],
+"P-TOOL-06": [
+"done",
+"outputs.spec, outputs.sitl.test"
+],
+"P-SHELL-08": [
+"done",
+"screens.spec: every screen in both themes, held to no overflow and no cut text; looked at, the light ones in part"
+],
+"P-SHELL-09": [
+"done",
+"screens.spec at 800, 1024, 1366 and 1920 wide; looked at"
+],
+"P-CORE-19": [
+"done",
+"outputs/test/terrain.test, terrain.sitl.test: ArduPlane loads every block and reports terrain healthy"
+],
+"P-CORE-20": [
+"done",
+"core/test/host/link-automatic.test, link-automatic.sitl.test: ArduCopter arms and its home is read back as item 0"
+],
+"P-CORE-21": [
+"done",
+"core/test/host/link-automatic.test"
+],
+"P-CORE-22": [
+"done",
+"core/test/host/link-automatic.test"
+],
+"P-CORE-23": [
+"done",
+"core/test/host/link-automatic.test, core/test/link"
+],
+"P-CORE-24": [
+"done",
+"core/test/firmware/newer.test against a local list, ui/test/link-automatic.test; the dialog itself not opened in a test"
+],
+"P-CORE-25": [
+"done",
+"core/test/host/link-automatic.test (scripted AIS_VESSEL), ui/test/link-automatic.test, ais.spec: the ship on the FLY map with its tooltip"
+],
+"P-PLG-01": [
+"open: E",
+"plugins.test (20); plugins.spec: lifecycle, Actions entry, FLY tab, CONFIG page, HUD drawing, markers, HUD menu; plugins.sitl.spec: a map menu command on two SITL vehicles. SETUP page, EKF slot, map layers: unit only"
+],
+"P-PLG-02": [
+"done",
+"plugins.spec: Ctrl+P, enable and disable at once, errors, fresh-install defaults"
+],
+"P-PLG-03": [
+"open: E",
+"per plugin in docs/parity/plugins.md. e2e: HUD Items, Dowding and Make Terrain DAT (plugins-tools.spec), mass (plugins.sitl.spec, two vehicles); Terrain DAT bytes equal TP's code (terrain-dat.test); Dowding against a local server (outputs dowding.test). The other ported samples unit only; herelink, CAN, DTLS and profiler samples not ported"
+],
+"P-PLG-04": [
+"done",
+"scripts.sitl.test: TP's sample scripts on SITL; scripts.spec: select, run, abort, edit, console; abort.test"
+]
+}

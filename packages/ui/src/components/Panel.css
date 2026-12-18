@@ -1,0 +1,5 @@
+.pn{background:var(--p1);border-radius:6px;overflow:hidden;position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;box-shadow:var(--line-pn)}
+.pn>.ph{height:36px;flex:none;display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;font-weight:700}
+.pn>.ph>.ttl{flex:1 1 0;min-width:0}
+.pn.flat{border-radius:0}
+.pn.folded{flex:none!important;height:auto!important;min-height:36px}

@@ -1,0 +1,15 @@
+.tplot{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;font-family:inherit}
+.tplot:focus-visible{outline-offset:-2px}
+.tplot .uplot{position:absolute;inset:0;font-family:inherit}
+.tplot .u-cursor-x,.tplot .u-cursor-y{border-color:var(--t3)}
+.tplot .u-select{background:color-mix(in srgb,var(--cy) 18%,transparent)}
+.tplot.panning .u-over{cursor:grabbing}
+.tplot-tip{position:absolute;top:4px;z-index:2;pointer-events:none;background:var(--raised);box-shadow:var(--shade-toast);border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;gap:2px;max-width:60%;max-height:calc(100% - 8px);overflow:hidden}
+.tplot-tip>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.plot-legend{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:12px}
+.plot-legend>*{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.plot-legend button{background:none;border:0;padding:2px 0;color:inherit;font:inherit;cursor:pointer}
+.plot-legend button[aria-pressed=false]{opacity:.45}
+.plot-mark{width:10px;height:3px;border-radius:2px;flex:none;display:inline-block}
+.live-plot{min-height:60px}
+.live-plot.none{display:grid;place-items:center}
