@@ -29,7 +29,7 @@ what is still open, and [docs/parity](docs/parity) for the Titan Planner bugs fi
 Grab the latest installer from [Releases](https://github.com/wvarty/TitanPlannerWeb/releases/latest): the
 `setup.exe` for Windows, the `.dmg` for macOS, the `.AppImage` or `.deb` for Linux. The app will notify you on updates
 from then on. The [Development Build](https://github.com/wvarty/TitanPlannerWeb/releases/tag/development-build) is
-the latest from `dev`.
+the latest from `development`.
 
 The installers are not signed yet. On Windows, SmartScreen asks first: choose More info, then Run anyway. On macOS,
 allow it in System Settings > Privacy & Security.

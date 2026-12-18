@@ -1,6 +1,6 @@
 name: CI
 # Every push and pull request is packaged for the three systems; nothing is tested here. As in Titan Planner's main.yml, a push to
-# dev also publishes the rolling development-build prerelease and a push to main the TitanPlannerWeb-<version>
+# development also publishes the rolling development-build prerelease and a push to main the TitanPlannerWeb-<version>
 # release; the in-app updater reads both (apps/desktop/src/main/updater.ts).
 on:
   push:
@@ -57,13 +57,13 @@ jobs:
   publish:
     name: Publish release
     needs: package
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/development' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     env:
-      IS_DEV: ${{ github.ref == 'refs/heads/dev' }}
+      IS_DEV: ${{ github.ref == 'refs/heads/development' }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:

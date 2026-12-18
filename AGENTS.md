@@ -47,7 +47,7 @@ GitHub Actions, `.github/workflows/ci.yml`, as Titan Planner's `main.yml`:
   (`pnpm package <system> --no-tests`, with `TPN_UPDATE_URL` set), kept as the run's artifacts. Without `--no-tests`,
   as locally, the package for this computer is also started and tested. Each job has a time limit that fails it rather
   than let it hang.
-- **publish**, after package, on pushes to `dev` and `main` only: a push to `dev` replaces the `development-build` prerelease, and a
+- **publish**, after package, on pushes to `development` and `main` only: a push to `development` replaces the `development-build` prerelease, and a
   push to `main` creates the `TitanPlannerWeb-<version>` release, marked latest. The in-app updater reads both
   (`<releases>/latest/download/version.txt`, and `<releases>/download/development-build/version.txt` for Dev
   updates). A release on `main` fails if its tag exists: raise `version` in `apps/desktop/package.json` first.
