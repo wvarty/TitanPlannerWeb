@@ -277,7 +277,7 @@ test('home, measuring, the polygon’s card, the profile, the style and the dock
 
 test.describe('with a vehicle', () => {
   test.use({ query: 'fake=1' })
-  test('its mission is shown, read again and written', SMOKE, async ({ started: { page, userData } }) => {
+  test('its mission is shown, read again and written', async ({ started: { page, userData } }) => {
     const { click } = await open(page)
     await expect(rows(page)).toHaveCount(7)
     await expect(page.getByRole('combobox', { name: 'Command of 1' })).toContainText('TAKEOFF')

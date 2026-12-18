@@ -42,6 +42,26 @@ describe('the table\'s texts', () => {
   })
 })
 
+describe('TitanLRS', () => {
+  const docs = new ParamMetadata()
+  docs.setBackup(unpackMetadata(JSON.parse(readFileSync(new URL('../assets/param-metadata.json', import.meta.url), 'utf8')) as MetaPack))
+  it('has what its TX and receiver say of their parameters, as TP\'s fork has it (TitanLRS.apm.pdef.xml)', () => {
+    const tlrs = (name: string) => docs.get(name, 'TitanLRS')
+    expect(['TX_PKT_RATE', 'TX_PKT_HZ', 'TX_TLM_RATIO', 'TX_SWITCH_MODE', 'TX_ANT_MODE', 'TX_LINK_MODE', 'TX_POWER', 'TX_DYN_POWER', 'TX_FAN_THRESH', 'TX_BP_TLM',
+      'TX_GCSOVR_ENABLE', 'TX_GCSOVR_CH', 'TX_GCSOVR_MASK', 'TX_VEH_SYSID', 'RX_PROTOCOL', 'RX_PROTOCOL2', 'RX_TLM_POWER', 'RX_ANT_MODE', 'RX_TGT_SYSID',
+      'RX_SRC_SYSID', 'RX_MODEL_ID'].filter((n) => !tlrs(n)?.description)).toEqual([])
+    expect(tlrs('TX_PKT_RATE')).toMatchObject({ humanName: 'Packet rate', user: 'Standard' })
+    expect(optionsOf(tlrs('TX_PKT_RATE'), 101).now).toBe('150Hz (X-Band)')
+    expect(tlrs('TX_PKT_HZ')).toMatchObject({ units: 'Hz', readOnly: true })
+    expect(tlrs('TX_POWER')).toMatchObject({ units: 'mW' })
+    expect(optionsOf(tlrs('TX_GCSOVR_MASK'), 0b1000_0000_0000_0011)).toEqual({ now: 'CH1, CH2, CH16', all: 'Bitmask, 3 of 16 set' })
+    expect(tlrs('RX_TGT_SYSID')?.range).toEqual({ min: 1, max: 255 })
+    expect(tlrs('RX_MODEL_ID')?.readOnly).toBe(true)
+    // only a TitanLRS component's: an autopilot's TX_POWER, were there one, would not be TitanLRS's
+    expect(docs.get('TX_GCSOVR_MASK', 'ArduCopter2')).toBeUndefined()
+  })
+})
+
 describe('Standard and Advanced Params', () => {
   it('takes a name\'s first part without its number or letter', () => {
     expect(['BATT2_CAPACITY', 'RNGFNDA_TYPE', 'EK3_ENABLE', 'PTCH2SRV_P', 'FOO7_X', 'H_SW'].map(prefixOf)).toEqual(['BATT', 'RNGFND', 'EK3', 'PTCH2SRV', 'FOO', 'H'])

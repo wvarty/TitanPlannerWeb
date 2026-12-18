@@ -16,7 +16,15 @@ export async function launch(userData: string, query: string, o: { args?: string
   const dist = process.env['TPN_DIST']
   // a packaged app instead: TPN_APP is its program (scripts/package.ts)
   const packaged = process.env['TPN_APP']
-  const app = await _electron.launch({ ...(packaged && { executablePath: packaged }), args: [...(packaged ? [] : [dist ? join(dist, 'main.mjs') : '.']), ...(o.args ?? [])], cwd: root, env: { ...env, TPN_TEST: '1', TPN_USER_DATA: userData, TPN_QUERY: query, ...o.env } as Record<string, string> })
+  const options = { ...(packaged && { executablePath: packaged }), args: [...(packaged ? [] : [dist ? join(dist, 'main.mjs') : '.']), ...(o.args ?? [])], cwd: root, env: { ...env, TPN_TEST: '1', TPN_USER_DATA: userData, TPN_QUERY: query, ...o.env } as Record<string, string> }
+  // Once more where the program could not be started at all, which a fresh CI machine does to the first ones: macOS still
+  // checking Electron ("Process failed to launch"), Linux's ETXTBSY. An app that starts and fails fails both times.
+  const app = await _electron.launch(options).catch(async (e: unknown) => {
+    if (!/Process failed to launch|ETXTBSY/.test(String(e))) throw e
+    console.warn('Electron did not start; once more:', String(e).split('\n')[0])
+    await new Promise((r) => setTimeout(r, 1000))
+    return _electron.launch(options)
+  })
   const main = app.process()
   let stderr = ''
   main.stderr?.on('data', (d: Buffer) => (stderr += d.toString()))

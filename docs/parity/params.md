@@ -7,6 +7,7 @@ Tests are in `packages/core/test/params/`. Those named after a TP test class are
 | Behavior in TP | Source | Ours | Test |
 |---|---|---|---|
 | Descriptions, units, ranges, steps and choices from pdef, backup and PX4 files | `ParameterMetaDataRepository*.cs` | `metadata.ts` | `table.test.ts` |
+| TitanLRS TX and receiver parameters: the component is known by the "TLRS" `custom_mode` of its heartbeat (autopilot `INVALID`), and described by `TitanLRS.apm.pdef.xml`, which ships with the app. From the maintainer's fork of TP, branch `add-tlrs-param-descriptions`, commit `568e09af3` | `MAVLinkInterface.cs` setAPType, `ParameterMetaDataRepositoryAPMpdef.cs` Reload | `link/vehicle.ts`, `packages/core/data/TitanLRS.apm.pdef.xml` into `param-metadata.json` | `link.test.ts`, `ui/test/params.test.ts` |
 | Choices and bitmasks | `ParamChoices.cs` | `choices.ts` | `names.test.ts` (ParamChoicesTests) |
 | `.param` and `.parm` files, compared and sorted into what can be loaded | `ParamFile.cs`, `ParamFileLoad.cs`, `paramcompare.cs` | `files.ts` | `files.test.ts` (ParamFileLoadTests) |
 | Order of the list, its tree, enables first, system ids last | `ConfigRawParams.cs` | `names.ts` | `names.test.ts` |

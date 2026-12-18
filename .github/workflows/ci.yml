@@ -39,6 +39,10 @@ jobs:
 
   # The smoke set of the app's tests (tests tagged @smoke); the whole suite and SITL are run locally before a release
   e2e:
+    defaults:
+      run:
+        # PowerShell, Windows' own, would take @smoke for an array and pass nothing
+        shell: bash
     strategy:
       fail-fast: false
       matrix:

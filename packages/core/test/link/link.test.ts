@@ -6,6 +6,7 @@ import {
   writeMission, writeParam, recordTlog, Link,
 } from '../../src/link/index.ts'
 import type { MissionItem } from '../../src/mission/item.ts'
+import { TITANLRS_HEARTBEAT_MARKER } from '../../src/link/vehicle.ts'
 import { openLink, FakeTransport } from './fake.ts'
 
 beforeEach(() => void vi.useFakeTimers())
@@ -221,6 +222,25 @@ describe('connect', () => {
     expect(t.of('HEARTBEAT')[0]).toMatchObject({ type: 6, autopilot: 8 })
     // each stream twice
     expect(t.of('REQUEST_DATA_STREAM')).toHaveLength(14)
+    await link.close()
+  })
+  it('knows a TitanLRS TX and receiver by the "TLRS" of their heartbeats, and nothing else that is no autopilot', async () => {
+    const t = new FakeTransport()
+    const link = new Link({ id: 'L', label: 'x', kind: 'test', transport: t })
+    const c = link.connect()
+    await vi.advanceTimersByTimeAsync(10)
+    let seq = 0
+    const beat = (compid: number, autopilot: number, custom_mode = 0) =>
+      t.feed(encodeV2('HEARTBEAT', { type: compid === 1 ? 2 : 0, autopilot, custom_mode, mavlink_version: 3 }, { sysid: 1, compid, seq: seq++ }))
+    beat(1, 3)
+    beat(1, 3)
+    await c
+    // TitanLRS's MavParamServer: MAV_TYPE_GENERIC, MAV_AUTOPILOT_INVALID, custom_mode 0x544C5253, as the TX (UART bridge) and the receiver (telemetry radio)
+    beat(241, 8, TITANLRS_HEARTBEAT_MARKER)
+    beat(68, 8, TITANLRS_HEARTBEAT_MARKER)
+    beat(42, 8)
+    expect([241, 68, 42, 1].map((compid) => link.vehicle(1, compid).firmware)).toEqual(['TitanLRS', 'TitanLRS', 'ArduCopter2', 'ArduCopter2'])
+    expect(TITANLRS_HEARTBEAT_MARKER).toBe([...'TLRS'].reduce((n, ch) => n * 256 + ch.charCodeAt(0), 0))
     await link.close()
   })
   it('gives up after 30 s and shows what the board printed', async () => {

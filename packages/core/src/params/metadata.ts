@@ -90,6 +90,10 @@ export function parsePdef(xml: string): MetaFile {
 }
 
 /** ParameterMetaDataBackup.xml: by vehicle, TP's firmware names. */
+/** A pdef file's parameters by their own names, without its "Vehicle:" before them, as a backup file has them. */
+export const unprefixed = (file: MetaFile, vehicle: string): MetaFile =>
+  new Map([...file].map(([name, entry]) => [name.startsWith(`${vehicle}:`) ? name.slice(vehicle.length + 1) : name, entry]))
+
 export function parseMetaDataBackup(xml: string): ReadonlyMap<string, MetaFile> {
   const root = parser([]).parse(xml) as Xml
   const files = new Map<string, MetaFile>()

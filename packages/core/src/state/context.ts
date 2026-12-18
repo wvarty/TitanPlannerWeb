@@ -2,7 +2,7 @@ import type { MissionItem } from '../mission/item.ts'
 import type { ParamList } from '../params/param.ts'
 
 /** TP's Firmwares enum, by name. */
-export type Firmware = 'ArduPlane' | 'ArduCopter2' | 'ArduRover' | 'ArduSub' | 'Ateryx' | 'ArduTracker' | 'Gimbal' | 'PX4' | 'Other'
+export type Firmware = 'ArduPlane' | 'ArduCopter2' | 'ArduRover' | 'ArduSub' | 'Ateryx' | 'ArduTracker' | 'Gimbal' | 'PX4' | 'Other' | 'TitanLRS'
 
 /** What CurrentState may ask of the vehicle it belongs to. */
 export interface VehicleContext {

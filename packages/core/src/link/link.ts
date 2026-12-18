@@ -422,10 +422,11 @@ export class Link {
     this.packetsIn++
     this.packetsLost += v.countPacket(frame, wall)
 
-    if (frame.is('HEARTBEAT') || frame.is('HIGH_LATENCY2')) this.#identify(v, frame.data.type, frame.data.autopilot, frame.is('HIGH_LATENCY2'))
+    if (frame.is('HEARTBEAT')) this.#identify(v, frame.data.type, frame.data.autopilot, false, frame.data.custom_mode)
+    else if (frame.is('HIGH_LATENCY2')) this.#identify(v, frame.data.type, frame.data.autopilot, true, 0)
     else if (frame.is('UAVCAN_NODE_STATUS') && !v.visible) {
       v.canNode = true
-      this.#identify(v, MAV_TYPE.ONBOARD_CONTROLLER, MAV_AUTOPILOT.INVALID, false)
+      this.#identify(v, MAV_TYPE.ONBOARD_CONTROLLER, MAV_AUTOPILOT.INVALID, false, 0)
       this.command(v, MAV_CMD.UAVCAN_GET_NODE_INFO)
     } else if (frame.is('UAVCAN_NODE_INFO')) {
       v.versionString = frame.data.name
@@ -465,12 +466,14 @@ export class Link {
     }
   }
 
-  #identify(v: Vehicle, type: number, autopilot: number, highLatency: boolean): void {
+  /** `customMode`: the heartbeat's, kept as TP's fork keeps it (SetupMavConnect), for TitanLRS's marker */
+  #identify(v: Vehicle, type: number, autopilot: number, highLatency: boolean, customMode: number): void {
     if (v.visible && v.aptype === type && v.apname === autopilot) return
     // TP takes the type from the first heartbeat only, or again while it is connecting
     if (v.visible && !this.#connecting) return
     v.aptype = type
     v.apname = autopilot
+    v.apcustommode = customMode
     v.highLatency = highLatency
     v.updateFirmware()
     v.visible = true

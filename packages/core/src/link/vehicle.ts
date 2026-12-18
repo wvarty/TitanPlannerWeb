@@ -19,6 +19,8 @@ export class Vehicle implements VehicleContext {
   readonly key: string
   aptype = 0
   apname = 0
+  /** HEARTBEAT custom_mode, which TitanLRS components set to their marker. TP MAVState.apcustommode */
+  apcustommode = 0
   firmware: Firmware = 'ArduCopter2'
   versionString = ''
   softwareVersions = ''
@@ -161,9 +163,14 @@ export class Vehicle implements VehicleContext {
     } else if (this.apname === MAV_AUTOPILOT.GENERIC) {
       if (t === MAV_TYPE.FIXED_WING) this.firmware = 'Ateryx'
     } else if (this.apname === MAV_AUTOPILOT.PX4) this.firmware = 'PX4'
+    // a TitanLRS TX or receiver: not an autopilot, with "TLRS" as its custom_mode (TP fork, MAVLinkInterface.setAPType)
+    else if (this.apname === MAV_AUTOPILOT.INVALID && this.apcustommode === TITANLRS_HEARTBEAT_MARKER) this.firmware = 'TitanLRS'
     else if (t === MAV_TYPE.GIMBAL) this.firmware = 'Gimbal'
   }
 }
+
+/** HEARTBEAT custom_mode of TitanLRS components, ASCII "TLRS". TP fork MAVLinkInterface.TitanLRSHeartbeatMarker */
+export const TITANLRS_HEARTBEAT_MARKER = 0x544c5253
 
 const VERSION_PREFIXES: readonly (readonly [string, Firmware])[] = [
   ['ArduPlane V', 'ArduPlane'], ['ArduCopter V', 'ArduCopter2'], ['Blimp V', 'ArduCopter2'],

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { MAV_PARAM_TYPE } from '../../src/mavlink/generated/enums.ts'
 import { nameOfValue } from '../../src/params/choices.ts'
 import { readParamFile } from '../../src/params/files.ts'
-import { choicesOf, numberStep, packMetadata, ParamMetadata, parseMetaDataBackup, parsePx4, unpackMetadata, type MetaPack } from '../../src/params/metadata.ts'
+import { choicesOf, numberStep, packMetadata, ParamMetadata, parseMetaDataBackup, parsePdef, parsePx4, unpackMetadata, unprefixed, type MetaPack } from '../../src/params/metadata.ts'
 import { ParamList, type Param } from '../../src/params/param.ts'
 import { ParamTable } from '../../src/params/table.ts'
 
@@ -58,7 +58,8 @@ describe('parameter metadata', () => {
   it('is the same in the interface\'s own file, which tools/param-metadata writes from those', () => {
     const read = (path: string) => readFileSync(new URL(path, data), 'utf8')
     const pack = JSON.parse(read('../../ui/assets/param-metadata.json')) as MetaPack
-    expect(pack).toEqual(packMetadata([...parseMetaDataBackup(read('ParameterMetaDataBackup.xml')), ['PX4', parsePx4(read('ParameterFactMetaData.xml'))]]))
+    expect(pack).toEqual(packMetadata([...parseMetaDataBackup(read('ParameterMetaDataBackup.xml')), ['PX4', parsePx4(read('ParameterFactMetaData.xml'))],
+      ['TitanLRS', unprefixed(parsePdef(read('TitanLRS.apm.pdef.xml')), 'TitanLRS')]]))
     const m = new ParamMetadata()
     m.setBackup(unpackMetadata(pack))
     expect(m.get('ACRO_OPTIONS', 'ArduCopter2')?.bitmask?.all).toHaveLength(2)
