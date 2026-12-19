@@ -1,5 +1,5 @@
 import './Splitter.css'
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useSetting } from '../stores/settings.ts'
 import { cx } from './cx.ts'
 
@@ -8,8 +8,8 @@ export interface SplitterProps {
   id: string
   /** `across`: side by side. `down`: one over the other */
   direction: 'across' | 'down'
-  /** the sized side's first size in px */
-  initial: number
+  /** the sized side's first size in px, or from the size of the whole, which it follows until the bar is moved */
+  initial: number | ((box: { width: number; height: number }) => number)
   min?: number
   /** what the other side keeps */
   minOther?: number
@@ -25,7 +25,19 @@ export function Splitter({ id, direction, initial, min = 120, minOther = 120, si
   const [live, setLive] = useState<number>()
   const drag = useRef<{ from: number; size: number }>(undefined)
   const down = direction === 'down'
-  const size = live ?? (saved || initial)
+  const [whole, setBox] = useState<{ width: number; height: number }>()
+  const relative = typeof initial === 'function'
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!relative || !el) return
+    const take = () => setBox((b) => (b?.width === el.clientWidth && b.height === el.clientHeight ? b : { width: el.clientWidth, height: el.clientHeight }))
+    take()
+    const watch = new ResizeObserver(take)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [relative])
+  const first = typeof initial === 'number' ? initial : whole ? Math.round(initial(whole)) : 0
+  const size = live ?? (saved || first)
 
   const fit = (v: number) => {
     const room = (down ? box.current?.clientHeight : box.current?.clientWidth) ?? Infinity

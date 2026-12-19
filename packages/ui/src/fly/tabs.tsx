@@ -34,4 +34,5 @@ export const isDisplayed = (id: string, display: Display): boolean => flags[id]?
 export const hudDefaults = ['tabQuick', 'tabActions', 'tabVideo', 'tabTuning', 'tabStatus', 'tabInspector', 'tabPagePreFlight', 'tabScripts', 'tabTLogs']
 export const mapDefaults = ['tab3DMap', 'tabPagemessages', 'tabParams', 'tabLiveData']
 export const removedDefaults = ['tabGauges', 'tabTransponder', 'tabSwarm']
-export const mapOpenDefault = 'tab3DMap'
+/** none: the map has the whole of its side until a tab under it is opened (the maintainer's layout) */
+export const mapOpenDefault = ''

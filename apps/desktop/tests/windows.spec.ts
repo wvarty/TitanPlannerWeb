@@ -35,8 +35,9 @@ test('Link Stats, moved to a corner and the app made smaller, comes back into vi
   // still on the screen, its title within reach
   const title2 = (await w.locator('.wt').boundingBox())!
   const now = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
-  expect(title2.x + 80).toBeLessThanOrEqual(now.width + 1)
-  expect(title2.y + 40).toBeLessThanOrEqual(now.height + 1)
+  // within a pixel or two: the window's place is kept to the pixel, its box is not
+  expect(title2.x + 80).toBeLessThanOrEqual(now.width + 2)
+  expect(title2.y + 40).toBeLessThanOrEqual(now.height + 2)
   // asked for again: the whole window in view
   await button.click()
   await inView(page, w)

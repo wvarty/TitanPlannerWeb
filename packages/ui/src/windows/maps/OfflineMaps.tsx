@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 're
 import type { OfflineArea, OfflineAreaStats, OfflinePreview } from '@tpn/core/api/services.ts'
 import { Button, cx, Dialog, EmptyState, KeyValue, ProgressBar, prompt, Row, showError, showMessage } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
-import { reloadMap, showAreaOnMap } from '../../map/area.ts'
+import { reloadMap, showAreaOnMap, useMapArea } from '../../map/area.ts'
 import { useProviders } from '../../map/MapView.tsx'
 import { desktop, readSetting, services, writeSetting } from '../../stores/index.ts'
 import { downloadArea } from './DownloadArea.tsx'
@@ -26,6 +26,8 @@ export default function OfflineMaps() {
   const anchor = useRef<string>(undefined)
   const list = useRef<HTMLDivElement>(null)
   const recount = useCallback(() => setRound((n) => n + 1), [])
+  // the area picked or shown for it goes with the window (Alt and a click still drops it with the window open)
+  useEffect(() => () => useMapArea.setState({ selected: undefined }), [])
 
   useEffect(() => {
     let gone = false

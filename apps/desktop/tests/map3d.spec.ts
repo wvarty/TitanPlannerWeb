@@ -328,7 +328,10 @@ base.describe('from a .mappack', () => {
     const pack = join(userData, 'field.mappack'), zip = await ZipWriter.create(pack)
     await tiles((path, picture) => zip.add(`tiles/${path}`, picture))
     await zip.finish()
+    // not open under the map in a new install
+    await page.getByRole('tab', { name: '3D Map', exact: true }).click()
     const pane = page.getByRole('group', { name: '3D Map', exact: true })
+    await expect(pane).toBeVisible()
     const green = () => pixels(page, pane.locator('canvas').first(), [90, 125, 70], 30)
     expect(await green()).toBeLessThan(500)
     await app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [p] }) }, pack)

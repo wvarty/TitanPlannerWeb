@@ -22,4 +22,6 @@
 .fly-where>.card{flex-direction:row;align-items:center;min-height:30px;border-radius:6px;background:var(--glass);box-shadow:var(--line-glass)}
 .fly-where>button.pill{height:30px;padding:0 12px;gap:10px;white-space:pre}
 @container (max-width:520px){.fly-where .note{display:none}}
-@container (max-width:620px){.map .credit{bottom:46px;max-width:calc(100% - 240px)}}
+/* the map's credit wraps beside the position, and goes over it where there is no room beside it */
+.map:has(.fly-where) .credit{max-width:calc(100% - 430px)}
+@container (max-width:660px){.map:has(.fly-where) .credit{bottom:46px;max-width:calc(100% - 240px)}}

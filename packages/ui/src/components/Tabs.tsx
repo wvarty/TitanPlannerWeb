@@ -54,6 +54,18 @@ export function fitting(widths: readonly number[], room: number, more: number, g
   while (n > 0 && sum(n) + more > room) n--
   return n
 }
+/**
+ * The tabs shown, by index: those that fit, and the open one in the last place when it would be in More. Its own width counts,
+ * so a wide open tab pushes one more into More rather than past the strip's end.
+ */
+export function showing(widths: readonly number[], room: number, more: number, open: number | undefined, gap = 2): number[] {
+  const n = fitting(widths, room, more, gap)
+  const first = (k: number) => Array.from({ length: k }, (_, i) => i)
+  if (open === undefined || open < n || n === 0) return first(n)
+  let k = n - 1
+  while (k > 0 && widths.slice(0, k).reduce((a, w) => a + w + gap, 0) + widths[open]! + gap + more > room) k--
+  return [...first(k), open]
+}
 
 /** A tab strip. Tabs that do not fit go into More; the open one always shows. The panel under it is the caller's, `role="tabpanel"`. */
 export function Tabs<T extends string>({ tabs, value, onChange, label, add, onTabContextMenu, onTabDoubleClick, drag }: TabsProps<T>) {
@@ -105,7 +117,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, add, onTa
   const say = useT()
   const bar = useRef<HTMLDivElement>(null)
   const sizes = useRef<HTMLDivElement>(null)
-  const [fit, setFit] = useState(tabs.length)
+  const [measured, setMeasured] = useState<{ widths: number[]; room: number; more: number }>()
   const names = tabs.map((x) => say(x.label)).join('\n')
   useLayoutEffect(() => {
     const el = bar.current
@@ -113,7 +125,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, add, onTa
     const measure = () => {
       const widths = [...(sizes.current?.children ?? [])].map((c) => (c as HTMLElement).offsetWidth)
       const more = widths.pop() ?? 0
-      setFit(fitting(widths, el.clientWidth - (add ? 34 : 0), more))
+      setMeasured({ widths, room: el.clientWidth - (add ? 34 : 0), more })
     }
     const seen = new ResizeObserver(measure)
     seen.observe(el)
@@ -121,9 +133,9 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, add, onTa
     return () => seen.disconnect()
   }, [names, add])
 
-  const shown = tabs.slice(0, fit)
-  const open = tabs.find((t) => t.id === value)
-  if (open && !shown.includes(open) && fit > 0) shown[shown.length - 1] = open
+  const at = tabs.findIndex((t) => t.id === value)
+  const measuredAll = measured?.widths.length === tabs.length
+  const shown = measured && measuredAll ? showing(measured.widths, measured.room, measured.more, at < 0 ? undefined : at).map((i) => tabs[i]!) : tabs.slice()
   const rest = tabs.filter((t) => !shown.includes(t))
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     const now = shown.findIndex((t) => t.id === value)

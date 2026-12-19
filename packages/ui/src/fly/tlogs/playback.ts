@@ -55,4 +55,6 @@ export const setPlayback = async (change: { playing?: boolean; speed?: number; s
   // the line would join where it was with where it is put
   if (change.seek !== undefined) clearTrack()
   take(await link.call('playback.set', { linkId: info.linkId, ...change }))
+  // played again, it is the log's vehicle that is looked at, as when it was opened
+  if (change.playing === true) lookAt(info.linkId)
 }

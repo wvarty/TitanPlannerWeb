@@ -282,3 +282,46 @@ test.describe('terrain', () => {
     await shot(page, 'maps-gdal')
   })
 })
+
+/** Pixels of the picked area's outline (#4FC3F7) in a strip of the page. */
+const outline = async (page: Page, clip: { x: number; y: number; width: number; height: number }) => {
+  const png = (await page.screenshot({ clip })).toString('base64')
+  return page.evaluate(async (data) => {
+    const img = new Image()
+    img.src = `data:image/png;base64,${data}`
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const g = c.getContext('2d')!
+    g.drawImage(img, 0, 0)
+    const px = g.getImageData(0, 0, c.width, c.height).data
+    let n = 0
+    for (let i = 0; i < px.length; i += 4) if (Math.abs(px[i]! - 0x4f) < 24 && Math.abs(px[i + 1]! - 0xc3) < 24 && Math.abs(px[i + 2]! - 0xf7) < 24) n++
+    return n
+  }, png)
+}
+
+test('closing Offline Maps drops the area picked on the map', async ({ started: { page } }) => {
+  await resize(page, 1440, 900)
+  const map = (await page.getByRole('application', { name: 'Map' }).boundingBox())!
+  const [x, y] = [map.x + map.width * 0.15, map.y + map.height * 0.55]
+  await page.keyboard.down('Alt')
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 100, y + 80, { steps: 4 })
+  await page.mouse.move(x + 200, y + 150, { steps: 4 })
+  await page.mouse.up()
+  await page.keyboard.up('Alt')
+  const ask = page.getByRole('dialog', { name: 'Download map area' })
+  await ask.getByRole('button', { name: 'Cancel' }).click()
+  const win = page.getByRole('dialog', { name: 'Offline Maps', exact: true })
+  await expect(win).toBeVisible()
+  // the bottom edge of the area
+  const edge = { x: x + 40, y: y + 150 - 6, width: 120, height: 12 }
+  await shot(page, 'maps-area-picked')
+  await expect.poll(() => outline(page, edge)).toBeGreaterThan(100)
+  await win.getByRole('button', { name: 'Close' }).click()
+  await expect(win).toHaveCount(0)
+  await expect.poll(() => outline(page, edge)).toBe(0)
+})

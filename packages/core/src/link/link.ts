@@ -147,8 +147,13 @@ export class Link {
     return qualityOf(all.reduce((n, v) => n + v.packetsNotLost, 0), all.reduce((n, v) => n + v.packetsLost, 0))
   }
   get visibleVehicles(): Vehicle[] {
-    return [...this.vehicles.values()].filter((v) => v.visible)
+    return this.parked ? [] : [...this.vehicles.values()].filter((v) => v.visible)
   }
+  /**
+   * A log that is stopped while a live link has an aircraft: its vehicles are not shown, so the live one is. TP plays a log
+   * on its one connection (FlightData.BUT_playlog_Click), so stopping it hands the vehicle back to the live link.
+   */
+  parked = false
 
   // ---- opening and closing
 

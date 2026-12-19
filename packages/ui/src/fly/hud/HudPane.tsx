@@ -114,10 +114,10 @@ const popOutHud = () => void desktop.call('window.popOut', { view: 'hud', title:
 export type Aspect = '4:3' | '16:9' | 'free'
 const aspects: { id: Aspect; label: string }[] = [{ id: '4:3', label: '4:3' }, { id: '16:9', label: '16:9' }, { id: 'free', label: 'Freeform' }]
 const aspectOf = (wide: boolean, free: boolean): Aspect => (free ? 'free' : wide ? '16:9' : '4:3')
-/** TP starts at 4:3; the mocks draw 16:9, which is what a new install of this planner gets. */
+/** TP starts at 4:3. A new install of this planner starts freeform, sized at 16:9 of its side until the bar is moved (the maintainer's layout). */
 export function useAspect(): Aspect {
   const [wide] = useSetting('HUD_SixteenXNine', true)
-  const [free] = useSetting('HUD_Freeform', false)
+  const [free] = useSetting('HUD_Freeform', true)
   return aspectOf(wide, free)
 }
 function setAspect(a: Aspect): void {

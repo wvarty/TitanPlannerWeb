@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { MessageDialog } from '../src/components/Dialog.tsx'
 import { formatNumber, parseNumber } from '../src/components/number.ts'
 import { place } from '../src/components/Popover.tsx'
-import { dropIndex, fitting } from '../src/components/Tabs.tsx'
+import { dropIndex, fitting, showing } from '../src/components/Tabs.tsx'
 import { sortRows } from '../src/components/VirtualTable.tsx'
 
 describe('numbers', () => {
@@ -41,6 +41,9 @@ describe('place', () => {
 describe('tabs', () => {
   it('shows all when they fit', () => expect(fitting([50, 50, 50], 200, 40)).toBe(3))
   it('keeps room for More', () => expect(fitting([50, 50, 50], 150, 40)).toBe(2))
+  it('shows an open tab from More in the place of the last that fits', () => expect(showing([50, 50, 50, 50], 160, 40, 3)).toEqual([0, 3]))
+  it('counts the open tab’s own width, not the one it takes the place of', () => expect(showing([50, 50, 50, 110], 210, 40, 3)).toEqual([0, 3]))
+  it('shows the open tab first of all when it is all that fits', () => expect(showing([50, 50, 150], 120, 40, 2)).toEqual([2]))
 })
 
 describe('sortRows', () => {

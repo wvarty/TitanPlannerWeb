@@ -15,6 +15,9 @@ import type { Sides } from './tab-arrangement.ts'
 import { flyTabs, isDisplayed, mapOpenDefault } from './tabs.tsx'
 
 const own = new Map(flyTabs.map((t) => [t.id, t]))
+// the maintainer's layout: a little under half the width for the HUD side, and a freeform HUD that starts at 16:9 of it
+const leftWidth = ({ width }: { width: number }) => width * 0.475
+const hudHeight = ({ width }: { width: number }) => (width * 9) / 16
 const byId = { get: (id: string) => own.get(id) ?? pluginTab(id) }
 // a plugin's tab is drawn by the main window alone
 const popOut = (id: string) => void (own.has(id) && desktop.call('window.popOut', { view: `fly:${id}`, title: byId.get(id)!.label, width: 620, height: 520 }).catch(console.error))
@@ -46,11 +49,11 @@ export default function Fly() {
   )
   // at 4:3 and 16:9 the HUD's shape sets the split; freeform, or with the map in its place, the bar moves
   const left = swapped || aspect === 'free'
-    ? <Splitter id="SubMainLeft" direction="down" initial={swapped ? 420 : 338} min={160} minOther={120} label="Size of the HUD">{[<div key="a" className="pn grow flat rel">{swapped ? map : hud}</div>, tabs]}</Splitter>
+    ? <Splitter id="SubMainLeft" direction="down" initial={swapped ? 420 : hudHeight} min={160} minOther={120} label="Size of the HUD">{[<div key="a" className="pn grow flat rel">{swapped ? map : hud}</div>, tabs]}</Splitter>
     : <div className="col g4 grow"><div className="pn flat rel" style={{ aspectRatio: aspect === '4:3' ? '4 / 3' : '16 / 9', flex: 'none' }}>{hud}</div>{tabs}</div>
   const top = <div className="pn grow flat rel">{swapped ? <div className={`letterbox ${aspect === 'free' ? 'free' : aspect === '4:3' ? 'narrow' : ''}`}><div>{hud}</div></div> : map}</div>
   return (
-    <Splitter id="MainH" direction="across" initial={600} min={320} minOther={320} label="Size of the left side">
+    <Splitter id="MainH" direction="across" initial={leftWidth} min={320} minOther={320} label="Size of the left side">
       {[left, (
         <div key="right" className="col grow flat">
           {under === undefined ? top : (

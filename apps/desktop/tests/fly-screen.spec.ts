@@ -139,9 +139,10 @@ test('the HUD: its marks open their windows, its menu and the swap with the map'
   await page.waitForTimeout(400)
   await shot(page, 'hud-items')
 
-  const small = (await box()).width
+  const small = (await box()).width, left = (await box()).x
   await menu('Swap With Map')
-  await expect.poll(async () => (await box()).width).toBeGreaterThan(small + 100)
+  // in the map's place, on the right
+  await expect.poll(async () => (await box()).x).toBeGreaterThan(left + 300)
   await shot(page, 'hud-swapped')
   await menu('Swap With Map')
   await expect.poll(async () => (await box()).width).toBeCloseTo(small, 0)

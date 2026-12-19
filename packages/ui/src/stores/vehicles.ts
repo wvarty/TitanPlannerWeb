@@ -172,7 +172,11 @@ function clear(): void {
 
 /** Starts the mirror. Called once, by the app. */
 export function followLinkHost(): void {
-  link.on('link', (l) => useLinks.setState((s) => ({ links: { ...s.links, [l.id]: l } })))
+  link.on('link', (l) => {
+    useLinks.setState((s) => ({ links: { ...s.links, [l.id]: l } }))
+    // a log stopped with a live aircraft there gives way to it (core Link.parked), and the commands go back to it
+    if (l.state === 'playback' && l.vehicles.length === 0 && useVehicles.getState().selected === undefined) selectIfNone()
+  })
   link.on('linkRemoved', ({ id }) => useLinks.setState((s) => ({ links: without(s.links, id) })))
   link.on('vehicle', (v) => {
     if (addVehicle(v)) selectIfNone()

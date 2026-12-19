@@ -160,7 +160,7 @@ export const providers: readonly ProviderDef[] = [
   // TP has no limit; the tile usage policy's servers stop at 19 and answer 400 past it
   osm('OpenStreetMap', (t) => `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png`, {
     // TP sends OpenStreetMap's own address as the referer, and its servers answer that with a notice of a block. An app has none to send
-    referer: '', maxZoom: 19, terms: 'open', default: true, bulkDiscouraged: true,
+    referer: '', maxZoom: 19, terms: 'open', bulkDiscouraged: true,
   }),
   osm('OpenStreet4UMap', (t) => `http://4umaps.eu/${t.z}/${t.x}/${t.y}.png`,
     { referer: 'http://www.4umaps.eu/map.htm', attribution: `© 4UMaps.eu, ${osmCopyright}` }),
@@ -183,7 +183,8 @@ export const providers: readonly ProviderDef[] = [
   amap('AMapSatellite', 'webst04', 6),
   google('GoogleMap', 'm', 'm@354000000', (t) => `https://mts${server(t, 4)}.google.com/vt`, 'lyrs'),
   google('GoogleSatelliteMap', 'k', '955', (t) => `https://khms${server(t, 4)}.google.com/kh`),
-  google('GoogleHybridMap', 'h', 'h@333000000', (t) => `https://mts${server(t, 4)}.google.com/maps/vt`, 'lyrs', { layers: ['GoogleSatelliteMap', 'GoogleHybridMap'] }),
+  // the default, as the maintainer decided (D-05)
+  google('GoogleHybridMap', 'h', 'h@333000000', (t) => `https://mts${server(t, 4)}.google.com/maps/vt`, 'lyrs', { layers: ['GoogleSatelliteMap', 'GoogleHybridMap'], default: true }),
   google('GoogleTerrainMap', 't', 't@354,r@354000000', (t) => `https://mts${server(t, 4)}.google.com/maps/vt`, 'lyrs'),
   china('GoogleChinaMap', 'm', 'm@218'),
   china('GoogleChinaSatelliteMap', 'k', 's@165'),

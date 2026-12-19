@@ -152,7 +152,7 @@ export class LinkHost {
           watched(frame, sentKey(link.id), link.clock())
         }
       }),
-      link.onVehicle((v) => this.#emit('vehicle', v.info)),
+      link.onVehicle((v) => { if (!link.parked) this.#emit('vehicle', v.info) }),
       link.onMessage((m) => this.#emit('message', m)),
       link.onFrame(({ frame, vehicle }) => watched(frame, vehicle.key, vehicle.lastValidPacket)),
       link.onParam(({ vehicle, name }) => {
@@ -224,7 +224,30 @@ export class LinkHost {
     }
   }
 
+  /** A stopped log gives way to a live link's aircraft, and is shown again when it plays or the live link goes (Link.parked). */
+  #park(): void {
+    const live = [...this.#links.values()].some(({ link: l, player }) => !player && l.isOpen && l.visibleVehicles.some((v) => !v.radio && !v.canNode))
+    for (const e of this.#links.values()) {
+      if (!e.player) continue
+      const parked = live && !e.player.playing
+      if (parked === e.link.parked) continue
+      const was = e.link.visibleVehicles
+      e.link.parked = parked
+      for (const v of was) {
+        this.#published.delete(v.key)
+        this.#fastAt.delete(v.key)
+        this.#emit('vehicleRemoved', { key: v.key })
+      }
+      for (const v of e.link.visibleVehicles) {
+        this.#emit('vehicle', v.info)
+        this.#paramDirty.set(v, 'all')
+      }
+      this.#emit('link', this.#info(e))
+    }
+  }
+
   #publishState(): void {
+    this.#park()
     for (const e of this.#links.values()) {
       const { link, rate } = e
       const now = link.clock()
