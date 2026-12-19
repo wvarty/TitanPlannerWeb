@@ -1,5 +1,6 @@
 import './theme/tokens.css'
 import './theme/base.css'
+import './theme/motion.css'
 // the styles of every component, before those of the screens, so that a class works wherever it is used
 import './components/index.ts'
 import { createRoot } from 'react-dom/client'

@@ -1,7 +1,8 @@
-import { createElement, lazy, type ComponentType } from 'react'
+import { createElement, type ComponentType } from 'react'
+import { lazy } from '../components/lazy.ts'
 import type { AppWindow } from './registry.ts'
 
-/** Loaded when it is first shown. A plain component around it, as a pop-out wraps its view in lazy() again, which React does not take. */
+/** Loaded when it is first shown. */
 const later = (load: () => Promise<{ default: ComponentType }>): ComponentType => {
   const View = lazy(load)
   return () => createElement(View)

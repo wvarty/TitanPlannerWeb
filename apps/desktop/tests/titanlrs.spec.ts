@@ -5,7 +5,7 @@
  */
 import { createSocket, type RemoteInfo } from 'node:dgram'
 import { encodeV2, FrameParser, type MavMessageName, type MavMessages } from '@tpn/core/mavlink/index.ts'
-import { closedPort, expect, shot, test } from './app.ts'
+import { addLink, closedPort, expect, shot, test } from './app.ts'
 
 const TLRS = 0x544c5253
 test.use({ query: '' })
@@ -52,8 +52,7 @@ test('a TitanLRS TX and RX are shown with their link, and chosen from it for the
     await page.getByRole('button', { name: 'Connection Options…' }).click()
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('UDP port to listen on').fill(String(port))
-    await page.getByLabel('UDP port to listen on').press('Enter')
+    await addLink(page, 'UDP', port)
     const panel = page.getByRole('complementary', { name: 'Connection' })
     const card = panel.locator('.lcard').filter({ hasText: `UDP ${port}` })
     await expect(card.getByLabel('TitanLRS TX')).toBeVisible({ timeout: 20_000 })

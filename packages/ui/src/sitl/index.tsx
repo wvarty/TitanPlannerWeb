@@ -97,7 +97,7 @@ export default function Sitl() {
 
   return (
     <div className="body sitl">
-      <div className="pn flat rel">
+      <div className="pn rel">
         <MapView provider={useSetting('MapType', '')[0]} remember="sitl_map" label="Home location" onClick={({ lat, lng }) => setHome({ lat, lng })}>
           <Show at={shown} />
           <MapMarker at={home} draggable onDrop={({ lat, lng }) => setHome({ lat, lng })}><div className="sitl-home" role="img" aria-label="Home" data-tip="Home. Click on the map, or drag this, to put it somewhere else"><Icon name="home" size={15} /></div></MapMarker>

@@ -1,5 +1,6 @@
 import './gimbal.css'
-import { lazy, Suspense, type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
+import { lazy } from '../components/lazy.ts'
 import type { MenuEntry } from '../components/index.ts'
 import { MapMarker } from '../map/index.ts'
 import { placeGimbal, popOutGimbal, useGimbal } from './gimbal.ts'

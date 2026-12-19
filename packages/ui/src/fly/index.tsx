@@ -1,6 +1,8 @@
 import './fly.css'
-import { Activity, Suspense, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
+import { Activity, Suspense, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
 import { Menu, Splitter, Tabs, type MenuEntry } from '../components/index.ts'
+import { useArrive } from '../theme/motion.ts'
+import { preload } from '../components/lazy.ts'
 import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
 import { usePage } from '../shell/navigation.ts'
 import { useShortcut } from '../shell/shortcuts.ts'
@@ -34,37 +36,40 @@ export default function Fly() {
   const names = useMemo(() => [...flyTabs.map((t) => t.id).filter((n) => isDisplayed(n, display)), ...plugged.map(tabId)], [display, plugged])
   const sides = useMemo(() => arranged(names, hudList, mapList, removedList), [names, hudList, mapList, removedList])
   const aspect = useAspect()
+  useEffect(() => { preload(flyTabs.map((t) => t.View)) }, [])
   const open = sides.hud.includes(hudOpen) ? hudOpen : sides.hud[0]
   const under = sides.map.includes(mapOpen) ? mapOpen : undefined
+  // what the pane under the map shows on its way out
+  const [last, setLast] = useState(under)
+  if (under !== undefined && under !== last) setLast(under)
   useTabKeys(sides.hud, setHudOpen)
   const openOn = (side: keyof Sides, id: string) => (side === 'hud' ? setHudOpen(id) : setMapOpen(id))
 
   const hud = <HudPane onSwap={() => setSwapped(!swapped)} />
   const map = <FlyMap />
   const tabs = (
-    <div className="pn col grow flat">
+    <div className="pn col grow">
       <Strip side="hud" names={names} sides={sides} value={open} onChange={setHudOpen} onOpen={openOn} label="Vehicle" />
       <Pages ids={sides.hud} open={open} />
     </div>
   )
   // at 4:3 and 16:9 the HUD's shape sets the split; freeform, or with the map in its place, the bar moves
   const left = swapped || aspect === 'free'
-    ? <Splitter id="SubMainLeft" direction="down" initial={swapped ? 420 : hudHeight} min={160} minOther={120} label="Size of the HUD">{[<div key="a" className="pn grow flat rel">{swapped ? map : hud}</div>, tabs]}</Splitter>
-    : <div className="col g4 grow"><div className="pn flat rel" style={{ aspectRatio: aspect === '4:3' ? '4 / 3' : '16 / 9', flex: 'none' }}>{hud}</div>{tabs}</div>
-  const top = <div className="pn grow flat rel">{swapped ? <div className={`letterbox ${aspect === 'free' ? 'free' : aspect === '4:3' ? 'narrow' : ''}`}><div>{hud}</div></div> : map}</div>
+    ? <Splitter id="SubMainLeft" direction="down" initial={swapped ? 420 : hudHeight} min={160} minOther={120} label="Size of the HUD">{[<div key="a" className="pn grow rel">{swapped ? map : hud}</div>, tabs]}</Splitter>
+    : <div className="col g6 grow"><div className="pn rel" style={{ aspectRatio: aspect === '4:3' ? '4 / 3' : '16 / 9', flex: 'none' }}>{hud}</div>{tabs}</div>
+  const top = <div className="pn grow rel">{swapped ? <div className={`letterbox ${aspect === 'free' ? 'free' : aspect === '4:3' ? 'narrow' : ''}`}><div>{hud}</div></div> : map}</div>
   return (
-    <Splitter id="MainH" direction="across" initial={leftWidth} min={320} minOther={320} label="Size of the left side">
+    <div className="body"><Splitter id="MainH" direction="across" initial={leftWidth} min={320} minOther={320} label="Size of the left side">
       {[left, (
-        <div key="right" className="col grow flat">
-          {under === undefined ? top : (
-            <Splitter id="MapBottom" direction="down" sized="second" initial={250} min={80} minOther={160} label="Size of the pane under the map">
-              {[top, <div key="under" className="pn col grow flat"><Pages ids={sides.map} open={under} /></div>]}
-            </Splitter>
-          )}
+        <div key="right" className={`col grow fly-right ${under === undefined ? '' : 'open'}`}>
+          {/* the map stays the same one, and is pushed up */}
+          <Splitter id="MapBottom" direction="down" sized="second" initial={250} min={80} minOther={160} open={under !== undefined} label="Size of the pane under the map">
+            {[top, <div key="under" className="pn col grow fly-under"><Pages ids={sides.map} open={last} /></div>]}
+          </Splitter>
           <Strip side="map" names={names} sides={sides} value={under} onChange={(id) => setMapOpen(id === under ? '' : id)} onOpen={openOn} label="Under the map" />
         </div>
       )]}
-    </Splitter>
+    </Splitter></div>
   )
 }
 
@@ -133,11 +138,12 @@ function Strip({ side, names, sides, value, onChange, onOpen, label }: {
 function Pages({ ids, open }: { ids: string[]; open: string | undefined }): ReactNode {
   const [seen, setSeen] = useState<readonly string[]>([])
   if (open !== undefined && !seen.includes(open)) setSeen([...seen, open])
+  const arrive = useArrive(open, open === undefined ? 0 : ids.indexOf(open), 'x')
   return seen.filter((id) => ids.includes(id)).map((id) => {
     const { View, label } = byId.get(id)!
     return (
       <Activity key={id} mode={id === open ? 'visible' : 'hidden'}>
-        <div className="page" role="tabpanel" aria-label={label}><ErrorBoundary name={label}><Suspense fallback={null}><View /></Suspense></ErrorBoundary></div>
+        <div className="page" ref={id === open ? arrive : undefined} role="tabpanel" aria-label={label}><ErrorBoundary name={label}><Suspense fallback={null}><View /></Suspense></ErrorBoundary></div>
       </Activity>
     )
   })

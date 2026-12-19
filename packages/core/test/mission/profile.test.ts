@@ -232,6 +232,55 @@ describe('MissionProfileTests', () => {
   })
 })
 
+describe('legs too far for their ground', () => {
+  const asked: number[] = []
+  const counting: Ground = (_lat, lng) => {
+    asked.push(lng)
+    return 100
+  }
+  const far = { vehicle: 'Plane', farLeg: 500_000 } as const
+  it('leaves out a home left on the other side of the world, and the way back to it', () => {
+    asked.length = 0
+    const mission = [wp(100, 50), wp(100 + LEG, 50), wp(100 + 2 * LEG, 50), at(Cmd.RETURN_TO_LAUNCH, 0, 0, 0)]
+    const p = missionProfile({ home: HOME, mission, ...far }, counting)!
+    expect(labels(p.waypoints)).toBe('1,2,3')
+    near(p.length, 2226, 10)
+    near(p.homeAway!, 11_131_000, 30_000)
+    expect(p.groundComplete).toBe(true)
+    expect(p.farLegs).toEqual([])
+    expect(p.farTiles).toBe(101)
+    // the way back, from the last waypoint
+    expect(p.longestLeg).toBeGreaterThan(p.homeAway!)
+    // still relative to the ground at home
+    near(p.waypoints[0]!.altitude, 150, 0.01)
+    expect(asked.filter((lng) => lng > O + 1 && lng < O + 99)).toEqual([])
+    // without the limit it is all there, as for the bingo levels
+    expect(labels(build(mission).waypoints)).toBe('H,1,2,3,RTL')
+  })
+  it('does not ask for the ground under a leg to a waypoint with a wrong place, and samples the others as finely as before', () => {
+    asked.length = 0
+    const p = missionProfile({ home: HOME, mission: [wp(LEG, 50), wp(100, 50), wp(100 + LEG, 50)], ...far }, counting)!
+    expect(p.homeAway).toBeUndefined()
+    expect(p.farLegs).toMatchObject([{ label: '2' }])
+    expect(p.groundComplete).toBe(true)
+    expect(asked.filter((lng) => lng > O + 1 && lng < O + 99)).toEqual([])
+    expect(p.samples.filter((s) => s.lng <= O + LEG).length).toBeGreaterThan(250)
+  })
+  it('has it all once the limit is above the longest leg', () => {
+    const mission = [wp(100, 50), wp(100 + LEG, 50)]
+    const first = missionProfile({ home: HOME, mission, ...far }, counting)!
+    const p = missionProfile({ home: HOME, mission, ...far, farLeg: first.longestLeg * 1.05 }, counting)!
+    expect(labels(p.waypoints)).toBe('H,1,2')
+    expect(p).toMatchObject({ homeAway: undefined, farLegs: [], farTiles: 0, longestLeg: first.longestLeg })
+    expect(p.samples.every((s) => s.ground === 100)).toBe(true)
+  })
+  it('keeps home where the mission has a single place', () => {
+    const p = missionProfile({ home: HOME, mission: [wp(100, 50)], ...far }, counting)!
+    expect(labels(p.waypoints)).toBe('H,1')
+    expect(p.farLegs).toMatchObject([{ label: '1' }])
+  })
+})
+
 describe('the profile\'s plot', () => {
   it('has room around what it shows, and round numbers on its axes', () => {
     const p = build([takeoff(50), wp(LEG, 250)])

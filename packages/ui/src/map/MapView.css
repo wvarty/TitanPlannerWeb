@@ -1,7 +1,9 @@
-.map{container-type:inline-size;position:relative;width:100%;height:100%;overflow:hidden;background:#1a1d20}
+/* on the map, from the bottom: the markers, the vehicles with their lines (2), the texts beside the markers (to 6), and over
+   all of those the map's own controls and cards (10, 11). None of it comes out over what is outside the map */
+.map{isolation:isolate;container-type:inline-size;position:relative;width:100%;height:100%;overflow:hidden;background:#1a1d20}
 .map>.gl{position:absolute;inset:0}
 .map .maplibregl-canvas{outline:0}
-.map>.over{position:absolute;inset:0;pointer-events:none}
+.map>.over{position:absolute;inset:0;z-index:10;pointer-events:none}
 .map>.over>*{pointer-events:auto}
 /* a column of them leaves the map the room beside its parts */
 .map>.over>.col{pointer-events:none}
@@ -28,4 +30,4 @@
 .wpm.poi i{width:13px;height:13px;border-radius:50%;border:3px solid #fff;background:#000;box-shadow:0 0 0 1px #000}
 /* text beside the pointer or a vehicle: the mouse goes through it to the map */
 .maplibregl-marker:has(>.ghost){pointer-events:none}
-.map .blocked{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
+.map .blocked{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:11}

@@ -1,7 +1,7 @@
 /** Serves core/src/api/link.ts: owns the links, publishes their state, and carries out what the interface asks. */
-import { baseMethods, linkMethods, type CommandResult, type FastState, type LinkEvents, type PlaybackInfo, type SerialPortInfo, type TransportSpec } from '../api/link.ts'
+import { baseMethods, linkMethods, type CommandResult, type FastState, type LinkEvents, type PlaybackInfo, type Progress, type SerialPortInfo, type TransportSpec } from '../api/link.ts'
 import {
-  arm, clearMission, defaultLinkConfig, doCommand, doCommandInt, getHome, guidedTo, Link, LinkError, loadParams, readMission, readParam,
+  arm, CancelledError, clearMission, defaultLinkConfig, doCommand, doCommandInt, getHome, guidedTo, Link, LinkError, loadParams, readMission, readParam,
   ftpPort, recordTlog, setAlt, setMode, setWPCurrent, TlogFile, triggerCamera, TlogPlayer, writeMission, writeParam, type Transport, Vehicle,
 } from '../link/index.ts'
 import { MavFtp } from '../ftp/index.ts'
@@ -39,6 +39,8 @@ interface Entry {
   player?: TlogPlayer
   file?: string
   rate: { at: number; bytesIn: number; bytesOut: number; inPerSecond: number; outPerSecond: number }
+  /** it is being taken away: a connect that is still under way was called off, and did not fail */
+  leaving?: boolean
 }
 
 const STATE_MS = 200
@@ -180,6 +182,7 @@ export class LinkHost {
   async #remove(id: string): Promise<void> {
     const e = this.#links.get(id)
     if (!e) return
+    e.leaving = true
     e.player?.stop()
     if (e.link.isOpen && !e.link.playback) {
       // not waited for for long: the vehicle may be out of reach
@@ -301,32 +304,34 @@ export class LinkHost {
       }
       const link = new Link({ id: this.#newId(), label: transport.label, kind: transport.kind, transport, config: this.config, readOnly })
       const e = this.#add(link)
+      const progress = (p: Progress) => ctx.progress({ ...p, linkId: link.id })
       try {
         e.log = this.#platform.createLog(this.#logDir)
         if (e.log) {
           recordTlog(link, (r) => e.log?.write(r))
           transport.onData((b) => e.log?.writeRaw(b))
         }
-        const connecting = link.connect(ctx.signal, ctx.progress)
+        const connecting = link.connect(ctx.signal, progress)
         this.#emit('link', this.#info(e))
         const v = await connecting
         this.#emit('link', this.#info(e))
         if (getParams) {
           await versionOf(link, v)
           try {
-            await loadParams(link, v, ctx.signal, ctx.progress)
+            await loadParams(link, v, ctx.signal, progress)
           } catch (err) {
             // TP closes the link when the person cancels, and keeps it when only the parameters failed
-            if (ctx.signal.aborted) throw err
-            ctx.progress({ percent: -1, text: err instanceof Error ? err.message : String(err) })
+            if (ctx.signal.aborted || e.leaving) throw err
+            progress({ percent: -1, text: err instanceof Error ? err.message : String(err) })
           }
           this.#paramDirty.set(v, 'all')
         }
         this.#emit('vehicle', v.info)
         return v.info
       } catch (err) {
+        const calledOff = e.leaving
         await this.#remove(link.id)
-        throw err
+        throw calledOff ? new CancelledError() : err
       }
     },
     'link.disconnect': ({ linkId }) => this.#remove(linkId),

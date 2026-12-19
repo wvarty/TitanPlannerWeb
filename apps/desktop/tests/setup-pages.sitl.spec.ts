@@ -85,13 +85,15 @@ test.describe('a plane', () => {
       const outs = () => [1, 2, 4].map(out)
       view = await open(page, 'Control Surfaces')
       const question = view.getByLabel('Question')
-      for (const [name, f, steps] of [['aileron', { 1: 4, 2: 19, 4: 21 }, 5], ['elevon', { 1: 77, 2: 78, 4: 21 }, 5], ['V-tail', { 1: 4, 2: 79, 4: 80 }, 5]] as const) {
+      // and how many surfaces each stick and tilt asks about
+      for (const [name, f, counts] of [['aileron', { 1: 4, 2: 19, 4: 21 }, [2, 1, 1, 2, 1]], ['elevon', { 1: 77, 2: 78, 4: 21 }, [2, 2, 1, 2, 2]], ['V-tail', { 1: 4, 2: 79, 4: 80 }, [2, 2, 2, 2, 2]]] as const) {
+        const sum = (a: readonly number[]) => a.reduce((x, y) => x + y, 0)
         await servos(f)
         /** does what the step says, and gives how far outputs 1, 2 and 4 went for it */
         const step = async (n: number, mode: string, reading: string, act: () => Promise<void> | void) => {
-          await expect(question).toContainText(`${n} of ${steps}`)
+          await expect(question).toContainText(`${sum(counts.slice(0, n - 1)) + 1} of ${sum(counts)}`)
           await b.client.call('vehicle.setMode', { vehicle: b.key, mode })
-          await expect(question).not.toContainText('change the mode at the top')
+          await expect(question).not.toContainText('Switch to')
           await sleep(600)
           const rest = outs()
           await act()
@@ -99,26 +101,29 @@ test.describe('a plane', () => {
           await sleep(600)
           return outs().map((v, i) => (Math.abs(v - rest[i]!) < 25 ? 0 : Math.sign(v - rest[i]!)))
         }
-        const yes = async () => { center(); await question.getByRole('button', { name: 'Yes' }).click() }
+        const yes = async (n: number) => {
+          center()
+          for (let i = 0; i < counts[n - 1]!; i++) await question.getByRole('button', { name: 'Yes' }).click()
+        }
         let roll = await step(1, 'Manual', 'Roll stick100% right', () => { ch[ROLL] = 1900 })
         if (name === 'aileron') {
-          await question.getByRole('button', { name: 'No, Reverse Output 1' }).click()
+          await question.getByRole('button', { name: 'No, Reverse It' }).click()
           await expect.poll(() => Math.sign(out(1) - 1500)).toBe(-roll[0]!)
           await has(b, { SERVO1_REVERSED: 1 })
           roll = [-roll[0]!, roll[1]!, roll[2]!]
         }
-        await yes()
+        await yes(1)
         const pitch = await step(2, 'Manual', 'Pitch stick100% back', () => { ch[PITCH] = 1900 })
-        await yes()
+        await yes(2)
         const yaw = await step(3, 'Manual', 'Yaw stick100% right', () => { ch[YAW] = 1900 })
-        await yes()
+        await yes(3)
         // tilted by the trim of its level: ten degrees at most. The surfaces go against it.
         const trim = (axis: 'X' | 'Y', value: number) => b.write([{ name: `AHRS_TRIM_${axis}`, value }])
         const tiltRoll = await step(4, 'FBWA', '° right', () => trim('X', -0.15))
-        await yes()
+        await yes(4)
         await trim('X', 0)
         const tiltNose = await step(5, 'FBWA', '° nose up', () => trim('Y', -0.15))
-        await yes()
+        await yes(5)
         await trim('Y', 0)
         await expect(question.getByText('Every surface goes the right way.')).toBeVisible()
         // which outputs move, and elevons and a V-tail both ways with one stick and the same way with the other

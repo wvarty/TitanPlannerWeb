@@ -2,7 +2,7 @@
 import { createServer, type Socket } from 'node:net'
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
 import type { MavMessageName, MavMessages } from '@tpn/core/mavlink/generated/messages.ts'
-import { closedPort, expect, shot, test } from './app.ts'
+import { addLink, closedPort, expect, shot, test } from './app.ts'
 
 test.use({ query: '' })
 const LAT = -35.363261, LNG = 149.16523
@@ -26,8 +26,7 @@ test('a ship from AIS_VESSEL shows on the FLY map, with its tooltip', async ({ s
     await page.getByRole('button', { name: 'Connection Options…' }).click()
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('TCP host and port').fill(`127.0.0.1:${port}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${port}`)
     await expect(page.locator('.lcard').getByRole('button', { name: 'Disconnect' })).toBeVisible({ timeout: 15_000 })
     await page.getByRole('complementary', { name: 'Connection' }).getByRole('button', { name: 'Close' }).click()
     await expect(page.locator('.top .chip.conn')).not.toContainText('Not connected')

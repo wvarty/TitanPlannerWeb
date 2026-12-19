@@ -1,4 +1,5 @@
-import { createElement, lazy, type ComponentType } from 'react'
+import { createElement, type ComponentType } from 'react'
+import { lazy } from '../../components/lazy.ts'
 import { showError } from '../../components/index.ts'
 import type { AppWindow } from '../registry.ts'
 

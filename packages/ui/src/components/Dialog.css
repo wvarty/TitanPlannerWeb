@@ -1,9 +1,12 @@
-.win{--under:var(--float);background:var(--float);color:var(--t1);border-radius:8px;box-shadow:var(--shade-win);border:0;padding:0;margin:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:hidden;animation:win-in .14s ease-out}
-.win[open]{display:flex;flex-direction:column}
-.win::backdrop{background:var(--scrim);animation:scrim-in .14s ease-out}
+.win{--under:var(--float);background:var(--float);color:var(--t1);border-radius:8px;box-shadow:var(--shade-win);border:0;padding:0;margin:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:hidden;animation:win-in var(--normal) var(--ease)}
+.win[open],.win.leaving{display:flex;flex-direction:column}
+.win::backdrop{background:var(--scrim);animation:scrim-in var(--normal) var(--ease)}
 .win:focus-visible{outline:0}
 .win.free{position:fixed;inset:auto;margin:0;z-index:6}
-@keyframes win-in{from{opacity:0;transform:translateY(6px)}}
+/* one that is not modal has no scrim, nor has its picture as it leaves */
+.win.free::backdrop{display:none}
+/* straight down into its place, as Search: never from the side */
+@keyframes win-in{from{opacity:0;transform:translateY(-10px) scale(.97)}}
 @keyframes scrim-in{from{opacity:0}}
 .win>.wt{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 18px}
 .win.free>.wt{cursor:move}

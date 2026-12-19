@@ -1,4 +1,6 @@
-.ck{width:16px;height:16px;border-radius:3px;background:var(--p3);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--on)}
+.ck{width:16px;height:16px;border-radius:3px;background:var(--p3);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--on);transition:background-color var(--quick)}
+.ck>svg{opacity:0;scale:.7;transition:opacity var(--quick),scale .18s var(--ease)}
+.ck.on>svg{opacity:1;scale:1}
 .ck.on{background:var(--cy)}
 .ckl{display:inline-flex;align-items:center;gap:8px;min-height:24px;cursor:pointer}
 .ckl>input{position:absolute;opacity:0;width:1px;height:1px}

@@ -7,7 +7,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tlogRecord } from '@tpn/core/link/tlog.ts'
 import { encodeV2 } from '@tpn/core/mavlink/index.ts'
-import { closedPort, expect, shot, test } from './app.ts'
+import { addLink, closedPort, expect, shot, test } from './app.ts'
 
 test.use({ query: '' })
 
@@ -36,8 +36,7 @@ test('a stopped log gives way to the live aircraft, and is shown again when play
     await page.getByRole('button', { name: 'Connection Options…' }).click()
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('UDP port to listen on').fill(String(port))
-    await page.getByLabel('UDP port to listen on').press('Enter')
+    await addLink(page, 'UDP', port)
     const panel = page.getByRole('complementary', { name: 'Connection' })
     await expect(panel.locator('.vcard')).toHaveCount(1, { timeout: 20_000 })
     await expect(panel).toContainText('Commands go to Fixed wing')

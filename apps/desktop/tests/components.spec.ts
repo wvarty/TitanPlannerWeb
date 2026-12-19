@@ -116,6 +116,15 @@ test('the table sorts and selects, and draws only what shows', async ({ started:
   expect(await table.locator('[aria-selected=true]').getAttribute('aria-rowindex')).toBe('1285')
 })
 
+test('the whole of a box with a list opens it, its arrow too', async ({ started: { page } }) => {
+  const baud = page.getByRole('combobox', { name: 'Baud' }), arrow = page.locator('.fld.combo', { has: baud }).locator('svg')
+  await arrow.click()
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await expect(baud).toBeFocused()
+  await arrow.click()
+  await expect(page.getByRole('listbox')).toHaveCount(0)
+})
+
 test('the splitter moves and remembers', async ({ started: { page } }) => {
   const bar = page.getByRole('separator', { name: 'Width' })
   await expect(bar).toHaveAttribute('aria-valuenow', '140')

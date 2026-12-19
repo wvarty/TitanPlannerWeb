@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import { MAV_PROTOCOL_CAPABILITY } from '@tpn/core/mavlink/generated/enums.ts'
 import type { Page } from '../../../shell/PagedScreen.tsx'
 import { useVehicles } from '../../../stores/vehicles.ts'

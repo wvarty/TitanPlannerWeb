@@ -1,6 +1,7 @@
 import './Popover.css'
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
+import { useLeave } from '../theme/motion.ts'
 import { cx } from './cx.ts'
 
 /** What a popover hangs from: an element, or a point on the page (a right-click). */
@@ -50,6 +51,7 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
     close.current = onClose
   })
 
+  useLeave(el, 'menu')
   useLayoutEffect(() => {
     const box = el.current
     if (!box) return
@@ -62,6 +64,9 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
       const at = place({ width: box.offsetWidth, height: box.offsetHeight }, r, placement, { width: window.innerWidth, height: window.innerHeight })
       box.style.left = `${at.left}px`
       box.style.top = `${at.top}px`
+      // it grows out of what it hangs from
+      const inside = (v: number, size: number) => `${Math.max(0, Math.min(v, size))}px`
+      box.style.transformOrigin = `${inside((r.left + r.right) / 2 - at.left, box.offsetWidth)} ${inside((r.top + r.bottom) / 2 - at.top, box.offsetHeight)}`
     }
     put()
     const size = new ResizeObserver(put)

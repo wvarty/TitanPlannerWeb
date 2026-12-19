@@ -1,5 +1,5 @@
 import { expect, test, describe } from 'vitest'
-import { angleDiff, distance, ekfLevel, geometry, gpsText, headingX, indicators, ladderBars, tapeMarks, tapeScale, vibeLevel, wpLabel } from '../src/hud/geometry.ts'
+import { angleDiff, distance, ekfLevel, geometry, gpsText, GRID_STEPS, groundGrid, headingX, indicators, ladderBars, tapeMarks, tapeScale, vibeLevel, wpLabel } from '../src/hud/geometry.ts'
 
 describe('geometry matches the mocks', () => {
   // size -> center, roll radius, pixels per degree, ladder window, tape height: read out of the mocks' drawings
@@ -73,4 +73,38 @@ test('indicator levels change where TP changes them', () => {
   expect(indicators({ ...d, gps2: 3 }, new Set()).map((i) => i.text)).toEqual(['VIBE', 'EKF', 'GPS2 3D', 'GPS1 RTK'])
   expect(indicators({ ...d, connected: false }, new Set()).map((i) => [i.text, i.level])).toEqual([['VIBE', 'off'], ['EKF', 'off'], ['NO GPS', 'off']])
   expect(indicators(d, new Set(['gps'])).map((i) => i.id)).toEqual(['vibe', 'ekf'])
+})
+
+describe('the grid on the ground (TP HudPainter.cs DrawGroundGrid)', () => {
+  const g = geometry(960, 540)
+  const draw = (d: Partial<Parameters<typeof groundGrid>[1]>) => {
+    const points = new Map<number, [number, number][]>()
+    const { odd } = groundGrid(g, { pitch: 0, heading: 0, north: 0, east: 0, height: 100, ...d }, (step) => {
+      const to = points.get(step) ?? []
+      points.set(step, to)
+      const add = (x: number, y: number) => { to.push([x, y]) }
+      return { moveTo: add, lineTo: add }
+    })
+    return { odd, steps: [...points.keys()], points: [...points.values()].flat() }
+  }
+  test('lies under the horizon, which goes with the pitch', () => {
+    const level = draw({}).points, up = draw({ pitch: 10 }).points
+    expect(Math.min(...level.map(([, y]) => y))).toBeGreaterThan(0)
+    expect(Math.min(...up.map(([, y]) => y)) - Math.min(...level.map(([, y]) => y))).toBeCloseTo(10 * g.ppd)
+    // straight down is 90 degrees under it
+    expect(Math.max(...level.map(([, y]) => y))).toBeCloseTo(90 * g.ppd)
+  })
+  test('is fixed to the ground: the same again one pair of lines on, and other in between', () => {
+    // at 100 m its lines are 64 m apart
+    expect(draw({ north: 128 }).points).toEqual(draw({}).points)
+    expect(draw({ north: 20 }).points).not.toEqual(draw({}).points)
+  })
+  test('every other line fades out as the spacing is about to double', () => {
+    expect(draw({ height: 80 }).odd).toBeCloseTo(1)
+    expect(draw({ height: 159.9 }).odd).toBeLessThan(0.01)
+    expect(Math.max(...draw({}).steps)).toBeLessThanOrEqual(2 * GRID_STEPS + 1)
+  })
+  test('is not drawn without a place', () => {
+    expect(draw({ north: NaN, east: NaN }).points).toEqual([])
+  })
 })

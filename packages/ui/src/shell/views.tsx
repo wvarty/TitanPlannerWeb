@@ -1,4 +1,5 @@
-import { lazy, type ComponentType } from 'react'
+import type { ComponentType } from 'react'
+import { lazy } from '../components/lazy.ts'
 import { flyTabs } from '../fly/tabs.tsx'
 import { appWindows } from '../windows/registry.ts'
 

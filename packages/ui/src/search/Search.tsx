@@ -23,6 +23,7 @@ import { keysText, shortcutList } from '../shell/shortcut-list.ts'
 import { useDisplay } from '../stores/display.ts'
 import { readSetting, writeSetting } from '../stores/index.ts'
 import { useField, useParams, useSelectedVehicle } from '../stores/vehicles.ts'
+import { useLeave } from '../theme/motion.ts'
 import { resolved } from '../theme/theme.ts'
 import type { IconName } from '../theme/Icon.tsx'
 import { appWindows } from '../windows/registry.ts'
@@ -117,6 +118,8 @@ function Finder({ vehicle, modes, onClose }: { vehicle: VehicleInfo | undefined;
   const input = useRef<HTMLInputElement>(null)
   const editor = useRef<HTMLDivElement>(null)
   const before = useRef(document.activeElement)
+  const whole = useRef<HTMLDivElement>(null)
+  useLeave(whole, 'fade')
   useEffect(() => {
     input.current?.focus()
     const back = before.current
@@ -155,7 +158,7 @@ function Finder({ vehicle, modes, onClose }: { vehicle: VehicleInfo | undefined;
     }
   }
   return (
-    <div className="finder" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="finder" ref={whole} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="box" role="dialog" aria-modal aria-label="Search everything" onKeyDown={key}>
         <div className="ask"><Icon name="search" size={20} />
           <input ref={input} role="combobox" aria-label="Search everything" aria-expanded aria-controls={`${id}-list`} aria-activedescendant={now && `${id}-${at}`} autoComplete="off" spellCheck={false} placeholder="Pages, parameters, modes, tools…" value={query} onChange={(e) => {

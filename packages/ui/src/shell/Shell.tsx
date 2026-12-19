@@ -1,6 +1,7 @@
 import './Shell.css'
 import './password.tsx'
-import { Activity, lazy, Suspense, useState, type ComponentType } from 'react'
+import { Activity, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { lazy, preload } from '../components/lazy.ts'
 import { ProgressDialog } from '../components/Dialog.tsx'
 import { cx } from '../components/cx.ts'
 import { EmptyState } from '../components/EmptyState.tsx'
@@ -16,6 +17,7 @@ import { useParamKeys } from '../params/keys.ts'
 import { useToolKeys } from '../tools/open.ts'
 import { useOutputKeys } from '../windows/outputs/open.ts'
 import { TopBar } from './TopBar.tsx'
+import { useArrive, usePush } from '../theme/motion.ts'
 import { views } from './views.tsx'
 
 const pages: Record<Screen, ComponentType> = {
@@ -31,6 +33,8 @@ export function Shell() {
   const now = useNavigation((s) => s.screen)
   const [seen, setSeen] = useState<readonly Screen[]>([now])
   if (!seen.includes(now)) setSeen([...seen, now])
+  const arrive = useArrive(now, screens.indexOf(now), 'y', 0)
+  useEffect(() => { preload(Object.values(pages)) }, [])
   const [panel, setPanel] = useState(false)
   const connecting = useConnects((s) => s.list.find((c) => !c.quiet && !c.canceling))
   useShortcut('F2', 'Open the FLY screen', () => navigate('fly'))
@@ -52,16 +56,25 @@ export function Shell() {
             return (
               // a screen that was left keeps its state; its effects stop until it is opened again
               <Activity key={s} mode={s === now ? 'visible' : 'hidden'}>
-                <main className="screen" aria-label={s.toUpperCase()}><ErrorBoundary name={s.toUpperCase()}><Suspense fallback={null}><Page /></Suspense></ErrorBoundary></main>
+                <main className="screen" ref={s === now ? arrive : undefined} aria-label={s.toUpperCase()}><ErrorBoundary name={s.toUpperCase()}><Suspense fallback={null}><Page /></Suspense></ErrorBoundary></main>
               </Activity>
             )
           })}
-          {panel && <ConnectionPanel onClose={() => setPanel(false)} />}
+          <Side open={panel}><ConnectionPanel onClose={() => setPanel(false)} /></Side>
         </div>
       </div>
       {connecting && <ProgressDialog title={`Connecting to ${connecting.label}`} percent={connecting.percent} text={connecting.text} onCancel={() => connecting.cancel()} />}
     </div>
   )
+}
+
+/** What opens at the right, and pushes the page over. Until it is out of sight again it is only to be looked at. */
+function Side({ open, children }: { open: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [there, setThere] = useState(open)
+  if (open && !there) setThere(true)
+  usePush(box, open, () => setThere(false))
+  return (open || there) && <div ref={box} className="side" inert={!open} aria-hidden={!open || undefined}>{children}</div>
 }
 
 /** A window with one thing in it. */

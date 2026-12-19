@@ -6,18 +6,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { closedPort, expect, keepOutput, launch, shot, test, SMOKE } from './app.ts'
+import { addLink, closedPort, expect, keepOutput, launch, shot, test, SMOKE } from './app.ts'
 
-const heartbeat = () => Buffer.from(encodeV2('HEARTBEAT', { type: 2, autopilot: 3, base_mode: 81, custom_mode: 0, system_status: 3, mavlink_version: 3 }, { sysid: 1, compid: 1 }))
+const heartbeat = (armed = false) => Buffer.from(encodeV2('HEARTBEAT', { type: 2, autopilot: 3, base_mode: armed ? 81 | 128 : 81, custom_mode: 0, system_status: 3, mavlink_version: 3 }, { sysid: 1, compid: 1 }))
 /** A TCP vehicle that says it is there, and nothing else. */
-async function vehicle(): Promise<{ port: number; heard: () => Buffer; forget(): void; drop(): void; stop(): void }> {
+async function vehicle(armed = false): Promise<{ port: number; heard: () => Buffer; forget(): void; drop(): void; stop(): void }> {
   const sockets = new Set<Socket>()
   let heard = Buffer.alloc(0)
   const server = createServer((s) => {
     sockets.add(s)
     s.on('data', (d: Buffer) => (heard = Buffer.concat([heard, d]))).on('error', () => undefined).on('close', () => sockets.delete(s))
   })
-  const timer = setInterval(() => sockets.forEach((s) => s.write(heartbeat())), 200)
+  const timer = setInterval(() => sockets.forEach((s) => s.write(heartbeat(armed))), 200)
   const port = await closedPort()
   await new Promise<void>((done) => server.listen(port, '127.0.0.1', done))
   const drop = () => sockets.forEach((s) => s.destroy())
@@ -43,8 +43,7 @@ test('a link that was lost says why, and is dismissed or opened again', SMOKE, a
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await shot(page, 'connection-options')
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('TCP host and port').fill(`127.0.0.1:${v.port}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${v.port}`)
     await connected(page)
     v.drop()
     await expect(link(page)).toContainText('closed by the other end')
@@ -132,7 +131,8 @@ async function radio(app: ElectronApplication, page: Page): Promise<{ say(b: Buf
 test('a Bluetooth radio is found, chosen and flown through', async ({ started: { app, page } }) => {
   const r = await radio(app, page)
   await chip(page).click()
-  await page.getByRole('button', { name: 'Look for Bluetooth radios' }).click()
+  await page.getByRole('button', { name: 'Add link' }).click()
+  await page.getByRole('menuitem', { name: /^Bluetooth/ }).click()
   await expect(page.getByText('Looking for radios…')).toBeVisible()
   await app.evaluate(({ BrowserWindow }) => {
     const { webContents } = BrowserWindow.getAllWindows()[0]!
@@ -149,14 +149,83 @@ test('a Bluetooth radio is found, chosen and flown through', async ({ started: {
   }
 })
 
+test('a board that was unplugged gives way to the next vehicle; one that was armed does not', async ({ started: { page } }) => {
+  const [first, second, third] = [await vehicle(), await vehicle(), await vehicle(true)]
+  try {
+    await chip(page).click()
+    await page.getByRole('button', { name: 'Connection Options…' }).click()
+    await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
+    await page.getByRole('button', { name: 'OK', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${first.port}`)
+    await connected(page)
+    first.stop()
+    await expect(link(page).getByRole('button', { name: 'Dismiss' })).toBeVisible()
+    await addLink(page, 'TCP', `127.0.0.1:${second.port}`)
+    await expect(link(page)).toHaveCount(1)
+    await expect(link(page)).toContainText(String(second.port))
+    await expect(page.locator('.vcard')).toHaveCount(1)
+    await expect(page.locator('.vcard')).toContainText('Active')
+    await link(page).getByRole('button', { name: 'Disconnect' }).click()
+    await expect(link(page)).toHaveCount(0)
+
+    await addLink(page, 'TCP', `127.0.0.1:${third.port}`)
+    await connected(page)
+    await expect(page.locator('.vcard')).toContainText('Armed')
+    third.stop()
+    await expect(link(page).getByRole('button', { name: 'Dismiss' })).toBeVisible()
+    await addLink(page, 'TCP', `127.0.0.1:${second.port}`)
+    await expect(link(page)).toHaveCount(2)
+    await expect(page.locator('.vcard.active')).toContainText('Link lost')
+  } finally {
+    for (const v of [first, second, third]) v.stop()
+  }
+})
+
+test('UDP and TCP at once, and one that was added can be taken away', async ({ started: { page } }) => {
+  const v = await vehicle(), port = await closedPort()
+  const s = createSocket('udp4')
+  const timer = setInterval(() => s.send(heartbeat(), port, '127.0.0.1', () => undefined), 200)
+  try {
+    await chip(page).click()
+    await page.getByRole('button', { name: 'Connection Options…' }).click()
+    await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
+    await page.getByRole('button', { name: 'OK', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${v.port}`)
+    await expect(link(page)).toHaveCount(1)
+    await page.getByRole('button', { name: 'Add link' }).click()
+    await page.getByRole('menuitem', { name: /^WebSocket/ }).click()
+    const card = page.getByRole('region', { name: 'New WebSocket link' })
+    await expect(card.getByRole('button', { name: 'Connect by WebSocket' })).toBeDisabled()
+    await card.getByRole('button', { name: 'Remove' }).click()
+    await expect(card).toHaveCount(0)
+    await expect(link(page)).toHaveCount(1)
+    await addLink(page, 'UDP', port)
+    await expect(link(page)).toHaveCount(2)
+    await expect(link(page).getByRole('button', { name: 'Disconnect' })).toHaveCount(2)
+    await expect(page.locator('.newlink')).toHaveCount(0) // what connected is among the links
+    // one that waits has one card, which says how it goes; called off, it is in the list again and nothing has failed
+    const silent = await closedPort(), waits = link(page).filter({ hasText: `UDP ${silent}` })
+    await addLink(page, 'UDP', silent)
+    await expect(waits).toContainText('Trying to connect')
+    await expect(waits).toHaveCount(1)
+    await waits.getByRole('button', { name: 'Cancel' }).click()
+    await expect(waits).toHaveCount(0)
+    await expect(page.locator('.newlink')).toHaveCount(1)
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  } finally {
+    clearInterval(timer)
+    s.close()
+    v.stop()
+  }
+})
+
 test('UDP: listens, and connects to the first to speak', SMOKE, async ({ started: { page } }) => {
   const port = await closedPort()
   const s = createSocket('udp4')
   const timer = setInterval(() => s.send(heartbeat(), port, '127.0.0.1', () => undefined), 200)
   try {
     await chip(page).click()
-    await page.getByLabel('UDP port to listen on').fill(String(port))
-    await page.getByLabel('UDP port to listen on').press('Enter')
+    await addLink(page, 'UDP', port)
     await expect(page.locator('dialog, .lcard').first()).toContainText(`UDP ${port}`)
     await page.locator('dialog').getByRole('button', { name: 'Close' }).click()
   } finally {
@@ -169,8 +238,7 @@ test('Ctrl+T connects without asking for the parameters', SMOKE, async ({ starte
   const v = await vehicle()
   try {
     await chip(page).click()
-    await page.getByLabel('TCP host and port').fill(`127.0.0.1:${v.port}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${v.port}`)
     // this one asks: the vehicle never answers, and it is given up
     const asks = () => ['PARAM_REQUEST_LIST', '@PARAM'].some((x) => v.heard().includes(x)) || v.heard().some((_, i, b) => (b[i] === 0xfd && b[i + 7] === 21 && b[i + 8] === 0) || (b[i] === 0xfe && b[i + 5] === 21))
     await expect.poll(asks, { timeout: 20_000 }).toBe(true)

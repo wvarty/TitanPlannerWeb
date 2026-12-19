@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import type { AppWindow } from '../../../windows/registry.ts'
 
 export const windows: AppWindow[] = [

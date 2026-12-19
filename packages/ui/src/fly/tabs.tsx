@@ -1,4 +1,5 @@
-import { lazy, type ComponentType } from 'react'
+import type { ComponentType } from 'react'
+import { lazy } from '../components/lazy.ts'
 import { EmptyState } from '../components/index.ts'
 import type { Display, DisplayFlag } from '../stores/display.ts'
 

@@ -335,6 +335,10 @@
 "done",
 "hud-states.spec: failsafe, low speed, AOA, pre-arm, two batteries and the three shapes, on a quad and a plane in both themes; looked at"
 ],
+"P-HUD-14": [
+"open: U, V",
+"tests written in ui/test HUD geometry and HUD data, not run yet"
+],
 "P-FLY-01": [
 "done",
 "shell.spec, fly tests"

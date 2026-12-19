@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { lazy } from '../components/lazy.ts'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { wakeCamera } from './gimbal.ts'
 import { useHudVideo } from './HudBackground.tsx'

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { TlogFile } from '../../../packages/core/src/link/tlog.ts'
 import { startSitl } from '../../../packages/transports/test/sitl.ts'
 import { connect, expect, test } from './sitl.ts'
+import { addLink } from './app.ts'
 
 test.setTimeout(300_000)
 
@@ -34,9 +35,7 @@ test('Mass > GUIDED: asked first, then each vehicle is told and answers; nothing
     await connect(page, sitl)
     await page.getByRole('button', { name: /^Connection: / }).click()
     const panel = page.getByRole('complementary', { name: 'Connection' })
-    await panel.getByRole('button', { name: 'TCP', exact: true }).click()
-    await panel.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${plane.port}`)
-    await panel.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${plane.port}`)
     await expect(page.locator('.chip.conn')).toContainText('of 2', { timeout: 60_000 })
     await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 120_000 })
     await page.getByRole('button', { name: /^Connection: / }).click()

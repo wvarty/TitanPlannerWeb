@@ -191,7 +191,7 @@ describe('the plugins that come with the app', () => {
     answers = { getSetting: () => kept, setSetting: (_: string, v: string) => { kept = v } }
     manager.set([own('hud-items')], () => true)
     await tick()
-    expect(added('hide')[0]!.value).toEqual(['xtrack', 'gps'])
+    expect(added('hide')[0]!.value).toEqual(['gps'])
     await choose('hudMenu', ['HUD Items', 'WP Distance'])
     expect(kept).toBe('GPS;X-Track;WP+Distance')
     await choose('hudMenu', ['HUD Items', 'GPS'])

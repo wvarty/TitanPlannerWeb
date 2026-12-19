@@ -27,6 +27,10 @@ export interface HudData {
   targetAlt: number
   /** home's altitude above sea level; 0 until home is set */
   homeAlt: number
+  /** the vehicle's place from a fixed point on the ground, home once it is set, and its height, in meters: for the grid on the ground */
+  north: number
+  east: number
+  height: number
   verticalSpeed: number
   /** the same in m/s, for the bar beside the tape */
   climb: number
@@ -52,7 +56,6 @@ export interface HudData {
   ekf: number
   vibe: [number, number, number]
   load: number
-  linkQuality: number
   prearmOk: boolean
   safety: boolean
   failsafe: boolean
@@ -68,19 +71,21 @@ export interface HudOptions {
   /** OSD color */
   color: string
   ground: 'brown' | 'green'
+  /** the grid on the ground */
+  mesh: boolean
   hide: ReadonlySet<HudPart>
   /** other words in the places of EKF and VIBE: a plugin's */
   icons?: Partial<Record<'ekf' | 'vibe', { text: string; color: string }>> | undefined
 }
 export type HudPart = 'heading' | 'speed' | 'altitude' | 'attitude' | 'xtrack' | 'link' | 'aoa' | 'battery' | 'gps' | 'vibe' | 'ekf' | 'prearm' | 'wp' | 'wind'
 
-export const defaultHudOptions: HudOptions = { background: 'horizon', color: '#fff', ground: 'brown', hide: new Set() }
+export const defaultHudOptions: HudOptions = { background: 'horizon', color: '#fff', ground: 'brown', mesh: true, hide: new Set() }
 
 /** Nothing connected. */
 export const emptyHud: HudData = {
   connected: false, armed: false, roll: 0, pitch: 0, heading: 0, groundcourse: 0, targetHeading: 0, azToMav: 0, distToHome: 0,
   airspeed: 0, groundspeed: 0, targetSpeed: 0, accelAir: 0, lowAirspeed: false, lowGroundspeed: false, alt: 0, targetAlt: 0, homeAlt: 0,
-  verticalSpeed: 0, climb: 0, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, windDir: 0, windSpeed: 0,
+  north: 0, east: 0, height: 0, verticalSpeed: 0, climb: 0, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, windDir: 0, windSpeed: 0,
   xtrackError: 0, turnRate: 0, aoa: 0, ssa: 0, critAoa: 25, batteries: [], batteryLevel: 'ok', gps: 0, gps2: 0, ekf: 0, vibe: [0, 0, 0],
-  load: 0, linkQuality: 0, prearmOk: false, safety: false, failsafe: false, message: '', severity: 6, items: [],
+  load: 0, prearmOk: false, safety: false, failsafe: false, message: '', severity: 6, items: [],
 }

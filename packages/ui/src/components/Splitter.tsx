@@ -1,8 +1,11 @@
 import './Splitter.css'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useSetting } from '../stores/settings.ts'
+import { usePush } from '../theme/motion.ts'
 import { cx } from './cx.ts'
 
+/** the bar's width, the gap between any two panels: Splitter.css */
+const BAR = 6
 export interface SplitterProps {
   /** names the setting that remembers the position, `split_<id>` */
   id: string
@@ -16,10 +19,12 @@ export interface SplitterProps {
   /** which side has the size; the other takes the rest */
   sized?: 'first' | 'second'
   label: string
+  /** Whether the sized side is there. It comes in from its edge and goes out to it, and pushes the other, which stays the same element. */
+  open?: boolean
   children: [ReactNode, ReactNode]
 }
 /** Two parts and the bar between them. A double click puts it back. */
-export function Splitter({ id, direction, initial, min = 120, minOther = 120, sized = 'first', label, children }: SplitterProps) {
+export function Splitter({ id, direction, initial, min = 120, minOther = 120, sized = 'first', label, open = true, children }: SplitterProps) {
   const box = useRef<HTMLDivElement>(null)
   const [saved, save] = useSetting(`split_${id}`, 0)
   const [live, setLive] = useState<number>()
@@ -39,9 +44,14 @@ export function Splitter({ id, direction, initial, min = 120, minOther = 120, si
   const first = typeof initial === 'number' ? initial : whole ? Math.round(initial(whole)) : 0
   const size = live ?? (saved || first)
 
+  const sizedSide = useRef<HTMLDivElement>(null)
+  const [there, setThere] = useState(open)
+  if (open && !there) setThere(true)
+  usePush(sizedSide, open, () => setThere(false), down ? (sized === 'first' ? 'Top' : 'Bottom') : sized === 'first' ? 'Left' : 'Right')
+
   const fit = (v: number) => {
     const room = (down ? box.current?.clientHeight : box.current?.clientWidth) ?? Infinity
-    return Math.round(Math.max(min, Math.min(v, room - minOther - 4)))
+    return Math.round(Math.max(min, Math.min(v, room - minOther - BAR)))
   }
   const sign = sized === 'first' ? 1 : -1
   const at = (e: PointerEvent) => (down ? e.clientY : e.clientX)
@@ -56,16 +66,17 @@ export function Splitter({ id, direction, initial, min = 120, minOther = 120, si
     e.preventDefault()
     save(fit(size + d * sign * (e.shiftKey ? 50 : 10)))
   }
-  const style = { [down ? 'height' : 'width']: size, [down ? 'maxHeight' : 'maxWidth']: `calc(100% - ${minOther + 4}px)` }
+  const style = { [down ? 'height' : 'width']: size, [down ? 'maxHeight' : 'maxWidth']: `calc(100% - ${minOther + BAR}px)` }
   const side = (first: boolean) => {
     const mine = first === (sized === 'first')
-    return <div className={cx('side', mine ? 'sized' : 'rest')} style={mine ? style : undefined}>{children[first ? 0 : 1]}</div>
+    if (!mine) return <div className="side rest">{children[first ? 0 : 1]}</div>
+    return (open || there) && <div ref={sizedSide} className="side sized" style={style} inert={!open} aria-hidden={!open || undefined}>{children[first ? 0 : 1]}</div>
   }
   return (
-    <div className={cx('split', down && 'down')} ref={box}>
+    <div className={cx('split', down && 'down', !(open && there) && 'shut')} ref={box}>
       {side(true)}
       <div
-        className={cx('sbar', live !== undefined && 'drag')} role="separator" tabIndex={0} aria-label={label} aria-orientation={down ? 'horizontal' : 'vertical'} aria-valuenow={size} aria-valuemin={min}
+        className={cx('sbar', live !== undefined && 'drag')} role="separator" tabIndex={open ? 0 : -1} aria-hidden={!open || undefined} aria-label={label} aria-orientation={down ? 'horizontal' : 'vertical'} aria-valuenow={size} aria-valuemin={min}
         onPointerDown={(e) => {
           if (e.button !== 0) return
           e.currentTarget.setPointerCapture(e.pointerId)

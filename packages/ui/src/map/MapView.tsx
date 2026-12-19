@@ -96,7 +96,7 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       m = new GlMap({
         container: box.current!, style: providerStyle(undefined), attributionControl: false, doubleClickZoom: false, dragRotate: false, pitchWithRotate: false,
         center: [readSetting(`${remember}_lng`, 149.16523), readSetting(`${remember}_lat`, -35.363261)], zoom: Math.max(0, readSetting(`${remember}_zoom`, 16) - 1),
-        maxZoom: 23, fadeDuration: 0,
+        maxZoom: 23, fadeDuration: 0, trackResize: false,
       })
     } catch (e) {
       console.warn('No map:', e)
@@ -133,7 +133,11 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       }, 1500)
     })
     m.once('style.load', () => { setMap(m) })
+    // in the same frame as its box: its own way is every 50 ms, which lags behind a bar that is dragged and a panel that comes in
+    const sizes = new ResizeObserver(() => { if (box.current?.clientWidth) m.resize().redraw() })
+    sizes.observe(box.current!)
     return () => {
+      sizes.disconnect()
       // the next map, of this screen or another, goes on from here
       if (timer !== undefined) save()
       clearTimeout(timer)

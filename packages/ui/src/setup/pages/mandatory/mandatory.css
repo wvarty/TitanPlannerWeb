@@ -4,7 +4,8 @@
 .win .sp>.sh>.h1{display:none}
 .sp .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--least,360px)),1fr));gap:12px;align-items:start}
 .sp .two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;align-items:start}
-@container (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.sp .two.wide{grid-template-columns:minmax(0,1fr) clamp(320px,36%,480px)}
+@container (max-width:860px){.sp .two,.sp .two.wide{grid-template-columns:minmax(0,1fr)}}
 .sp{container-type:inline-size;display:flex;flex-direction:column;gap:12px}
 .st{display:flex;align-items:center;gap:8px;min-height:30px;flex-wrap:wrap}
 .st>.nm{flex:1 1 150px;min-width:0}
@@ -44,3 +45,41 @@
 .pose img{height:52px}
 
 .sp .card .fld{background:var(--p3)}
+
+/* Control Surfaces: the aircraft has the height there is, and the sticks a corner of it where there is room */
+.sp:has(>.surf){flex:1 0 auto}
+.sp>.surf{flex:1 0 auto;grid-template-columns:minmax(0,1fr) clamp(360px,36%,480px);gap:8px;align-items:stretch}
+.surf>.col{min-width:0}
+.surf .view{flex:1 1 auto;container-type:inline-size;position:relative;min-height:340px;padding:14px 16px}
+.surf .plane{flex:1 1 0;width:100%;min-height:300px;max-height:620px;margin:auto 0}
+.surf .sticks{display:flex;gap:12px}
+.surf .sticks>*{width:88px}
+.surf .sticks>:last-child:first-child{width:130px}
+.surf .sticks text{font-size:12px}
+.surf .sticks .on small{color:var(--t1);font-weight:600}
+@container (min-width:900px){.surf .sticks{position:absolute;left:16px;bottom:12px}}
+.surf .readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.surf .readings>.card{gap:2px;padding:9px 12px}
+.surf .readings small{font-size:12px;font-weight:400}
+.surf .hd{gap:8px}
+.surf .row{height:46px;width:100%;text-align:left}
+.surf .row>.col{min-width:0}
+.surf .row:has(+.hd){border-bottom:0}
+.surf .row:disabled{opacity:.5;cursor:default}
+.surf .no{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;background:var(--p4);color:var(--t2)}
+.surf .row.on .no{background:#fff;color:#000}
+.surf .row .no.good{background:var(--gn);color:var(--on)}
+.surf .row .no.bad{background:var(--rd);color:var(--on)}
+.surf .dots{display:flex;gap:4px;flex:none}
+.surf .dots>i{width:7px;height:7px;border-radius:50%;background:var(--p4)}
+.surf .row.on .dots>i{background:rgba(255,255,255,.35)}
+.surf .row .dots>i.good{background:var(--gn)}
+.surf .row .dots>i.bad{background:var(--rd)}
+.surf .row .dots>i.now{box-shadow:0 0 0 1.5px #fff}
+.surf .ask{gap:10px;padding:14px}
+.surf .nav{height:20px}
+.surf .nav>.ib{width:24px;height:24px;margin-left:-6px}
+.surf .answers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.surf .answers .btn{height:36px;min-width:0}
+.surf .answers .btn.pri:nth-last-child(odd){grid-column:1/-1}
+@container (max-width:860px){.sp>.surf{grid-template-columns:minmax(0,1fr)}}

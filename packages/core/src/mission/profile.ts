@@ -27,6 +27,11 @@ export interface ProfileInput {
   vehicle: VehicleClass
   /** Meters; the map's spline curves out of a plane's loiter start on it. */
   loiterRadius?: number
+  /**
+   * Meters: the ground under a leg longer than this is not asked for, as each degree of it is a tile of 26 MB. A home that far
+   * from the mission is one that was left somewhere else, and its legs are left out where the mission has others.
+   */
+  farLeg?: number
 }
 export interface ProfilePoint extends LatLng {
   /** "H" for home, "RTL", "R" and its number for a rally point, else the item's number */
@@ -66,6 +71,14 @@ export interface MissionProfile {
   rallyChain: boolean
   /** False while the ground under part of the route isn't known yet */
   groundComplete: boolean
+  /** Meters from home to the mission, where home is too far away to be on the route (`farLeg`) */
+  homeAway: number | undefined
+  /** The legs whose ground is not asked for (`farLeg`), by what they lead to */
+  farLegs: { label: string; meters: number }[]
+  /** How many terrain tiles, of a degree each, are under the legs whose ground is not asked for */
+  farTiles: number
+  /** Meters, the legs from and to home among them */
+  longestLeg: number
   /** The least height above the ground on the legs in the air (of the rally points themselves along their line), undefined where none is known */
   clearance: { meters: number; distance: number } | undefined
   /** How far below the ground the route goes at worst */
@@ -87,6 +100,8 @@ const CONTACT_MARGIN = 30
 const MAX_SPACING = 20
 const MIN_SAMPLES = 600
 const MAX_SAMPLES = 6000
+// of a leg whose ground isn't asked for
+const FAR_STEPS = 100
 
 interface RoutePoint extends LatLng {
   altitude: number
@@ -112,18 +127,34 @@ export function missionProfile(input: ProfileInput, ground: Ground): MissionProf
     route = [...route.filter((p) => p.label === 'H'), ...rallyPoints.map((p) => ({ lat: p.lat, lng: p.lng, altitude: NaN, item: -1 }))]
     if (route.length < 2) return undefined
   }
+  const { farLeg = Infinity } = input
+  const legs = route.slice(1).map((b, i) => ({ a: route[i]!, b, meters: legLength(route[i]!, b) }))
+  const longestLeg = legs.reduce((most, l) => Math.max(most, l.meters), 0)
+  const farTiles = tilesUnder(legs.filter((l) => l.meters > farLeg).map(({ a, b }) => [a, ...(b.curve ?? []), b]))
+  let homeAway: number | undefined
+  if (route[0]!.label === 'H') {
+    const meters = legLength(route[0]!, route[1]!)
+    const rest = route.filter((p) => p.label !== 'H' && p.label !== 'RTL')
+    if (meters > farLeg && rest.length > 1) {
+      homeAway = meters
+      route = rest
+    }
+  }
 
   const distances = [0]
   for (let i = 1; i < route.length; i++) distances.push(distances[i - 1]! + legLength(route[i - 1]!, route[i]!))
   const length = distances.at(-1)!
   if (length <= 0) return undefined
 
+  const { samples, complete } = sampleRoute(route, distances, rallyChain, ground, farLeg)
   const profile: MissionProfile = {
     waypoints: route.flatMap((p, i) => p.label === undefined ? [] : [{
       label: p.label, item: p.item, lat: p.lat, lng: p.lng, distance: distances[i]!, altitude: p.altitude, ground: ground(p.lat, p.lng),
       onGround: p.onGround ?? false, offRoute: 0, breaches: [],
     }]),
-    rallyPoints, samples: sampleRoute(route, distances, rallyChain, ground), length, rallyChain, groundComplete: true, clearance: undefined, conflict: undefined,
+    rallyPoints, samples, length, rallyChain, groundComplete: complete && !rallyPoints.some((p) => Number.isNaN(p.ground)), homeAway, farTiles, longestLeg,
+    farLegs: route.flatMap((p, i) => (i > 0 && distances[i]! - distances[i - 1]! > farLeg ? [{ label: p.label ?? String(p.item + 1), meters: distances[i]! - distances[i - 1]! }] : [])),
+    clearance: undefined, conflict: undefined,
     fence: input.fence, ceiling: NaN, floor: NaN, circleCrossings: [], outsideFence: [],
   }
   const noteClearance = (meters: number, distance: number) => {
@@ -141,7 +172,6 @@ export function missionProfile(input: ProfileInput, ground: Ground): MissionProf
       noteClearance(p.altitude - p.ground, p.distance)
     } else Object.assign(p, nearestOnRoute(profile.samples, p))
   })
-  profile.groundComplete = ![...profile.samples, ...rallyPoints].some((s) => Number.isNaN(s.ground))
   checkProfile(profile, home, reference)
   return profile
 }
@@ -233,8 +263,22 @@ const legLength = (a: RoutePoint, b: RoutePoint): number => {
   return points.reduce((sum, p, i) => (i > 0 ? sum + distanceOf(points[i - 1]!, p) : 0), 0)
 }
 
-function sampleRoute(route: readonly RoutePoint[], distances: readonly number[], rallyChain: boolean, ground: Ground): ProfileSample[] {
-  const length = distances.at(-1)!
+function tilesUnder(lines: readonly (readonly LatLng[])[]): number {
+  const tiles = new Set<string>()
+  for (const line of lines) {
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1]!, line[i]!]
+      const steps = Math.max(1, Math.ceil(Math.max(Math.abs(b.lat - a.lat), Math.abs(b.lng - a.lng)) * 50))
+      for (let k = 0; k <= steps; k++) tiles.add(`${Math.floor(a.lat + ((b.lat - a.lat) * k) / steps)},${Math.floor(a.lng + ((b.lng - a.lng) * k) / steps)}`)
+    }
+  }
+  return tiles.size
+}
+
+function sampleRoute(route: readonly RoutePoint[], distances: readonly number[], rallyChain: boolean, ground: Ground, farLeg: number): { samples: ProfileSample[]; complete: boolean } {
+  // the far legs don't take the samples from the others
+  const length = distances.reduce((sum, d, i) => (i > 0 && d - distances[i - 1]! <= farLeg ? sum + d - distances[i - 1]! : sum), 0)
+  let complete = true
   const contacts = route.flatMap((p, i) => (p.onGround ? [distances[i]!] : []))
   const spacing = Math.max(length / MAX_SAMPLES, Math.min(MAX_SPACING, length / MIN_SAMPLES))
   const samples: ProfileSample[] = []
@@ -242,7 +286,8 @@ function sampleRoute(route: readonly RoutePoint[], distances: readonly number[],
     const a = route[leg - 1]!
     const b = route[leg]!
     const meters = distances[leg]! - distances[leg - 1]!
-    const steps = Math.max(1, Math.ceil(meters / spacing))
+    const far = meters > farLeg
+    const steps = far ? FAR_STEPS : Math.max(1, Math.ceil(meters / spacing))
     const enRoute = !rallyChain && !a.onGround && !b.onGround
     const along = b.curve ? walker([a, ...b.curve, b]) : (t: number): LatLng => ({ lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t })
     // a terrain-frame leg holds the height above the ground, eased from the start's to the end's
@@ -253,7 +298,9 @@ function sampleRoute(route: readonly RoutePoint[], distances: readonly number[],
       const t = k / steps
       const { lat, lng } = along(t)
       const distance = distances[leg - 1]! + meters * t
-      const under = ground(lat, lng)
+      const asked = !far || k === 0 || k === steps
+      const under = asked ? ground(lat, lng) : NaN
+      if (asked && Number.isNaN(under)) complete = false
       const held = under + aboveA + (aboveB - aboveA) * t
       samples.push({
         distance, lat, lng, ground: under, altitude: Number.isNaN(held) ? a.altitude + (b.altitude - a.altitude) * t : held,
@@ -261,7 +308,7 @@ function sampleRoute(route: readonly RoutePoint[], distances: readonly number[],
       })
     }
   }
-  return samples
+  return { samples, complete }
 }
 // points a share of the way along a curve by its length, asked for in increasing order
 function walker(points: readonly LatLng[]): (t: number) => LatLng {

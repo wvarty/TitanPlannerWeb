@@ -1,5 +1,6 @@
 import './Segmented.css'
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useGlide } from '../theme/motion.ts'
 import { cx } from './cx.ts'
 import { useT } from './text.ts'
 
@@ -16,6 +17,8 @@ export interface SegmentedProps<T> {
 /** One of a few, all in sight. Arrows move, as in a group of radio buttons. */
 export function Segmented<T extends string | number>({ value, options, onChange, label, look = 'bar', style }: SegmentedProps<T>) {
   const t = useT()
+  const box = useRef<HTMLDivElement>(null)
+  useGlide(box, ':scope>.sel', [{ of: '::before', sized: 'both' }])
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (!d) return
@@ -27,7 +30,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
     e.currentTarget.querySelectorAll<HTMLElement>('.sg')[options.indexOf(next)]?.focus()
   }
   return (
-    <div className={cx('seg', look === 'panel' && 'small', look === 'card' && 'wide')} role="radiogroup" aria-label={t(label)} onKeyDown={keys} style={style}>
+    <div ref={box} className={cx('seg', look === 'panel' && 'small', look === 'card' && 'wide')} role="radiogroup" aria-label={t(label)} onKeyDown={keys} style={style}>
       {options.map((o) => (
         <button
           key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} disabled={o.disabled} data-tip={t(o.tip)}

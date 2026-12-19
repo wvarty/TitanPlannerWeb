@@ -4,7 +4,7 @@ import { createServer, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication } from '@playwright/test'
-import { call, closedPort, expect, launch, resize, shot, test } from './app.ts'
+import { addLink, call, closedPort, expect, launch, resize, shot, test } from './app.ts'
 
 const popOut = ['desktop', 'window.popOut', { view: 'gallery', title: 'A title', width: 900, height: 700 }] as const
 
@@ -113,8 +113,7 @@ test.describe('connecting', () => {
     const panel = page.getByRole('complementary', { name: 'Connection' })
     await expect(panel.getByText('Nothing connected')).toBeVisible()
     const port = await closedPort()
-    await panel.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${port}`)
-    await panel.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${port}`)
     const error = page.getByRole('alertdialog')
     await expect(error.getByRole('heading')).toHaveText(`Could not connect to TCP 127.0.0.1:${port}`)
     await expect(error).toContainText(/ECONNREFUSED|refused/i)
@@ -130,8 +129,7 @@ test.describe('connecting', () => {
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
     const { port } = server.address() as { port: number }
     await page.getByRole('button', { name: 'Connection', exact: true }).click()
-    await page.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${port}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${port}`)
     const wait = page.getByRole('dialog', { name: /Connecting to TCP/ })
     await expect(wait).toBeVisible()
     await expect.poll(() => sockets.length).toBe(1)
@@ -151,8 +149,7 @@ test.describe('connecting', () => {
     await expect(page.getByText('The link process stopped and was started again')).toBeVisible()
     expect(await pid()).not.toBe(first)
     await page.getByRole('button', { name: 'Connection', exact: true }).click()
-    await page.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${await closedPort()}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${await closedPort()}`)
     await expect(page.getByRole('alertdialog')).toContainText(/refused/i)
   })
 })

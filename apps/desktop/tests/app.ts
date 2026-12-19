@@ -109,6 +109,15 @@ export const shot = (page: Page, name: string): Promise<void> => page.screenshot
   .then(() => undefined, (e: unknown) => console.warn(`No screenshot ${name}: ${String(e).split('\n')[0]}`))
 
 /** A port on this computer that nothing listens on. */
+/** Adds a link over the network in the Connection panel, which is open, as a person does. */
+export async function addLink(page: Page, kind: 'TCP' | 'UDP', address: string | number): Promise<void> {
+  await page.getByRole('button', { name: 'Add link' }).click()
+  await page.getByRole('menuitem', { name: new RegExp(`^${kind}(?! client)`) }).click()
+  const card = page.getByRole('region', { name: `New ${kind} link` }).last()
+  await expect(card.locator('input')).toBeFocused()
+  await card.locator('input').fill(String(address))
+  await card.getByRole('button', { name: `Connect by ${kind}` }).click()
+}
 export async function closedPort(): Promise<number> {
   const server = createServer()
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))

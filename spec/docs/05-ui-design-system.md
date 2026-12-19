@@ -64,11 +64,11 @@ Brief from the product owner: **clean, tight, modern, professional, readable, hi
 | Field | 30 px high, radius 5 px |
 | Top bar | 40 px high; its controls 28 px, radius 4 px |
 | Left rail | 68 px wide; items 58 × 54 px |
-| Tab strip | 36 px high; active tab has a 2 px accent underline |
+| Tab strip | 32 px high (36 in the mocks; by the maintainer); active tab has a 2 px accent underline |
 | Table row | 34 px; header row 30 px |
 | Tag | 20 px high, radius 4 px, 11 px 700 |
 | Severity chip | 50 × 18 px, radius 3 px, 10 px 700 uppercase |
-| Menu | radius 8 px, padding 6 px, items 30 px, shadow |
+| Menu | radius 6 px, padding 6 px, items 30 px, shadow |
 | Window (dialog, pop-up) | radius 8 px, shadow, over a 58% black scrim when modal |
 | Card | radius 6 px, padding 10 px 12 px 12 px, title 12.5 px 700 |
 | Switch | 32 × 18 px |
@@ -140,10 +140,31 @@ Rules:
 
 ## Motion
 
-- Menus, panels and toasts: 120 to 160 ms ease-out. Nothing bounces.
+Motion says where something came from and where it went. Times and curves are in `theme/motion.css`, the mechanics in `theme/motion.ts`; a component uses those, not its own.
+
+| What | How | Time |
+|---|---|---|
+| Menus, lists, popovers | grow out of the control they hang from; fade as they close | 160 ms in, 120 ms out |
+| Windows, Search | come down a little into their place as they grow, never from the side; shrink and fade | 220 ms in, 150 ms out |
+| Connection panel | pushes the page over as it slides in, and the page follows it out; under 1200 px it goes over the page | 320 ms in, 260 ms out |
+| The pane under FLY's map | pushes the map up as it comes from the strip, and the map follows it down | 320 ms in, 260 ms out |
+| Screens (the rail) | the new one fades in where it is: so much of the window is not to move | 170 ms |
+| SETUP and CONFIG pages, FLY tabs | the new one fades in from the side it stands at in the list or strip, 14 px | 170 ms |
+| What is chosen (rail, page list, tabs, segmented) | the mark slides to the next one | 220 ms |
+| What changes its place (toasts, cards, tabs, Dashboard tiles) | slides there | 220 ms |
+| Sections | open and close their height | 220 ms, 180 ms |
+| Buttons | give under a press | 60 ms down, 120 ms up |
+| Theme | the new colors spread from the press | 450 ms |
+
+Rules:
+
+- **Nothing waits for a movement.** What was closed is gone from the page at once and only its picture fades; a press goes to what is there now; focus moves at once.
+- **Values never animate.** A number changes at once, and so does anything that shows the vehicle's state: the mode, arming, the HUD, level bars. Only a job's progress bar glides after its numbers (`motion.ts` useFill), which come in bursts many times a second, and fills up in the picture of its window where the job was over first: a CSS transition, started over by each, stands still.
+- Movement is of position and opacity. Only what pushes the page over changes sizes as it goes, and the map and the HUD then size themselves in the same frame.
+- **A page opens on the frame after the press, the first time too.** Pages are loaded with `components/lazy.ts`, not React's `lazy`, whose Suspense holds back a first opening for 300 ms.
+- Nothing bounces, and nothing repeats except what warns or waits.
 - Map zoom and follow ease as TP does.
-- Values never animate. A number changes at once.
-- Respect `prefers-reduced-motion`.
+- Respect `prefers-reduced-motion`: everything is there at once.
 
 ## Themes
 
@@ -160,7 +181,7 @@ Rules:
 - `sat.svg`: the GPS icon, traced from TP's `Resources/gps.png`.
 - `joy.svg`: the joystick icon, rebuilt from the outline in TP's `Controls/ToolStripJoystickButton.cs`, without the cable.
 
-Vehicle icons on maps (Tornado for planes, Proton for copters, and the user's custom image) come from TP's resources.
+Vehicle icons on the 2D maps are TP's own pictures at TP's size (`planetracker.png` for planes, `quad2.png` for copters, ..., or the user's custom image), with its lines in its colors, fading out over their second half: `map/vehicle-markers.ts`. The 3D map has models of its own (`map3d/assets`).
 
 ## Language
 

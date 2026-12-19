@@ -1,7 +1,7 @@
-import { lazy } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import type { Page } from '../../../shell/PagedScreen.tsx'
 
-const tuning = (name: 'PlaneTuning' | 'CopterTuning' | 'RoverTuning') => lazy(() => import('./TuningView.tsx').then((m) => ({ default: m[name] })))
+const tuning = (name: 'PlaneTuning' | 'CopterTuning' | 'RoverTuning') => lazy<object>(() => import('./TuningView.tsx').then((m) => ({ default: m[name] })))
 const is = (...firmware: string[]): Page['shown'] => (c) => c.connected && c.firmware !== undefined && firmware.includes(c.firmware)
 const gains = 'PID gains rate roll pitch yaw'
 /** TP SoftwareConfig.cs, its order and conditions. GeoFence is 10, Onboard OSD 60, MAVFtp 70, the full list 80. */

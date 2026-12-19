@@ -64,6 +64,32 @@ function useHover(layer: string): { at: LngLat; text: string } | undefined {
   return tip
 }
 
+/** TP GMapMarkerAirport: it is 50 by 50 pixels to the pointer, however large its circle. */
+const AIRPORT = 25
+/** The airport the pointer is on. */
+function useAirportHover(list: readonly Airport[]): { at: LngLat; text: string } | undefined {
+  const map = useMap()
+  const [tip, setTip] = useState<Airport>()
+  useEffect(() => {
+    setTip(undefined)
+    if (!list.length) return
+    const move = ({ point }: { point: { x: number; y: number } }) => {
+      setTip(list.find((a) => {
+        const p = map.project(a)
+        return Math.abs(p.x - point.x) <= AIRPORT && Math.abs(p.y - point.y) <= AIRPORT
+      }))
+    }
+    const leave = () => { setTip(undefined) }
+    map.on('mousemove', move)
+    map.on('mouseout', leave)
+    return () => {
+      map.off('mousemove', move)
+      map.off('mouseout', leave)
+    }
+  }, [map, list])
+  return useMemo(() => tip && { at: tip, text: tip.name }, [tip])
+}
+
 /** What the sky and the ground allow: airports, no-fly zones and US TFRs, each by its setting. PLAN has the airports always, as TP does. */
 export function Airspace({ plan = false }: { plan?: boolean }) {
   const airports = useSetting('showairports', true)[0], zones = useSetting('ShowNoFly', true)[0], tfrs = useSetting('showtfr', true)[0]
@@ -83,8 +109,8 @@ const airportsAt = ({ lat, lng }: LatLng) => link.call('airports.near', { lat, l
 /** TP GMapMarkerAirport */
 export function AirportsLayer({ on }: { on: boolean }) {
   const list = useAround<Airport>(on ? airportsAt : undefined, useCenter(20_000))
-  const data = useMemo(() => collection(list.map((a) => polygonFeature(circlePoints(a, a.radius), { text: a.name }))), [list])
-  const tip = useHover('airports')
+  const data = useMemo(() => collection(list.map((a) => polygonFeature(circlePoints(a, a.radius), {}))), [list])
+  const tip = useAirportHover(list)
   return <><GeoLayer id="airports" data={data} layers={airportLayers} />{tip && <Tip {...tip} />}</>
 }
 

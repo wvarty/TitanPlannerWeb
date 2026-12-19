@@ -1,0 +1,16 @@
+/* How long things take and how they slow down: theme/motion.ts has the same. The rules: spec/docs/05-ui-design-system.md, "Motion" */
+:root{--quick:.12s;--normal:.22s;--long:.32s;--ease:cubic-bezier(.2,0,0,1);--ease-move:cubic-bezier(.32,.72,0,1);--ease-leave:cubic-bezier(.4,0,1,1)}
+/* the picture of what has left: it stands still while it goes */
+.leaving,.leaving *,.leaving ::before,.leaving ::after{animation:none!important;transition:none!important}
+.leaving::backdrop{animation:scrim-out .15s var(--ease-leave) var(--hold,0s) forwards!important}
+@keyframes scrim-out{to{opacity:0}}
+/* a press is felt. What takes the press stays as large as it was, until the button is back to its size too: one at its very edge counts */
+:where(.btn,.ib,.chip,.disc){position:relative}
+:where(.btn,.ib,.chip,.disc){transition:scale var(--quick) var(--ease),background-color var(--quick),filter var(--quick)}
+:where(.btn,.ib,.chip,.disc)::after{content:'';position:absolute;inset:0;z-index:-1;transition:inset 0s var(--quick)}
+:is(.btn,.ib,.chip,.disc):active:not(:disabled){scale:.96;transition-duration:.06s}
+:is(.btn,.ib,.chip,.disc):active:not(:disabled)::after{inset:-2px -3%;transition:none}
+/* the theme: the new colors spread over the old, and the page can be used meanwhile */
+.recolor,.recolor *,.recolor ::before,.recolor ::after{transition:none!important}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}

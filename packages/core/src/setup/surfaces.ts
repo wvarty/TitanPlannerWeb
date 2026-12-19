@@ -41,7 +41,6 @@ export interface Check {
   action: string
   /** what happens then */
   expected: string
-  question: string
   surfaces: Surface[]
   /** the mode it is tested in */
   mode: 'MANUAL' | 'FBWA'
@@ -52,21 +51,52 @@ const joined = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).j
 export function checksOf(surfaces: readonly Surface[]): Check[] {
   const of = (kinds: SurfaceKind[]) => surfaces.filter((s) => kinds.includes(s.kind))
   const nounOf = (list: Surface[]) => [...new Set(list.map((s) => nouns[s.kind]))]
-  const make = (motion: Motion, action: string, list: Surface[], expected: string, question: string): Check[] => list.length === 0 ? []
-    : [{ motion, action, expected: capital(expected), question, surfaces: list, mode: motion.startsWith('tilt') ? 'FBWA' : 'MANUAL', canReverse: !motion.startsWith('tilt') }]
+  const make = (motion: Motion, action: string, list: Surface[], expected: string): Check[] => list.length === 0 ? []
+    : [{ motion, action, expected: capital(expected), surfaces: list, mode: motion.startsWith('tilt') ? 'FBWA' : 'MANUAL', canReverse: !motion.startsWith('tilt') }]
   const roll = of(rolls), pitch = of(pitches), yaw = of(yaws), flap = of(flaps), r = joined(nounOf(roll)), spoilers = roll.length > 0 && roll.every((s) => s.kind === 'spoiler')
   const many = (list: Surface[]) => new Set(list.map((s) => `${s.kind}${s.side}`)).size > 1, plural = (n: string) => n.replace(/surface$/, 'surfaces').replace(/(?<!surfaces)$/, 's').replace(/ss$/, 's')
   const nounFor = (list: Surface[]) => joined(nounOf(list).map((n) => (n === 'elevator' || n === 'rudder' || !many(list) ? n : plural(n))))
-  const p = nounFor(pitch), y = nounFor(yaw), f = joined(nounOf(flap).map(plural)), verb = (n: string) => (/s$|and/.test(n) ? 'Do' : 'Does')
-  const ask = (n: string, way: string) => `${verb(n)} the ${n} go ${way}?`
+  const p = nounFor(pitch), y = nounFor(yaw), f = joined(nounOf(flap).map(plural))
   return [
-    ...make('roll', 'Roll stick right', roll, spoilers ? `right ${r} up, left ${r} closed` : `right ${r} up, left ${r} down`, spoilers ? `Does the right ${r} go up and the left stay closed?` : `Does the right ${r} go up and the left go down?`),
-    ...make('pitch', 'Pitch stick back', pitch, `${p} up`, ask(p, 'up')),
-    ...make('yaw', 'Yaw stick right', yaw, `${y} right`, ask(y, 'to the right')),
-    ...make('flaps', 'Lower the flaps', flap, `${f} down`, ask(f, 'down')),
-    ...make('tilt-roll', 'Roll the aircraft right', roll, spoilers ? `left ${r} up, right ${r} closed` : `right ${r} down, left ${r} up`, spoilers ? `Does the left ${r} go up and the right stay closed?` : `Does the right ${r} go down and the left go up?`),
-    ...make('tilt-nose', 'Lift the nose', pitch, `${p} down`, ask(p, 'down')),
+    ...make('roll', 'Roll stick right', roll, spoilers ? `right ${r} up, left ${r} closed` : `right ${r} up, left ${r} down`),
+    ...make('pitch', 'Pitch stick back', pitch, `${p} up`),
+    ...make('yaw', 'Yaw stick right', yaw, `${y} right`),
+    ...make('flaps', 'Lower the flaps', flap, `${f} down`),
+    ...make('tilt-roll', 'Roll the aircraft right', roll, spoilers ? `left ${r} up, right ${r} closed` : `right ${r} down, left ${r} up`),
+    ...make('tilt-nose', 'Lift the nose', pitch, `${p} down`),
   ]
+}
+/** One surface of a check: what is asked at a time. */
+export interface Step {
+  id: string
+  check: Check
+  kind: SurfaceKind
+  /** none for one that is asked about as a whole, as a rudder */
+  side?: 'left' | 'right' | undefined
+  name: string
+  way: Way
+  question: string
+  /** The outputs it may be on. More than one where the functions don't tell the sides apart, as with two ailerons. */
+  servos: number[]
+  /** the other side is on the same output, so reversing it would turn that one round as well */
+  shared: boolean
+}
+/** The surfaces of a check one by one, the right one first. `known` has the sides found out for outputs whose function has none. */
+export function stepsOf(check: Check, known: ReadonlyMap<number, 'left' | 'right'> = new Map()): Step[] {
+  const { motion, surfaces } = check
+  return [...new Set(surfaces.map((s) => s.kind))].flatMap((kind) => {
+    const list = surfaces.filter((s) => s.kind === kind), sided = list.some((s) => s.side)
+    // one aileron output turns both
+    const whole = !sided && list.length === 1 && kind !== 'aileron'
+    return (whole ? [undefined] : (['right', 'left'] as const)).flatMap((side): Step[] => {
+      const sure = list.filter((s) => known.get(s.servo) === side)
+      const on = !side ? list : sided ? list.filter((s) => s.side === side) : list.length === 2 && sure.length ? sure : list.filter((s) => (known.get(s.servo) ?? side) === side)
+      if (on.length === 0) return []
+      const way = wayOf(kind, side ?? 'right', motion), both = whole && kind === 'flap', name = `${side ? `${side} ` : ''}${nouns[kind]}${both ? 's' : ''}`
+      const goes = way === 'still' ? 'stay closed' : way === 'right' ? 'go to the right' : `go ${way}`
+      return [{ id: [motion, kind, side].filter(Boolean).join(' '), check, kind, side, name, way, question: `${both ? 'Do' : 'Does'} the ${name} ${goes}?`, servos: on.map((s) => s.servo), shared: !sided && side !== undefined && list.length === 1 }]
+    })
+  })
 }
 /** How far a stick is from its trim, -1 to 1: right, or back. */
 export function stickOf(p: ParamValues, channel: number, pulse: number): number {

@@ -1,6 +1,8 @@
 .bar{height:6px;border-radius:3px;background:var(--p3);position:relative;overflow:hidden;flex:none}
 .bar.lg{height:8px;border-radius:4px}
 .bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--t1);border-radius:inherit}
+/* pushed out to the left by what is missing: motion.ts useFill */
+.bar>.fill{width:100%}
 .bar.gn>i{background:var(--gn)}.bar.yl>i{background:var(--ylf)}.bar.rd>i{background:var(--rd)}.bar.cy>i{background:var(--cy)}
 .bar.wait>i{width:30%;animation:wait 1.2s ease-in-out infinite alternate}
 @keyframes wait{from{left:0}to{left:70%}}

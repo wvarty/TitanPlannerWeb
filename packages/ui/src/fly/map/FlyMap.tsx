@@ -186,7 +186,7 @@ function VehicleTip({ template }: { template: string }) {
   if (!vehicle || !lat || !lng) return null
   // the mirror of a CurrentState has its fields and no more
   const state = { ...fields, options: { units }, vehicle: { sysid: vehicle.sysid, compid: vehicle.compid } } as unknown as CurrentState
-  return <MapMarker at={{ lat, lng }} anchor="left" z={4}><div className="pill ghost s12" style={{ marginLeft: 26, height: 'auto', padding: '5px 10px', whiteSpace: 'pre-line' }}>{speechConversion(state, template)}</div></MapMarker>
+  return <MapMarker at={{ lat, lng }} anchor="left" z={4}><div className="pill ghost s12" style={{ marginLeft: 40, height: 'auto', padding: '5px 10px', whiteSpace: 'pre-line' }}>{speechConversion(state, template)}</div></MapMarker>
 }
 
 /** The wind: its speed, and a mark on the rim where it blows to, larger the stronger it is. None when it is calm. TP DataMapOverlay.DrawWind. */

@@ -63,7 +63,7 @@ function One1({ c, x }: { c: Contribution; x: Held<Control> }): ReactNode {
     case 'value': return <div className="fx g8 pl-value"><span className="t2 s12">{x.label}</span><span className={`n s15 ${x.tone ? look[x.tone] : ''}`}>{x.value}</span></div>
     case 'gauge': return (
       <div className="col g4"><div className="fx g8 pl-value"><span className="t2 s12">{x.label}</span><span className="n s18">{x.value.toFixed(1)}{x.unit && <span className="t2 s12"> {x.unit}</span>}</span></div>
-        <ProgressBar label={x.label} value={Math.max(0, Math.min(100, ((x.value - x.min) / (x.max - x.min)) * 100))} /></div>
+        <ProgressBar reading label={x.label} value={Math.max(0, Math.min(100, ((x.value - x.min) / (x.max - x.min)) * 100))} /></div>
     )
     case 'button': return <Button size="small" variant={x.look ?? 'default'} disabled={x.disabled} onClick={() => press(c, x.onPress)}>{x.label}</Button>
     case 'check': return <Checkbox checked={x.value} {...(x.disabled !== undefined && { disabled: x.disabled })} onChange={(v) => press(c, x.onChange, v)}>{x.label}</Checkbox>

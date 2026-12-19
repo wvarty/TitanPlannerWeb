@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { closedPort, expect, shot, test } from './app.ts'
+import { addLink, closedPort, expect, shot, test } from './app.ts'
 import { path, pixels, theme } from './seen.ts'
 
 test.use({ query: '' })
@@ -68,8 +68,7 @@ test.describe('aircraft', () => {
     await page.getByRole('button', { name: 'Connection Options…' }).click()
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('TCP host and port').fill(`127.0.0.1:${(craft.address() as AddressInfo).port}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${(craft.address() as AddressInfo).port}`)
     await expect(page.locator('.fly-where button.pill')).toContainText('-27.7654')
     const panel = page.getByRole('complementary', { name: 'Connection' })
     if (await panel.isVisible()) await page.getByRole('button', { name: /^Connection: / }).click()
@@ -162,6 +161,9 @@ test.describe('restrictions', () => {
     }
     await over(0, 0)
     await expect(tip).toContainText('Denver International Airport')
+    // on the airport only, not all over its circle
+    await over(0.05, 0)
+    await expect(tip).toHaveCount(0)
     // a file's zones are drawn and no more, as in Titan Planner
     const zones = () => pixels(page, map, [128, 0, 128], 30)
     expect(await zones()).toBeGreaterThan(100)

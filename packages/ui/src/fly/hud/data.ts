@@ -24,6 +24,18 @@ export function batteryLevel(volts: number, percent: number, params: Params, s: 
   return volts <= warnV || percent < warnP ? 'low' : 'ok'
 }
 
+/** as core's current-state.ts */
+const METERS_PER_DEGREE = 111_319.5
+/**
+ * The vehicle's place from home in meters, on a flat earth as TP's DistToHome (HUD.Titan.cs FillTitanFrame). TP has no grid
+ * until home is set; here it is from the nearest whole degrees until then, so that the grid is always there and still slides by.
+ */
+function onGround(home: { lat: number; lng: number } | undefined, lat: number, lng: number): { north: number; east: number } {
+  if (lat === 0 && lng === 0) return { north: 0, east: 0 }
+  const from = home && (home.lat !== 0 || home.lng !== 0) ? home : { lat: Math.round(lat), lng: Math.round(lng) }
+  return { north: (lat - from.lat) * METERS_PER_DEGREE, east: (lng - from.lng) * METERS_PER_DEGREE * Math.cos((from.lat * Math.PI) / 180) }
+}
+
 /** The vehicle's state as the HUD shows it, as TP binds it (FlightData.Designer.cs hud1). */
 export function hudData(state: Fields, fast: FastState | undefined, params: Params, u: DisplayUnits, s: HudSettings, connected: boolean, armedAt?: number): HudData {
   if (!connected) return { ...emptyHud, speedUnit: u.speed.name, altUnit: u.alt.name, distUnit: u.dist.name }
@@ -41,6 +53,7 @@ export function hudData(state: Fields, fast: FastState | undefined, params: Para
     airspeed: f('airspeed') * speed, groundspeed: f('groundspeed') * speed, targetSpeed: n('targetairspeed') * speed, accelAir: n('accel_air') * speed,
     lowAirspeed: on('lowairspeed'), lowGroundspeed: on('lowgroundspeed'), minSpeed: minSpeed ? minSpeed * speed : undefined,
     alt: f('alt') * u.alt.multiplier, targetAlt: n('targetalt') * u.alt.multiplier, homeAlt: n('HomeAlt'),
+    ...onGround(state['HomeLocation'] as { lat: number; lng: number } | undefined, f('lat'), f('lng')), height: f('alt'),
     // feet a minute with feet, as pilots read it
     verticalSpeed: f('verticalspeed') * (feet ? u.alt.multiplier * 60 : 1), climb: f('verticalspeed'),
     speedUnit: u.speed.name, altUnit: u.alt.name, distUnit: u.dist.name,
@@ -49,7 +62,7 @@ export function hudData(state: Fields, fast: FastState | undefined, params: Para
     aoa: n('AOA'), ssa: n('SSA'), critAoa: n('crit_AOA') || 25,
     batteries, batteryLevel: batteryLevel(n('battery_voltage'), n('battery_remaining'), params, s),
     gps: n('gpsstatus'), gps2: n('gpsstatus2'), ekf: n('ekfstatus'), vibe: [n('vibex'), n('vibey'), n('vibez')],
-    load: n('load'), linkQuality: n('linkqualitygcs'), prearmOk: on('prearmstatus'), safety: on('safetyactive'), failsafe: on('failsafe'),
+    load: n('load'), prearmOk: on('prearmstatus'), safety: on('safetyactive'), failsafe: on('failsafe'),
     message: String(state['messageHigh'] ?? ''), severity: n('messageHighSeverity'), items: s.items,
   }
 }

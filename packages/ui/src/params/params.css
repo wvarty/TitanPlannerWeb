@@ -9,7 +9,7 @@
 .param-list .groups .tr[aria-level="2"]{padding-left:18px}
 .param-list .groups .tr[aria-level="3"]{padding-left:28px!important}
 .param-list .tree.groups>.tr.on{color:var(--t1);font-weight:600}
-.param-list .groups .tr.on::before{display:none}
+.param-list .groups .tr.on::after{display:none}
 .param-list .vt .row>.c>.col{min-width:0}
 .param-list .val{display:block;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis}
 .param-list .val>s{margin-right:6px}

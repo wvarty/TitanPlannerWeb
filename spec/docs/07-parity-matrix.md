@@ -165,6 +165,7 @@ Spec in `06-screens.md`, section 1.
 | P-HUD-11 | Right-click menu, user items, swap with map, double-click pop-out | `ExtLibs/Controls/HUD.cs` | `Main`, `Caution`, `Size*` | `ui/hud` | E | 2 |<!--s--> done | fly-screen.spec |
 | P-HUD-12 | Plugin drawing and icon slots | `ExtLibs/Controls/HUD.cs` | `Main`, `Caution`, `Size*` | `ui/hud` | E with sample plugin | 10 |<!--s--> todo |  |
 | P-HUD-13 | Characters always draw correctly ("FAILSAFE", altitudes) | `ExtLibs/Controls/HUD.cs` | `Main`, `Caution`, `Size*` | `ui/hud` | V | 2 |<!--s--> done | hud-states.spec: failsafe, low speed, AOA, pre-arm, two batteries and the three shapes, on a quad and a plane in both themes; looked at |
+| P-HUD-14 | Grid on the ground under the horizon, fixed to the ground and sliding by in flight | `ExtLibs/Controls/TitanHud/HudPainter.cs` |  | `ui/hud` | U; V | 2 |<!--s--> in progress: U, V missing | tests written in ui/test HUD geometry and HUD data, not run yet |
 
 ## P-FLY. FLY tabs and panes
 
@@ -404,10 +405,10 @@ Blocked on D-03 and D-04.
 
 | ID | Feature | TP source | Mock | Module | Proof | Phase | Status | Proven by |
 |---|---|---|---|---|---|---|---|---|
-| P-PLG-01 | Plugin host with TP's lifecycle and hooks | `Plugin/Plugin.cs`, `Plugin/PluginLoader.cs` |  | `plugins` | U; E | 10 |<!--s--> todo |  |
-| P-PLG-02 | Plugin manager (Ctrl+P) | `Plugin/PluginUI.cs` |  | `ui/plugins` | E | 10 |<!--s--> todo |  |
-| P-PLG-03 | Bundled plugins ported: Shortcuts, Dowding, FaceMap, Initial Params Calculator, OpenDroneID, Terrain Maker, Anonymise Binlog, and the rest | `plugins/`, `Plugins/` |  | `plugins/bundled` | E per plugin | 10 |<!--s--> todo |  |
-| P-PLG-04 | Scripts: run, abort, console; TP's script API | `Script.cs`, `Scripts/` | `FlyScripts` | `plugins/scripts` | E: TP's sample scripts | 10 |<!--s--> todo |  |
+| P-PLG-01 | Plugin host with TP's lifecycle and hooks | `Plugin/Plugin.cs`, `Plugin/PluginLoader.cs` |  | `plugins` | U; E | 10 |<!--s--> in progress: E missing | plugins.test (20); plugins.spec: lifecycle, Actions entry, FLY tab, CONFIG page, HUD drawing, markers, HUD menu; plugins.sitl.spec: a map menu command on two SITL vehicles. SETUP page, EKF slot, map layers: unit only |
+| P-PLG-02 | Plugin manager (Ctrl+P) | `Plugin/PluginUI.cs` |  | `ui/plugins` | E | 10 |<!--s--> done | plugins.spec: Ctrl+P, enable and disable at once, errors, fresh-install defaults |
+| P-PLG-03 | Bundled plugins ported: Shortcuts, Dowding, FaceMap, Initial Params Calculator, OpenDroneID, Terrain Maker, Anonymise Binlog, and the rest | `plugins/`, `Plugins/` |  | `plugins/bundled` | E per plugin | 10 |<!--s--> in progress: E missing | per plugin in docs/parity/plugins.md. e2e: HUD Items, Dowding and Make Terrain DAT (plugins-tools.spec), mass (plugins.sitl.spec, two vehicles); Terrain DAT bytes equal TP's code (terrain-dat.test); Dowding against a local server (outputs dowding.test). The other ported samples unit only; herelink, CAN, DTLS and profiler samples not ported |
+| P-PLG-04 | Scripts: run, abort, console; TP's script API | `Script.cs`, `Scripts/` | `FlyScripts` | `plugins/scripts` | E: TP's sample scripts | 10 |<!--s--> done | scripts.sitl.test: TP's sample scripts on SITL; scripts.spec: select, run, abort, edit, console; abort.test |
 
 ## P-SYS. Install, update, data
 

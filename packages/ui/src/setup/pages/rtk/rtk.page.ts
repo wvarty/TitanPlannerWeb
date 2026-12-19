@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import type { Page } from '../../../shell/PagedScreen.tsx'
 import { registerLaunchOption } from '../../../shell/files.ts'
 

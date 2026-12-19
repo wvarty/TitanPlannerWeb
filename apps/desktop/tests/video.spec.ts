@@ -6,7 +6,7 @@ import { createServer, type Socket } from 'node:net'
 import type { Page } from '@playwright/test'
 import { encodeV2, FrameParser } from '@tpn/core/mavlink/frame.ts'
 import type { MavMessageName, MavMessages } from '@tpn/core/mavlink/generated/messages.ts'
-import { closedPort, expect, resize, shot, test } from './app.ts'
+import { addLink, closedPort, expect, resize, shot, test } from './app.ts'
 
 const has = (program: string): boolean => { try { execFileSync(program, ['-version'], { stdio: 'ignore' }); return true } catch { return false } }
 test.skip(!has('ffmpeg'), 'ffmpeg sends the test streams')
@@ -209,8 +209,7 @@ test('the gimbal’s video plays the camera’s stream and commands by key, mous
     await page.getByRole('button', { name: 'Connection Options…' }).click()
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('TCP host and port').fill(`127.0.0.1:${v.port}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${v.port}`)
     await expect(page.locator('.lcard').getByRole('button', { name: 'Disconnect' })).toBeVisible({ timeout: 15_000 })
     await expect(page.getByRole('progressbar', { name: /^Connecting to/ })).toHaveCount(0, { timeout: 20_000 })
     await page.locator('.top .chip.conn').click()

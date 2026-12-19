@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { channelFunction, isReceived, sticksOf } from '@tpn/core/setup/channels.ts'
 import { failsafeNames, nameOf, whatHappens, type FailsafeSetting } from '@tpn/core/setup/failsafe.ts'
-import { Button, Card, Icon } from '../../../components/index.ts'
+import { Button, Card, cx, Icon } from '../../../components/index.ts'
 import { ParamCheck, ParamNumber, ParamSelect } from '../../../params/index.ts'
 import { useParams } from '../../../stores/index.ts'
 import { navigate } from '../../../shell/navigation.ts'
@@ -15,7 +15,16 @@ export default function Failsafe() {
   const has = (w: FailsafeSetting) => nameOf(params, w) !== undefined
   const num = (w: FailsafeSetting, label: string, unit: string, min: number, max: number, step = 1, decimals = 0) => has(w) && <ParamNumber name={failsafeNames[w]} label={label} unit={unit} min={min} max={max} step={step} decimals={decimals} width={104} />
   const act = (w: FailsafeSetting, label: string) => has(w) && <ParamSelect name={failsafeNames[w]} label={label} width={210} />
-  const line = (...parts: ReactNode[]) => parts.some((p) => p !== false && typeof p !== 'string') && <div className="fx g10 wrap" style={{ minHeight: 34 }}>{parts.map((p, i) => (p === false ? null : typeof p === 'string' ? <span key={i} className="t2">{p}</span> : <span key={i} className="fx">{p}</span>))}</div>
+  // words stay with the box after them when the line is broken
+  const line = (...parts: ReactNode[]) => {
+    const there = parts.filter((p) => p !== false), words = (p: ReactNode) => typeof p === 'string'
+    return there.some((p) => !words(p)) && (
+      <div className="fx g10 wrap" style={{ minHeight: 34 }}>
+        {there.map((p, i) => (words(p) && i < there.length - 1 && !words(there[i + 1]) ? null
+          : <span key={i} className={cx('fx g10', words(p) && 't2')}>{i > 0 && !words(p) && words(there[i - 1]) && <span className="t2">{there[i - 1]}</span>}{p}</span>))}
+      </div>
+    )
+  }
   // a plane and a rover have whether to act on each, and one thing to do for both
   const both = has('both'), long = has('longTimeout')
   const option = (p: string) => name(p, params.get(p)?.value ?? 0) ?? `${params.get(p)?.value ?? ''}`
@@ -27,7 +36,7 @@ export default function Failsafe() {
   return (
     <SetupPage title="FailSafe" warning={`Remove the propellers${rover ? ' or lift the wheels' : ''} before testing a failsafe.`}
       actions={<LinkTo href={`https://ardupilot.org/${firmware === 'ArduCopter2' ? 'copter/docs/failsafe-landing-page.html' : rover ? 'rover/docs/rover-failsafes.html' : 'plane/docs/apms-failsafe-function.html'}`}>Wiki</LinkTo>}>
-      <div className="two">
+      <div className="two wide">
         <div className="col g12" style={{ minWidth: 0 }}>
           {card('battery', 'Battery', has('lowVoltage') ? <>
             {line('When the voltage falls under', num('lowVoltage', 'Low voltage', 'V', 0, 99, 0.1, 1), has('lowTimer') && 'for at least', num('lowTimer', 'Low voltage for', 's', 0, 120), has('lowCapacity') && 'or less than this is left', num('lowCapacity', 'Low capacity', 'mAh', 0, 99_999), has('lowAction') && 'then', act('lowAction', 'What to do at a low battery'))}

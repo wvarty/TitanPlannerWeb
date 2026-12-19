@@ -68,6 +68,7 @@ Map Tool also has Rotate Map, Prefetch (what is on the screen, or an area dragge
 | A count the vehicle refuses is followed by the items all the same | It stops and says why |
 | Enter UTM Coord takes every zone as a southern one | The letter counts: 50S, 11N |
 | `FlightPlanner.cs` 7422, the planned home's altitude is in display units where the rest are meters | Meters |
+| `FlightPlanner.cs` 1597, opening PLAN puts the vehicle's home over one that was placed there | A home that was placed, typed or loaded stays until the vehicle arms or another is chosen (`homeFollower`) |
 | `FlightPlanner.cs` 7000, a takeoff altitude that isn't a whole number is "Bad Alt" | Any number |
 
 ## Not ported

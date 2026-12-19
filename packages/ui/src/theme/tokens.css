@@ -3,6 +3,8 @@
   --k:#040507;--p1:#121518;--p2:#1B1E22;--p3:#272B2F;--p4:#3B4046;--sep:#22262A;--t1:#FFFFFF;--t2:#B2B8BF;--t3:#8B9199;
   --cy:#3CC8FF;--sel:#00628E;--mg:#FF5FDC;--gn:#32D65C;--yl:#FFD426;--ylf:#FFD426;--rd:#FF4B3E;--ti:#FF911B;--vi:#B48CFF;
   color-scheme:dark;
+  /* the corners of the panels a screen is made of */
+  --r-panel:6px;
   /* text on a filled color, and on the caution fill */
   --on:#000;--on-yl:#000;
   /* text that is switched off */

@@ -1,14 +1,21 @@
 .split{display:flex;flex:1 1 0;min-width:0;min-height:0}
 .split.down{flex-direction:column}
+/* a side that is out is beyond the edge it comes from */
+.split{overflow:clip}
 .split>.side{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 .split>.side.sized{flex:none}
 .split>.side.rest{flex:1 1 0}
-.sbar{flex:none;width:4px;position:relative;cursor:col-resize;touch-action:none}
-.split.down>.sbar{width:auto;height:4px;cursor:row-resize}
-.sbar::before{content:'';position:absolute;inset:0 -3px;z-index:2}
-.split.down>.sbar::before{inset:-3px 0}
-.sbar::after{content:'';position:absolute;left:1px;top:50%;width:2px;height:24px;margin-top:-12px;border-radius:1px;background:var(--p4)}
-.split.down>.sbar::after{left:50%;top:1px;width:24px;height:2px;margin:0 0 0 -12px}
+.sbar{flex:none;width:6px;position:relative;cursor:col-resize;touch-action:none}
+.split.down>.sbar{width:auto;height:6px;cursor:row-resize}
+.sbar::before{content:'';position:absolute;inset:0 -2px;z-index:2}
+.split.down>.sbar::before{inset:-2px 0}
+.sbar::after{content:'';position:absolute;left:2px;top:50%;width:2px;height:24px;margin-top:-12px;border-radius:1px;background:var(--p4)}
+.split.down>.sbar::after{left:50%;top:2px;width:24px;height:2px;margin:0 0 0 -12px}
 .sbar:hover::after{background:var(--t3)}
+.sbar{border-radius:3px}
 .sbar.drag{background:var(--cy)}
 .sbar:focus-visible{outline:0;background:var(--cy)}
+/* without its side it is only the gap */
+.sbar::after{transition:opacity var(--quick)}
+.split.shut>.sbar{pointer-events:none}
+.split.shut>.sbar::after{opacity:0}

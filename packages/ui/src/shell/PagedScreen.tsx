@@ -1,7 +1,9 @@
 import './PagedScreen.css'
-import { Activity, Suspense, useEffect, useState, type ComponentType } from 'react'
-import { EmptyState, Icon } from '../components/index.ts'
+import { Activity, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
+import { EmptyState, Fold, Icon } from '../components/index.ts'
+import { useArrive, useGlide } from '../theme/motion.ts'
 import { useT } from '../components/text.ts'
+import { preload } from '../components/lazy.ts'
 import { cx } from '../components/cx.ts'
 import { useDisplay, type Display, type DisplayFlag } from '../stores/display.ts'
 import { useLinks, useParams, useSelectedVehicle } from '../stores/index.ts'
@@ -67,17 +69,22 @@ export function PagedScreen({ screen, pages, first, label }: { screen: Screen; p
   const [seen, setSeen] = useState<readonly string[]>([])
   if (page && usable(page) && !seen.includes(page.id)) setSeen([...seen, page.id])
 
+  useEffect(() => { preload(shown.map((p) => p.View)) }, [])
+  const arrive = useArrive(page?.id, page ? shown.indexOf(page) : 0, 'y')
+  const list = useRef<HTMLElement>(null)
+  useGlide(list, '.tr.on', [{ of: '::before' }, { of: '::after' }])
+
   const row = (p: Page) => (
     <button key={p.id} type="button" className={cx('tr', p.section === undefined && 'h', p === page && 'on', !usable(p) && 'dis')} aria-current={p === page ? 'page' : undefined} onClick={() => go(p.id)}
       data-tip={usable(p) ? undefined : p.needs === 'no vehicle' ? 'Disconnect to use this page' : 'Connect to a vehicle to use this page'}><span className="el">{t(p.title)}</span></button>
   )
   return (
     <div className="body paged">
-      <nav className={cx('pn tree', sections.every((s) => s === undefined) && 'flat')} aria-label={label}>
+      <nav ref={list} className={cx('pn tree', sections.every((s) => s === undefined) && 'flat')} aria-label={label}>
         {sections.map((s) => s === undefined ? shown.filter((p) => p.section === undefined).map(row) : (
           <div key={s} className="col" style={{ gap: 1 }}>
             <button type="button" className="tr h" aria-expanded={isOpen(s)} onClick={() => writeSetting(keyOf(s), !isOpen(s))}>{s}<Icon name="right" size={13} /></button>
-            {isOpen(s) && shown.filter((p) => p.section === s).map(row)}
+            <Fold open={isOpen(s)}>{shown.filter((p) => p.section === s).map(row)}</Fold>
           </div>
         ))}
       </nav>
@@ -85,7 +92,7 @@ export function PagedScreen({ screen, pages, first, label }: { screen: Screen; p
         {page && !usable(page) && <EmptyState icon="link" title={page.title}>{page.needs === 'no vehicle' ? 'Disconnect from the vehicle to use this page.' : open ? 'Waiting for the vehicle’s parameters.' : 'Connect to a vehicle to use this page.'}</EmptyState>}
         {seen.map((s) => shown.find((p) => p.id === s)).filter((p) => p !== undefined).map((p) => (
           // a page that was left keeps what was typed, and does nothing until it is open again
-          <Activity key={p.id} mode={p === page && usable(p) ? 'visible' : 'hidden'}><div className="scroll"><ErrorBoundary name={p.title}><Suspense fallback={null}><p.View /></Suspense></ErrorBoundary></div></Activity>
+          <Activity key={p.id} mode={p === page && usable(p) ? 'visible' : 'hidden'}><div className="scroll" ref={p === page ? arrive : undefined}><ErrorBoundary name={p.title}><Suspense fallback={null}><p.View /></Suspense></ErrorBoundary></div></Activity>
         ))}
       </section>
     </div>

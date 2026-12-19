@@ -1,5 +1,6 @@
 /** SETUP, Terminal: the vehicle's shell (NSH) over its link, or what is on a port. TP ConfigTerminal.cs. */
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import { Button, confirm, Segmented, showError } from '../../../components/index.ts'
 import { link } from '../../../stores/index.ts'
 import { SetupPage } from '../mandatory/parts.tsx'

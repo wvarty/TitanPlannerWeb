@@ -50,7 +50,7 @@ Also required from TP's HUD, not drawn in the mock (draw each in the same style)
 - Dual battery display, bottom left
 - Pre-arm status text and status messages
 - Failsafe text
-- Link quality and the CPU message, out of the way of the instruments
+- The CPU message, out of the way of the instruments
 - User-added custom items (TP's HUD right-click "User Items")
 - Plugin drawing (`OnCustomPaint`) and plugin-overridable icon slots
 - Video as background, HUD Overlay toggle (Alt+H), OSD colour
@@ -199,7 +199,7 @@ Pages without a mock follow the nearest mocked page: cards on a scrolling page, 
 
 ### Control Surfaces check (new)
 
-A guided check for fixed wing and VTOL. **Sticks** (`SetupSurfaces`): for each stick input, a top-view diagram of the aircraft shows which way each surface should move, beside the live servo outputs; the user confirms each or reverses the output from the page. **Tilting the aircraft** (`SetupSurfacesTilt`): in a stabilising mode, the diagram shows which way each surface should move when the aircraft is rolled and pitched by hand. Surfaces come from the `SERVOn_FUNCTION` parameters (aileron, elevator, rudder, elevon, V-tail, flap, flaperon, differential spoiler). Reversing writes `SERVOn_REVERSED`. Nothing is written without a press.
+A guided check for fixed wing and VTOL. **Sticks** (`SetupSurfaces`): for each stick input, a top-view diagram of the aircraft shows which way each surface should move, beside the live servo outputs; the user confirms each or reverses the output from the page. One surface is asked about, and marked in the diagram, at a time (by the maintainer). Two ailerons have the same function, so a wrong one reverses one of the two outputs, and the other instead if it is still wrong. A tilt is asked about once its stick's surfaces are right. The mock's "Remove the propellers" is left out (by the maintainer). **Tilting the aircraft** (`SetupSurfacesTilt`): in a stabilising mode, the diagram shows which way each surface should move when the aircraft is rolled and pitched by hand. Surfaces come from the `SERVOn_FUNCTION` parameters (aileron, elevator, rudder, elevon, V-tail, flap, flaperon, differential spoiler). Reversing writes `SERVOn_REVERSED`. Nothing is written without a press.
 
 ---
 

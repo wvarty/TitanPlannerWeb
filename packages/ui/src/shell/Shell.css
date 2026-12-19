@@ -1,13 +1,19 @@
 .app{height:100%;display:flex;background:var(--k);position:relative;overflow:hidden}
-.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;padding:0 0 8px;gap:2px}
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;padding:0 0 8px;gap:2px;isolation:isolate}
 .rail>.mark{height:40px;display:flex;align-items:center;color:var(--t1)}
-.rl{width:58px;height:54px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--t3);font-size:10px;font-weight:700;letter-spacing:.06em;flex:none}
+.rl{width:58px;height:54px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--t3);font-size:10px;font-weight:700;letter-spacing:.06em;flex:none;position:relative;transition:color var(--quick)}
 .rl:hover:not(:disabled){color:var(--t1)}
-.rl[aria-current="page"]{color:var(--t1);background:var(--p2)}
+.rl[aria-current="page"]{color:var(--t1)}
+.rl[aria-current="page"]::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--p2)}
+.rl>svg{transition:scale .18s var(--ease)}
+.rl:active:not(:disabled)>svg{scale:.86}
 .rl:disabled{opacity:.45}
 .rl.sm{height:46px}
 .app>.main{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-.stage-area{flex:1 1 0;min-height:0;display:flex;gap:4px;position:relative}
+.stage-area{flex:1 1 0;min-height:0;display:flex;position:relative;overflow:clip}
+/* it comes in by its margin, so the page's edge goes with it (theme/motion.ts, usePush) */
+.stage-area>.side{flex:none;display:flex;z-index:5;padding:0 6px 6px 0}
+@media (max-width:1199px){.stage-area>.side{position:absolute;right:0;top:0;bottom:0}}
 .screen{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;container:screen/inline-size}
 /* a page of panels with the ground between them */
 .body{flex:1 1 0;min-height:0;display:flex;gap:6px;padding:0 6px 6px 0}
@@ -20,7 +26,7 @@
 .top .mode{box-shadow:inset 0 0 0 1.5px var(--cy);gap:6px;padding:0 9px;font-weight:700}
 .top .mode>svg{color:var(--t2)}
 /* pins that do not fit wrap out of sight, the last ones first, as TP drops them */
-.pins{display:flex;flex-wrap:wrap;align-items:center;height:28px;padding:2px;gap:2px;background:var(--p1);border-radius:6px;overflow:hidden;flex:0 1 auto;min-width:0;box-shadow:var(--line)}
+.pins{display:flex;flex-wrap:wrap;align-items:center;height:28px;padding:2px;gap:2px;background:var(--p1);border-radius:6px;overflow:hidden;flex:0 1 auto;min-width:0;box-shadow:var(--line);isolation:isolate}
 .pins>.sg{height:24px;padding:0 6px;font-size:11.5px;flex:none}
 .pins>.div{width:1px;height:16px;background:var(--t3);margin:4px 3px}
 .top .conn{gap:8px;padding:0 9px}

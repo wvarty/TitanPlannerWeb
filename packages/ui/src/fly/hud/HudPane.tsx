@@ -12,6 +12,11 @@ import { showWindow } from '../../windows/WindowHost.tsx'
 import { hudData, itemText } from './data.ts'
 
 const ITEM = 'hud1_useritem_'
+/** ours: TP has no switch for the grid on the ground */
+const MESH = 'HUD_GroundMesh'
+/** the cross-track error and turn rate marks: off until asked for, where TP has them on */
+const TRACK = 'HUD_CrossTrack'
+const untracked: HudOptions['hide'] = new Set(['xtrack'])
 /** A number that changes each time the vehicle's fast state does, at most once a frame. */
 function useFast(key: string | undefined) {
   const [now, setNow] = useState(() => (key === undefined ? undefined : fastRef(key).current))
@@ -44,6 +49,8 @@ export function useHud(clear = false) {
   const [cellCount] = useSetting('HUD_batterycellcount', 4)
   const [showCells] = useSetting('HUD_showbatterycell', false)
   const [brown] = useSetting('groundColorToolStripMenuItem', true)
+  const [mesh] = useSetting(MESH, true)
+  const [track] = useSetting(TRACK, false)
   const [color] = useSetting('hudcolor', '')
 
   // ARMED shows for 8 s from when this window saw it arm
@@ -61,14 +68,14 @@ export function useHud(clear = false) {
     items: chosen.map(({ name, label }) => ({ label, value: itemText(name, state[name], unitMultiplier(units, fieldInfo[name]?.unit ?? '')) })),
   }, connected || lost, armedAt.current), [state, fast, params, units, warnVolts, warnPercent, showCells, cellCount, chosen, connected, lost])
   const shown = useMemo(() => (lost ? { ...data, lost } : data), [data, lost])
-  const options = useMemo<HudOptions>(() => ({ ...defaultHudOptions, ground: brown ? 'brown' : 'green', ...(color && { color }), ...(clear && { background: 'none' as const }) }), [brown, color, clear])
-  return { data: shown, options, aspect, brown, showCells }
+  const options = useMemo<HudOptions>(() => ({ ...defaultHudOptions, ground: brown ? 'brown' : 'green', mesh, ...(!track && { hide: untracked }), ...(color && { color }), ...(clear && { background: 'none' as const }) }), [brown, mesh, track, color, clear])
+  return { data: shown, options, aspect, brown, mesh, track, showCells }
 }
 
 /** The HUD of the selected vehicle with TP's right-click menu. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
 export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: () => void; popOut?: boolean; overlay?: boolean }) {
   const video = useHudVideo() && !overlay
-  const { data, options, aspect, brown, showCells } = useHud(overlay || video)
+  const { data, options, aspect, brown, mesh, track, showCells } = useHud(overlay || video)
   const [marks] = useSetting(OVERLAY, true)
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   const [picking, setPicking] = useState(false)
@@ -84,6 +91,8 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
     { label: 'User Items', onSelect: () => setPicking(true) },
     ...(onSwap ? [{ label: 'Swap With Map', onSelect: onSwap }] : []),
     { label: 'Alt Ground Color', checked: brown, onSelect: () => writeSetting('groundColorToolStripMenuItem', !brown) },
+    { label: '3D Ground Mesh', checked: mesh, onSelect: () => writeSetting(MESH, !mesh) },
+    { label: 'Cross-Track and Turn Rate', checked: track, onSelect: () => writeSetting(TRACK, !track) },
     { label: 'Battery Cell Voltage', checked: showCells, onSelect: () => { void toggleCells(showCells) } },
     ...pluginMenu('hudMenu'),
     ...(popOut ? [] : ['divider' as const, { label: 'Pop Out', icon: 'pop' as const, end: 'Double-click', onSelect: popOutHud }]),

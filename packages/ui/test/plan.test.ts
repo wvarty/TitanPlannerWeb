@@ -11,11 +11,11 @@ import { editor, usePlanScreen } from '../src/plan/context.ts'
 import { inBox, outlineAt, pressWhileDrawing } from '../src/plan/drawing.ts'
 import { addBelow, clearAll, drawnPolygonToFence, duplicate, pickRow, removeRows, setFenceKind, showPlan, verifyHeights } from '../src/plan/edit.ts'
 import { readPlanFile, shapeOf, type PlanFile } from '../src/plan/files.ts'
-import { ground, groundCache, TRIES } from '../src/plan/ground.ts'
+import { ground, groundCache, groundFollower, TRIES } from '../src/plan/ground.ts'
 import { homeOf, timeText } from '../src/plan/cards.tsx'
 import { deletePicked } from '../src/plan/map-menu.ts'
 import { corner, removeCorner, utmGrid } from '../src/plan/PlanLayers.tsx'
-import { radiiOf } from '../src/plan/PlanSync.tsx'
+import { homeFollower, radiiOf } from '../src/plan/PlanSync.tsx'
 import { columnText, setColumn } from '../src/plan/PlanTable.tsx'
 import { extraCommands } from '../src/plan/state.ts'
 import { moved } from '../src/plan/StyleEditor.tsx'
@@ -52,6 +52,19 @@ describe('the ground', () => {
     expect(heard).toHaveBeenCalledTimes(1)
     expect(cache.waiting).toBe(false)
   })
+  it('does not ask again while the answer is on its way, and says that it waits', async () => {
+    const lookup = vi.fn((points: unknown[]) => new Promise<(number | null)[]>((done) => setTimeout(() => done(points.map(() => 12)), 10_000)))
+    const cache = groundCache(lookup)
+    for (let i = 0; i < 20; i++) {
+      cache.at({ lat: 1, lng: 2 })
+      await vi.advanceTimersByTimeAsync(100)
+    }
+    expect(lookup).toHaveBeenCalledTimes(1)
+    expect(cache.waiting).toBe(true)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(cache.at({ lat: 1, lng: 2 })).toBe(12)
+    expect(cache.waiting).toBe(false)
+  })
   it('asks again for what is still being downloaded, and gives up in the end', async () => {
     const lookup = vi.fn((points: unknown[]) => Promise.resolve(points.map(() => null)))
     const cache = groundCache(lookup)
@@ -64,11 +77,57 @@ describe('the ground', () => {
     await vi.advanceTimersByTimeAsync(5000)
     expect(lookup).toHaveBeenCalledTimes(TRIES)
   })
+  it('follows a pointer that moves without coming and going, and shows nothing where nothing is known', async () => {
+    // the answer takes longer than the pointer stays anywhere
+    const cache = groundCache((points) => new Promise((done) => setTimeout(() => done(points.map((p) => (p.lat < 2 ? p.lat * 100 : null))), 60)))
+    const under = groundFollower(cache)
+    under({ lat: 1, lng: 0 })
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(under({ lat: 1, lng: 0 })).toBe(100)
+    await vi.advanceTimersByTimeAsync(5000)
+    for (let i = 1; i <= 50; i++) {
+      const height = under({ lat: 1 + i / 100, lng: 0 })
+      expect(height).toBeLessThanOrEqual(100 + i)
+      expect(height).toBeGreaterThan(90 + i)
+      await vi.advanceTimersByTimeAsync(16)
+    }
+    await vi.advanceTimersByTimeAsync(200)
+    expect(under({ lat: 1.5, lng: 0 })).toBeCloseTo(150)
+    // over a place without data the last height goes after a second
+    expect(under({ lat: 3, lng: 0 })).toBeCloseTo(150)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(under({ lat: 3, lng: 0 })).toBeUndefined()
+  })
   it('fetches in parts', async () => {
     const lookup = vi.fn((points: { lat: number }[]) => Promise.resolve(points.map((p) => p.lat as number | null)))
     const found = await groundCache(lookup).fetch(Array.from({ length: 4500 }, (_, i) => ({ lat: i / 100, lng: 0 })))
     expect(lookup).toHaveBeenCalledTimes(3)
     expect(found[4321]).toBeCloseTo(43.21)
+  })
+})
+
+describe('the plan\'s home beside the vehicle\'s', () => {
+  const brisbane = { lat: -27.77212, lng: 153.23986, alt: 34 }, edwards = { lat: 34.98, lng: -117.86, alt: 700 }
+  const moved = (by: number) => ({ ...brisbane, alt: brisbane.alt + by })
+  const at = (home: typeof brisbane | undefined, armed = false, key = 'a') => ({ key, armed, home })
+  it('goes with it as it moves, until one is placed, and again once the vehicle arms', () => {
+    const follow = homeFollower()
+    expect(follow(at(brisbane), undefined)).toEqual(brisbane)
+    expect(follow(at(moved(0.1)), brisbane)).toEqual(moved(0.1))
+    // Set Home Here, and a disarmed vehicle that moves its own with every fix
+    for (const by of [0.2, 0.3, 0.4]) expect(follow(at(moved(by)), edwards)).toBeUndefined()
+    expect(follow(at(moved(0.4), true), edwards)).toEqual(moved(0.4))
+    // placed again in flight
+    expect(follow(at(moved(0.5), true), edwards)).toBeUndefined()
+    expect(follow(at(moved(0.5)), edwards)).toBeUndefined()
+  })
+  it('takes that of another vehicle, also when it comes later, but not over one placed meanwhile', () => {
+    const follow = homeFollower()
+    expect(follow(at(undefined), edwards)).toBeUndefined()
+    expect(follow(at(brisbane), edwards)).toEqual(brisbane)
+    expect(follow(at(undefined, false, 'b'), brisbane)).toBeUndefined()
+    expect(follow(at(undefined, false, 'b'), edwards)).toBeUndefined()
+    expect(follow(at(brisbane, false, 'b'), edwards)).toBeUndefined()
   })
 })
 

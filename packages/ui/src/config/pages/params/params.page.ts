@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import type { Page } from '../../../shell/PagedScreen.tsx'
 
 /** TP SoftwareConfig.cs: the whole list also without a vehicle, for a file; with one, once its parameters are here. */

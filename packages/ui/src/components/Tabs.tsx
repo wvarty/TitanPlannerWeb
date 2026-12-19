@@ -2,6 +2,7 @@ import './Tabs.css'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../theme/Icon.tsx'
+import { useFlip, useGlide } from '../theme/motion.ts'
 import { MenuButton, type MenuEntry } from './Menu.tsx'
 import { cx } from './cx.ts'
 import { useT } from './text.ts'
@@ -118,6 +119,8 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, add, onTa
   const bar = useRef<HTMLDivElement>(null)
   const sizes = useRef<HTMLDivElement>(null)
   const [measured, setMeasured] = useState<{ widths: number[]; room: number; more: number }>()
+  useGlide(bar, ':scope>.tab.on', [{ of: '::after', sized: 'width' }])
+  useFlip(bar)
   const names = tabs.map((x) => say(x.label)).join('\n')
   useLayoutEffect(() => {
     const el = bar.current
@@ -151,7 +154,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, add, onTa
       {shown.map((t) => (
         <button
           key={t.id} type="button" role="tab" className={cx('tab', t.id === value && 'on', dragging?.id === t.id && 'lifted')} aria-selected={t.id === value} tabIndex={t.id === value || (!open && t === shown[0]) ? 0 : -1}
-          data-index={tabs.indexOf(t)}
+          data-index={tabs.indexOf(t)} data-flip={t.id}
           onPointerDown={(e) => press(e, t)}
           onClick={() => { if (!dragged.current) onChange(t.id) }} onDoubleClick={() => onTabDoubleClick?.(t.id)} onContextMenu={(e) => onTabContextMenu?.(t.id, e)}
         >

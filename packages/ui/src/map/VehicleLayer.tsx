@@ -1,13 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import { fastRef, readField, readParam, useSelectedKey, useSetting, useVehicleList } from '../stores/index.ts'
 import { useMap } from './MapView.tsx'
-import { vehicleShape } from './vehicle-shapes.ts'
+import { customMarker, vehicleMarker, type Line } from './vehicle-markers.ts'
 
 const rad = Math.PI / 180
 /** TP GMapMarkerBase: the length of a direction line, in pixels */
 const LENGTH = 500
-export const lineColors = { heading: '#FF4B3E', bearing: '#32D65C', course: '#000000', target: '#FF911B', radius: '#FF69B4' }
+/** how far along it a direction line starts to fade out, 0 to 1 */
+const FADE = 0.5
+export const lineColors: Record<Line, string> = { heading: '#FF0000', bearing: '#008000', course: '#000000', target: '#FFA500', radius: '#FF69B4' }
+
+const pictures = new Map<string, HTMLImageElement>()
+/** counts the pictures that have come: the vehicles are drawn again with each */
+let loaded = 0
+function picture(url: string): HTMLImageElement {
+  let i = pictures.get(url)
+  if (!i) {
+    pictures.set(url, (i = new Image()))
+    i.onload = () => { loaded++ }
+    i.src = url
+  }
+  return i
+}
 
 /**
  * Every vehicle with its lines, drawn over the map each frame something moved. TP GMapMarkerPlane and the rest: the
@@ -25,43 +40,46 @@ export function VehicleLayer() {
   const [radius] = useSetting('GMapMarkerBase_DisplayRadius', true)
   const [others] = useSetting('GMapMarkerBase_InactiveStyle', 'Transparent')
   const [length] = useSetting('GMapMarkerBase_length', LENGTH)
-  const icon = useImage(useSetting('custom_aircraft_icon_image', '')[0])
+  const [own] = useSetting('custom_aircraft_icon_image', '')
 
   useEffect(() => {
     const el = canvas.current!
     const ctx = el.getContext('2d')!
-    const paths = new Map<number, Path2D>()
     let frame = 0, last = ''
     const line = (deg: number, color: string) => {
       const at = (deg - map.getBearing()) * rad
       const x = Math.sin(at) * length, y = -Math.cos(at) * length
-      for (const [w, c] of [[4, 'rgba(255,255,255,.35)'], [2, color]] as const) {
-        ctx.lineWidth = w
-        ctx.strokeStyle = c
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.lineTo(x, y)
-        ctx.stroke()
-      }
+      // TP's end at full strength; these fade out, as they point on and don't end there
+      const fade = ctx.createLinearGradient(0, 0, x, y)
+      fade.addColorStop(FADE, color)
+      fade.addColorStop(1, `${color}00`)
+      ctx.lineWidth = 2
+      ctx.strokeStyle = fade
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.lineTo(x, y)
+      ctx.stroke()
     }
     const draw = (v: VehicleInfo) => {
       const f = fastRef(v.key).current
       if (!f || (f.lat === 0 && f.lng === 0)) return
       const on = v.key === selected
       if (!on && others === 'Hidden') return
+      const marker = own && picture(own).naturalWidth ? customMarker(own) : vehicleMarker(v)
+      const has = (l: Line) => marker.lines.includes(l)
       const p = map.project([f.lng, f.lat])
       ctx.save()
       ctx.translate(p.x, p.y)
       if (on || others === 'Normal') {
-        if (heading) line(f.yaw, lineColors.heading)
-        if (bearing) line(f.nav_bearing, lineColors.bearing)
-        if (course && f.groundspeed > 0) line(f.groundcourse, lineColors.course)
-        if (target) line(f.target_bearing, lineColors.target)
-        if (radius) arc(f.groundcourse - map.getBearing(), readField('radius', v.key) ?? 0, f.lat)
+        if (heading && has('heading')) line(f.yaw, lineColors.heading)
+        if (bearing && has('bearing')) line(f.nav_bearing, lineColors.bearing)
+        if (course && has('course') && f.groundspeed > 0) line(f.groundcourse, lineColors.course)
+        if (target && has('target')) line(marker.steers ? f.nav_bearing : f.target_bearing, lineColors.target)
+        if (radius && has('radius')) arc(f.groundcourse - map.getBearing(), readField('radius', v.key) ?? 0, f.lat)
       } else ctx.globalAlpha = 0.5
       // how near the vehicle lets others come, where it avoids them: warned of and then flown away from
       const px = pixels(f.lat)
-      for (const [name, color] of [['AVD_W_DIST_XY', '#FF911B'], ['AVD_F_DIST_XY', '#FF4B3E']] as const) {
+      for (const [name, color] of [['AVD_W_DIST_XY', '#FFA500'], ['AVD_F_DIST_XY', '#FF0000']] as const) {
         const m = readParam(name, v.key)?.value ?? 0
         if (!(m > 0) || m * px < 20) continue
         ctx.strokeStyle = color
@@ -71,20 +89,13 @@ export function VehicleLayer() {
         ctx.stroke()
       }
       ctx.save()
-      ctx.rotate((f.yaw - map.getBearing()) * rad)
-      let path = paths.get(v.type)
-      if (!path) paths.set(v.type, (path = new Path2D(vehicleShape(v.type))))
-      if (icon) {
-        // TP: within 70 by 70, its shape kept
-        const s = 70 / Math.max(icon.width, icon.height)
-        ctx.drawImage(icon, (-icon.width * s) / 2, (-icon.height * s) / 2, icon.width * s, icon.height * s)
-      } else {
-        ctx.lineJoin = 'round'
-        ctx.strokeStyle = '#000'
-        ctx.lineWidth = 3.5
-        ctx.stroke(path)
-        ctx.fillStyle = '#fff'
-        ctx.fill(path)
+      if (!marker.upright) ctx.rotate((f.yaw - map.getBearing()) * rad)
+      const i = picture(marker.image)
+      if (i.complete && i.naturalWidth) {
+        // TP: the user's own within 70 by 70, its shape kept
+        const s = marker.image === own ? 70 / Math.max(i.naturalWidth, i.naturalHeight) : 0
+        const w = s ? i.naturalWidth * s : marker.width, h = s ? i.naturalHeight * s : marker.height
+        ctx.drawImage(i, -w / 2, -h / 2, w, h)
       }
       ctx.restore()
       if (vehicles.length > 1) {
@@ -93,8 +104,8 @@ export function VehicleLayer() {
         ctx.lineWidth = 3
         ctx.strokeStyle = '#000'
         ctx.fillStyle = on ? '#3CC8FF' : '#fff'
-        ctx.strokeText(String(v.sysid), 0, 36)
-        ctx.fillText(String(v.sysid), 0, 36)
+        ctx.strokeText(String(v.sysid), 0, 48)
+        ctx.fillText(String(v.sysid), 0, 48)
       }
       ctx.restore()
     }
@@ -117,7 +128,7 @@ export function VehicleLayer() {
       frame = requestAnimationFrame(loop)
       const { clientWidth: w, clientHeight: h } = el
       const c = map.getCenter()
-      const now = [w, h, c.lng, c.lat, map.getZoom(), map.getBearing(), window.devicePixelRatio, ...vehicles.map((v) => {
+      const now = [loaded, w, h, c.lng, c.lat, map.getZoom(), map.getBearing(), window.devicePixelRatio, ...vehicles.map((v) => {
         const f = fastRef(v.key).current
         return f && `${f.lat},${f.lng},${f.yaw},${f.groundcourse},${f.nav_bearing},${f.target_bearing}`
       })].join()
@@ -137,19 +148,6 @@ export function VehicleLayer() {
     }
     loop()
     return () => { cancelAnimationFrame(frame) }
-  }, [map, vehicles, selected, heading, bearing, course, target, radius, others, length, icon])
+  }, [map, vehicles, selected, heading, bearing, course, target, radius, others, length, own])
   return <canvas ref={canvas} className="canvas" style={{ zIndex: 2 }} aria-hidden="true" />
-}
-
-function useImage(url: string): HTMLImageElement | undefined {
-  const [image, setImage] = useState<HTMLImageElement>()
-  useEffect(() => {
-    setImage(undefined)
-    if (!url) return
-    const i = new Image()
-    i.onload = () => { setImage(i) }
-    i.src = url
-    return () => { i.onload = null }
-  }, [url])
-  return image
 }

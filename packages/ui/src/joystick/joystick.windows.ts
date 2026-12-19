@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy } from '../components/lazy.ts'
 import type { AppWindow } from '../windows/registry.ts'
 
 // no window of its own: the joystick is read in the main one

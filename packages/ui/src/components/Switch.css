@@ -1,5 +1,8 @@
-.sw{width:32px;height:18px;border-radius:9px;background:var(--track);position:relative;flex:none;display:inline-block}
-.sw>i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--knob);transition:left .12s ease-out}
+.sw{width:32px;height:18px;border-radius:9px;background:var(--track);position:relative;flex:none;display:inline-block;transition:background-color .18s var(--ease)}
+.sw>i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--knob);transition:left var(--normal) var(--ease-move),width var(--quick) var(--ease)}
 .sw[aria-checked="true"]{background:var(--cy)}
 .sw[aria-checked="true"]>i{left:16px;background:var(--knob-on)}
 .sw:disabled{opacity:.45}
+/* pressed, the knob leans the way it will go */
+.sw:active:not(:disabled)>i{width:17px}
+.sw[aria-checked="true"]:active:not(:disabled)>i{left:13px}

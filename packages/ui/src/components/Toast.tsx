@@ -1,6 +1,7 @@
 import './Toast.css'
 import { useLayoutEffect, useRef } from 'react'
 import { Icon } from '../theme/Icon.tsx'
+import { useFlip, useLeave } from '../theme/motion.ts'
 import { LinkButton } from './Button.tsx'
 import { dismissToast, useToasts, type ShownToast } from './toasts.ts'
 
@@ -8,8 +9,10 @@ const looks = { info: ['eye', 'cy'], success: ['check', 'gn'], caution: ['warn',
 
 export function Toast({ toast: { id, tone = 'info', title, text, action } }: { toast: ShownToast }) {
   const [icon, color] = looks[tone]
+  const el = useRef<HTMLDivElement>(null)
+  useLeave(el, 'toast')
   return (
-    <div className="toast" role={tone === 'error' ? 'alert' : 'status'}>
+    <div className="toast" ref={el} data-flip={id} role={tone === 'error' ? 'alert' : 'status'}>
       <Icon name={icon} size={18} className={color} />
       <div className="col"><span className="ttl">{title}</span>{text && <span className="s12 t2">{text}</span>}</div>
       {action && (
@@ -32,5 +35,6 @@ export function ToastHost() {
     if (box.matches(':popover-open')) box.hidePopover()
     if (toasts.length) box.showPopover()
   }, [toasts])
+  useFlip(el)
   return <div className="toasts" ref={el} popover="manual">{toasts.map((t) => <Toast key={t.id} toast={t} />)}</div>
 }

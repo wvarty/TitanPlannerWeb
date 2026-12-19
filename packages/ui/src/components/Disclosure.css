@@ -1,3 +1,3 @@
 .dsc{height:30px;width:100%;display:flex;align-items:center;gap:6px;font-weight:700;border-radius:4px}
-.dsc>svg{color:var(--t3);transition:transform .12s ease-out}
+.dsc>svg{color:var(--t3);transition:transform .18s var(--ease)}
 .dsc[aria-expanded="true"]>svg{transform:rotate(90deg)}

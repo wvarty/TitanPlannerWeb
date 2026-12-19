@@ -126,7 +126,8 @@ export async function selectVehicle(key: VehicleKey): Promise<void> {
   peers?.postMessage(key)
 }
 /**
- * The first vehicle to appear is the selected one. Later ones are not: only a person moves the commands to another aircraft.
+ * The first vehicle to appear is the selected one. Later ones are not: only a person moves the commands to another aircraft,
+ * or a connect away from one that is left behind (connect.ts).
  * A TitanLRS radio is not chosen here, as it starts before the aircraft; the connect chooses it when it is all there is.
  */
 export function selectIfNone(): void {

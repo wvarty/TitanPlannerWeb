@@ -1,4 +1,5 @@
-import { createElement, lazy, Suspense } from 'react'
+import { createElement, Suspense } from 'react'
+import { lazy } from '../../components/lazy.ts'
 import { createPortal } from 'react-dom'
 import type { PlanEntry, PlanExtension } from '../context.ts'
 import { startSurvey, useSurvey, type Kind } from './state.ts'

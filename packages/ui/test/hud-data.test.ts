@@ -31,3 +31,13 @@ test('user items as TP writes them', () => {
   expect(itemText('airspeed', 12.346, 2)).toBe('24.69')
   expect(itemText('mode', 'Auto')).toBe('Auto')
 })
+test('the place from home is in meters whatever the units, and from the nearest whole degrees until home is set', () => {
+  const of = (home: object | undefined) => hudData({ HomeLocation: home }, { lat: -35.35, lng: 149.16, alt: 50 } as never,
+    params({}), displayUnits({ altunits: 'Feet', distunits: 'Feet' }), { ...planner, cells: 0, items: [] }, true)
+  const d = of({ lat: -35.36, lng: 149.15, alt: 584 })
+  expect(d.north).toBeCloseTo(1113.2, 1)
+  expect(d.east).toBeCloseTo(907.8, 0)
+  expect(d.height).toBe(50)
+  expect(of(undefined).north).toBeCloseTo(-0.35 * 111_319.5, 0)
+  expect(of({ lat: 0, lng: 0, alt: 0 }).north).toBe(of(undefined).north)
+})

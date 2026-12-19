@@ -9,7 +9,7 @@ export function Gauge({ name, value, max, limits, decimals }: { name: string; va
     <div className="col g6">
       <div className="fx"><span className="t2">{name}</span><span className="grow" /><span className={`n s20 ${{ good: '', caution: 'yl', bad: 'rd' }[tone]}`}>{value.toFixed(decimals)}</span></div>
       <div className="gauge">
-        <ProgressBar label={name} tone={tone} value={Math.max(0, (value / max) * 100)} />
+        <ProgressBar reading label={name} tone={tone} value={Math.max(0, (value / max) * 100)} />
         {limits.map((l, i) => <i key={l} className="gauge-mark" style={{ left: `${(l / max) * 100}%`, background: i ? 'var(--rd)' : 'var(--yl)' }} />)}
       </div>
     </div>

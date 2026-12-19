@@ -12,7 +12,7 @@ import { readField, useParams, useSetting, useUnits } from '../stores/index.ts'
 import { editor, plan, usePlan } from './context.ts'
 import { drawnPolygonToFence, duplicate, pickRow, removeRows, setFenceKind, vehiclePosition } from './edit.ts'
 import { partEntries } from './map-menu.ts'
-import { ground, useGround } from './ground.ts'
+import { ground, groundFollower, pointerGround, useGround } from './ground.ts'
 import { columnText, CommandSelect, setColumn } from './PlanTable.tsx'
 import { usePointer } from './state.ts'
 
@@ -195,18 +195,19 @@ export function Estimate({ bottom }: { bottom: number }) {
     </div>
   )
 }
+const groundUnder = groundFollower(pointerGround)
 /** Where the pointer is. A press on it changes the coordinates, which the table's columns go by too. */
 export function PointerCard({ bottom }: { bottom: number }) {
   const at = usePointer((s) => s.at)
   const units = useUnits()
   const [text, setText] = useSetting('fpcoordmouse', 'GEO')
-  useGround()
+  useGround(pointerGround)
   const system = coordSystem(text)
   if (!at) return <div className="pill abs s12" style={{ left: 12, bottom, height: 30, padding: '0 12px' }}><button type="button" className="cy n" aria-label={`Coordinates: ${system}`} onClick={() => setText(nextSystem(system))}>{system}</button></div>
   const feet = units.dist.name === 'ft'
   const last = editor.rows.findLast((r) => r.lat !== 0 || r.lng !== 0)
   const from = (p: { lat: number; lng: number }) => `${distanceText(distanceOf(p, at), feet)}  ${((bearingOf(p, at) + 360) % 360).toFixed(0)}°`
-  const height = ground.at(at)
+  const height = groundUnder(at)
   return (
     <div className="pill abs n s12 nw" style={{ left: 12, bottom, height: 30, padding: '0 12px', gap: 10 }}>
       <button type="button" className="fx g6" aria-label={`Coordinates: ${system}`} onClick={() => setText(nextSystem(system))}><span>{coordText(at, system) ?? '-'}</span><span className="cy">{system}</span></button>

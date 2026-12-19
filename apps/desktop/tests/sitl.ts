@@ -1,7 +1,7 @@
 /** The real app, its real link process and ArduPilot's own simulator: what the interface does is checked on the vehicle. */
 import { startSitl, sitlMissing, type Sitl, type SitlOptions } from '../../../packages/transports/test/sitl.ts'
 import type { Page } from '@playwright/test'
-import { expect, test as base } from './app.ts'
+import { addLink, expect, test as base } from './app.ts'
 
 export const test = base.extend<{ vehicle: SitlOptions; sitl: Sitl; page: Page }>({
   vehicle: [{ vehicle: 'copter', speedup: 5 }, { option: true }],
@@ -21,8 +21,7 @@ export { expect }
 export async function connect(page: Page, { port }: Sitl): Promise<void> {
   await page.getByRole('button', { name: 'Connection', exact: true }).click()
   const panel = page.getByRole('complementary', { name: 'Connection' })
-  await panel.getByRole('textbox', { name: 'TCP host and port' }).fill(`127.0.0.1:${port}`)
-  await panel.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+  await addLink(page, 'TCP', `127.0.0.1:${port}`)
   await expect(page.getByRole('button', { name: /^Flight mode: (?!unknown)/ })).toBeVisible({ timeout: 60_000 })
   await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 120_000 })
   if (await panel.isVisible()) await page.getByRole('button', { name: /^Connection: / }).click()

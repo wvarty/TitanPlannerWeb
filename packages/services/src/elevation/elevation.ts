@@ -11,6 +11,7 @@ import { ascName, bilinear, cellName, parseAsc, parseHgt, sampleAsc, sampleGrid,
 
 /** A 1 arc second cell is 26 MB */
 const MEMORY = 256 * 1024 * 1024
+const CELLS_AT_ONCE = 4
 /** after a download fails */
 const RETRY_MS = 30_000
 
@@ -153,8 +154,19 @@ export class Elevation {
     return out
   }
 
+  /** A few cells at a time: a long route has more of them than fit in memory, and another call's download waits for no more than those. */
   async at(points: { lat: number; lng: number }[]): Promise<(number | null)[]> {
-    return Promise.all(points.map(async (p) => (await this.altitude(p.lat, p.lng))?.alt ?? null))
+    const heights = points.map((): number | null => null)
+    const cells = new Map<string | undefined, number[]>()
+    points.forEach((p, i) => {
+      const name = cellName(p.lat, p.lng), cell = cells.get(name)
+      if (cell) cell.push(i)
+      else cells.set(name, [i])
+    })
+    await forEachLimit(cells.values(), CELLS_AT_ONCE, async (cell) => {
+      await Promise.all(cell.map(async (i) => { heights[i] = (await this.altitude(points[i]!.lat, points[i]!.lng))?.alt ?? null }))
+    })
+    return heights
   }
 
   /** whether cells are being downloaded, or will be tried again */

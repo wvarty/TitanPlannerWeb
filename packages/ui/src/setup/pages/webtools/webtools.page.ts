@@ -1,5 +1,5 @@
 /** SETUP's Web Tools: the websites for the hardware around the autopilot. TP InitialSetup.cs, ConfigWebPage.cs */
-import { lazy } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import type { Page } from '../../../shell/PagedScreen.tsx'
 
 const site = (name: 'Am32' | 'TitanLrs' | 'Backpack' | 'EdgeTx') => lazy(async () => ({ default: (await import('./WebTool.tsx'))[name] }))

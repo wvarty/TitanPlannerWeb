@@ -4,7 +4,7 @@
  */
 import { createServer, type Socket } from 'node:net'
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { closedPort, expect, shot, test, SMOKE } from './app.ts'
+import { addLink, closedPort, expect, shot, test, SMOKE } from './app.ts'
 
 test.use({ query: '' })
 test.setTimeout(60_000)
@@ -25,8 +25,7 @@ test('a lost link shows as lost, and its vehicle’s link quality falls to 0', S
     await page.getByRole('button', { name: 'Connection Options…' }).click()
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('TCP host and port').fill(`127.0.0.1:${port}`)
-    await page.getByRole('button', { name: 'Connect by TCP', exact: true }).click()
+    await addLink(page, 'TCP', `127.0.0.1:${port}`)
     const card = page.locator('.vcard')
     await expect(card).toContainText('100%', { timeout: 15_000 })
     await expect(chip.locator('.dot')).toHaveClass(/\bgn\b/)

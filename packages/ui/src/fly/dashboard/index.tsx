@@ -2,6 +2,7 @@ import './dashboard.css'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Menu, prompt, type MenuEntry } from '../../components/index.ts'
 import { desktop, useLinks, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
+import { slideFrom } from '../../theme/motion.ts'
 import { EditItem } from './EditItem.tsx'
 import {
   beside, columnsIn, defaults, defaultTile, MOST, readDashboard, resize, setTile, swap, writeDashboard, type Dashboard as Layout,
@@ -50,9 +51,23 @@ export default function Dashboard() {
   const save = (next: Layout) => {
     for (const [k, v] of Object.entries(writeDashboard(next, settings, units))) writeSetting(k, v)
   }
-  const now = useRef({ layout, save })
+  // two tiles that change places are seen to do so
+  const swapped = useRef<[number, number]>(undefined)
+  const change = (l: Layout, from: number, to: number) => {
+    swapped.current = [from, to]
+    now.current.save(swap(l, from, to))
+  }
+  useLayoutEffect(() => {
+    const [a, b] = (swapped.current ?? []).map((i) => box.current?.children[i])
+    swapped.current = undefined
+    if (!a || !b) return
+    const [ra, rb] = [a.getBoundingClientRect(), b.getBoundingClientRect()]
+    slideFrom(a, rb)
+    slideFrom(b, ra)
+  }, [layout])
+  const now = useRef({ layout, save, change })
   useEffect(() => {
-    now.current = { layout, save }
+    now.current = { layout, save, change }
   })
   const actions = useMemo<TileActions>(() => ({
     edit: setEditing,
@@ -67,8 +82,8 @@ export default function Dashboard() {
       setMenu({ at: { x: e.clientX, y: e.clientY }, tile })
     },
     drop(from, to) {
-      const { layout: l, save: keep } = now.current
-      if (from !== to && from >= 0 && from < l.tiles.length) keep(swap(l, from, to))
+      const { layout: l, change: go } = now.current
+      if (from !== to && from >= 0 && from < l.tiles.length) go(l, from, to)
     },
   }), [])
 
@@ -82,7 +97,7 @@ export default function Dashboard() {
     const tile = layout.tiles[at]
     const move = (label: string, dCol: number, dRow: number): MenuEntry => {
       const to = beside(layout, at, dCol, dRow)
-      return { label, disabled: locked || to === undefined, onSelect: () => to !== undefined && save(swap(layout, at, to)) }
+      return { label, disabled: locked || to === undefined, onSelect: () => to !== undefined && change(layout, at, to) }
     }
     return [
       { label: 'Edit', end: 'Double-click', disabled: locked, onSelect: () => setEditing(at) },

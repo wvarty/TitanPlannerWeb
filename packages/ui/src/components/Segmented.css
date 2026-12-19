@@ -1,11 +1,13 @@
-.seg{display:flex;background:var(--p1);border-radius:6px;padding:3px;gap:2px;height:36px;align-items:center;flex:none;box-shadow:var(--line)}
+.seg{display:flex;background:var(--p1);border-radius:6px;padding:3px;gap:2px;height:36px;align-items:center;flex:none;box-shadow:var(--line);isolation:isolate}
 .col>.seg:not(.wide){align-self:flex-start}
-.sg{height:30px;padding:0 11px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:12px;color:var(--t2);white-space:nowrap}
+.sg{height:30px;padding:0 11px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:12px;color:var(--t2);white-space:nowrap;position:relative;transition:color var(--quick)}
 .sg:hover:not(:disabled){color:var(--t1)}
-.sg.sel{background:var(--seg-on);color:var(--t1)}
+.sg.sel{color:var(--t1)}
+/* the mark of the chosen one, under every name: it slides to the next (theme/motion.ts, useGlide) */
+.sg.sel::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--seg-on)}
 .sg:disabled{opacity:.45}
 .seg.small{height:32px;padding:2px;background:var(--p2)}
 .seg.small>.sg{height:28px}
 .seg.wide{height:32px;background:var(--p3)}
 .seg.wide>.sg{height:26px;flex:1 1 0}
-.seg.wide>.sg.sel{background:var(--p4)}
+.seg.wide>.sg.sel::before{background:var(--p4)}

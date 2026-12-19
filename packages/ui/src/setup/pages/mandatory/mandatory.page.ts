@@ -1,5 +1,5 @@
 /** SETUP's Mandatory Hardware, in TP InitialSetup.cs' order and with its conditions. */
-import { lazy } from 'react'
+import { lazy } from '../../../components/lazy.ts'
 import type { Page, PageContext } from '../../../shell/PagedScreen.tsx'
 
 const has = (c: PageContext, ...names: string[]) => names.some((n) => c.params.has(n))

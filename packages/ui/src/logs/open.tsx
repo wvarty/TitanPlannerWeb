@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { lazy } from '../components/lazy.ts'
 import { Dialog, showError } from '../components/index.ts'
 import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
 import { desktop, readSetting, writeSetting } from '../stores/index.ts'

@@ -1,4 +1,5 @@
-import { createElement, lazy, Suspense } from 'react'
+import { createElement, Suspense } from 'react'
+import { lazy } from '../components/lazy.ts'
 import { ask } from '../components/dialogs.tsx'
 import { registerShellAction } from '../shell/actions.ts'
 

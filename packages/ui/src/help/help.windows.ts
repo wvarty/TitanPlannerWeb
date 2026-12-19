@@ -1,4 +1,5 @@
-import { createElement, lazy, type ComponentType } from 'react'
+import { createElement, type ComponentType } from 'react'
+import { lazy } from '../components/lazy.ts'
 import type { AppWindow } from '../windows/registry.ts'
 
 const later = (load: () => Promise<{ default: ComponentType }>): ComponentType => {

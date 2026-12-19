@@ -1,6 +1,7 @@
 import './Tree.css'
-import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { Icon } from '../theme/Icon.tsx'
+import { useGlide } from '../theme/motion.ts'
 import { cx } from './cx.ts'
 
 export interface TreeNode {
@@ -34,6 +35,8 @@ export function Tree({ nodes, selected, onSelect, label, defaultOpen = [], flat,
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map())
   const isOpen = (n: TreeNode) => toggled.get(n.id) ?? (defaultOpen.includes(n.id) || holds(n))
   const toggle = (n: TreeNode, open: boolean) => setToggled(new Map(toggled).set(n.id, open))
+  const box = useRef<HTMLDivElement>(null)
+  useGlide(box, ':scope>.on', [{ of: '::before' }, { of: '::after' }])
   const lines: Line[] = []
   const walk = (list: readonly TreeNode[], level: number, parent?: TreeNode) => {
     for (const node of list) {
@@ -70,7 +73,7 @@ export function Tree({ nodes, selected, onSelect, label, defaultOpen = [], flat,
     e.preventDefault()
   }
   return (
-    <div className={cx('tree', flat && 'flat', className)} role="tree" aria-label={label} onKeyDown={keys} style={style}>
+    <div ref={box} className={cx('tree', flat && 'flat', className)} role="tree" aria-label={label} onKeyDown={keys} style={style}>
       {lines.map((l) => (
         <div
           key={l.node.id} role="treeitem" aria-level={l.level} aria-selected={l.node.id === selected} aria-expanded={l.node.children ? isOpen(l.node) : undefined}

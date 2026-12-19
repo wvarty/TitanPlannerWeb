@@ -5,7 +5,7 @@ import { canBeSimple, channelFunction, channelNames, parseOptions, positionOf, R
 import { compassesOf, moved, orderWrites, stateOf } from '../../src/setup/compass-list.ts'
 import { whatHappens } from '../../src/setup/failsafe.ts'
 import { applyRule, crowded, mavlinkPorts, parseUarts, portsOf, type SerialRules } from '../../src/setup/serial.ts'
-import { checksOf, stickOf, surfacesOf, wayOf } from '../../src/setup/surfaces.ts'
+import { checksOf, stepsOf, stickOf, surfacesOf, wayOf } from '../../src/setup/surfaces.ts'
 
 const params = (o: Record<string, number>) => new Map(Object.entries(o).map(([k, value]) => [k, { value }]))
 const rules = JSON.parse(readFileSync(new URL('../../data/SerialOptionRules.json', import.meta.url), 'utf8')) as SerialRules
@@ -111,20 +111,33 @@ describe('control surfaces', () => {
   it('a plain plane has the five checks of ArduPilot’s guide', () => {
     const s = surfacesOf(params({ SERVO1_FUNCTION: 4, SERVO2_FUNCTION: 19, SERVO3_FUNCTION: 70, SERVO4_FUNCTION: 21 }))
     expect(s.map((x) => [x.servo, x.name])).toEqual([[1, 'Aileron'], [2, 'Elevator'], [4, 'Rudder']])
-    expect(checksOf(s).map((c) => [c.action, c.expected, c.question, c.mode, c.canReverse])).toEqual([
-      ['Roll stick right', 'Right aileron up, left aileron down', 'Does the right aileron go up and the left go down?', 'MANUAL', true],
+    expect(checksOf(s).map((c) => [c.action, c.expected, stepsOf(c).map((x) => x.question).join(' '), c.mode, c.canReverse])).toEqual([
+      ['Roll stick right', 'Right aileron up, left aileron down', 'Does the right aileron go up? Does the left aileron go down?', 'MANUAL', true],
       ['Pitch stick back', 'Elevator up', 'Does the elevator go up?', 'MANUAL', true],
       ['Yaw stick right', 'Rudder right', 'Does the rudder go to the right?', 'MANUAL', true],
-      ['Roll the aircraft right', 'Right aileron down, left aileron up', 'Does the right aileron go down and the left go up?', 'FBWA', false],
+      ['Roll the aircraft right', 'Right aileron down, left aileron up', 'Does the right aileron go down? Does the left aileron go up?', 'FBWA', false],
       ['Lift the nose', 'Elevator down', 'Does the elevator go down?', 'FBWA', false],
     ])
   })
   it('a wing and a V-tail are asked of in their own words', () => {
-    expect(checksOf(surfacesOf(params({ SERVO1_FUNCTION: 77, SERVO2_FUNCTION: 78 }))).map((c) => c.question)).toEqual([
-      'Does the right elevon go up and the left go down?', 'Do the elevons go up?', 'Does the right elevon go down and the left go up?', 'Do the elevons go down?'])
-    expect(checksOf(surfacesOf(params({ SERVO1_FUNCTION: 79, SERVO2_FUNCTION: 80 }))).map((c) => c.question)).toEqual(['Do the V-tail surfaces go up?', 'Do the V-tail surfaces go to the right?', 'Do the V-tail surfaces go down?'])
+    const asked = (p: Record<string, number>) => checksOf(surfacesOf(params(p))).flatMap((c) => stepsOf(c)).map((s) => s.question)
+    expect(asked({ SERVO1_FUNCTION: 77, SERVO2_FUNCTION: 78 })).toEqual([
+      'Does the right elevon go up?', 'Does the left elevon go down?', 'Does the right elevon go up?', 'Does the left elevon go up?',
+      'Does the right elevon go down?', 'Does the left elevon go up?', 'Does the right elevon go down?', 'Does the left elevon go down?'])
+    expect(asked({ SERVO1_FUNCTION: 79, SERVO2_FUNCTION: 80 }).slice(0, 4)).toEqual(['Does the right V-tail surface go up?', 'Does the left V-tail surface go up?', 'Does the right V-tail surface go to the right?', 'Does the left V-tail surface go to the right?'])
+    expect(asked({ SERVO1_FUNCTION: 16, SERVO2_FUNCTION: 17 }).slice(0, 2)).toEqual(['Does the right spoiler go up?', 'Does the left spoiler stay closed?'])
+    expect(asked({ SERVO1_FUNCTION: 2 })).toEqual(['Do the flaps go down?'])
     expect(checksOf(surfacesOf(params({ SERVO1_FUNCTION: 2, SERVO2_FUNCTION: 24, SERVO3_FUNCTION: 25 }))).map((c) => c.expected)).toContain('Flaps and flaperons down')
     expect([wayOf('spoiler', 'left', 'roll'), wayOf('spoiler', 'right', 'roll'), wayOf('spoiler', 'left', 'tilt-roll')]).toEqual(['still', 'up', 'up'])
+  })
+  it('asks about one surface at a time, and which output it is on where the function does not tell', () => {
+    const steps = (p: Record<string, number>, known?: [number, 'left' | 'right'][]) => stepsOf(checksOf(surfacesOf(params(p)))[0]!, new Map(known)).map((s) => [s.side, s.servos, s.shared])
+    const two = { SERVO1_FUNCTION: 4, SERVO2_FUNCTION: 4 }
+    expect(steps(two)).toEqual([['right', [1, 2], false], ['left', [1, 2], false]])
+    // the one found out leaves the other
+    expect(steps(two, [[2, 'right']])).toEqual([['right', [2], false], ['left', [1], false]])
+    expect(steps({ SERVO1_FUNCTION: 4 })).toEqual([['right', [1], true], ['left', [1], true]])
+    expect(steps({ SERVO1_FUNCTION: 77, SERVO2_FUNCTION: 78 })).toEqual([['right', [2], false], ['left', [1], false]])
   })
   it('reads a stick', () => expect([stickOf(params({}), 1, 1900), stickOf(params({ RC2_REVERSED: 1 }), 2, 1300), stickOf(params({ RC1_REV: -1, RC1_MIN: 1000, RC1_TRIM: 1500, RC1_MAX: 2000 }), 1, 1750)]).toEqual([1, 0.5, -0.5]))
 })

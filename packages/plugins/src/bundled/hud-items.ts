@@ -1,9 +1,9 @@
 import type { HudPart, Plugin, PluginHost } from '../api.ts'
 
 const KEY = 'HudItems'
-/** TP's labels, which the setting holds */
+/** TP's labels, which the setting holds. Its X-Track is not among them: the HUD's own menu has a switch for that. */
 export const items: readonly [string, HudPart][] = [
-  ['Heading', 'heading'], ['Speed', 'speed'], ['WP Distance', 'wp'], ['Wind', 'wind'], ['Alt', 'altitude'], ['Connection', 'link'], ['X-Track', 'xtrack'],
+  ['Heading', 'heading'], ['Speed', 'speed'], ['WP Distance', 'wp'], ['Wind', 'wind'], ['Alt', 'altitude'], ['Connection', 'link'],
   ['Roll/Pitch', 'attitude'], ['GPS', 'gps'], ['Battery', 'battery'], ['EKF', 'ekf'], ['Vibe', 'vibe'], ['Prearm Status', 'prearm'], ['AOA', 'aoa'],
 ]
 /** TP Settings.GetList and SetList: texts as in a URL, with ";" between them */

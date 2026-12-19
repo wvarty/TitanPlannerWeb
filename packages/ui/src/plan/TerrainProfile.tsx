@@ -1,5 +1,6 @@
 /** The ground under the route, and how high over it the route goes. TP Controls/TerrainProfile/TerrainProfilePanel.cs, TerrainProfileView.cs. */
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { create } from 'zustand'
 import { FENCE_STATE_TEXT, isCircleEnforced, isLimitEnforced, type FenceLimit } from '@tpn/core/mission/fence-check.ts'
 import { axisText, conflictRuns, missionProfile, niceStep, plotRange, profileAt, routeDistanceText, routeUnit, type MissionProfile, type ProfilePoint } from '@tpn/core/mission/profile.ts'
 import { cx, IconButton, LinkButton, Menu } from '../components/index.ts'
@@ -13,6 +14,10 @@ import { usePointer, vehicleFence } from './state.ts'
 /** Meters: the least that can be looked at, and the clearance that is marked as little. TP TerrainProfileView.cs */
 export const MIN_SPAN = 40, LOW_CLEARANCE = 10
 export const PROFILE_HEAD = 30
+/** Meters: no ground is loaded for a leg longer than this, nor the route drawn to a home further away */
+const FAR_LEG = 500_000
+/** Load Anyway: legs up to this long are loaded too, until the plan has none over the limit. */
+const useFarLeg = create<{ meters: number }>(() => ({ meters: FAR_LEG }))
 const MIN_HEIGHT = 120, LEFT = 44, RIGHT = 12, TOP = 10, BOTTOM = 16
 export interface Range { start: number; end: number }
 /** A stretch of the route kept in it, and not shorter than can be read. */
@@ -31,9 +36,15 @@ export const useProfile = (): MissionProfile | undefined => {
   // SYS_STATUS says whether the fence is on
   const present = useField('sensors_present', undefined), enabled = useField('sensors_enabled', undefined)
   const { home, vehicleClass, settings: { loiterRadius } } = plan
-  return useMemo(() => missionProfile({
-    home, mission: plan.editor.items(0), rally: plan.editor.items(2), fence: vehicleFence(plan.editor.items(1)), vehicle: vehicleClass, loiterRadius,
-  }, (lat, lng) => ground.at({ lat, lng }) ?? NaN), [plan, home, vehicleClass, loiterRadius, version, params, present, enabled])  
+  const farLeg = useFarLeg((s) => s.meters)
+  const profile = useMemo(() => missionProfile({
+    home, mission: plan.editor.items(0), rally: plan.editor.items(2), fence: vehicleFence(plan.editor.items(1)), vehicle: vehicleClass, loiterRadius, farLeg,
+  }, (lat, lng) => ground.at({ lat, lng }) ?? NaN), [plan, home, vehicleClass, loiterRadius, farLeg, version, params, present, enabled])  
+  const longest = profile?.longestLeg ?? 0
+  useEffect(() => {
+    if (longest <= FAR_LEG) useFarLeg.setState({ meters: FAR_LEG })
+  }, [longest])
+  return profile
 }
 
 /** The place on the map that the pointer is at along the profile. */
@@ -95,6 +106,11 @@ export function TerrainProfile({ profile, height, onHeight }: { profile: Mission
         {fence?.state && <span className="t2">{FENCE_STATE_TEXT[fence.state]}</span>}
         {!!profile?.outsideFence.length && <span className="rd b">Outside fence: {profile.outsideFence.slice(0, 4).map((p) => p.label).join(', ')}{profile.outsideFence.length > 4 && '…'}</span>}
         {!!profile?.rallyPoints.length && <span className="t2">Rally points <span className="n">{profile.rallyPoints.length}</span></span>}
+        {profile?.homeAway !== undefined && <span className="yl" data-tip="The legs from and to home are not in the profile. Altitudes are still relative to home.">Home is {distance(profile.homeAway)} from the mission</span>}
+        {!!profile?.farLegs.length && <span className="yl" data-tip="No terrain is loaded for a leg this long">{profile.farLegs.length === 1 ? `Leg to ${profile.farLegs[0]!.label} is ${distance(profile.farLegs[0]!.meters)}` : `${profile.farLegs.length} legs over ${distance(FAR_LEG)}`}: terrain not loaded</span>}
+        {!!profile?.farTiles && <LinkButton className="s12" data-tip={`Loads up to ${profile.farTiles} terrain tiles, 26 MB each`}
+          // a little more, so that a waypoint can be moved without asking again
+          onClick={() => useFarLeg.setState({ meters: profile.longestLeg * 1.05 })}>Load Anyway</LinkButton>}
         {profile && !profile.groundComplete && <span className="yl">{ground.waiting ? 'Loading terrain…' : 'No terrain data for part of the route'}</span>}
         <span className="grow" />
         {range && open && <LinkButton className="s12" onClick={() => look(undefined)}>Show all</LinkButton>}

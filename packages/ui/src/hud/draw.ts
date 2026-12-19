@@ -1,5 +1,5 @@
 import type { HudData, HudOptions } from './data.ts'
-import { BAND, HEADING_PX, angleDiff, distance, geometry, headingX, indicators, ladderBars, tapeMarks, tapeScale, wpLabel, type HudGeometry, type Indicator, type Level } from './geometry.ts'
+import { BAND, GRID_STEPS, HEADING_PX, angleDiff, distance, geometry, groundGrid, headingX, indicators, ladderBars, tapeMarks, tapeScale, wpLabel, type HudGeometry, type Indicator, type Level } from './geometry.ts'
 
 // The HUD is an instrument: its colors are the same in both themes.
 const c = {
@@ -30,7 +30,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, width: number, height: nu
   const bad = Number.isNaN(d.roll) || Number.isNaN(d.pitch) || Number.isNaN(d.heading)
   const v = bad ? { ...d, roll: 0, pitch: 0, heading: 0 } : d
 
-  if (o.background === 'horizon') horizon(p, v, o.ground)
+  if (o.background === 'horizon') horizon(p, v, o)
   if (!o.hide.has('attitude')) attitude(p, v)
   if (!o.hide.has('aoa')) angles(p, v)
   if (!o.hide.has('heading')) headingScale(p, v)
@@ -38,7 +38,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, width: number, height: nu
   if (!o.hide.has('altitude')) altitudeTape(p, v)
   if (d.connected) {
     if (!o.hide.has('xtrack')) crossTrack(p, v)
-    if (!o.hide.has('link')) link(p, v)
+    if (!o.hide.has('link')) load(p, v)
     items(p, v)
   }
   const zones = strip(p, v, o)
@@ -139,7 +139,7 @@ const line = (path: Path2D, x1: number, y1: number, x2: number, y2: number) => {
   path.lineTo(x2, y2)
 }
 
-function horizon(p: Painter, d: HudData, ground: 'brown' | 'green') {
+function horizon(p: Painter, d: HudData, { ground, mesh }: HudOptions) {
   const { ctx, g } = p
   // turned with the roll, the corners can be half the diagonal away in any direction; the center is above the middle
   const reach = Math.hypot(g.W, g.H)
@@ -154,8 +154,25 @@ function horizon(p: Painter, d: HudData, ground: 'brown' | 'green') {
     }
     fill(-reach - 1, y, y - Math.max(956, reach), y, c.sky)
     fill(y, reach + 1, y, y + Math.max(800, reach), c[ground])
+    if (mesh) grid(p, d)
     p.lines((path) => line(path, -reach, y, reach, y))
   })
+}
+
+/** The grid on the ground, in the HUD's color. TP HudPainter.cs DrawGroundGrid */
+function grid({ ctx, g, color }: Painter, d: HudData) {
+  const paths: (Path2D | undefined)[] = []
+  const { odd } = groundGrid(g, d, (step) => (paths[step] ??= new Path2D()))
+  ctx.save()
+  ctx.strokeStyle = color
+  ctx.lineWidth = 1
+  paths.forEach((path, i) => {
+    if (!path) return
+    const step = i % (GRID_STEPS + 1)
+    ctx.globalAlpha = 0.3 * (step === GRID_STEPS ? 1 : (step + 0.5) / GRID_STEPS) * (i > GRID_STEPS ? odd : 1)
+    ctx.stroke(path)
+  })
+  ctx.restore()
 }
 
 function attitude(p: Painter, d: HudData) {
@@ -367,24 +384,9 @@ function crossTrack(p: Painter, d: HudData) {
   p.line(cx + (rate / 6) * 2 * step - 5, y + 18, cx + (rate / 6) * 2 * step + 5, y + 18, held(Math.abs(rate) === 6), 3)
 }
 
-/** Link quality, and the CPU warning under it. */
-function link(p: Painter, d: HudData) {
-  const { g } = p
-  const x = g.tape.right - 52, y = BAND + 20
-  const q = d.linkQuality
-  for (const [i, at] of [20, 50, 80].entries()) {
-    const h = 4 + i * 3.5
-    p.rect(x + i * 5 - 0.75, y - h - 0.75, 4.5, h + 1.5, 'rgba(0,0,0,.55)')
-    p.rect(x + i * 5, y - h, 3, h, q > at ? c.good : c.red)
-  }
-  p.text(`${q.toFixed(0)}%`, x + 18, y, { size: 11, weight: 700, casing: true, fill: q === 0 ? c.red : '#fff' })
-  // TP HUD.cs 3080: an X over the bars when nothing comes
-  if (q === 0) {
-    const s = 11
-    p.line(x - 1, y - s, x - 1 + s, y, c.red, 2)
-    p.line(x - 1, y, x - 1 + s, y - s, c.red, 2)
-  }
-  if (d.load >= 90) p.text('CPU > 90%', x + 44, y + 14, { size: 10.5, weight: 700, fill: c.red, align: 'right', casing: true })
+/** TP has the link's bars and quality over this: here the top bar has them. */
+function load(p: Painter, d: HudData) {
+  if (d.load >= 90) p.text('CPU > 90%', p.g.tape.right - 8, BAND + 20, { size: 10.5, weight: 700, fill: c.red, align: 'right', casing: true })
 }
 
 function items(p: Painter, d: HudData) {

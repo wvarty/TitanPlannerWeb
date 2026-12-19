@@ -11,7 +11,7 @@
 .lrh-banner.short { background: #D32F2F; animation: lrh-flash 1s steps(1) infinite; }
 .lrh-banner.mo { background: #FF911B; color: #000; }
 .lrh-charts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.lrh-chart { background: var(--p2); border-radius: 7px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lrh-chart { background: var(--p2); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lrh-chart svg { width: 100%; height: 84px; display: block; }
 .lrh-dot { display: inline-block; width: 8px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
 .lrh-table { overflow: auto; max-height: 420px; }

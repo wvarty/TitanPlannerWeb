@@ -1,12 +1,13 @@
 import { create } from 'zustand'
-import type { LinkInfo, Progress, TransportSpec } from '@tpn/core/api/link.ts'
+import type { ConnectProgress, LinkInfo, TransportSpec } from '@tpn/core/api/link.ts'
 import { confirm, showError } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { openRadio } from '../connection/radios.ts'
+import { isCancel } from '../params/progress.tsx'
 import { afterConnect, paramsInBackground } from './after-connect.ts'
 import { link } from './clients.ts'
 import { readSetting, writeSetting } from './settings.ts'
-import { readField, selectVehicle, useVehicles } from './vehicles.ts'
+import { readField, selectVehicle, useLinks, useVehicles } from './vehicles.ts'
 
 export interface Connecting {
   id: number
@@ -18,10 +19,17 @@ export interface Connecting {
   cancel(): void
   /** shown in the panel instead of a window: another vehicle is already being flown */
   quiet: boolean
+  /** the link it is making: its card shows how it goes */
+  linkId?: string
 }
 /** The connects under way. */
 export const useConnects = create<{ list: Connecting[] }>(() => ({ list: [] }))
-export interface ConnectOptions { getParams?: boolean; readOnly?: boolean }
+export interface ConnectOptions {
+  getParams?: boolean
+  readOnly?: boolean
+  /** a lost link that is opened again: another lost one stays, to be opened again too */
+  again?: boolean
+}
 let next = 1
 
 /** What was opened from here, to open it again when the link host had to be restarted. */
@@ -59,15 +67,26 @@ export function specOf(name: string, baud?: number): { transport: TransportSpec;
 }
 
 /** For the next connects, until the app is closed: without the parameters (TP's Ctrl+T), and only listening. */
-export const useConnectOptions = create<Required<ConnectOptions>>(() => ({ getParams: true, readOnly: false }))
+export const useConnectOptions = create<Required<Omit<ConnectOptions, 'again'>>>(() => ({ getParams: true, readOnly: false }))
+
+/**
+ * The link of the chosen vehicle, when it is lost and the vehicle was disarmed, as a board whose cable was pulled: the next
+ * vehicle that is connected takes its place. One that was armed may be in the air, and stays chosen until a person switches.
+ */
+function leftBehind(): string | undefined {
+  const { selected, vehicles } = useVehicles.getState()
+  const linkId = selected === undefined ? undefined : vehicles[selected]?.linkId
+  if (linkId === undefined || useLinks.getState().links[linkId]?.state !== 'closed') return undefined
+  return Object.values(vehicles).some((v) => v.linkId === linkId && readField<boolean>('armed', v.key)) ? undefined : linkId
+}
 
 /** Shows something under way, with its Cancel, until it is over. Undefined when it was canceled or failed, which is told. */
-async function underWay<T>(label: string, text: string, failed: string, run: (signal: AbortSignal, onProgress: (p: Progress) => void) => Promise<T>): Promise<T | undefined> {
+async function underWay<T>(label: string, text: string, failed: string, run: (signal: AbortSignal, onProgress: (p: ConnectProgress) => void) => Promise<T>): Promise<T | undefined> {
   const id = next++
   const abort = new AbortController()
   const change = (c: Partial<Connecting>) => useConnects.setState((s) => ({ list: s.list.map((x) => (x.id === id ? { ...x, ...c } : x)) }))
   const entry: Connecting = {
-    id, label, percent: -1, text, started: Date.now(), canceling: false, quiet: useVehicles.getState().selected !== undefined,
+    id, label, percent: -1, text, started: Date.now(), canceling: false, quiet: useVehicles.getState().selected !== undefined && leftBehind() === undefined,
     cancel() {
       change({ canceling: true, text: 'Canceling' })
       abort.abort()
@@ -77,7 +96,8 @@ async function underWay<T>(label: string, text: string, failed: string, run: (si
   try {
     return await run(abort.signal, (p) => !abort.signal.aborted && change(p))
   } catch (e) {
-    if (!abort.signal.aborted) void showError(failed, e)
+    // canceled here, or its link was disconnected meanwhile
+    if (!abort.signal.aborted && !isCancel(e)) void showError(failed, e)
     return undefined
   } finally {
     useConnects.setState((s) => ({ list: s.list.filter((x) => x.id !== id) }))
@@ -93,8 +113,10 @@ export async function connect(transport: TransportSpec, label: string, options: 
     const getParams = options.getParams ?? true
     const vehicle = await link.call('link.connect', { transport: spec, getParams: getParams && !paramsInBackground(), readOnly: options.readOnly ?? false }, { signal, onProgress })
     opened.set(vehicle.linkId, { transport, label, options })
-    // as TP does with the link it opened; never away from a vehicle that is chosen already
-    if (useVehicles.getState().selected === undefined) await selectVehicle(vehicle.key)
+    // as TP does with the link it opened; never away from a vehicle that is chosen already, unless that one is left behind
+    const left = leftBehind()
+    if (useVehicles.getState().selected === undefined || left !== undefined) await selectVehicle(vehicle.key)
+    if (left !== undefined && !options.again) await disconnect(left)
     void afterConnect(vehicle, getParams)
     return true
   })) ?? false
@@ -120,7 +142,7 @@ export function reopen(linkId: string): (() => Promise<boolean>) | undefined {
   const was = opened.get(linkId)
   return was && (() => {
     opened.delete(linkId)
-    return connect(was.transport, was.label, was.options)
+    return connect(was.transport, was.label, { ...was.options, again: true })
   })
 }
 
@@ -138,7 +160,7 @@ export function reopenLinks(): void {
   const again = [...opened.values()]
   opened.clear()
   toast({ tone: 'caution', title: 'The link process stopped and was started again', text: again.length ? `Connecting again to ${again.map((a) => a.label).join(', ')}` : 'Nothing was connected' })
-  for (const a of again) void connect(a.transport, a.label, a.options)
+  for (const a of again) void connect(a.transport, a.label, { ...a.options, again: true })
 }
 
 /** Percent of the packets that arrived over the last two seconds (LinkInfo.quality), or else since it opened. Undefined before any has. */

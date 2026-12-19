@@ -155,6 +155,7 @@ export function Combobox({ value, options, onChange, label, placeholder, disable
   const say = useT()
   const id = useId()
   const field = useRef<HTMLSpanElement>(null)
+  const input = useRef<HTMLInputElement>(null)
   const [anchor, setAnchor] = useState<Element>()
   const [draft, setDraft] = useState<string>()
   const [active, setActive] = useState(-1)
@@ -194,12 +195,30 @@ export function Combobox({ value, options, onChange, label, placeholder, disable
   }
   return (
     <>
-      <span ref={field} className={fieldClass({ onCard, small, changed }, 'num', disabled && 'off')} style={{ width }}>
+      <span
+        ref={field} className={fieldClass({ onCard, small, changed }, 'num', 'combo', disabled && 'off')} style={{ width }}
+        onMouseDown={(e) => {
+          // the arrow and the edges are part of it: the text keeps the focus, or gets it
+          if (disabled || e.button !== 0 || e.target === input.current) return
+          e.preventDefault()
+          input.current?.focus()
+        }}
+        onClick={(e) => {
+          if (disabled) return
+          if (e.target === input.current) {
+            if (!anchor) open(undefined)
+            return
+          }
+          e.preventDefault() // or the label it is in clicks the text as well, which would open it again
+          if (anchor) commit(undefined)
+          else open(undefined)
+        }}
+      >
         <input
+          ref={input}
           type="text" role="combobox" aria-expanded={anchor !== undefined} aria-controls={anchor && id} aria-autocomplete="list" aria-label={say(label)} placeholder={say(placeholder)}
           aria-activedescendant={anchor && active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" spellCheck={false} disabled={disabled} value={draft ?? shown}
           onChange={(e) => open(e.target.value)} onFocus={(e) => e.target.select()} onKeyDown={keys} onBlur={() => commit(undefined)}
-          onClick={() => !anchor && open(undefined)}
         />
         <Icon name="down" size={small ? 13 : 14} />
       </span>

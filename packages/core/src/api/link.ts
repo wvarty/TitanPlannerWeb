@@ -192,13 +192,16 @@ export interface Progress {
   text: string
 }
 
+/** Of a connect: the link it is making, once there is one. */
+export interface ConnectProgress extends Progress { linkId?: string }
+
 /** What LinkHost itself answers. A feature's methods are in a file of their own beside this one. */
 export const baseMethods = {
   'ports.list': method(z.object({})).returns<SerialPortInfo[]>(),
   /** Resolves when two heartbeats have been seen and the parameters loaded, as TP's connect does. */
   'link.connect': method(z.object({
     transport: transportSpec, getParams: z.boolean().default(true), readOnly: z.boolean().default(false),
-  })).returns<VehicleInfo, Progress>(),
+  })).returns<VehicleInfo, ConnectProgress>(),
   'link.disconnect': method(z.object({ linkId: z.string() })).returns<void>(),
   'link.list': method(z.object({})).returns<LinkInfo[]>(),
   'vehicle.list': method(z.object({})).returns<VehicleInfo[]>(),

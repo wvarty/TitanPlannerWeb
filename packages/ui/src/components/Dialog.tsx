@@ -1,5 +1,6 @@
 import './Dialog.css'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useLeave } from '../theme/motion.ts'
 import { useT } from './text.ts'
 import { Button, IconButton, type ButtonProps } from './Button.tsx'
 import { Checkbox } from './Checkbox.tsx'
@@ -43,6 +44,7 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
   useEffect(() => {
     close.current = onClose
   })
+  useLeave(el, 'window')
   useLayoutEffect(() => {
     const d = el.current
     if (!d) return

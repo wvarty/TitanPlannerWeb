@@ -43,7 +43,7 @@ const faults = (): string[] => {
     for (const [i, { c, r }] of parts.entries()) {
       if (r.left < box.left - 1 || r.right > box.right + 1) found.add(`${name(c)} sticks out of ${strip.className}`)
       const next = parts[i + 1]
-      if (next && getComputedStyle(next.c).position === 'static' && next.r.left < r.right - 1 && next.r.top < r.bottom - 1) found.add(`${name(c)} is under ${name(next.c)}`)
+      if (next && !/absolute|fixed/.test(getComputedStyle(next.c).position) && next.r.left < r.right - 1 && next.r.top < r.bottom - 1) found.add(`${name(c)} is under ${name(next.c)}`)
     }
   }
   // readable: WCAG 3:1 for what is written, whatever its size
@@ -59,6 +59,9 @@ const faults = (): string[] => {
       const s = getComputedStyle(p), c = rgba(s.backgroundColor)
       faint *= Number(s.opacity)
       if (s.backgroundImage !== 'none') break
+      // the mark of what is chosen is a pseudo-element under its words
+      const mark = getComputedStyle(p, '::before')
+      if (mark.position === 'absolute' && mark.zIndex === '-1') { const m = rgba(mark.backgroundColor); if (m[3] !== 0) c.splice(0, 4, ...m) }
       if ((c[3] ?? 1) > 0) over.push(c)
       if ((c[3] ?? 1) === 1) { back = over.reduceRight((under, o) => [0, 1, 2].map((i) => o[i]! * (o[3] ?? 1) + under[i]! * (1 - (o[3] ?? 1)))); break }
     }

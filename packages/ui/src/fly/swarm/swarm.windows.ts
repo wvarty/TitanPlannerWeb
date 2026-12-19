@@ -1,4 +1,5 @@
-import { createElement, lazy, type ComponentType } from 'react'
+import { createElement, type ComponentType } from 'react'
+import { lazy } from '../../components/lazy.ts'
 import { registerShellAction } from '../../shell/actions.ts'
 import type { AppWindow } from '../../windows/registry.ts'
 import { openFlyTab } from '../open-tab.ts'

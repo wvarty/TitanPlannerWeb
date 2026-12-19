@@ -73,8 +73,8 @@ Mocks: `ConnOpen`, `ConnNone`, `Size1024Conn`, and the chip in every top bar.
 
 - **One chip** at the top right replaces TP's port drop-down, baud drop-down, system-ID drop-down, link stats label and Connect button. Connected: green dot, vehicle name, "1 of 3" when there is more than one vehicle, link quality percent. Not connected: "Not connected".
 - **Pressing it docks a 336 px panel on the right** and the page moves left (at window widths under 1200 px the panel slides over the page instead).
-- **Connected** (`ConnOpen`): a list of vehicles (name, type, system ID, mode, armed state, battery, link). Pressing a vehicle makes it the one commands go to; the header says "Commands go to <name>". Below: the links, each with its type, address, rates, quality and a Disconnect button; "Add a link"; Connection Options…; Link Stats.
-- **Not connected** (`ConnNone`): "Available endpoints:" lists serial devices and USB flight controllers with a Connect button each and a baud field; "Connect automatically over USB"; Network: UDP, TCP, WebSocket rows with their fields; AUTO; Bluetooth and WinUSB devices when present; discovered network vehicles; Connection Options…; Open a Tlog.
+- **Connected** (`ConnOpen`): a list of vehicles (name, type, system ID, mode, armed state, battery, link). Pressing a vehicle makes it the one commands go to; the header says "Commands go to <name>". Below: the links, each with its type, address, rates, quality and a Disconnect button; the endpoints below; Connection Options…; Link Stats.
+- **Not connected** (`ConnNone`): "Available endpoints:" lists serial devices and USB flight controllers with a Connect button each and a baud field; "Connect automatically over USB"; **+ Add link**, under the last of them, adds a UDP, TCP, UDP client, WebSocket or Bluetooth link to the list, to be filled in there (F-35); AUTO; WinUSB devices when present; discovered network vehicles; Connection Options…; Open a Tlog.
 - Nothing TP's corner can do may be missing: every row of the table above must be reachable from this panel.
 - Do **not** add a "Last used" list or a "Look again" button. Both were proposed and rejected.
 

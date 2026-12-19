@@ -58,6 +58,23 @@ function host(sysids: Vehicles = { 1: {} }, o: { readOnly?: boolean; mute?: numb
 }
 const settle = (ms = 0) => vi.advanceTimersByTimeAsync(ms)
 
+describe('a link that is let go while it connects', () => {
+  it.each([['waits for a vehicle', {}, false], ['reads the parameters', { 1: {} }, true]] as const)('is called off, not failed, while it %s', async (_, sysids, getParams) => {
+    const s = host(sysids as Vehicles)
+    const vehicles: unknown[] = []
+    s.client.on('vehicle', (v) => vehicles.push(v))
+    const ended = s.client.call('link.connect', { transport: { kind: 'tcp', host: 'x', port: 1 } as never, getParams, readOnly: false }).then(() => 'connected', (e: Error) => e.name)
+    await settle(3000)
+    const [link] = await s.client.call('link.list', {})
+    const gone = s.client.call('link.disconnect', { linkId: link!.id })
+    await settle(5000)
+    await gone
+    expect(await ended).toBe('AbortError')
+    expect(vehicles).toEqual([])
+    expect(await s.client.call('link.list', {})).toEqual([])
+  })
+})
+
 describe('a motor that is spun for long', () => {
   const start = async (seconds = 600) => {
     const s = host(), c = await s.connect()

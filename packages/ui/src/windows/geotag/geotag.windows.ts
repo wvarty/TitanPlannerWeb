@@ -1,4 +1,5 @@
-import { createElement, lazy } from 'react'
+import { createElement } from 'react'
+import { lazy } from '../../components/lazy.ts'
 import type { AppWindow } from '../registry.ts'
 
 const View = lazy(() => import('./Geotag.tsx'))
