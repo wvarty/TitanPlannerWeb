@@ -178,7 +178,7 @@ for (const theme of ['dark', 'light'] as const) {
         await resize(page, 1440, 900)
         const tools = page.getByRole('dialog', { name: 'Tools', exact: true })
         const open = async () => { if (!(await tools.isVisible())) await page.keyboard.press('ControlOrMeta+f').then(() => tools.waitFor()) }
-        await page.locator('.rail').waitFor()
+        await page.getByRole('navigation', { name: 'Screens' }).waitFor()
         await open()
         await look(page, 'tools')
         const names = (await tools.locator('.tool button').evaluateAll((all) => all.map((b) => b.getAttribute('aria-label') ?? ''))).filter((n) => n.startsWith('Open: '))

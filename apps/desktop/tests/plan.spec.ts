@@ -86,6 +86,33 @@ test('a mission is drawn by clicking, edited in the table, undone, saved and loa
   await expect(page.getByRole('combobox', { name: 'Command of 2' })).toContainText('LOITER_TURNS')
 })
 
+test('a menu inside a menu opens beside its item, whichever was open before', async ({ started: { page } }) => {
+  const { at } = await open(page)
+  const item = (name: string) => page.getByRole('menuitem', { name, exact: true })
+  const p = at(-100, -100)
+  await page.mouse.click(p.x, p.y, { button: 'right' })
+  await item('Insert').hover()
+  await item('Loiter').hover()
+  await expect(item('Forever')).toBeVisible()
+  await item('POI').hover()
+  await expect(item('Loiter')).toHaveCount(0)
+  await item('Insert').hover()
+  await expect(item('Loiter')).toBeVisible()
+  // what was open in it before is not now
+  await expect(item('Forever')).toHaveCount(0)
+  await item('Loiter').hover()
+  await expect(item('Forever')).toBeVisible()
+  const from = (await item('Loiter').boundingBox())!, to = (await item('Forever').boundingBox())!
+  expect(Math.abs(to.y - from.y)).toBeLessThan(80)
+  expect(Math.min(Math.abs(to.x - from.x - from.width), Math.abs(from.x - to.x - to.width))).toBeLessThan(40)
+  // an item crossed on the way does not open in its place
+  const [poi, waypoint] = [(await item('POI').boundingBox())!, (await item('Waypoint Here').boundingBox())!]
+  await page.mouse.move(poi.x + poi.width - 10, poi.y + 10)
+  await page.mouse.move(waypoint.x + 20, waypoint.y + 10)
+  await page.waitForTimeout(300)
+  await expect(item('Waypoint Here')).toBeVisible()
+})
+
 test('each plan has its own table and its own undo, and a polygon becomes a fence', async ({ started: { page } }) => {
   const { click, map } = await open(page)
   await click(-100, -80)

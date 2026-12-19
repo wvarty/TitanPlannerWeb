@@ -89,8 +89,9 @@ export function stepsOf(check: Check, known: ReadonlyMap<number, 'left' | 'right
     // one aileron output turns both
     const whole = !sided && list.length === 1 && kind !== 'aileron'
     return (whole ? [undefined] : (['right', 'left'] as const)).flatMap((side): Step[] => {
-      const sure = list.filter((s) => known.get(s.servo) === side)
-      const on = !side ? list : sided ? list.filter((s) => s.side === side) : list.length === 2 && sure.length ? sure : list.filter((s) => (known.get(s.servo) ?? side) === side)
+      // one output for both sides is asked about for each
+      const sideOf = (s: Surface) => (list.length > 1 ? known.get(s.servo) : undefined), sure = list.filter((s) => sideOf(s) === side)
+      const on = !side ? list : sided ? list.filter((s) => s.side === side) : list.length === 2 && sure.length ? sure : list.filter((s) => (sideOf(s) ?? side) === side)
       if (on.length === 0) return []
       const way = wayOf(kind, side ?? 'right', motion), both = whole && kind === 'flap', name = `${side ? `${side} ` : ''}${nouns[kind]}${both ? 's' : ''}`
       const goes = way === 'still' ? 'stay closed' : way === 'right' ? 'go to the right' : `go ${way}`

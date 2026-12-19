@@ -236,6 +236,21 @@ test.describe('with a vehicle', () => {
   })
 })
 
+test.describe('the top bar', () => {
+  test.use({ query: 'fake=1', settings: { ModeSelectorPinned: 'Stabilize,Loiter,RTL' } })
+  test('the pinned modes stay where they are when the mode changes', async ({ started: { page } }) => {
+    const pins = page.getByRole('group', { name: 'Pinned modes' }), mode = page.getByRole('button', { name: /^Flight mode: / })
+    await expect(pins).toBeVisible()
+    const was = (await pins.boundingBox())!.x
+    for (const name of ['RTL', 'Stabilize', 'Loiter']) {
+      await pins.getByRole('button', { name }).click()
+      await expect(mode).toHaveAccessibleName(`Flight mode: ${name}`)
+      expect((await pins.boundingBox())!.x).toBe(was)
+    }
+    await shot(page, 'top-bar-steady')
+  })
+})
+
 test.describe('looks', () => {
   for (const [fake, name] of [['0', 'none'], ['1', 'one'], ['3', 'three']] as const) {
     for (const theme of ['dark', 'light'] as const) {

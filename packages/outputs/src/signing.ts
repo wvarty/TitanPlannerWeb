@@ -194,7 +194,11 @@ export const signing: FeatureFactory<typeof signingMethods> = (ctx) => {
           const off = link.onFrame(({ frame, vehicle: from }) => {
             if (from !== v) return
             if (frame.is('STATUSTEXT') && /sign/i.test(frame.data.text)) end(new LinkError(`The vehicle says: ${frame.data.text.replace(/\0.*$/s, '')}`))
-            else if (signed(frame) === (key !== undefined) && (!key || frame.verify(key))) end()
+            else if (signed(frame) === (key !== undefined) && (!key || frame.verify(key))) {
+              // what it had signed before it took this came after it, and the link knew the old key by that again
+              if (!key) v.setSigningKey(undefined)
+              end()
+            }
           })
           const timer = setTimeout(() => {
             end(new LinkError(key ? 'The vehicle doesn’t sign with this key yet. ArduPilot takes a new key over USB, or over a link that is signed with its present one.'

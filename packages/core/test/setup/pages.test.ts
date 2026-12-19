@@ -137,6 +137,8 @@ describe('control surfaces', () => {
     // the one found out leaves the other
     expect(steps(two, [[2, 'right']])).toEqual([['right', [2], false], ['left', [1], false]])
     expect(steps({ SERVO1_FUNCTION: 4 })).toEqual([['right', [1], true], ['left', [1], true]])
+    // one output for both: the left one is still asked about once the right one was
+    expect(steps({ SERVO1_FUNCTION: 4 }, [[1, 'right']])).toEqual([['right', [1], true], ['left', [1], true]])
     expect(steps({ SERVO1_FUNCTION: 77, SERVO2_FUNCTION: 78 })).toEqual([['right', [2], false], ['left', [1], false]])
   })
   it('reads a stick', () => expect([stickOf(params({}), 1, 1900), stickOf(params({ RC2_REVERSED: 1 }), 2, 1300), stickOf(params({ RC1_REV: -1, RC1_MIN: 1000, RC1_TRIM: 1500, RC1_MAX: 2000 }), 1, 1750)]).toEqual([1, 0.5, -0.5]))

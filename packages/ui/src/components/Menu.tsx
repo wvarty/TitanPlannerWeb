@@ -33,8 +33,10 @@ export interface MenuProps {
   startAtFirst?: boolean
   /** a submenu closes everything above it once something in it was chosen */
   onChosen?: () => void
+  /** the pointer is on an item of this menu or of one below it */
+  onHover?: () => void
 }
-export function Menu({ entries, anchor, onClose, label, placement, startAtFirst, onChosen = onClose }: MenuProps) {
+export function Menu({ entries, anchor, onClose, label, placement, startAtFirst, onChosen = onClose, onHover }: MenuProps) {
   const t = useT()
   const box = useRef<HTMLDivElement>(null)
   const [sub, setSub] = useState<{ index: number; anchor: Element; byKey: boolean }>()
@@ -91,7 +93,14 @@ export function Menu({ entries, anchor, onClose, label, placement, startAtFirst,
             data-autofocus={(startAtFirst && i === entries.findIndex(isItem)) || undefined}
             onClick={(e) => choose(entry, i, e.currentTarget, e.detail === 0)}
             onPointerMove={(e) => {
-              if (document.activeElement === e.currentTarget || opened) return
+              onHover?.()
+              if (opened) {
+                // back from a neighbour that was about to open
+                window.clearTimeout(hover.current)
+                if (box.current?.contains(document.activeElement)) e.currentTarget.focus()
+                return
+              }
+              if (document.activeElement === e.currentTarget) return
               e.currentTarget.focus()
               const at = e.currentTarget
               window.clearTimeout(hover.current)
@@ -109,7 +118,15 @@ export function Menu({ entries, anchor, onClose, label, placement, startAtFirst,
         )
       })}
       {sub && submenu && (
-        <Menu entries={submenu} anchor={sub.anchor} placement="right" startAtFirst={sub.byKey} onClose={() => setSub(undefined)} onChosen={onChosen} />
+        // a menu of its own for each item: what was open in another one's is not open in this one
+        <Menu
+          key={sub.index} entries={submenu} anchor={sub.anchor} placement="right" startAtFirst={sub.byKey} onClose={() => setSub(undefined)} onChosen={onChosen}
+          onHover={() => {
+            // it got here: the item it crossed on the way does not open any more
+            window.clearTimeout(hover.current)
+            onHover?.()
+          }}
+        />
       )}
     </Popover>
   )

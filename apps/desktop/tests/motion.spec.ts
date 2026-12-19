@@ -35,7 +35,7 @@ test('what is closed is gone at once, and its picture after it', async ({ starte
       done({ dialogs: document.querySelectorAll('dialog').length, picture: picture?.offsetWidth, was, names: picture?.querySelectorAll('[id], [name]').length, hidden: picture?.ariaHidden, inTheWay: !!under?.closest('.leaving') })
     }))
   })
-  expect(left).toEqual({ dialogs: 0, picture: 520, was: 520, names: 0, hidden: 'true', inTheWay: false })
+  expect(left).toEqual({ dialogs: 0, picture: 660, was: 660, names: 0, hidden: 'true', inTheWay: false })
   await expect(options).toHaveCount(0)
   await expect(page.locator('.leaving')).toHaveCount(0)
 

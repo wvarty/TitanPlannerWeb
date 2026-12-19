@@ -78,8 +78,8 @@ TP inherits GMap.NET's provider list (Google, Bing, Yandex, OpenStreetMap, ArcGI
 
 - **Recommended:** carry every provider over; default to sources whose terms allow the use; require the user's own key or URL for the rest; keep custom, WMS and WMTS first-class so customers can point at their own imagery servers.
 
-**Decided by the maintainer (2026-12-18):** a new install starts on Google Hybrid. TP starts on Google Satellite. Google's
-tiles stay marked as restricted in the picker.
+**Decided by the maintainer (2026-12-18):** a new install starts on Google Hybrid. TP starts on Google Satellite. No map is
+marked as restricted in the interface, nor is its choice commented on (2026-12-20); `terms` in the provider list keeps the reading.
 
 The Queensland Government imagery used in the mocks is sample imagery for the drawings only. Its licence terms were not reviewed. Do not ship it as a default provider without checking.
 
@@ -236,3 +236,4 @@ Things in Titan Planner, or between it and ArduPilot, that the port had to take 
 | F-35 | **Network and Bluetooth links in the Connection panel.** The mocks list a row with a field for each kind while nothing is connected, and a line of links that open one of those rows once something is. | By the maintainer: neither; they need not all be on the screen, and no window opens. A button as wide as the list, + Add link, stands under the last endpoint, with and without a link. The kind chosen in its menu is added to the list as a card with its address, Connect and Remove, any number of times; it goes when it has connected. |
 | F-36 | **A new vehicle beside a lost one.** TP has one connection on its button, and a connect replaces it. Here a connect never took the commands from the vehicle chosen, also when that one's link was lost. | By the maintainer: when the chosen vehicle's link is lost and it was disarmed, the next vehicle connected is chosen, and the lost link is dismissed. One that was armed stays chosen, with its card, until a person presses Switch To. |
 | F-37 | **Terrain under a leg of thousands of km.** TP samples the ground along the whole route, so a home left on another continent loads every tile between. | The profile asks for no ground under a leg over 500 km and says so. A home further than that from the mission is left out of the profile, with its distance shown; altitudes still count from it. **Load Anyway** loads it all, as TP does, until the plan has no leg over the limit. |
+| F-38 | **Show the distance to home.** TP's balloon is at the pointer and says how far the pointer is from home. | By the maintainer: a tooltip that is always beside the selected vehicle and says how far the vehicle is from home. Off by default. |

@@ -47,6 +47,7 @@ A key is the SHA-256 of the passphrase, as in TP, so TP and this app reach the s
 - `ExtLibs/Utilities/adsb.cs`: Beast escapes and short reads, AVR with fewer than four `*`, velocities one knot off, Gillham altitudes, receivers that waited for the web service, the altitude difference taken from the height above home, and one plane as two where addresses were written differently.
 - `MAVLinkInterface.cs` 5265: the time of the vehicle's signed messages is worked out and not used. A computer whose clock is over a minute behind was refused by the vehicle. Ours goes on from the vehicle's time (S, U).
 - `Controls/AuthKeys.cs`: a key that the vehicle refused (armed, or not over USB) was used anyway, which locked the link out. Ours takes the former key back and says why.
+- `MAVLinkInterface.cs`: packets the vehicle had signed before its key was taken off came after it, and turned signing on again here. Ours is off once the vehicle sends unsigned ones (U, S).
 - `MAVAuthKeys.cs`: the keys were lost when the network adapter changed.
 - `Antenna/Maestro.cs`: what is behind was reached over the top with the wrong pan. `Antenna/ArduTracker.cs`: Reverse read back inverted. `Antenna/TrackerGeneric.cs` `tm1_Tick`: a search that failed left the trim at 0.
 

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { DowdingLayer, dowdingMenu } from '../dowding/index.tsx'
 import { speechConversion } from '@tpn/core/state/speech.ts'
+import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import type { CurrentState } from '@tpn/core/state/current-state.ts'
 import type { LatLngAlt } from '@tpn/core/state/geo.ts'
 import { Disc, Menu, type MenuEntry } from '../../components/index.ts'
@@ -8,7 +9,6 @@ import { AreaSelect, MapView, PropagationLayer, GeoLayer, lineFeature, collectio
 import { navigate } from '../../shell/navigation.ts'
 import { desktop, fastRef, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
 import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
-import { distance } from '@tpn/core/mission/geodesy.ts'
 import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
 import { Follow, Rotate } from './Follow.tsx'
 import { MapSettings } from './MapSettings.tsx'
@@ -47,12 +47,10 @@ export function FlyMap() {
   const several = useVehicleList().length > 1
   // TP turns the setting itself off with a second vehicle
   useEffect(() => { if (rotate && several) setRotate(false) }, [rotate, several, setRotate])
-  const [toHome] = useSetting('CHK_disttohomeflightdata', false)
-  const [pointer, setPointer] = useState<LngLat>()
   return (
     <>
       <GimbalStage>
-      <MapView provider={provider} label="Map" {...(toHome && { onPointer: setPointer })}
+      <MapView provider={provider} label="Map"
         onDoubleClick={(at, e) => {
           // a waypoint's own click is the one that counts there
           if (doubleClick && !(e.originalEvent.target as Element).closest('.wpm')) void flyToHere(at)
@@ -76,7 +74,6 @@ export function FlyMap() {
         <AisLayer />
         <VehicleLayer />
         <Vehicles />
-        {toHome && pointer && <HomeDistance from={pointer} />}
         {rotate && !several && vehicle !== undefined && <Rotate vehicle={vehicle} />}
         <Follow vehicle={vehicle} on={following} onDragged={() => setDragged(true)} />
         <div className="over">
@@ -149,24 +146,14 @@ function MapScale() {
   return <Scale feet={useUnits().dist.name === 'ft'} />
 }
 
-/** The distance from the pointer to home. */
-function HomeDistance({ from }: { from: LngLat }) {
-  const home = useField<LatLngAlt | undefined>('HomeLocation', undefined)
-  const unit = useUnits().dist
-  if (!home || (home.lat === 0 && home.lng === 0)) return null
-  return (
-    <MapMarker at={from} anchor="left" z={5}>
-      <div className="pill ghost n s12 nw" style={{ marginLeft: 14 }}>Dist to Home: {(distance({ ...from, alt: home.alt }, home) * unit.multiplier).toFixed(0)} {unit.name}</div>
-    </MapMarker>
-  )
-}
-
-/** What the mouse does to the vehicles: the tooltip of each (TP's setting mapicondesc), and a press that selects one (ClickSwapMAV). */
+/** What goes with the vehicles: the tooltip of the selected one (TP's settings mapicondesc and CHK_disttohomeflightdata), and a press that selects one (ClickSwapMAV). */
 function Vehicles() {
   const map = useMap()
   const list = useVehicleList()
   const [swap] = useSetting('ClickSwapMAV', false)
   const [template] = useSetting('mapicondesc', '')
+  const [home] = useSetting('CHK_disttohomeflightdata', false)
+  const vehicle = useSelectedVehicle()
   useEffect(() => {
     if (!swap) return
     const click = (e: { point: { x: number; y: number } }) => {
@@ -178,15 +165,46 @@ function Vehicles() {
     map.on('click', click)
     return () => { map.off('click', click) }
   }, [map, list, swap])
-  return template ? <VehicleTip template={template} /> : null
+  if (!vehicle || (!template && !home)) return null
+  return <VehicleTip key={vehicle.key} vehicle={vehicle.key} home={home}>{template && <TipText vehicle={vehicle} template={template} />}</VehicleTip>
 }
-function VehicleTip({ template }: { template: string }) {
-  const vehicle = useSelectedVehicle(), fields = useAllFields(), units = useUnits()
-  const { lat, lng } = fields as { lat?: number; lng?: number }
-  if (!vehicle || !lat || !lng) return null
+/** Where the vehicle is drawn, as it moves: the state's own position comes a few times a second. */
+function usePlace(vehicle: string): LngLat | undefined {
+  const [at, setAt] = useState<LngLat>()
+  useEffect(() => {
+    let frame = 0
+    const look = () => {
+      frame = requestAnimationFrame(look)
+      const f = fastRef(vehicle).current
+      const next = f && (f.lat !== 0 || f.lng !== 0) ? { lat: f.lat, lng: f.lng } : undefined
+      setAt((was) => (was?.lat === next?.lat && was?.lng === next?.lng ? was : next))
+    }
+    look()
+    return () => cancelAnimationFrame(frame)
+  }, [vehicle])
+  return at
+}
+/** Always beside the selected vehicle: how far it is from home, and the person's own text. TP has the first at the pointer, from there. */
+function VehicleTip({ vehicle, home, children }: { vehicle: string; home: boolean; children?: ReactNode }) {
+  const at = usePlace(vehicle)
+  const from = useField<LatLngAlt | undefined>('HomeLocation', undefined), away = useField('DistToHome', 0), unit = useUnits().dist
+  const far = home && from && (from.lat !== 0 || from.lng !== 0) ? `Dist to Home: ${(away * unit.multiplier).toFixed(0)} ${unit.name}` : undefined
+  if (!at || (!far && !children)) return null
+  return (
+    <MapMarker at={at} anchor="left" z={4}>
+      <div className="pill ghost s12 n col" style={{ marginLeft: 40, height: 'auto', padding: '5px 10px', whiteSpace: 'pre', alignItems: 'flex-start', gap: 2, pointerEvents: 'none' }}>
+        {far && <span>{far}</span>}
+        {children}
+      </div>
+    </MapMarker>
+  )
+}
+/** TP's mapicondesc, filled in. */
+function TipText({ vehicle, template }: { vehicle: VehicleInfo; template: string }) {
+  const fields = useAllFields(), units = useUnits()
   // the mirror of a CurrentState has its fields and no more
   const state = { ...fields, options: { units }, vehicle: { sysid: vehicle.sysid, compid: vehicle.compid } } as unknown as CurrentState
-  return <MapMarker at={{ lat, lng }} anchor="left" z={4}><div className="pill ghost s12" style={{ marginLeft: 40, height: 'auto', padding: '5px 10px', whiteSpace: 'pre-line' }}>{speechConversion(state, template)}</div></MapMarker>
+  return <span>{speechConversion(state, template)}</span>
 }
 
 /** The wind: its speed, and a mark on the rim where it blows to, larger the stronger it is. None when it is calm. TP DataMapOverlay.DrawWind. */

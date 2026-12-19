@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { Button, Checkbox, Dialog, NumberField, prompt, Select, showError } from '../../components/index.ts'
 import { lineColors } from '../../map/index.ts'
-import { ProviderPicker, RestrictedNote } from '../../map/ProviderPicker.tsx'
+import { ProviderPicker } from '../../map/ProviderPicker.tsx'
 import { desktop, readSetting, useSetting, useSettingsFrom, writeSetting } from '../../stores/index.ts'
 import { COORD_SYSTEMS, coordSystem } from './coords.ts'
 
@@ -64,8 +64,7 @@ export function MapSettings({ onClose }: { onClose(): void }) {
         </div>
         <div className="col g16">
           <Group title="Map">
-            <Line label="Type"><ProviderPicker note={false} /></Line>
-            <RestrictedNote />
+            <Line label="Type"><ProviderPicker /></Line>
             <Checkbox checked={rotate} onChange={(on) => {
               setRotate(on)
               if (on) setNoFly(false)

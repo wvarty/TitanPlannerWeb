@@ -61,8 +61,10 @@ const settle = (ms = 0) => vi.advanceTimersByTimeAsync(ms)
 describe('a link that is let go while it connects', () => {
   it.each([['waits for a vehicle', {}, false], ['reads the parameters', { 1: {} }, true]] as const)('is called off, not failed, while it %s', async (_, sysids, getParams) => {
     const s = host(sysids as Vehicles)
-    const vehicles: unknown[] = []
-    s.client.on('vehicle', (v) => vehicles.push(v))
+    // heard while it connects, so it is announced; none may be left behind
+    const vehicles = new Set<string>()
+    s.client.on('vehicle', (v) => vehicles.add(v.key))
+    s.client.on('vehicleRemoved', ({ key }) => vehicles.delete(key))
     const ended = s.client.call('link.connect', { transport: { kind: 'tcp', host: 'x', port: 1 } as never, getParams, readOnly: false }).then(() => 'connected', (e: Error) => e.name)
     await settle(3000)
     const [link] = await s.client.call('link.list', {})
@@ -70,7 +72,7 @@ describe('a link that is let go while it connects', () => {
     await settle(5000)
     await gone
     expect(await ended).toBe('AbortError')
-    expect(vehicles).toEqual([])
+    expect([...vehicles]).toEqual([])
     expect(await s.client.call('link.list', {})).toEqual([])
   })
 })

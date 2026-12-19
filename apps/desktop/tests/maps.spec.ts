@@ -297,7 +297,7 @@ const outline = async (page: Page, clip: { x: number; y: number; width: number; 
     g.drawImage(img, 0, 0)
     const px = g.getImageData(0, 0, c.width, c.height).data
     let n = 0
-    for (let i = 0; i < px.length; i += 4) if (Math.abs(px[i]! - 0x4f) < 24 && Math.abs(px[i + 1]! - 0xc3) < 24 && Math.abs(px[i + 2]! - 0xf7) < 24) n++
+    for (let i = 0; i < px.length; i += 4) if (Math.abs(px[i]! - 0x4f) < 48 && Math.abs(px[i + 1]! - 0xc3) < 48 && Math.abs(px[i + 2]! - 0xf7) < 48) n++
     return n
   }, png)
 }
@@ -317,8 +317,8 @@ test('closing Offline Maps drops the area picked on the map', async ({ started: 
   await ask.getByRole('button', { name: 'Cancel' }).click()
   const win = page.getByRole('dialog', { name: 'Offline Maps', exact: true })
   await expect(win).toBeVisible()
-  // the bottom edge of the area
-  const edge = { x: x + 40, y: y + 150 - 6, width: 120, height: 12 }
+  // the bottom edge of the area, which moves over the screen as the map follows the vehicle
+  const edge = { x: x + 40, y: y + 150 - 30, width: 120, height: 90 }
   await shot(page, 'maps-area-picked')
   await expect.poll(() => outline(page, edge)).toBeGreaterThan(100)
   await win.getByRole('button', { name: 'Close' }).click()

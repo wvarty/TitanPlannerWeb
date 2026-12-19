@@ -87,7 +87,6 @@ function Zooms({ p, area, picked, done }: { p: MapProvider; area: MapArea; picke
       </div>
       {zooms && <p>Estimated: {plural(tiles * layers, 'tile')}, about {formatSize(tiles * layers * 15_000)}</p>}
       {p.bulkDiscouraged && <p className="s12 yl">{p.name} does not allow areas to be downloaded in bulk. Choose another map, or one of your own.</p>}
-      {p.terms === 'restricted' && <p className="s12 yl">This map’s terms limit using its tiles directly, or do not clearly allow it.</p>}
       {terrain ? <p className="s12 t2">Terrain heights of this area are missing for {plural(terrain, 'one-degree cell')}. They are fetched as the map and the profile need them, so look over the area before going offline.</p> : null}
       {(why ?? error) && <p className="rd" role="alert">{why ?? error}</p>}
     </Dialog>

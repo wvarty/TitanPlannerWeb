@@ -97,7 +97,7 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
       void Promise.all([...e.dataTransfer.files].map(async (f) => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }))).then((files) => takeFiles(files))
     }} onPointerDownCapture={(e) => {
       // a press that closes a menu does only that. A menu's own presses come through here too
-      if ((e.target as Element).closest('.map')) opened.current = document.querySelector('.menu') !== null
+      if ((e.target as Element).closest('.map')) opened.current = document.querySelector('.menu:not(.leaving)') !== null
     }}>
       <MapView provider={provider} label="Plan map" onPointer={(at) => usePointer.setState({ at: at && { lat: at.lat, lng: at.lng } })}
         onClick={(at, e) => {
@@ -212,7 +212,7 @@ function MapType() {
     <>
       <button type="button" className="pill s12 plan-type" aria-haspopup="menu" aria-label={`Map type: ${shown?.name ?? ''}`} onClick={(e) => setAnchor(e.currentTarget)}>{shown?.name ?? 'Map type'}<Icon name="down" size={12} /></button>
       {anchor && <Menu anchor={anchor} placement="below-end" label="Map type" onClose={() => setAnchor(undefined)} entries={providers.map((p) => ({
-        label: p.name, ...(p.terms === 'restricted' && { end: 'restricted' }), ...(p.id === shown?.id && { icon: 'check' as const }), onSelect: () => setType(p.id),
+        label: p.name, ...(p.id === shown?.id && { icon: 'check' as const }), onSelect: () => setType(p.id),
       }))} />}
     </>
   )

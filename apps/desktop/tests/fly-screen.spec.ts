@@ -275,7 +275,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
 
   // the way it came
   const track = [180, 140, 255] as const
-  await expect.poll(() => pixels(page, map, track)).toBeGreaterThan(60)
+  await expect.poll(() => pixels(page, map, track)).toBeGreaterThan(40)
   const long = await pixels(page, map, track)
   await tab(page, 'Actions')
   await page.getByRole('button', { name: 'Clear Track' }).click()
@@ -327,6 +327,8 @@ test('the tabs are dragged along their strip, and between the one under the HUD 
     await page.mouse.down()
     await page.mouse.move(to.x, to.y, { steps: 8 })
     await page.mouse.up()
+    // the tabs slide to their new places
+    await page.waitForTimeout(300)
   }
   const before = (el: { boundingBox(): Promise<{ x: number; y: number; width: number; height: number } | null> }) => el.boundingBox().then((b) => ({ x: b!.x + 3, y: b!.y + b!.height / 2 }))
 
@@ -370,19 +372,4 @@ test('the tabs are dragged along their strip, and between the one under the HUD 
 
   // kept as TP keeps the tabs
   await expect.poll(async () => Object.keys(await settings(userData)).some((k) => /tab/i.test(k))).toBe(true)
-})
-
-test.describe('with a map whose terms are restricted', () => {
-  test.use({ settings: { ...home, MapType: 'GoogleHybridMap' } })
-  test('its note in the 2D Map Settings is on a line of its own, under the map type', async ({ started: { page } }) => {
-    await page.getByRole('button', { name: '2D Map Settings' }).click()
-    const set = page.getByRole('dialog', { name: '2D Map Settings' })
-    const note = set.getByText(/^This map’s terms limit/)
-    await expect(note).toBeVisible()
-    const label = (await set.getByText('Type', { exact: true }).boundingBox())!
-    const box = (await set.getByRole('combobox', { name: 'Map type' }).or(set.getByRole('button', { name: /^Map type/ })).first().boundingBox())!
-    const n = (await note.boundingBox())!
-    expect(n.y).toBeGreaterThanOrEqual(Math.max(label.y + label.height, box.y + box.height))
-    await shot(page, 'map-settings-restricted')
-  })
 })

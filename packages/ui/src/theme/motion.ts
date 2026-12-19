@@ -46,7 +46,7 @@ function picture(el: HTMLElement): HTMLElement {
     if (a instanceof HTMLCanvasElement) (b as HTMLCanvasElement).getContext('2d')?.drawImage(a, 0, 0)
     else if ((a instanceof HTMLInputElement && a.type !== 'file') || a instanceof HTMLTextAreaElement) (b as HTMLInputElement).value = a.value
     if (a.scrollTop || a.scrollLeft) scrolled.push([a, b])
-    for (const name of ['name', 'autofocus', 'role', 'data-window', 'data-tip', 'data-tab-group']) b.removeAttribute(name)
+    for (const name of ['name', 'autofocus', 'role', 'aria-label', 'data-window', 'data-tip', 'data-tab-group']) b.removeAttribute(name)
     // a drawing's own ids are what its parts refer to
     if (!(b instanceof SVGElement)) b.removeAttribute('id')
   })

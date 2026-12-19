@@ -90,3 +90,21 @@ it('leaves an armed vehicle’s key, and takes its own back when the vehicle ref
   await expect(use).rejects.toThrow('Failed to save signing key')
   expect(v.signingKey).toBe(old)
 })
+it('has no key once the vehicle stopped signing, though some it had signed came after the key was taken off', async () => {
+  const h = host(), frames = new Emitter<unknown>()
+  const v = h.v as unknown as { state: { armed: boolean }; signingKey: Uint8Array | undefined; setSigningKey(k: Uint8Array | undefined): void }
+  v.setSigningKey = (k) => { v.signingKey = k }
+  v.state.armed = false
+  ;(h.link as { onFrame: unknown }).onFrame = frames.event
+  const f = signing(h.ctx), key = new Uint8Array(32).fill(7)
+  v.setSigningKey(key)
+  const frame = (flags: number) => ({ vehicle: h.v, frame: { is: () => false, data: {}, incompatFlags: flags, verify: () => flags !== 0 } })
+  const use = f.handlers['signing.use']({ vehicle: '1/1', name: null }, rest)
+  expect(v.signingKey).toBeUndefined()
+  // the link knows the key again by one that was on its way (Link.#checkSignature)
+  v.setSigningKey(key)
+  frames.emit(frame(1))
+  frames.emit(frame(0))
+  await use
+  expect(v.signingKey).toBeUndefined()
+})

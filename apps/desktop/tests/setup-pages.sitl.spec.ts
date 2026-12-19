@@ -179,7 +179,8 @@ test.describe('a plane', () => {
       await b.until('it hears aircraft', async () => (await b.client.call('inspector.last', { vehicle: b.key, msgid: MSG_ID.ADSB_VEHICLE })) !== null)
       await view.getByRole('button', { name: 'Read from the transponder' }).click()
       await expect(view.getByText("The transponder hasn't answered.")).toBeVisible({ timeout: 10_000 })
-      await b.write([{ name: 'AVD_ENABLE', value: 0 }])
+      // and it does not arm with batches that were turned on since it started
+      await b.write([{ name: 'AVD_ENABLE', value: 0 }, { name: 'INS_LOG_BAT_MASK', value: 0 }])
 
       await page.keyboard.press('ControlOrMeta+l')
       const lrh = page.getByRole('dialog', { name: 'LRH Dashboard' }), banner = lrh.locator('.lrh-banner'), stat = async (name: string) => Number(/[\d.]+/.exec((await lrh.locator(`[data-stat="${name}"]`).innerText()).replaceAll(',', ''))?.[0] ?? NaN)

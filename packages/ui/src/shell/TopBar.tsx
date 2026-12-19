@@ -33,6 +33,11 @@ export function TopBar({ panelOpen, onTogglePanel }: { panelOpen: boolean; onTog
   )
 }
 
+/** A text with the room of the longest it can be, so that what is beside it stays where it is when it changes. */
+function Steady({ text, of, middle = false }: { text: string; of: readonly string[]; middle?: boolean }) {
+  return <span className={cx('steady', middle && 'middle')}><span>{text}</span>{of.map((w) => <i key={w} data-text={w} aria-hidden />)}</span>
+}
+
 function VehicleState({ vehicle }: { vehicle: VehicleInfo }) {
   const t = useT()
   const armed = useField('armed', false, vehicle.key)
@@ -45,8 +50,8 @@ function VehicleState({ vehicle }: { vehicle: VehicleInfo }) {
   const pin = (m: string) => <button key={m} type="button" className={cx('sg', m === mode && 'sel')} aria-pressed={m === mode} onClick={() => void setMode(vehicle.key, m)}>{m}</button>
   return (
     <>
-      <Chip className={armed ? 'armed' : 'disarmed'} data-tip={armed ? 'Disarm' : 'Arm'} onClick={() => void armOrDisarm(vehicle.key)}>{t(armed ? 'Armed' : 'Disarmed')}</Chip>
-      <Chip className="mode" aria-label={`Flight mode: ${mode || 'unknown'}`} aria-haspopup="dialog" aria-expanded={list !== undefined} onClick={(e) => setList(list ? undefined : e.currentTarget)}>{mode || '---'}<Icon name="down" size={14} /></Chip>
+      <Chip className={armed ? 'armed' : 'disarmed'} data-tip={armed ? 'Disarm' : 'Arm'} onClick={() => void armOrDisarm(vehicle.key)}><Steady text={t(armed ? 'Armed' : 'Disarmed')} of={[t('Armed'), t('Disarmed')]} middle /></Chip>
+      <Chip className="mode" aria-label={`Flight mode: ${mode || 'unknown'}`} aria-haspopup="dialog" aria-expanded={list !== undefined} onClick={(e) => setList(list ? undefined : e.currentTarget)}><Steady text={mode || '---'} of={modes.map((m) => m.name)} /><Icon name="down" size={14} /></Chip>
       {list && (
         <ModeMenu anchor={list} modes={modes} configured={configured} current={mode} pins={pins} onClose={() => setList(undefined)} onPick={(m) => {
           setList(undefined)

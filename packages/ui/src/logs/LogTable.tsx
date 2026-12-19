@@ -91,7 +91,7 @@ export function LogTable({ id, types, bootTime, onPick, ref }: { id: string; typ
   const pickWanted = useEffectEvent(() => {
     const i = wanted.current
     wanted.current = undefined
-    if (i !== undefined) pick(i)
+    if (i !== undefined) pick(Math.min(i, total - 1))
   })
   useEffect(() => {
     if (total > 0) pickWanted()
@@ -100,7 +100,8 @@ export function LogTable({ id, types, bootTime, onPick, ref }: { id: string; typ
   const keys = (e: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1, PageDown: seen, PageUp: -seen, Home: -total, End: total }[e.key]
     const row = picked === undefined ? undefined : rowOf(picked)
-    if (step !== undefined) pick(Math.max(0, Math.min(total - 1, (picked ?? first) + step)))
+    if (step !== undefined && total === 0) wanted.current = e.key === 'End' ? Infinity : 0
+    else if (step !== undefined) pick(Math.max(0, Math.min(total - 1, (picked ?? first) + step)))
     else if (e.key === 'Enter' && row) onPick(row)
     else return
     e.preventDefault()

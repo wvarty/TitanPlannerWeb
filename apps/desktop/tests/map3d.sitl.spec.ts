@@ -19,7 +19,12 @@ test('the 3D map takes up the vehicle once it has a position, lets go of it on d
   await expect(camera).toHaveText('Free look, following 2D map', { timeout: 20_000 })
 
   // and its telemetry log plays in it
-  await page.getByRole('tab', { name: 'Logs', exact: true }).click()
+  const logs = page.getByRole('tab', { name: 'Logs', exact: true })
+  if (await logs.isVisible()) await logs.click()
+  else {
+    await page.getByRole('button', { name: 'More tabs' }).click()
+    await page.getByRole('menuitem', { name: 'Logs', exact: true }).click()
+  }
   await page.getByRole('radio', { name: 'Telemetry Logs' }).click()
   await page.getByRole('button', { name: 'Refresh', exact: true }).click()
   await page.getByRole('treeitem', { level: 2 }).first().dblclick()

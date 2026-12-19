@@ -14,7 +14,7 @@ export default function MapType() {
   const [access, setAccess] = useSetting('mapCache', 'ServerAndCache')
   return (
     <div className="col g12">
-      <KeyValue name="Map"><ProviderPicker width={260} note={false} /></KeyValue>
+      <KeyValue name="Map"><ProviderPicker width={260} /></KeyValue>
       <KeyValue name="Map Access"><Select label="Map Access" value={access} onChange={setAccess} width={260}
         options={[{ value: 'ServerAndCache', label: 'Server and Cache' }, { value: 'ServerOnly', label: 'Server Only' }, { value: 'CacheOnly', label: 'Cache Only' }]} /></KeyValue>
       <div className="col g6" role="group" aria-label="Your own maps">

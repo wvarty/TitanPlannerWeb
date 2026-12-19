@@ -34,7 +34,8 @@ async function setValue(page: Page, list: Locator, name: string, value: string):
 }
 const refresh = async (page: Page, list: Locator) => {
   await list.getByRole('button', { name: 'Refresh' }).click()
-  await expect(page.getByText(/^[\d,]+ parameters received$/)).toBeVisible({ timeout: 90_000 })
+  // beside the one of an earlier read, which may still be there
+  await expect(page.getByText(/^[\d,]+ parameters received$/).last()).toBeVisible({ timeout: 90_000 })
 }
 
 test('a parameter is changed in the table, written, and read back from the vehicle', async ({ page, sitl }) => {

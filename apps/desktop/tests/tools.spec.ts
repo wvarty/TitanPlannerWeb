@@ -134,7 +134,7 @@ test.describe('three vehicles', () => {
       const proto = CanvasRenderingContext2D.prototype
       const fillText = proto.fillText
       proto.fillText = function (this: CanvasRenderingContext2D, ...a: Parameters<typeof fillText>) {
-        if (/^[123]$/.test(a[0]) && a[2] === 36) seen[a[0]] = this.globalAlpha
+        if (/^[123]$/.test(a[0]) && a[2] === 48) seen[a[0]] = this.globalAlpha
         return fillText.apply(this, a)
       }
       for (let i = 0; i < 50 && Object.keys(seen).length < 3; i++) await new Promise((r) => setTimeout(r, 100))

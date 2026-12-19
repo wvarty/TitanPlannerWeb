@@ -70,8 +70,7 @@ test('Plugins: folder, permissions, tab, action, page, HUD, off again', async ({
   await page.getByRole('button', { name: 'OK' }).click()
   await page.getByRole('dialog', { name: 'Plugins' }).getByRole('button', { name: 'Close' }).click()
 
-  await page.getByRole('button', { name: 'More tabs' }).click()
-  await page.getByRole('menuitem', { name: 'Orbit' }).click()
+  await page.getByRole('tab', { name: 'Orbit', exact: true }).click()
   await expect(page.getByRole('tabpanel', { name: 'Orbit' })).toContainText('Altitudenumber')
   // it never changes, so it only comes with the vehicle's first values
   await expect(page.getByRole('tabpanel', { name: 'Orbit' })).toContainText('Satellites18')
