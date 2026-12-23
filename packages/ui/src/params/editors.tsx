@@ -1,6 +1,6 @@
 /** The controls a parameter is changed with in the table and beside it. Nothing here writes: they change the table. */
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { isBitSet, toggleBit } from '@tpn/core/params/choices.ts'
+import { isBitSet, numberText, toggleBit } from '@tpn/core/params/choices.ts'
 import { choicesOf, numberStep } from '@tpn/core/params/metadata.ts'
 import type { ParamRow, ParamTable, SetResult } from '@tpn/core/params/table.ts'
 import { Button, Checkbox, confirm, cx, IconButton, Popover, Select, showMessage } from '../components/index.ts'
@@ -96,11 +96,12 @@ export function OptionSelect({ table, row, small }: EditProps & { small?: boolea
   )
 }
 export function BitTicks({ table, row }: EditProps) {
+  const choices = choicesOf(row.meta)
   return (
     <div className="col g4" role="group" aria-label={`${row.name} bits`}>
-      {choicesOf(row.meta)?.all.map((c) => (
+      {choices?.all.map((c) => (
         <Checkbox key={c.value} disabled={row.meta?.readOnly} checked={isBitSet(row.value, c.value)} onChange={() => void change(table, row.name, `${toggleBit(row.value, c.value, row.type)}`)}>
-          <span>{c.name} <span className="t3 s11">{c.value}</span></span>
+          <span>{c.name} <span className="t3 s11">{numberText(choices, c.value)}</span></span>
         </Checkbox>
       ))}
     </div>

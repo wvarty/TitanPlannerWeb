@@ -4,13 +4,14 @@
  */
 import type { BufferGeometry } from 'three'
 import type { SceneVehicle } from '@tpn/core/api/map3d.ts'
-import { chase, dragged, firstPerson, forwardOf, looked, lookFrom, MapFollower, nearPlane, orbit, zoomed, type Camera } from '@tpn/core/map3d/camera.ts'
+import { chase, dragged, firstPerson, forwardOf, leastChase, looked, lookFrom, MapFollower, nearPlane, orbit, zoomed, type Camera } from '@tpn/core/map3d/camera.ts'
 import { cloudBase } from '@tpn/core/map3d/clouds.ts'
+import { exclusions, lowestAlong, wallHeight, wallVertices, type Wall } from '@tpn/core/map3d/fence.ts'
 import { WorldFrame } from '@tpn/core/map3d/frame.ts'
 import { GroundPatches } from '@tpn/core/map3d/ground.ts'
 import { Frustum, lookAt, multiply, perspective, toScreen, type Mat4, type Vec3 } from '@tpn/core/map3d/matrix.ts'
 import { beaconPulse, drawHeight, homeReference, markerOpacity, navigationTarget, planLine, scenePoints, targetPoints, type ScenePoint } from '@tpn/core/map3d/mission.ts'
-import { modelFor, type ModelName } from '@tpn/core/map3d/model.ts'
+import { isPlaneType, modelFor, type ModelName } from '@tpn/core/map3d/model.ts'
 import { FrameStats } from '@tpn/core/map3d/stats.ts'
 import { Terrain } from '@tpn/core/map3d/terrain.ts'
 import { fogRange, maxZoomFor, viewRadius } from '@tpn/core/map3d/tiles.ts'
@@ -18,6 +19,8 @@ import { VehicleTracker } from '@tpn/core/map3d/tracker.ts'
 import { facingCircle, LEAST_HIT, sceneTraffic, type SceneAircraft } from '@tpn/core/map3d/traffic.ts'
 import { directionLine, Trail, turnArc } from '@tpn/core/map3d/trail.ts'
 import { distanceOf, type LatLng, type LatLngAlt } from '@tpn/core/mission/geodesy.ts'
+import type { MissionItem } from '@tpn/core/mission/item.ts'
+import type { Poi } from '@tpn/core/poi/poi.ts'
 import { useTraffic } from '../map/airspace/traffic.ts'
 import { desktop, fastRef, readField, readParam, readSetting, writeSetting, type KnownItem } from '../stores/index.ts'
 import { onSettings } from '../stores/settings.ts'
@@ -40,6 +43,8 @@ const TRAIL_MS = 1000 / 60
 const FREE_HEIGHT = 100
 /** TP GMapMarkerBase.InactiveOpacity */
 const FADED = 0.5
+/** A POI's and a rally point's half size against the waypoints'. TP PointsOverlay.cs */
+const POI_SIZE = 0.45, RALLY_SIZE = 0.55, POI_COLOR = '#3CC8FF'
 const PULSE_MS = 3000
 const PULSES = 2
 const RING_NEAREST = 30.5
@@ -52,6 +57,8 @@ export interface SceneStats {
   connected: boolean; mode: 'Chase' | 'FPV' | 'Orbit' | 'Free look'; heading: number; pitch: number; fov: number; radius: number; fogStart: number; fogEnd: number; maxZoom: number; zone: number; originMoves: number
   terrainMs: number; gpu: string; gl: string; elevationError: string
 }
+/** A POI or a rally point where it was drawn: its altitude in meters, for a rally point, and its name or number. */
+export interface PointHit { name: string; alt?: number }
 export interface Hit { aircraft: SceneAircraft; ownAlt: number }
 const at0 = (p: LatLng | undefined): boolean => !p || (p.lat === 0 && p.lng === 0)
 
@@ -71,6 +78,11 @@ export class Engine {
   #settings = readMap3D()
   #scenes: readonly SceneVehicle[] = []
   #items: readonly KnownItem[] = []
+  #pois: readonly Poi[] = []
+  #rally: readonly MissionItem[] = []
+  #fence: { corners: LatLng[][]; walls: Wall[]; complete: boolean; ground: number; frame: number; height: number } = { corners: [], walls: [], complete: true, ground: -1, frame: -1, height: NaN }
+  /** the nearest the chase camera comes to the model it follows */
+  #least = 0
   #running = false
   #lost = false
   #disposed = false
@@ -86,6 +98,7 @@ export class Engine {
   #place: { distance: number; height: number; angle: number }
   #clouds = { base: NaN, at: 0 }
   #plan: { key: string; path: LatLngAlt[]; complete: boolean; version: number } = { key: '', path: [], complete: true, version: -1 }
+  #marked: { hit: PointHit; x: number; y: number; radius: number }[] = []
   #aircraft: { air: SceneAircraft; x: number; y: number; radius: number }[] = []
   #ownAlt = 0
   #markers = false
@@ -147,6 +160,18 @@ export class Engine {
     this.#plan.key = ''
     this.wake()
   }
+  set pois(list: readonly Poi[]) {
+    this.#pois = list
+    this.wake()
+  }
+  set rally(list: readonly MissionItem[]) {
+    this.#rally = list
+    this.wake()
+  }
+  set fence(list: readonly MissionItem[]) {
+    this.#fence = { ...this.#fence, corners: exclusions(list), frame: -1 }
+    this.wake()
+  }
   resize(width: number, height: number): void {
     const ratio = Math.min(2, window.devicePixelRatio || 1)
     if (width < 1 || height < 1) return
@@ -162,7 +187,7 @@ export class Engine {
     this.wake()
   }
   wheel(notches: number): void {
-    if (this.#connected) this.#place = zoomed(this.#place, notches)
+    if (this.#connected) this.#place = zoomed(this.#place, notches, this.#least)
     this.wake()
   }
   behind(): void {
@@ -178,6 +203,11 @@ export class Engine {
   aircraftAt(x: number, y: number): Hit | undefined {
     const hit = this.#aircraft.findLast((a) => Math.hypot(x - a.x, y - a.y) <= a.radius)
     return hit && { aircraft: hit.air, ownAlt: this.#ownAlt }
+  }
+
+  /** The POI or rally point at a place on the canvas, the nearest. */
+  pointAt(x: number, y: number): PointHit | undefined {
+    return this.#marked.findLast((a) => Math.hypot(x - a.x, y - a.y) <= a.radius)?.hit
   }
 
   // -- the loop
@@ -288,7 +318,17 @@ export class Engine {
     const t = own.tracker
     this.#lastYaw = t.yaw
     if (s.fpv) return firstPerson(t, this.#groundHeight + 1)
-    return (s.orbit ? orbit : chase)(t, this.#place.distance, this.#place.height, this.#place.angle)
+    // never in the model
+    this.#least = this.#clearance(own.scene.model)
+    return (s.orbit ? orbit : chase)(t, Math.max(this.#place.distance, this.#least), this.#place.height, this.#place.angle)
+  }
+
+  #clearance(name: ModelName): number {
+    const model = this.#model(name)
+    if (!model) return 0
+    if (!model.boundingBox) model.computeBoundingBox()
+    const { min, max } = model.boundingBox!, k = this.#settings.scale / 1000
+    return leastChase([min.x * k, min.y * k, min.z * k], [max.x * k, max.y * k, max.z * k])
   }
 
   #draw(now: number): void {
@@ -334,7 +374,8 @@ export class Engine {
     Object.assign(this.scene, { terrainMs: performance.now() - before, elevationError: this.#sources.elevationError })
 
     this.#drawTraffic(own, center, eye, multiply(terrainProjection, view), fov, smooth)
-    this.#drawMission(own, selected, eye, now)
+    this.#drawFence(own)
+    this.#drawMission(own, selected, eye, now, multiply(overlayProjection, view), fov)
     if (own) this.#drawOwn(own, selected!, eye, smooth)
     this.#gl.lines.end()
     const models = this.#drawVehicles(own, eye, now)
@@ -386,6 +427,52 @@ export class Engine {
     g.end()
   }
 
+  #drawFence(own: View | undefined): void {
+    const f = this.#fence
+    if (f.frame !== this.frame.version || (!f.complete && f.ground !== this.#ground.version)) {
+      // before the ground is asked for: what it asks for may come at once
+      Object.assign(f, { ground: this.#ground.version, frame: this.frame.version, complete: true, height: NaN })
+      f.walls = f.corners.map((corners) => {
+        const { lowest, complete } = lowestAlong(corners, this.#ground.at, this.#groundHeight)
+        f.complete &&= complete
+        return { lowest, points: corners.map((c) => this.frame.toLocal(c.lat, c.lng)) }
+      })
+    }
+    const first = f.walls[0]?.points[0]
+    const height = first ? wallHeight(Math.min(...f.walls.map((w) => w.lowest)), own?.tracker.z) : 0
+    if (Math.abs(height - f.height) < 1) return
+    f.height = height
+    // about a point near them, as a float has no room for the distance to the zone's origin
+    const o = first ? { x: first.x, y: first.y, z: 0 } : { x: 0, y: 0, z: 0 }
+    this.#gl.walls.set(wallVertices(f.walls.map((w) => ({ ...w, points: w.points.map((p) => ({ x: p.x - o.x, y: p.y - o.y })) })), height), o)
+  }
+
+  /** The POIs, standing on the ground once it is known, and the rally points at their altitudes. TP PointsOverlay.cs. */
+  #drawPoints(own: View | undefined, reference: number | undefined, eye: Vec3, vp: Mat4, fov: number): void {
+    const { markers, atlas } = this.#gl
+    const { width, height } = this.#size
+    const size = this.#settings.markerSize
+    const at = (p: LatLng, alt: number) => this.frame.at({ lat: p.lat, lng: p.lng, alt })
+    const points = [
+      ...this.#pois.flatMap((p) => {
+        const ground = this.#ground.at(p.lat, p.lng), half = size * POI_SIZE
+        return ground === undefined ? [] : [{ at: at(p, ground + half), half, area: atlas.pin(p.color ?? POI_COLOR), number: '', hit: { name: p.name } as PointHit }]
+      }),
+      ...this.#rally.flatMap((p, i) => (at0(p) ? [] : [{
+        at: at(p, drawHeight({ ...p, kind: 'waypoint', label: '', onRoute: false }, reference, this.#ground.at)), half: size * RALLY_SIZE, area: areas.rally, number: String(i + 1), hit: { name: `Rally point ${i + 1}`, alt: p.alt },
+      }])),
+    ].map((p) => ({ ...p, away: Math.hypot(p.at.x - eye.x, p.at.y - eye.y, p.at.z - eye.z) })).sort((a, b) => b.away - a.away)
+    this.#marked = []
+    for (const p of points) {
+      const opacity = markerOpacity(own ? Math.hypot(p.at.x - own.tracker.x, p.at.y - own.tracker.y, p.at.z - own.tracker.z) : Math.hypot(p.at.x - eye.x, p.at.y - eye.y))
+      if (opacity <= 0) continue
+      markers.add(p.area, p.at, eye, [-p.half, -p.half, p.half, p.half], opacity)
+      if (p.number) markers.text(p.number, p.at, eye, p.half * 0.8, 0, opacity)
+      const on = toScreen(vp, { x: p.at.x - eye.x, y: p.at.y - eye.y, z: p.at.z - eye.z }, width, height)
+      if (on) this.#marked.push({ hit: p.hit, ...on, radius: Math.max(8, ((p.half / p.away) * (height / 2)) / Math.tan(fov / 2)) })
+    }
+  }
+
   #points(selected: string | undefined): ScenePoint[] {
     if (selected === undefined) return []
     const v = useVehicles.getState().vehicles[selected]
@@ -399,7 +486,7 @@ export class Engine {
     return homeReference(at0(home) ? readField<LatLngAlt>('PlannedHomeLocation', selected) : home, this.#ground.at)
   }
   #target: { x: number; y: number; z: number } | undefined
-  #drawMission(own: View | undefined, selected: string | undefined, eye: Vec3, now: number): void {
+  #drawMission(own: View | undefined, selected: string | undefined, eye: Vec3, now: number, vp: Mat4, fov: number): void {
     const { plan, markers, home, lines } = this.#gl
     const { ratio } = this.#size
     const points = this.#points(selected)
@@ -441,6 +528,7 @@ export class Engine {
       if (p.label && !special) q.add(areas.dot, at, eye, [-dot, -dot, dot, dot], opacity)
       if (p.label) q.text(p.label, at, eye, size * (special ? 0.6 : 0.4), special ? -size / 20 : size * 0.5, opacity)
     }
+    this.#drawPoints(own, reference, eye, vp, fov)
     for (const b of [plan, markers, home]) b.end()
   }
 
@@ -453,7 +541,8 @@ export class Engine {
       if (s.heading) lines.add(directionLine(t, t.yaw, t.pitch), eye, [1, 0, 0], 1.5 * ratio)
       if (s.navBearing) lines.add(this.#target ? [t.x, t.y, t.z, this.#target.x, this.#target.y, this.#target.z] : directionLine(t, t.navBearing, t.pitch), eye, ORANGE, 1.5 * ratio)
       if (s.gpsHeading) lines.add(directionLine(t, t.gpsHeading, 0), eye, [0, 0, 0], 1.5 * ratio)
-      if (s.turnRadius) lines.add(turnArc(t, t.gpsHeading, readField('radius', key) ?? 0, t.pitch), eye, PINK, 2 * ratio)
+      // a plane's only, as the 2D map has it
+      if (s.turnRadius && isPlaneType(useVehicles.getState().vehicles[key]?.type ?? 0)) lines.add(turnArc(t, t.gpsHeading, readField('radius', key) ?? 0, t.pitch), eye, PINK, 2 * ratio)
     }
     if (s.trail && readField<boolean>('armed', key)) lines.add(own.trail.line(this.frame, t, smooth, this.#velocity(key)), eye, TRAIL, 5 * ratio, 144 / 255)
   }

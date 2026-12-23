@@ -44,9 +44,19 @@ export interface CameraPlacement { distance: number; height: number; angle: numb
 const clamp = (v: number, min: number, max: number): number => Math.max(min, Math.min(max, v))
 export const dragged = (c: CameraPlacement, dx: number, dy: number): CameraPlacement =>
   ({ ...c, angle: c.angle + dx * 0.5, height: clamp(c.height + dy * 0.005, Math.min(-5, c.height), Math.max(5, c.height)) })
-/** A notch is 0.1, up closer. */
-export const zoomed = (c: CameraPlacement, notches: number): CameraPlacement =>
-  ({ ...c, distance: clamp(c.distance - notches * 0.1, Math.min(0.1, c.distance), Math.max(10, c.distance)) })
+/** A notch is 0.1 m, up closer, from where the camera is: no nearer than `least`. */
+export const zoomed = (c: CameraPlacement, notches: number, least = 0): CameraPlacement => {
+  const from = Math.max(c.distance, least)
+  return { ...c, distance: clamp(from - notches * 0.1, Math.max(least, Math.min(0.1, from)), Math.max(10, from)) }
+}
+/**
+ * How near the camera may come to a model along the ground, for its bounds in meters about the point it looks at: as far as
+ * they reach and a margin, however the model is turned. TP Scene/ChaseClearance.cs.
+ */
+export function leastChase(low: readonly number[], high: readonly number[]): number {
+  const reach = Math.max(...[...low, ...high].map(Math.abs))
+  return reach + Math.max(0.2, 0.15 * reach)
+}
 /** Disconnected: the view is turned as if held by the hand. */
 export const looked = (at: { yaw: number; pitch: number }, dx: number, dy: number): { yaw: number; pitch: number } =>
   ({ yaw: at.yaw - dx * 0.3, pitch: clamp(at.pitch + dy * 0.3, -89, 89) })

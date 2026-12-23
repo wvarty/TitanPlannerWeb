@@ -159,6 +159,17 @@ void main() {
   color = vColor;
 }`
 
+/** Colored triangles that are placed as a whole. */
+export const wallVertex = `${head}
+in vec3 position;
+in vec4 tint;
+uniform mat4 modelViewMatrix;
+uniform mat4 projectionMatrix;
+out vec4 vColor;
+void main() {
+  vColor = tint;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`
 /** Pictures in the scene, from one texture with its color times its alpha. */
 export const quadVertex = `${head}
 in vec3 position;

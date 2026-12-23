@@ -5,11 +5,12 @@ import { Button, Card, confirm, NumberField, prompt, Select, showMessage, type B
 import { clearTrack } from '../../map/index.ts'
 import { armOrDisarm, setMode } from '../../shell/commands.ts'
 import { useModes } from '../../shell/modes.ts'
-import { link, readField, useField, useItems, useParams, useUnits } from '../../stores/index.ts'
+import { link, readField, useField, useItems, useParams, useSetting, useUnits } from '../../stores/index.ts'
 import { pressAction } from '../../plugins/parts.tsx'
 import { useAdded } from '../../plugins/store.ts'
-import { actionLabel, actions, MAX_SPEED, mountModes, radiusParam, startRadius, startSpeed, waypointChoices } from './actions.ts'
-import { sendText, setAltOffset } from './host.ts'
+import { actionLabel, actions, LOITER_RADIUS, MAX_SPEED, mountModes, radiusParam, speedRefused, startRadius, startSpeed, waypointChoices } from './actions.ts'
+import { ALT_AMSL } from './alt-amsl.ts'
+import { sendText } from './host.ts'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { resume } from './ResumeMission.tsx'
 import { changeAltitude, commandLong, doAction, report } from './run.ts'
@@ -131,17 +132,18 @@ export function Changes({ v, circles }: For & { circles: boolean }) {
   const speedNow = of(speed, units.speed.name) ?? round(startSpeed(v?.firmware ?? '', param) * units.speed.multiplier, 1)
   const altNow = of(alt, units.alt.name) ?? 100
   const kept = startRadius(param)
-  const radiusNow = of(radius, units.dist.name) ?? (kept === undefined ? 100 : round(kept * units.dist.multiplier, 0))
+  const radiusNow = of(radius, units.dist.name) ?? round((kept ?? LOITER_RADIUS) * units.dist.multiplier, 0)
   return (
     <Card title="Speed and Altitude">
       <Change
         name="Set Speed" tip="Fly at this speed, until the mission or another mode changes it" v={v} value={speedNow} onValue={(value) => setSpeed({ unit: units.speed.name, value })}
         unit={units.speed.name} min={0} max={round(MAX_SPEED * units.speed.multiplier, 1)} decimals={1}
-        run={async () => v && report('Set Speed', () => commandLong(v.key, MAV_CMD.DO_CHANGE_SPEED, [0, speedNow / units.speed.multiplier, 0, 0, 0, 0, 0]))}
+        run={async () => v && report('Set Speed', () => commandLong(v.key, MAV_CMD.DO_CHANGE_SPEED, [0, speedNow / units.speed.multiplier, 0, 0, 0, 0, 0]),
+          () => speedRefused(v.firmware, readField<string>('mode', v.key) ?? '', param, units.speed))}
       />
       <Change
         name="Set Altitude" tip={v?.firmware === 'ArduCopter2' ? 'Stop here and fly at this height above home. Only in Guided.' : 'Fly at this height above home'} v={v} value={altNow} onValue={(value) => setAlt({ unit: units.alt.name, value })}
-        unit={units.alt.name} min={0} max={10000} decimals={0} run={async () => v && changeAltitude(v, Math.trunc(altNow) / units.alt.multiplier)}
+        unit={units.alt.name} min={0} max={10000} step={10} decimals={0} run={async () => v && changeAltitude(v, Math.trunc(altNow) / units.alt.multiplier)}
       />
       {circles && (
         <Change
@@ -165,7 +167,7 @@ export function More({ v, mount }: For & { mount: boolean }) {
   // one whose plugin was turned off is not there any more
   const action = actions.some((a) => a.id === picked) || plugged.some((p) => `${p.plugin}:${p.key}` === picked) ? picked : actions[0]!.id
   const [mode, setMount] = useState(0)
-  const offset = useField('altoffsethome', 0)
+  const [amsl, setAmsl] = useSetting(ALT_AMSL, false)
   const message = async () => {
     if (!v) return
     const text = await prompt({ title: 'Enter Message', label: 'Enter Message to be logged', action: 'Send' })
@@ -203,8 +205,8 @@ export function More({ v, mount }: For & { mount: boolean }) {
       <Line>
         <Do tip="Clear the path flown from the map" run={async () => clearTrack()}>Clear Track</Do>
         <Do
-          tip="Show the height above sea level in place of above home" disabled={!v} aria-pressed={offset !== 0} variant={offset !== 0 ? 'primary' : 'default'}
-          run={async () => v && setAltOffset(v.key, offset !== 0 ? 0 : -(readField('HomeAlt', v.key) ?? 0))}
+          tip="Show the height above sea level in place of above home" aria-pressed={amsl} variant={amsl ? 'primary' : 'default'}
+          run={async () => setAmsl(!amsl)}
         >
           Alt AMSL
         </Do>

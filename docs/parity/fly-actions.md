@@ -14,6 +14,7 @@ Titan Planner (TP) files are under its root; `FlightData.cs` is `GCSViews/Flight
 | Abort Landing, shown for a plane | `cards.tsx`, `actions.ts` shownFor | actions.test; looked at |
 | Resume Mission (`BUT_resumemis_Click`) | `resume.ts`, `ResumeMission.tsx` | actions.test; resume-mission.sitl.test |
 | Set Speed, Altitude, Loiter Radius: start values, limits, units | `cards.tsx` Changes, `actions.ts` | actions.test; actions.sitl.spec (a copter climbs; speed accepted) |
+| Why a speed was refused: the mode, or a plane's limits; Alt AMSL stays on and follows home (`FlightData.cs` SpeedRefused, ShowAltAmsl, TP `43e057b72`) | `actions.ts`, `alt-amsl.ts` | actions.test; Alt AMSL on a vehicle not proven |
 | Set Mount: MNT_MODE, else DO_MOUNT_CONTROL | `cards.tsx` More | looked at (the command); MNT_MODE not proven |
 | Clear Track, Reboot with its question | `cards.tsx` More | actions.sitl.spec (a reboot refused in the air) |
 | Servos 5 to 16, names, PWM (`Controls/ServoOptions.cs`) | `outputs.tsx`, `output-steps.ts` | actions.test; actions.sitl.spec (servo 9) |
@@ -31,7 +32,7 @@ Titan Planner (TP) files are under its root; `FlightData.cs` is `GCSViews/Flight
 
 | TP | Ours | Proof |
 |---|---|---|
-| EKF Status, limits 0.5 and 0.8 (`Controls/EKFStatus.cs`) | `windows/ekf.tsx`, `thresholds.ts` | windows.test; looked at |
+| EKF Status, limits 0.5 and 0.8, a light for each estimate and its faults (`Controls/EKFStatus.cs`, TP `43e057b72`) | `windows/ekf.tsx`, `thresholds.ts` | windows.test; looked at |
 | Vibration, limits 30 and 60 (`Controls/Vibration.cs`) | `windows/vibration.tsx`, `thresholds.ts` | windows.test; looked at |
 | Prearm status (`Controls/PrearmStatus.cs`) | `windows/prearm.tsx` | windows.test; looked at |
 | Link Stats (`Controls/ConnectionStats.cs`) | `windows/linkstats.tsx`, `link-stats.ts` | windows.test; looked at |

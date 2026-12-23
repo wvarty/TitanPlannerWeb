@@ -184,9 +184,13 @@ export function startFakeLink(port: Port, vehicles: 0 | 1 | 3): void {
   }
 
   const files = card()
-  // the fence and the rally points, which start empty
+  // the fence and the rally points, which start empty; `&fence=1` has a polygon and a circle to stay out of, and a rally point
   const others = new Map<string, MissionItem[]>()
-  const plan = (key: string, type: number): MissionItem[] => (type === 0 ? find(key).mission : others.get(`${key} ${type}`) ?? [])
+  const first: Record<number, MissionItem[]> = new URLSearchParams(globalThis.location?.search).has('fence') ? {
+    1: [...([[60, 60], [160, 60], [160, 160], [60, 160]] as const).map(([x, y]) => item(5002, x, y, 0, 4)), item(5004, -120, 100, 0, 40)],
+    2: [item(5100, 240, 160, 60)],
+  } : {}
+  const plan = (key: string, type: number): MissionItem[] => (type === 0 ? find(key).mission : others.get(`${key} ${type}`) ?? first[type] ?? [])
   const setPlan = (key: string, type: number, items: MissionItem[]) => (type === 0 ? void (find(key).mission = items) : void others.set(`${key} ${type}`, items))
   const planSteps = async (ctx: { signal: AbortSignal; progress(p: TransferProgress): void }, text: string, total: number, method: TransferMethod) => {
     for (let done = 0; done <= total && !ctx.signal.aborted; done++) {

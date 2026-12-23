@@ -102,6 +102,10 @@ const id = z.string()
 const sitlVehicle = z.enum(['copter', 'plane', 'rover', 'sub'])
 /** TP's version box: "Latest (Dev)", "Beta", "Stable", "As downloaded" */
 const sitlRelease = z.enum(['DEV', 'BETA', 'OFFICIAL', 'asDownloaded'])
+/** The wind (SIM_WIND_SPD in m/s, SIM_WIND_DIR it blows from, SIM_WIND_TURB) and whether logs are written. */
+const sitlConditions = {
+  wind: z.object({ speed: z.number().min(0), direction: z.number(), turbulence: z.number().min(0) }).default({ speed: 0, direction: 0, turbulence: 0 }), logging: z.boolean().default(true),
+}
 export const servicesMethods = {
   ...firmwareMethods,
   ...paramsServicesMethods,
@@ -189,15 +193,15 @@ export const servicesMethods = {
   'sitl.status': method(z.object({})).returns<SitlStatus>(),
   'sitl.start': method(z.object({
     vehicle: z.enum(['copter', 'plane', 'rover', 'sub']), model: z.string(), lat: z.number(), lng: z.number(), alt: z.number(), heading: z.number(),
-    speedup: z.number().default(1), wipe: z.boolean().default(false), extra: z.string().default(''), release: sitlRelease.optional(),
+    speedup: z.number().default(1), wipe: z.boolean().default(false), extra: z.string().default(''), release: sitlRelease.optional(), ...sitlConditions,
   })).returns<{ host: string; port: number }, Progress>(),
   /**
-   * Several vehicles 4 m apart along the heading, with system ids from 1. With `oneLink` each passes the next one's MAVLink
+   * Several vehicles `spacing` meters apart along the heading, with system ids from 1. With `oneLink` each passes the next one's MAVLink
    * on and they all arrive on the first port; otherwise there is a port for each.
    */
   'sitl.startSwarm': method(z.object({
     vehicle: sitlVehicle, count: z.number().int().min(1).max(100), oneLink: z.boolean(), lat: z.number(), lng: z.number(), heading: z.number(),
-    release: sitlRelease.optional(),
+    release: sitlRelease.optional(), spacing: z.number().min(1).max(1000).default(10), ...sitlConditions,
   })).returns<{ host: string; ports: number[] }, Progress>(),
   /** TP's model list for the SITL page, and where it starts. */
   'sitl.options': method(z.object({})).returns<{ models: string[]; home: { name: string; lat: number; lng: number; heading: number } }>(),

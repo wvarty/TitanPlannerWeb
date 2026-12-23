@@ -7,16 +7,19 @@ import { delimiter, join } from 'node:path'
 import type { Fetch } from '../http.ts'
 import { copyAircraft, defaultParams, programFor, simulatorImage, type ImageOptions, type Release, type Vehicle } from './images.ts'
 
+export interface Wind { speed: number; direction: number; turbulence: number }
+export interface Conditions { wind: Wind; logging: boolean }
 type Report = (p: { percent: number; text: string }) => void
-export interface SitlStart {
+export interface SitlStart extends Conditions {
   vehicle: Vehicle; model: string; lat: number; lng: number; alt: number; heading: number
   speedup: number; wipe: boolean; extra: string; release?: Release | undefined
 }
-export interface SwarmStart { vehicle: Vehicle; count: number; oneLink: boolean; lat: number; lng: number; heading: number; release?: Release | undefined }
+export interface SwarmStart extends Conditions { vehicle: Vehicle; count: number; spacing: number; oneLink: boolean; lat: number; lng: number; heading: number; release?: Release | undefined }
 
 const HOST = '127.0.0.1'
 const FIRST_PORT = 5760
-const LINES = 200
+/** the latest lines kept, for each vehicle */
+const LINES = 200, MOST_LINES = 2000
 const READY_MS = 30_000
 const KILL_MS = 2000
 const STATUS_MS = 200
@@ -46,15 +49,21 @@ export function splitArgs(text: string): string[] {
 /** TP BuildHomeLocation: the altitude to two decimals at most. */
 const homeText = (lat: number, lng: number, alt: number, heading: number): string => `${lat},${lng},${Math.round(alt * 100) / 100},${Math.trunc(heading)}`
 
-/** TP's arguments for one vehicle. */
-export function sitlArgs(o: SitlStart, instance: number, defaults: boolean): string[] {
+/** The defaults files' names and texts, in order: the vehicle's, the wind, and one that has it write no logs. TP SITL.Layout.cs Defaults. */
+export const defaultFiles = (vehicle: string, { wind, logging }: Conditions): [name: string, text: string][] => [
+  ...(vehicle ? [['defaults.parm', vehicle]] as [string, string][] : []),
+  ['wind.parm', `SIM_WIND_SPD ${wind.speed}\nSIM_WIND_DIR ${wind.direction}\nSIM_WIND_TURB ${wind.turbulence}\n`],
+  ...(logging ? [] : [['nolog.parm', 'LOG_BACKEND_TYPE 0\n']] as [string, string][]),
+]
+/** TP's arguments for one vehicle. `defaults`: the files' names. */
+export function sitlArgs(o: Omit<SitlStart, keyof Conditions>, instance: number, defaults: readonly string[]): string[] {
   return [`-M${o.model}`, `-O${homeText(o.lat, o.lng, o.alt, o.heading)}`, `-s${o.speedup}`, ...(instance ? ['--instance', String(instance)] : []),
-    '--serial0', 'tcp:0', ...(defaults ? ['--defaults', 'defaults.parm'] : []), ...splitArgs(o.extra), ...(o.wipe ? ['--wipe'] : [])]
+    '--serial0', 'tcp:0', ...(defaults.length ? ['--defaults', defaults.join(',')] : []), ...splitArgs(o.extra), ...(o.wipe ? ['--wipe'] : [])]
 }
 /** TP's arguments for vehicle `index` of a swarm. The last one is the end of the chain. */
-export function swarmArgs(o: SwarmStart, index: number, first: number, home: string, defaults: boolean): string[] {
+export function swarmArgs(o: Pick<SwarmStart, 'vehicle' | 'count' | 'oneLink'>, index: number, first: number, home: string, defaults: readonly string[]): string[] {
   const instance = first + index
-  return ['--defaults', defaults ? 'defaults.parm,identity.parm' : 'identity.parm', `-M${DEFAULT_MODEL[o.vehicle]}`, '-s1', '--home', home,
+  return ['--defaults', [...defaults, 'identity.parm'].join(','), `-M${DEFAULT_MODEL[o.vehicle]}`, '-s1', '--home', home,
     '--instance', String(instance), '--serial0', 'tcp:0',
     // the next vehicle's SERIAL1
     ...(o.oneLink && index < o.count - 1 ? ['--serial2', `tcpclient:${HOST}:${FIRST_PORT + 12 + 10 * instance}`] : [])]
@@ -122,8 +131,9 @@ export class Sitl {
       const instance = await this.#freeInstances(1)
       const cwd = join(this.#dir, run.model.replaceAll(':', '_'))
       await mkdir(cwd, { recursive: true })
-      if (defaults) await writeFile(join(cwd, 'defaults.parm'), defaults)
-      const args = sitlArgs(run, instance, defaults !== '')
+      const files = defaultFiles(defaults, run)
+      for (const [name, text] of files) await writeFile(join(cwd, name), text)
+      const args = sitlArgs(run, instance, files.map(([name]) => name))
       if (run.model.startsWith('jsbsim') && !args.includes('--autotest-dir') && (await copyAircraft(run.model, cwd, options))) args.push('--autotest-dir', '.')
       this.#what = { vehicle: run.vehicle, model: run.model }
       report({ percent: -1, text: 'Starting the simulator' })
@@ -139,17 +149,18 @@ export class Sitl {
       const { image, defaults } = await this.#prepare(o.vehicle, model, o.release ?? 'DEV', abort, report)
       const first = await this.#freeInstances(o.count)
       this.#what = { vehicle: o.vehicle, model }
+      const files = defaultFiles(defaults, o), names = files.map(([name]) => name)
       // from the far end of the chain, so that each finds the next one listening
       for (let i = o.count - 1; i >= 0; i--) {
         abort.throwIfAborted()
         report({ percent: ((o.count - 1 - i) * 100) / o.count, text: `Starting vehicle ${i + 1}` })
-        const at = newPos(o.lat, o.lng, o.heading, i * 4)
+        const at = newPos(o.lat, o.lng, o.heading, i * o.spacing)
         const cwd = join(this.#dir, `${model}${i + 1}`)
         await mkdir(cwd, { recursive: true })
-        if (defaults) await writeFile(join(cwd, 'defaults.parm'), defaults)
+        for (const [name, text] of files) await writeFile(join(cwd, name), text)
         await writeFile(join(cwd, 'identity.parm'), identity(i + 1))
         const home = homeText(at.lat, at.lng, await this.#altitude(at.lat, at.lng), o.heading)
-        const v = this.#spawn(image, swarmArgs(o, i, first, home, defaults !== ''), cwd, first + i, i + 1, `${i + 1}: `)
+        const v = this.#spawn(image, swarmArgs(o, i, first, home, names), cwd, first + i, i + 1, `${i + 1}: `)
         await this.#ready(v, abort)
       }
       const ports = this.#running.map((v) => FIRST_PORT + 10 * v.instance).sort((a, b) => a - b)
@@ -276,7 +287,8 @@ export class Sitl {
 
   #print(line: string): void {
     this.#output.push(line)
-    if (this.#output.length > LINES) this.#output.splice(0, this.#output.length - LINES)
+    const most = Math.min(MOST_LINES, LINES * Math.max(1, this.#running.length))
+    if (this.#output.length > most) this.#output.splice(0, this.#output.length - most)
     this.#changed()
   }
   #changed(): void {

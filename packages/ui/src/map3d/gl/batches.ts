@@ -1,5 +1,6 @@
 /** Lines and pictures that are put together anew each frame, in buffers that grow. */
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBuffer, InterleavedBufferAttribute, Mesh, type Material } from 'three'
+import { WALL_FLOATS } from '@tpn/core/map3d/fence.ts'
 import type { Vec3 } from '@tpn/core/map3d/matrix.ts'
 import type { Atlas, Area } from './atlas.ts'
 
@@ -119,6 +120,32 @@ export class Quads {
     this.mesh.geometry.setDrawRange(0, this.#count * 6)
     this.mesh.visible = this.#count > 0
     if (this.#count) (this.mesh.geometry.getAttribute('position') as InterleavedBufferAttribute).data.needsUpdate = true
+  }
+  dispose(): void {
+    this.mesh.geometry.dispose()
+  }
+}
+
+/** Triangles of WALL_FLOATS a corner, about a point near them. */
+export class Walls {
+  readonly mesh: Mesh<BufferGeometry>
+  #origin: Vec3 = { x: 0, y: 0, z: 0 }
+  constructor(material: Material) {
+    this.mesh = new Mesh(new BufferGeometry(), material)
+    this.mesh.visible = false
+  }
+  set(vertices: Float32Array, origin: Vec3): void {
+    this.#origin = origin
+    this.mesh.geometry.dispose()
+    this.mesh.geometry = new BufferGeometry()
+    this.mesh.visible = vertices.length > 0
+    if (!this.mesh.visible) return
+    const buffer = new InterleavedBuffer(vertices, WALL_FLOATS)
+    this.mesh.geometry.setAttribute('position', new InterleavedBufferAttribute(buffer, 3, 0))
+    this.mesh.geometry.setAttribute('tint', new InterleavedBufferAttribute(buffer, 4, 3))
+  }
+  place(eye: Vec3): void {
+    this.mesh.matrixWorld.makeTranslation(this.#origin.x - eye.x, this.#origin.y - eye.y, this.#origin.z - eye.z)
   }
   dispose(): void {
     this.mesh.geometry.dispose()

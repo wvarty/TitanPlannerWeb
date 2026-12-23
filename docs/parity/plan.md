@@ -21,6 +21,7 @@ TP files are in `GCSViews/` unless they name a folder.
 | P-PLAN-01 | Table: command, P1 to P4, place, Alt, Frame, Grad, Angle, Dist, AZ; headings are the current row's parameters; faded zeros; current row | `FlightPlanner.Table.cs` | unit "the table"; e2e 1 |
 | P-PLAN-01 | Tick column, the heading's box ticks all | `FlightPlanner.Table.cs` | unit "puts the ticked rows"; the boxes by hand only: not proven |
 | P-PLAN-01 | Up, down and delete on each row; a row is dragged by its number; its menu | `FlightPlanner.cs` Commands_CellContentClick | e2e 1 (up), 3 (dragging); the menu: not proven |
+| P-PLAN-01 | Add Above and Add Below in a row's menu: halfway to the neighbor, or on from the last leg | `Utilities/NewWaypoint.cs` (TP `43e057b72`) | `packages/core/test/mission/new-waypoint.test.ts` (TP's tests); e2e 3 |
 | P-PLAN-02 | Command list and labels for each vehicle, own commands from `PlannerExtraCommand`, UNKNOWN asks for the number | `mavcmd.xml`, `FlightPlanner.cs` readCMDXML | `packages/core/test/mission`; unit "own commands"; asking for the number: not proven |
 | P-PLAN-03 | Read asks before it replaces, Write checks home, Alt Warn, Absolute and zero altitudes in TP's words | BUT_read_Click, BUT_write_Click, checkZeroAlts | unit "read and write"; e2e 6 |
 | P-PLAN-03 | Standard, Fast, MAVFTP; items done of how many, method, link, time; the x or Escape cancels | `Controls/MissionTransferDialog.cs` | link; sitl; e2e 6 |

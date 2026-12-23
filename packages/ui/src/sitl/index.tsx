@@ -5,7 +5,8 @@ import { MapMarker, MapView, Scale, useMap, ZoomRail, type LngLat } from '../map
 import { useShortcut } from '../shell/shortcuts.ts'
 import { services, useSetting, useUnits } from '../stores/index.ts'
 import { addPlace, checkHeading, checkName, firstPlace, parsePlaces } from './locations.ts'
-import { releases, startSwarm, startVehicle, stopSitl, useSitl, type SitlVehicle } from './run.ts'
+import { outputOf, vehiclesIn } from './output.ts'
+import { releases, STABLE, startSwarm, startVehicle, stopSitl, useSitl, type SitlVehicle } from './run.ts'
 
 /** `model`: what the tile starts while the Model box is empty; '' is the vehicle's own. */
 interface Tile { name: string; about: string; vehicle: SitlVehicle; model: string; picture: ReactNode }
@@ -37,18 +38,22 @@ export default function Sitl() {
   const [home, setHome] = useState({ lat: chosen.Lat, lng: chosen.Lng })
   const [shown, setShown] = useState<LngLat>(home)
   const [heading, setHeading] = useState(chosen.Heading)
-  const [version, setVersion] = useSetting('sitl_download_version', 0)
+  const [version, setVersion] = useSetting('sitl_download_version', STABLE)
   const [model, setModel] = useState('')
   const [speedup, setSpeedup] = useState(1)
   const [wipe, setWipe] = useState(false)
   const [extra, setExtra] = useState('')
+  const [logging, setLogging] = useSetting('SITL_Logging', true)
+  const [speed, setSpeed] = useSetting('SITL_WindSpeed', 0), [direction, setDirection] = useSetting('SITL_WindDirection', 0), [turbulence, setTurbulence] = useSetting('SITL_WindTurbulence', 0)
+  const [count, setCount] = useState(10), [spacing, setSpacing] = useSetting('SITL_SwarmSpacing', 10)
+  const [vehicle, setVehicle] = useState(0)
   const [models, setModels] = useState<string[]>([])
   const { status, starting } = useSitl()
   const feet = useUnits().dist.name === 'ft'
   useEffect(() => void services.call('sitl.options', {}).then((o) => setModels(o.models.filter(Boolean)), () => undefined), [])
 
-  const release = (releases[version] ?? releases[0])[0]
-  const at = { ...home, heading }
+  const release = (releases[version] ?? releases[STABLE])[0]
+  const at = { ...home, heading }, wind = { speed, direction, turbulence }
   const goTo = (p: { lat: number; lng: number }) => {
     setHome(p)
     setShown({ lat: p.lat, lng: p.lng })
@@ -59,13 +64,10 @@ export default function Sitl() {
     setHeading(p.Heading)
     goTo({ lat: p.Lat, lng: p.Lng })
   }
-  const start = (t: Tile) => void startVehicle(t.name, { vehicle: t.vehicle, model: model.trim() || t.model, home: at, speedup, wipe, extra, release })
-  const swarm = async (vehicle: SitlVehicle, oneLink: boolean) => {
-    const text = await prompt({ title: 'Swarm', label: 'How many vehicles?', value: '10', action: 'Start', check: (v) => (/^\s*\d+\s*$/.test(v) && Number(v) >= 1 && Number(v) <= 100 ? undefined : 'Enter a number from 1 to 100.') })
-    if (text !== null) await startSwarm(`Swarm of ${text.trim()}`, { vehicle, count: Number(text), oneLink, home: at, release })
-  }
-  useShortcut('Ctrl+S', 'Start a swarm of simulated vehicles, each following the one before', () => void swarm('copter', true))
-  useShortcut('Ctrl+D', 'Start a swarm of separate simulated copters', () => void swarm('copter', false))
+  const start = (t: Tile) => void startVehicle(t.name, { vehicle: t.vehicle, model: model.trim() || t.model, home: at, speedup, wipe, extra, release, wind, logging })
+  const swarm = (vehicle: SitlVehicle, oneLink: boolean) => void startSwarm(`Swarm of ${count}`, { vehicle, count, spacing, oneLink, home: at, release, wind, logging })
+  useShortcut('Ctrl+S', 'Start a swarm of simulated vehicles, each following the one before', () => swarm('copter', true))
+  useShortcut('Ctrl+D', 'Start a swarm of separate simulated copters', () => swarm('copter', false))
 
   const find = async () => {
     const query = (await prompt({ title: 'Find Location', label: 'Enter a location to search for:', action: 'Find' }))?.trim()
@@ -94,6 +96,7 @@ export default function Sitl() {
     choose(firstPlace.Name)
   }
   const busy = starting !== undefined
+  const swarmed = vehiclesIn(status.output), one = swarmed.includes(vehicle) ? vehicle : 0
 
   return (
     <div className="body sitl">
@@ -128,17 +131,23 @@ export default function Sitl() {
             </div>
           </Card>
           <Card title="Options">
-            <Line name="Version"><Select label="Version" onCard width={168} value={releases[version] ? version : 0} onChange={setVersion} options={releases.map(([, label], value) => ({ value, label }))} /></Line>
+            <Line name="Version"><Select label="Version" onCard width={168} value={releases[version] ? version : STABLE} onChange={setVersion} options={releases.map(([, label], value) => ({ value, label }))} /></Line>
             <Line name="Model"><Combobox label="Model" onCard width={168} value={model} onChange={setModel} placeholder="Vehicle's own" options={models.map((m) => ({ value: m, label: m }))} allow={(t) => /^[\w+.:-]*$/.test(t)} /></Line>
             <Line name="Speed"><NumberField aria-label="Simulation speed" onCard width={96} unit="x" min={1} max={100} value={speedup} onChange={setSpeedup} /></Line>
             <Line name="Wipe"><Checkbox label="Wipe" tip="Start with default parameters" checked={wipe} onChange={setWipe} /></Line>
+            <Line name="Logging"><Checkbox label="Logging" tip="The vehicle writes DataFlash logs" checked={logging} onChange={setLogging} /></Line>
+            <Line name="Wind speed"><NumberField aria-label="Wind speed" onCard width={96} unit="m/s" min={0} max={40} decimals={0} value={speed} onChange={setSpeed} /></Line>
+            <Line name="Wind direction"><NumberField aria-label="Wind direction" data-tip="The direction it blows from" onCard width={96} unit="°" min={0} max={359} decimals={0} value={direction} onChange={setDirection} /></Line>
+            <Line name="Turbulence"><NumberField aria-label="Turbulence" onCard width={96} unit="m/s" min={0} max={20} decimals={0} value={turbulence} onChange={setTurbulence} /></Line>
             <Line name="Extra command line"><Field aria-label="Extra command line" onCard width={200} value={extra} onChange={setExtra} placeholder="--defaults my.parm" /></Line>
           </Card>
           <Card title="Swarm">
+            <Line name="Count"><NumberField aria-label="Count" onCard width={96} min={1} max={100} decimals={0} value={count} onChange={setCount} /></Line>
+            <Line name="Spacing"><NumberField aria-label="Spacing" data-tip="Between vehicles, along the heading" onCard width={96} unit="m" min={1} max={1000} decimals={0} value={spacing} onChange={setSpacing} /></Line>
             {([['Copters', 'copter'], ['Planes', 'plane'], ['Rovers', 'rover']] as const).map(([name, vehicle]) => (
               <Line key={name} name={name}>
-                {vehicle !== 'rover' && <Button size="small" disabled={busy} aria-label={`${name}, one link`} onClick={() => void swarm(vehicle, true)}>One link</Button>}
-                <Button size="small" disabled={busy} aria-label={`${name}, a link each`} onClick={() => void swarm(vehicle, false)}>A link each</Button>
+                {vehicle !== 'rover' && <Button size="small" disabled={busy} aria-label={`${name}, one link`} onClick={() => swarm(vehicle, true)}>One link</Button>}
+                <Button size="small" disabled={busy} aria-label={`${name}, a link each`} onClick={() => swarm(vehicle, false)}>A link each</Button>
               </Line>
             ))}
           </Card>
@@ -154,7 +163,10 @@ export default function Sitl() {
               <Card aria-label="Simulator">
                 <div className="fx g12"><span className="grow" style={{ fontWeight: 700 }}>{status.running ? `${status.vehicle ?? 'Simulator'}${status.model ? `, ${status.model}` : ''} is running` : 'The simulator ended'}</span>
                   {status.running && <Button size="small" variant="danger-text" onClick={() => void stopSitl()}>Stop</Button>}</div>
-                <Disclosure title="Output"><div className="sitl-output">{status.output.join('\n')}</div></Disclosure>
+                <Disclosure title="Output">
+                  {swarmed.length > 1 && <Select label="Output of" onCard width={140} value={one} onChange={setVehicle} options={[{ value: 0, label: 'All vehicles' }, ...swarmed.map((n) => ({ value: n, label: `Vehicle ${n}` }))]} />}
+                  <div className="sitl-output">{outputOf(status.output, one).join('\n')}</div>
+                </Disclosure>
               </Card>
             )}
           </div>

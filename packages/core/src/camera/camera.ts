@@ -38,6 +38,9 @@ const text = (bytes: readonly number[]) => {
   return new TextDecoder().decode(new Uint8Array(end < 0 ? bytes : bytes.slice(0, end))).trim()
 }
 
+/** INT32_MAX: it doesn't know; INT32_MIN: the picture is above the horizon. TP IsPosition. */
+const isUnknown = (degE7: number): boolean => degE7 === 0x7fffffff || degE7 === -0x80000000
+
 export class Camera {
   information: MavMessages['CAMERA_INFORMATION'] | undefined
   settings: MavMessages['CAMERA_SETTINGS'] | undefined
@@ -141,7 +144,7 @@ export class Camera {
   /** Where on the ground a point of the picture is; altitude above sea level. Undefined when the camera has not told or looks up. */
   imagePoint(x: number, y: number, o: FieldOfView): LatLngAlt | undefined {
     const f = this.fov
-    if (!f || (f.lat_image === 0 && f.lon_image === 0)) return undefined
+    if (!f || (f.lat_image === 0 && f.lon_image === 0) || [f.lat_image, f.lon_image, f.lat_camera, f.lon_camera].some(isUnknown)) return undefined
     const image = { lat: f.lat_image * 1e-7, lng: f.lon_image * 1e-7, alt: f.alt_image * 1e-3 }
     if (x === 0 && y === 0) return image
     const camera = { lat: f.lat_camera * 1e-7, lng: f.lon_camera * 1e-7, alt: f.alt_camera * 1e-3 }

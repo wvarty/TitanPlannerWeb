@@ -1,7 +1,7 @@
 /** Ports TP ParamChoicesTests.cs; the orders and the tree are ConfigRawParams.cs's. */
 import { describe, expect, it } from 'vitest'
 import { MAV_PARAM_TYPE } from '../../src/mavlink/generated/enums.ts'
-import { listChoices, nameOfValue, parseChoices, toggleBit } from '../../src/params/choices.ts'
+import { listChoices, nameOfValue, numberText, parseChoices, toggleBit } from '../../src/params/choices.ts'
 import { evaluate } from '../../src/params/expression.ts'
 import { compareVersions, versionOf } from '../../src/params/version.ts'
 import { compareNames, compareNatural, paramTree, sortEnables, writeOrder, type ParamNode } from '../../src/params/names.ts'
@@ -11,6 +11,12 @@ describe('ParamChoicesTests', () => {
     const c = parseChoices('-1:Auto,0:Disabled,1:ICE: Throttle,0.8:Default', false)!
     expect([0, -1, 1, 0.8, 7].map((v) => nameOfValue(c, v))).toEqual(['Disabled', 'Auto', 'ICE: Throttle', 'Default', undefined])
     expect(listChoices(c)).toBe('-1: Auto, 0: Disabled, 1: ICE: Throttle, 0.8: Default')
+    expect(numberText(c, 0.8)).toBe('0.8')
+  })
+  it('shows a bit by what it adds to the value: TP ABitIsShownByWhatItAdds', () => {
+    const bits = parseChoices('0:GPS, 1:Baro, 3:Compass, 31:Last', true)!
+    expect([0, 3, 31].map((b) => numberText(bits, b))).toEqual(['1', '8', '2147483648'])
+    expect(listChoices(bits)).toBe('1: GPS, 2: Baro, 8: Compass, 2147483648: Last')
   })
   it('NothingListedIsNone', () => {
     expect(parseChoices('', true)).toBeUndefined()

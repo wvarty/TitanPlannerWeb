@@ -7,6 +7,8 @@ export type ModelName = (typeof MODEL_NAMES)[number]
 const T = MAV_TYPE
 const COPTERS: ReadonlySet<number> = new Set([T.QUADROTOR, T.HEXAROTOR, T.OCTOROTOR, T.TRICOPTER, T.COAXIAL, T.DODECAROTOR])
 const VTOLS: ReadonlySet<number> = new Set(Object.entries(T).flatMap(([name, type]) => (name.startsWith('VTOL_') ? [type as number] : [])))
+/** TP Common.IsPlane */
+export const isPlaneType = (type: number): boolean => type === T.FIXED_WING || VTOLS.has(type)
 /** `quadEnabled`: Q_ENABLE is 1, for a quadplane that says it is a plane. */
 export function modelFor(type: number, quadEnabled: boolean): ModelName {
   if (COPTERS.has(type)) return 'copter'

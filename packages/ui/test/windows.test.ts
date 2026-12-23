@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { byteCount, LinkCounter, shownSeconds } from '../src/windows/link-stats.ts'
-import { EKF_LIMITS, ekfEstimates, level, prearmFailures, prearmSince, VIBRATION_LIMITS } from '../src/windows/thresholds.ts'
+import { EKF_LIMITS, ekfEstimates, ekfFaults, level, prearmFailures, prearmSince, VIBRATION_LIMITS } from '../src/windows/thresholds.ts'
 
 describe('EKF Status and Vibration', () => {
   it('turns yellow past the first limit and red past the second, not at them', () => {
     expect([0, 0.5, 0.51, 0.8, 0.81].map((v) => level(v, EKF_LIMITS))).toEqual(['good', 'good', 'caution', 'caution', 'bad'])
     expect([30, 31, 60, 61].map((v) => level(v, VIBRATION_LIMITS))).toEqual(['good', 'caution', 'caution', 'bad'])
   })
-  it('says what the estimator can tell, and which answers are wrong', () => {
-    const wrong = (flags: number) => ekfEstimates(flags).filter((e) => e.wrong).map((e) => e.name)
-    expect(ekfEstimates(0)).toHaveLength(11)
-    // attitude, speeds, positions, height, and both predictions
-    expect(wrong(1 | 2 | 4 | 8 | 16 | 32 | 256 | 512)).toEqual([])
-    expect(wrong(0)).toEqual(['Attitude', 'Horizontal speed', 'Position on the map', 'Height'])
-    expect(wrong(1 | 2 | 16 | 32 | 128 | 1024)).toEqual(['Has no position to go by', "Hasn't started yet"])
-    expect(ekfEstimates(64).find((e) => e.yes)?.name).toBe('Height over the ground below')
+  it('has a light for each estimate, and says what is wrong: TP EKFStatus.cs', () => {
+    const lit = (flags: number, light: string) => ekfEstimates(flags).filter((e) => e.light === light).map((e) => e.name)
+    expect(ekfEstimates(0)).toHaveLength(9)
+    expect(lit(0, 'bad')).toEqual(['Attitude', 'Horizontal velocity', 'Absolute position', 'Altitude'])
+    expect(lit(1 | 2 | 16 | 32, 'bad')).toEqual([])
+    expect(lit(64, 'good')).toEqual(['Height above ground'])
+    expect(ekfFaults(1 | 2 | 16 | 32)).toEqual([])
+    expect(ekfFaults(128 | 1024 | 32768)).toEqual(['Not initialized', 'Constant position mode', 'GPS glitching'])
   })
 })
 

@@ -10,3 +10,10 @@
 .link-stats .card .kv{min-height:26px}
 .link-stats .card>.ct{margin-bottom:6px}
 .link-stats .card>.ct+.fx{margin-bottom:6px}
+/* EKF Status: a light for each estimate */
+.ekf-lights{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;list-style:none;margin:0}
+.ekf-lights li{display:flex;align-items:center;gap:8px}
+.ekf-lights li.off{color:var(--t3)}
+.ekf-lights i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--p4)}
+.ekf-lights i.good{background:var(--gn)}
+.ekf-lights i.bad{background:var(--rd)}

@@ -44,9 +44,10 @@ Pages, FLY tabs, parameters by name and description, modes, arming, windows, too
 | Tiles start a vehicle, connect, and go to FLY | `sitl/index.tsx`, `sitl/run.ts` | S: Plane; H: Plane with its parameters. Copter, Rover, Helicopter, QuadPlane and Sub were not started from the screen; `services/test/sitl.sitl.test.ts` starts them |
 | Model, speed, wipe, extra command line, version | `sitl/index.tsx` | passed on; not proven from the screen |
 | Home by a click, saved locations, headings | `sitl/locations.ts` | `sitl-screen.test.ts`; S. Find (needs the network): not proven |
-| Swarm on one link, or a link each | `sitl/run.ts` | H: two copters on one link; the screen's question in S; a link each: services' tests only |
+| Swarm on one link, or a link each | `sitl/run.ts` | H: two copters on one link; the screen's Count and Spacing in S; a link each: services' tests only |
 | Download with progress and Cancel | `sitl/run.ts` | services' tests; the screen's Cancel: not proven |
-| Stop | `sitl/run.ts` | S |
+| Stop; stopped too when the vehicle's links are closed | `sitl/run.ts` | S; the second not proven |
+| Logging, wind and turbulence, swarm spacing, the output of one vehicle (`GCSViews/SITL.Layout.cs`, TP `43e057b72`) | `sitl/index.tsx`, `services/src/sitl/sitl.ts`, `sitl/output.ts` | `sitl.test.ts`, `sitl-screen.test.ts` (files and arguments); the wind in flight: not proven |
 
 ## HELP
 

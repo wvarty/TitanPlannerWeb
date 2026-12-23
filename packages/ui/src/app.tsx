@@ -23,6 +23,7 @@ import { reopenLinks } from './stores/connect.ts'
 import { configureLinkHost } from './stores/host-config.ts'
 import { startSpeech } from './speech/speaker.ts'
 import { loadSettings, onSettings, readSetting } from './stores/settings.ts'
+import { followAltAmsl } from './fly/actions/alt-amsl.ts'
 import { followLinkHost } from './stores/vehicles.ts'
 import { applyTheme, type Theme } from './theme/theme.ts'
 import { serveScripts } from './fly/scripts/store.ts'
@@ -98,6 +99,7 @@ export async function mount(root: HTMLElement): Promise<void> {
     followVideo()
     startPlatform()
     followWarnings()
+    followAltAmsl()
     followFlights()
   }
   // Enter in a box or a list can close what it is in, which gives the focus back to the button behind, and the same press would

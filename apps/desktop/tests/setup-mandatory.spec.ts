@@ -75,6 +75,22 @@ test.describe('what the pages do', () => {
     }
     await expect(view.getByText('Calibrated. Restart the flight controller now')).toBeVisible()
   })
+  test('a motor is reversed by its tick, and asks for a restart', async ({ started: { page } }) => {
+    const view = await open(page, 'Motor Setup'), reverse = view.getByRole('checkbox', { name: 'Reverse motor A' })
+    await page.evaluate(() => void ((globalThis as unknown as { fakeCalls: string[] }).fakeCalls.length = 0))
+    await expect(reverse).not.toBeChecked()
+    await reverse.click()
+    await expect(reverse).toBeChecked()
+    await expect(view.getByRole('checkbox', { name: 'Reverse motor B' })).not.toBeChecked()
+    await expect(view.getByRole('button', { name: 'Reboot' })).toBeVisible()
+    await shot(page, 'motor-reversed')
+    const made = await calls(page)
+    // written, and nothing turned or restarted by it
+    expect(made).toContain('params.write')
+    expect(made.filter((n) => /^(motor|outputs|vehicle)\./.test(n))).toEqual([])
+    await reverse.click()
+    await expect(reverse).not.toBeChecked()
+  })
   test('a frame writes its class and type, and asks for a restart', SMOKE, async ({ started: { page } }) => {
     const view = await open(page, 'Frame Type')
     await expect(view.getByRole('button', { name: "X, ArduPilot's order" })).toHaveAttribute('aria-pressed', 'true')
@@ -146,6 +162,16 @@ test.describe('what the pages do', () => {
 
 test.describe("a plane's motor", () => {
   test.use({ query: 'fake=3' })
+  test('is not reversed where its output is not DShot, and says so', async ({ started: { page } }) => {
+    await disarm(page)
+    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    const view = await open(page, 'Motor Setup'), reverse = view.getByRole('checkbox', { name: 'Reverse Motor' })
+    await page.evaluate(() => void ((globalThis as unknown as { fakeCalls: string[] }).fakeCalls.length = 0))
+    await reverse.click()
+    await expect(page.getByText(/isn.t set to DShot/)).toBeVisible()
+    await expect(reverse).not.toBeChecked()
+    expect(await calls(page)).not.toContain('params.write')
+  })
   test('spins only with the switch on and after the warning, and is stopped', async ({ started: { page } }) => {
     await disarm(page)
     await page.getByRole('button', { name: 'SETUP', exact: true }).click()

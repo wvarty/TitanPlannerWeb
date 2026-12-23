@@ -15,7 +15,7 @@ import { usePage, type Screen } from './navigation.ts'
 export interface PageContext {
   connected: boolean
   /** every parameter has come */
-  params: ReadonlyMap<string, unknown>
+  params: ReadonlyMap<string, { readonly value: number }>
   /** TP's firmware name: ArduCopter2, ArduPlane, ArduRover, ArduSub, ArduTracker... */
   firmware: string | undefined
 }

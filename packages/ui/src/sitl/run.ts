@@ -2,19 +2,23 @@
 import { create } from 'zustand'
 import type { SitlStatus } from '@tpn/core/api/services.ts'
 import { showMessage } from '../components/dialogs.tsx'
+import { writeParam } from '../params/write.ts'
 import { navigate } from '../shell/navigation.ts'
 import { loadInBackground } from '../stores/after-connect.ts'
 import { services } from '../stores/clients.ts'
 import { connect, disconnect } from '../stores/connect.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
-import { useLinks } from '../stores/vehicles.ts'
+import { readParam, useLinks, useVehicles } from '../stores/vehicles.ts'
 
 export type SitlVehicle = 'copter' | 'plane' | 'rover' | 'sub'
 /** TP's version box, in its order: `sitl_download_version` keeps the place in it. */
 export const releases = [['DEV', 'Latest (Dev)'], ['BETA', 'Beta'], ['OFFICIAL', 'Stable'], ['asDownloaded', 'As downloaded']] as const
+/** TP's until another is picked. */
+export const STABLE = 2
 export type Release = (typeof releases)[number][0]
 export interface Home { lat: number; lng: number; heading: number }
-export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release }
+export interface Wind { speed: number; direction: number; turbulence: number }
+export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean }
 
 const idle: SitlStatus = { running: false, output: [] }
 export const useSitl = create<{ status: SitlStatus; starting: { what: string; percent: number; text: string; cancel(): void } | undefined }>(() => ({ status: idle, starting: undefined }))
@@ -52,8 +56,29 @@ async function run(what: string, start: (o: { signal: AbortSignal; onProgress(p:
   await go?.()
 }
 async function leave(): Promise<void> {
+  heard = false
   await Promise.all(simulated().map((l) => disconnect(l.id)))
   ports.clear()
+}
+
+/** Whether a vehicle was heard on a link to the simulator that runs. */
+let heard = false
+/** Once every link to it has closed after a vehicle was heard on one, it is stopped as Stop does. A connect that fails leaves it running. TP SITL.Layout.cs WatchLinks. */
+useLinks.subscribe(() => {
+  if (ports.size === 0 || useSitl.getState().starting) return
+  const open = simulated().filter((l) => l.state !== 'closed')
+  if (open.some((l) => l.vehicles.length > 0)) heard = true
+  else if (heard && open.length === 0) void stopSitl()
+})
+
+/** The wind once the parameters are in, whatever the vehicle saved: defaults give way to those. TP SITL.Layout.cs SetWind. */
+async function setWind(wind: Wind): Promise<void> {
+  const vehicle = simulated().flatMap((l) => l.vehicles)[0]
+  if (vehicle === undefined) return
+  const now = (name: string) => readParam(name, vehicle)?.value
+  for (let i = 0; i < 120 && useVehicles.getState().vehicles[vehicle] && now('SIM_WIND_SPD') === undefined; i++) await new Promise((r) => setTimeout(r, 500))
+  for (const [name, value] of [['SIM_WIND_SPD', wind.speed], ['SIM_WIND_DIR', wind.direction], ['SIM_WIND_TURB', wind.turbulence]] as const)
+    if (now(name) !== undefined && now(name) !== value) await writeParam(name, value, { vehicle, quiet: true })
 }
 
 export const startVehicle = (name: string, o: StartOptions): Promise<void> => run(name, async (call) => {
@@ -62,10 +87,10 @@ export const startVehicle = (name: string, o: StartOptions): Promise<void> => ru
   const { port } = await services.call('sitl.start', { ...rest, lat, lng, alt, heading }, call)
   return async () => {
     navigate('fly')
-    await join(port, 'SITL', true)
+    if (await join(port, 'SITL', true)) void setWind(o.wind)
   }
 })
-export const startSwarm = (name: string, o: { vehicle: SitlVehicle; count: number; oneLink: boolean; home: Home; release: Release }): Promise<void> => run(name, async (call) => {
+export const startSwarm = (name: string, o: { vehicle: SitlVehicle; count: number; spacing: number; oneLink: boolean; home: Home; release: Release; wind: Wind; logging: boolean }): Promise<void> => run(name, async (call) => {
   const { home, ...rest } = o
   const started = await services.call('sitl.startSwarm', { ...rest, ...home }, call)
   return async () => {

@@ -11,7 +11,7 @@ import { FADE_FROM_PIXELS, type TerrainQuadtree, type TerrainTile } from '@tpn/c
 import type { TerrainGpu } from '@tpn/core/map3d/terrain.ts'
 import { centerLat, fogRange, TILE_SIZE, tileMeters } from '@tpn/core/map3d/tiles.ts'
 import { Atlas } from './atlas.ts'
-import { Lines, Quads } from './batches.ts'
+import { Lines, Quads, Walls } from './batches.ts'
 import * as S from './shaders.ts'
 
 type Rgb = readonly [number, number, number]
@@ -67,6 +67,8 @@ export class Gl implements TerrainGpu<ImageBitmap> {
   readonly atlas: Atlas
   /** drawn against the terrain: aircraft */
   readonly traffic: Lines
+  /** and the fence's exclusions, over the traffic behind them */
+  readonly walls: Walls
   /** over it: the mission, then what belongs to the vehicle */
   readonly plan: Lines
   readonly lines: Lines
@@ -83,6 +85,7 @@ export class Gl implements TerrainGpu<ImageBitmap> {
     weatherStrength: WEATHER_STRENGTH, coverage: 0, softness: 0, opacity: 0, fade: new Vector2(), fog: new Vector2(), fogColor: new Vector3(),
   }, { depthWrite: false })
   readonly #line = material(S.lineVertex, S.colorFragment, { viewport: new Vector2(), near: OVERLAY_NEAR })
+  readonly #wall = material(S.wallVertex, S.colorFragment, {}, { depthWrite: false })
   readonly #quad: RawShaderMaterial
   readonly #homeQuad: RawShaderMaterial
   readonly #model = material(S.modelVertex, S.colorFragment, { base: new Vector4() })
@@ -92,6 +95,7 @@ export class Gl implements TerrainGpu<ImageBitmap> {
   readonly #back: Scene
   readonly #terrain = scene()
   readonly #traffic: Scene
+  readonly #walls: Scene
   readonly #clouds: { mesh: Mesh; layer: number }[]
   readonly #cloudScene: Scene
   readonly #mission: Scene
@@ -112,6 +116,7 @@ export class Gl implements TerrainGpu<ImageBitmap> {
     this.#quad = material(S.quadVertex, S.quadFragment, { map: this.atlas.texture }, quads)
     this.#homeQuad = material(S.quadVertex, S.quadFragment, { map: this.atlas.texture }, { ...quads, depthTest: false })
     this.traffic = new Lines(this.#line)
+    this.walls = new Walls(this.#wall)
     this.plan = new Lines(this.#line)
     this.lines = new Lines(this.#line)
     this.markers = new Quads(this.#quad, this.atlas)
@@ -122,6 +127,7 @@ export class Gl implements TerrainGpu<ImageBitmap> {
     const sheet = (m: RawShaderMaterial) => still(new Mesh(this.#sheet, m))
     this.#back = scene(sheet(this.#sky), sheet(this.#grid))
     this.#traffic = scene(still(this.traffic.mesh))
+    this.#walls = scene(still(this.walls.mesh))
     // the highest first, so that the nearer blend over them
     this.#clouds = CLOUD_LAYERS.map((_, layer) => ({ layer, mesh: sheet(this.#cloud) })).reverse()
     for (const c of this.#clouds) c.mesh.onBeforeRender = sets(this.#cloud, (u) => this.#cloudLayer(u, c.layer))
@@ -293,6 +299,10 @@ export class Gl implements TerrainGpu<ImageBitmap> {
     r.render(this.#back, cam)
     r.render(this.#terrain, cam)
     if (this.traffic.mesh.visible) r.render(this.#traffic, cam)
+    if (this.walls.mesh.visible) {
+      this.walls.place(f.eye)
+      r.render(this.#walls, cam)
+    }
     if (this.#prepareClouds(f)) r.render(this.#cloudScene, cam)
     r.clearDepth()
     project(f.overlayProjection, OVERLAY_NEAR)
@@ -304,8 +314,8 @@ export class Gl implements TerrainGpu<ImageBitmap> {
 
   dispose(): void {
     for (const tile of [...this.#tiles.keys()]) this.release(tile)
-    for (const b of [this.traffic, this.plan, this.lines, this.markers, this.home, this.beacons]) b.dispose()
-    for (const m of [this.#ground, this.#sky, this.#grid, this.#cloud, this.#line, this.#quad, this.#homeQuad, this.#model, this.#depthOnly]) m.dispose()
+    for (const b of [this.traffic, this.walls, this.plan, this.lines, this.markers, this.home, this.beacons]) b.dispose()
+    for (const m of [this.#ground, this.#sky, this.#grid, this.#cloud, this.#line, this.#wall, this.#quad, this.#homeQuad, this.#model, this.#depthOnly]) m.dispose()
     ;(this.#cloud.uniforms['map']!.value as Texture | null)?.dispose()
     this.#sheet.dispose()
     this.atlas.texture.dispose()

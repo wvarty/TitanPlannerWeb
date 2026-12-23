@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { CommandResult } from '@tpn/core/api/link.ts'
 import type { MissionItem } from '@tpn/core/mission/item.ts'
-import { actions, altitudeChange, answerText, hasRelay, isGrave, radiusParam, shownFor, startRadius, startSpeed, waypointChoices, type Craft } from '../src/fly/actions/actions.ts'
+import { actions, altitudeChange, answerText, hasRelay, isGrave, radiusParam, shownFor, speedRefused, startRadius, startSpeed, waypointChoices, type Craft } from '../src/fly/actions/actions.ts'
+import { amslOffset } from '../src/fly/actions/alt-amsl.ts'
 import { auxChoices } from '../src/fly/actions/aux-functions.ts'
 import { auxStep, keptPwm, relayStep, servoIsAt, servoPwm, servos, servoStep } from '../src/fly/actions/output-steps.ts'
 import { badWaypoint, resumeItems, resumeMission, startWaypoint, takeoffAlt, type ResumeSteps } from '../src/fly/actions/resume.ts'
@@ -73,6 +74,17 @@ describe('what is shown, and what it starts at', () => {
     expect(startRadius(read({ LOITER_RAD: 40, WP_LOITER_RAD: 60 }))).toBe(60)
     expect(radiusParam(read({ WP_LOITER_RAD: 60 }))).toBe('WP_LOITER_RAD')
     expect(radiusParam(read({}))).toBeUndefined()
+  })
+  it('says why a speed was refused: TP FlightData.cs SpeedRefused', () => {
+    const ms = { name: 'm/s', multiplier: 1 }, plane = read({ AIRSPEED_MIN: 12, AIRSPEED_MAX: 24.55 })
+    expect(speedRefused('ArduPlane', 'FBWA', plane, ms)).toMatch(/only in Auto and Guided/)
+    expect(speedRefused('ArduPlane', 'Auto', plane, ms)).toBe('The vehicle takes a speed between 12 and 24.6 m/s.')
+    expect(speedRefused('ArduPlane', 'Guided', read({ ARSPD_FBW_MIN: 10, ARSPD_FBW_MAX: 20 }), { name: 'kph', multiplier: 3.6 })).toBe('The vehicle takes a speed between 36 and 72 kph.')
+    expect(speedRefused('ArduPlane', 'Auto', read({ AIRSPEED_MIN: 20, AIRSPEED_MAX: 10 }), ms)).toBeUndefined()
+    expect(speedRefused('ArduCopter2', 'Guided', plane, ms)).toBeUndefined()
+  })
+  it("Alt AMSL adds home's height once it is known", () => {
+    expect([amslOffset(true, undefined), amslOffset(true, 0), amslOffset(true, 600), amslOffset(false, 600)]).toEqual([0, 0, -600, 0])
   })
   it('lists the waypoints from home', () => {
     expect(waypointChoices(3)).toEqual([{ value: 0, label: '0 (Home)' }, { value: 1, label: '1' }, { value: 2, label: '2' }])

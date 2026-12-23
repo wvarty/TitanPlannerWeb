@@ -21,6 +21,8 @@ export interface Tile {
   green: number
   /** this tile's own unit; empty follows the settings. Not in TP, which ignores it. */
   unit: string
+  /** the last minute's line behind the number. TP keeps it in its Dashboard_Tiles */
+  trend: boolean
 }
 export interface Dashboard {
   rows: number
@@ -36,7 +38,7 @@ airspeed|#ff80ff,groundspeed|#408080,verticalspeed|#ffff80,alt|#0080c0|||0,yaw|#
 timeInAirMinSec,distTraveled||||0,DistToHome||||0,wp_dist||||0,rxrssi||||0`
 const blank: Tile = {
   source: 'battery_voltage', label: '', color: 'White', format: '0.00', scale: 1, offset: 0, gauge: false, gaugeMin: 0, gaugeMax: 100,
-  colorCoded: false, red: 0, yellow: 50, green: 100, unit: '',
+  colorCoded: false, red: 0, yellow: 50, green: 100, unit: '', trend: false,
 }
 /**
  * TP FlightData.cs colorsForDefaultQuickView: setQuickViewRowsCols gives each new tile one of these at random, and a
@@ -56,7 +58,14 @@ function parseDefaults(csv: string): Dashboard {
   }))
   return { rows: lines.length, cols, tiles }
 }
-export const defaults: Dashboard = parseDefaults(DEFAULTS)
+const first = parseDefaults(DEFAULTS)
+/** With what TP's DashboardTiles.cs has from the start: a trend for four of them, and RC RSSI a caution under 30 % and a warning under 15 %. */
+export const defaults: Dashboard = {
+  ...first,
+  tiles: first.tiles.map((t) => t && {
+    ...t, trend: ['alt', 'groundspeed', 'airspeed', 'battery_voltage'].includes(t.source), ...(t.source === 'rxrssi' && { colorCoded: true, red: 0, yellow: 15, green: 30 }),
+  }),
+}
 
 /** More than this in one direction cannot be read; TP takes any number. */
 export const MOST = 20
@@ -88,7 +97,7 @@ function parseTile(text: string): { row: number; col: number; tile: Tile } | und
       color: p[4] || blank.color, format: p[5] || blank.format, scale: num(6, 1), offset: num(7, 0),
       gauge: p[8] === '1', gaugeMin: num(9, 0), gaugeMax: num(10, 100),
       colorCoded: coded && p[11] === '1', red: coded ? num(12, 0) : 0, yellow: coded ? num(13, 0) : 50, green: coded ? num(14, 0) : 100,
-      unit: p[15] ?? '',
+      unit: p[15] ?? '', trend: p[16] === '1',
     },
   }
 }
@@ -117,7 +126,7 @@ export function writeDashboard(d: Dashboard, before: Settings, u: DisplayUnits):
     const parts = [
       String(Math.floor(at / d.cols)), String(at % d.cols), t.source, t.label || name, t.color, t.format, formatDouble(t.scale), formatDouble(t.offset),
       flag(t.gauge), formatDouble(t.gaugeMin), formatDouble(t.gaugeMax), flag(t.colorCoded), formatDouble(t.red), formatDouble(t.yellow), formatDouble(t.green),
-      ...(t.unit ? [t.unit] : []),
+      ...(t.unit || t.trend ? [t.unit] : []), ...(t.trend ? ['1'] : []),
     ]
     // a bar in a label would move every part after it
     next[`dashboardItem${index++}`] = parts.map((p) => p.replaceAll('|', '/')).join('|')

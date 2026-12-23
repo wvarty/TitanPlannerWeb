@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { downloadFiles, isCurrent } from '../src/http.ts'
 import { copyAircraft, defaultParams, kindOf, percentOf, programFor, progressText, simulatorImage, sizeText, type ImageOptions } from '../src/sitl/images.ts'
-import { identity, newPos, sitlArgs, splitArgs, swarmArgs } from '../src/sitl/sitl.ts'
+import { defaultFiles, identity, newPos, sitlArgs, splitArgs, swarmArgs } from '../src/sitl/sitl.ts'
 import { defaultParamFiles, parseVehicleInfo } from '../src/sitl/vehicle-info.ts'
 import { fakeFetch, hostWith, localServer, noFetch, put, tempDir } from './helpers.ts'
 
@@ -181,16 +181,21 @@ describe('default parameters', () => {
 describe('arguments', () => {
   const one = { vehicle: 'copter' as const, model: '+', lat: -35.5, lng: 149.25, alt: 584.126, heading: 353.7, speedup: 2, wipe: true, extra: ' --sim-address "my pc" -A' }
   it("are TP's", () => {
-    expect(sitlArgs(one, 0, true)).toEqual(['-M+', '-O-35.5,149.25,584.13,353', '-s2', '--serial0', 'tcp:0', '--defaults', 'defaults.parm', '--sim-address', 'my pc', '-A', '--wipe'])
-    expect(sitlArgs({ ...one, extra: '', wipe: false }, 3, false).slice(3)).toEqual(['--instance', '3', '--serial0', 'tcp:0'])
+    expect(sitlArgs(one, 0, ['defaults.parm', 'wind.parm'])).toEqual(['-M+', '-O-35.5,149.25,584.13,353', '-s2', '--serial0', 'tcp:0', '--defaults', 'defaults.parm,wind.parm', '--sim-address', 'my pc', '-A', '--wipe'])
+    expect(sitlArgs({ ...one, extra: '', wipe: false }, 3, []).slice(3)).toEqual(['--instance', '3', '--serial0', 'tcp:0'])
     expect(splitArgs(`a  b="c d" 'e'f`)).toEqual(['a', 'b=c d', 'ef'])
+  })
+  it('have the wind after the vehicle, and no logs only where they are off: TP SITL.Layout.cs', () => {
+    const wind = { speed: 5, direction: 270, turbulence: 2 }
+    expect(defaultFiles('A 1\n', { wind, logging: true })).toEqual([['defaults.parm', 'A 1\n'], ['wind.parm', 'SIM_WIND_SPD 5\nSIM_WIND_DIR 270\nSIM_WIND_TURB 2\n']])
+    expect(defaultFiles('', { wind, logging: false }).map(([name, text]) => [name, text.split('\n')[0]])).toEqual([['wind.parm', 'SIM_WIND_SPD 5'], ['nolog.parm', 'LOG_BACKEND_TYPE 0']])
   })
   it('chain a swarm through SERIAL2', () => {
     const swarm = { vehicle: 'plane' as const, count: 3, oneLink: true, lat: 0, lng: 0, heading: 0 }
-    expect(swarmArgs(swarm, 0, 0, 'h', true)).toEqual(['--defaults', 'defaults.parm,identity.parm', '-Mplane', '-s1', '--home', 'h', '--instance', '0', '--serial0', 'tcp:0', '--serial2', 'tcpclient:127.0.0.1:5772'])
-    expect(swarmArgs(swarm, 1, 0, 'h', true).at(-1)).toBe('tcpclient:127.0.0.1:5782')
-    expect(swarmArgs(swarm, 2, 0, 'h', true)).not.toContain('--serial2')
-    expect(swarmArgs({ ...swarm, oneLink: false }, 0, 0, 'h', false)).not.toContain('--serial2')
+    expect(swarmArgs(swarm, 0, 0, 'h', ['defaults.parm'])).toEqual(['--defaults', 'defaults.parm,identity.parm', '-Mplane', '-s1', '--home', 'h', '--instance', '0', '--serial0', 'tcp:0', '--serial2', 'tcpclient:127.0.0.1:5772'])
+    expect(swarmArgs(swarm, 1, 0, 'h', ['defaults.parm']).at(-1)).toBe('tcpclient:127.0.0.1:5782')
+    expect(swarmArgs(swarm, 2, 0, 'h', ['defaults.parm'])).not.toContain('--serial2')
+    expect(swarmArgs({ ...swarm, oneLink: false }, 0, 0, 'h', [])).not.toContain('--serial2')
     expect(identity(7)).toContain('SYSID_THISMAV=7\nMAV_SYSID=7\nSIM_TERRAIN=0\n')
   })
   it('set a swarm out along the heading', () => {
@@ -222,10 +227,23 @@ describe.skipIf(process.platform === 'win32')('running', () => {
     expect(s).toMatchObject({ running: true, vehicle: 'copter', model: '+', instances: [{ port: at.port, sysid: 1, running: true }] })
     expect(s.output).toContain(`home ${join(dataDir, 'sitl', '+')}`)
     expect(s.output.find((l) => l.startsWith('args'))).toContain('-M+ -O1,2,3,4 -s1')
+    expect(s.output.find((l) => l.startsWith('args'))).toContain('wind.parm')
+    expect(readFileSync(join(dataDir, 'sitl', '+', 'wind.parm'), 'utf8')).toContain('SIM_WIND_SPD 0')
     await client.call('sitl.stop', {})
     expect((await client.call('sitl.status', {})).running).toBe(false)
     await expect.poll(() => events.at(-1)).toBe(false)
     expect(events[0]).toBe(true)
+  })
+  it('sets a swarm out by its spacing', async () => {
+    const { client } = hostWith(noFetch)
+    await client.call('services.configure', { sitlDir: program('echo "args $*"; echo "SERIAL0 on TCP port 1"; exec sleep 60') })
+    await client.call('sitl.startSwarm', { vehicle: 'copter', count: 2, oneLink: false, lat: 0, lng: 0, heading: 90, spacing: 100, logging: false })
+    const { output } = await client.call('sitl.status', {})
+    const homeOf = (n: number) => /--home 0(?:\.0+)?,([\d.e-]+)|--home [\d.e-]+,([\d.e-]+)/.exec(output.find((l) => l.startsWith(`${n}: args`))!)
+    const lng = (n: number) => Number(homeOf(n)![1] ?? homeOf(n)![2])
+    expect((lng(2) - lng(1)) * 111_319).toBeCloseTo(100, 0)
+    expect(output.find((l) => l.startsWith('1: args'))).toContain('wind.parm,nolog.parm,identity.parm')
+    await client.call('sitl.stop', {})
   })
   it('says what a program that ends at once said', async () => {
     const { client } = hostWith(noFetch)

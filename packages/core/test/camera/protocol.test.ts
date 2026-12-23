@@ -35,6 +35,11 @@ describe('camera', () => {
     // to the right is east of a camera that looks north
     expect(c.imagePoint(1, 0, defaultFov)!.lng).toBeGreaterThan(8)
     expect(c.angles(defaultFov)).toEqual({ hfov: 40, vfov: 30 })
+    // it doesn't know where, or it looks over the horizon
+    for (const unknown of [{ lat_image: 0x7fffffff }, { lon_image: -0x80000000 }, { lat_camera: 0x7fffffff }]) {
+      c.handle(frame('CAMERA_FOV_STATUS', { ...north, ...unknown }))
+      expect(c.imagePoint(0, 0, defaultFov)).toBeUndefined()
+    }
   })
   it('turns toward a point beside the middle, on either axis', () => {
     const c = new Camera()

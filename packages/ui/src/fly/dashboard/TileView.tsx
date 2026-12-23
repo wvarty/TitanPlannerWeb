@@ -2,11 +2,13 @@ import { memo, useState, useSyncExternalStore, type CSSProperties, type DragEven
 import { formatG } from '@tpn/core/mission/dotnet.ts'
 import type { DisplayUnits } from '@tpn/core/util/units.ts'
 import { cx, MenuButton } from '../../components/index.ts'
-import { useField } from '../../stores/index.ts'
+import { useField, useSelectedKey } from '../../stores/index.ts'
 import { Icon } from '../../theme/Icon.tsx'
 import { fromHtml, LEVELS, onLight, toHex } from './color.ts'
 import { tileText } from './format.ts'
 import { Gauge } from './Gauge.tsx'
+import { decimalsOf } from './trend-line.ts'
+import { Trend } from './Trend.tsx'
 import { isMenuKey, openMenu } from './menu-key.ts'
 import { caption, fieldOf, gaugeOf, isPlain, levelOf, type Tile } from './layout.ts'
 import { tileUnit, unitChoices } from './units.ts'
@@ -98,6 +100,7 @@ export const TileView = memo(function TileView({ tile, ...props }: Props & { til
   const { over, place } = usePlace(props)
   const field = fieldOf(tile.source, customNames)
   const raw = useField<unknown>(field ?? '', 0)
+  const vehicle = useSelectedKey()
   // a warning's color for the reading
   const warned = useWarningColor(field)
   const { text: name, own } = caption(tile, customNames)
@@ -145,6 +148,7 @@ export const TileView = memo(function TileView({ tile, ...props }: Props & { til
           </MenuButton>
         ) : suffix && <span className="nw">{suffix}</span>}
       </div>
+      {tile.trend && <Trend value={shown} of={`${vehicle ?? ''} ${what}`} decimals={decimalsOf(tile.format)} live={live} />}
       <div className="value" data-tip={said}>
         {gauge
           ? <Gauge text={text} share={gauge.share} widest={length} blink={live && gauge.out} min={formatG(tile.gaugeMin, 6)} max={formatG(tile.gaugeMax, 6)} />

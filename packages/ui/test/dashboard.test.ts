@@ -5,6 +5,7 @@ import { formatDotNet, formatTimeSpan, isFormat, tileText } from '../src/fly/das
 import {
   beside, caption, columnsIn, defaults, defaultTile, fieldOf, gaugeOf, levelOf, readDashboard, resize, setTile, sourceOf, swap, writeDashboard, type Dashboard, type Tile,
 } from '../src/fly/dashboard/layout.ts'
+import { addToTrend, decimalsOf, trendPoints, type TrendPoint } from '../src/fly/dashboard/trend-line.ts'
 import { tileUnit, unitChoices } from '../src/fly/dashboard/units.ts'
 
 const feet = displayUnits({ distunits: 'Feet', altunits: 'Feet', speedunits: 'knots' })
@@ -76,9 +77,9 @@ describe('layout', () => {
     const s = kept(setTile(defaults, 8, { ...defaults.tiles[8]!, unit: 'ft' }))
     expect(s).toMatchObject({
       dashboardRows: '3', dashboardCols: '5',
-      dashboardItem0: '0|0|battery_voltage|Bat Voltage (V)|#ffff80|0.00|1|0|0|0|100|0|0|50|100',
+      dashboardItem0: '0|0|battery_voltage|Bat Voltage (V)|#ffff80|0.00|1|0|0|0|100|0|0|50|100||1',
       // the label for TP, which shows the settings' unit; this tile's own comes after all that TP reads
-      dashboardItem8: '1|3|alt|Altitude (m)|#0080c0|0|1|0|0|0|100|0|0|50|100|ft',
+      dashboardItem8: '1|3|alt|Altitude (m)|#0080c0|0|1|0|0|0|100|0|0|50|100|ft|1',
     })
     expect(Object.keys(s)).toHaveLength(17)
     const again = readDashboard(s)
@@ -178,5 +179,32 @@ describe('a tile’s unit', () => {
     expect(310.24 * unitChoices('battery_mahperkm')[1]!.multiplier).toBeCloseTo(499.28, 2)
     const f = unitChoices('efi_headtemp')[1]!
     expect(100 * f.multiplier + f.offset!).toBe(212)
+  })
+})
+
+describe('a tile’s trend: TP DashboardData.cs', () => {
+  it('keeps the last minute', () => {
+    const points: TrendPoint[] = []
+    for (let t = 0; t <= 90; t++) addToTrend(points, t, t * 1000)
+    expect([points[0]!.value, points.at(-1)!.value]).toEqual([30, 90])
+    addToTrend(points, NaN, 91_000)
+    expect(points.at(-1)!.value).toBe(90)
+  })
+  it('has now at the right, and doesn’t draw a change of the last figure from top to bottom', () => {
+    expect(trendPoints([{ at: 0, value: 1 }], 0, 0)).toBe('')
+    expect(trendPoints([{ at: 0, value: 0 }, { at: 60_000, value: 100 }], 60_000, 0)).toBe('0.00,96.00 100.00,4.00')
+    expect(trendPoints([{ at: 0, value: 20 }, { at: 60_000, value: 20.01 }], 60_000, 2)).toBe('0.00,54.60 100.00,45.40')
+    expect(['0', '0.00', '0.0'].map(decimalsOf)).toEqual([0, 2, 1])
+  })
+  it('is kept after all that TP reads, with a unit or without', () => {
+    for (const unit of ['', 'ft']) {
+      const s = kept(setTile(defaults, 8, { ...defaults.tiles[8]!, unit, trend: true }))
+      expect(readDashboard(s).tiles[8]).toMatchObject({ unit, trend: true })
+      expect(readDashboard(s).tiles[9]!.trend).toBe(false)
+    }
+  })
+  it('RC RSSI warns from the start', () => {
+    const rssi = defaults.tiles.find((t) => t!.source === 'rxrssi')!
+    expect([90, 30, 29, 15, 14].map((v) => levelOf(rssi, v))).toEqual(['green', 'green', 'yellow', 'yellow', 'red'])
   })
 })

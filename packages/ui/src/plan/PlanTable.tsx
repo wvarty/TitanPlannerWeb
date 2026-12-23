@@ -8,7 +8,7 @@ import { Checkbox, cx, IconButton, Menu, prompt, Select, showError, type MenuEnt
 import { useSetting, useUnits } from '../stores/index.ts'
 import { coordSystem } from '../fly/map/coords.ts'
 import { editor, usePlan } from './context.ts'
-import { addBelow, duplicate, pickRow, removeRows } from './edit.ts'
+import { addBelow, addBeside, duplicate, pickRow, removeRows } from './edit.ts'
 import { ground, useGround } from './ground.ts'
 import { cellLabel, heading, textColumns, type TextColumn } from './table-cells.ts'
 
@@ -188,7 +188,10 @@ export function PlanTable() {
   const entries = (key: number): MenuEntry[] => {
     const i = editor.index(key)
     return [
-      { label: 'Add Below', icon: 'plus', onSelect: () => void addBelow() },
+      ...(type === 0 ? [
+        { label: 'Add Above', icon: 'plus', onSelect: () => void addBeside(key, 'above') },
+        { label: 'Add Below', onSelect: () => void addBeside(key, 'below') },
+      ] as const : [{ label: 'Add Below', icon: 'plus', onSelect: () => void addBelow() }] as const),
       { label: 'Duplicate', onSelect: () => duplicate(key) },
       'divider',
       { label: 'Move Up', icon: 'up', disabled: i <= 0, onSelect: () => editor.move(key, -1) },

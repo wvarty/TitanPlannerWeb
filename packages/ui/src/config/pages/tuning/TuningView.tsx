@@ -118,7 +118,7 @@ export function PlaneTuning() {
 export function CopterTuning() {
   const firmware = useSelectedVehicle()?.firmware
   const none = hovers(firmware, useParams()) ? undefined : "These settings are a copter's, or a plane's that can hover."
-  return <TuningView title={firmware === 'ArduPlane' ? 'QP Extended Tuning' : 'Extended Tuning'} page={COPTER} none={none} />
+  return <TuningView title={firmware === 'ArduPlane' ? 'VTOL Tuning' : 'Extended Tuning'} page={COPTER} none={none} />
 }
 export function RoverTuning() {
   return <TuningView title="Basic Tuning" page={ROVER} none={useSelectedVehicle()?.firmware === 'ArduRover' ? undefined : "These settings are a rover's."} />

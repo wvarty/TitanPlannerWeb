@@ -2,13 +2,14 @@ import { isShown, toggleOverlay, useVideo } from '../video/store.ts'
 import './map3d.css'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { trafficLines } from '@tpn/core/map3d/traffic.ts'
+import { usePois } from '../map/poi/store.ts'
 import { Disc, Pill, Segmented, Switch, toast } from '../components/index.ts'
 import { HudPane } from '../fly/hud/HudPane.tsx'
 import { pickProvider, useProviders } from '../map/MapView.tsx'
 import { keysText } from '../shell/shortcut-list.ts'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { readUnits, useItems, useSetting } from '../stores/index.ts'
-import { Engine, type Hit } from './engine.ts'
+import { Engine, type Hit, type PointHit } from './engine.ts'
 import { NerdStats } from './NerdStats.tsx'
 import { Map3DSettingsDialog, saveMap3D } from './SettingsDialog.tsx'
 import { cameraMode, useMap3D, type CameraMode } from './settings.ts'
@@ -30,7 +31,7 @@ export default function Map3DView() {
   const [dialog, setDialog] = useState(false)
   const [tip, setTip] = useState<{ style: CSSProperties; text: string }>()
   const provider = pickProvider(useProviders(), useSetting('MapType', '')[0])
-  const items = useItems(0)
+  const items = useItems(0), fence = useItems(1), rally = useItems(2), pois = usePois()
   const scenes = useSceneVehicles()
 
   // Shown and hidden with the tab, as React's Activity undoes the effects of a hidden one
@@ -73,6 +74,9 @@ export default function Map3DView() {
     engine.layers = provider.layers?.length ? provider.layers : [provider.id]
   }, [engine, provider])
   useEffect(() => { if (engine) engine.items = items }, [engine, items])
+  useEffect(() => { if (engine) engine.fence = fence.map((f) => f.item) }, [engine, fence])
+  useEffect(() => { if (engine) engine.rally = rally.map((r) => r.item) }, [engine, rally])
+  useEffect(() => { if (engine) engine.pois = pois }, [engine, pois])
   useEffect(() => { if (engine) engine.scenes = scenes }, [engine, scenes])
   // not passive, or the page would scroll with it
   useEffect(() => {
@@ -118,7 +122,10 @@ export default function Map3DView() {
     const y = e.clientY - r.top
     const hit = onCanvas(e) ? engine.aircraftAt(x, y) : undefined
     // towards the middle, so that it is never cut off at an edge
-    if (hit || tip) setTip(hit && { style: { ...(x < r.width / 2 ? { left: x + 15 } : { right: r.width - x + 15 }), ...(y < r.height / 2 ? { top: y + 15 } : { bottom: r.height - y + 15 }) }, text: tipText(hit) })
+    // traffic is drawn over them
+    const point = onCanvas(e) && !hit ? engine.pointAt(x, y) : undefined
+    const text = hit ? tipText(hit) : point && pointText(point)
+    if (text !== undefined || tip) setTip(text === undefined ? undefined : { style: { ...(x < r.width / 2 ? { left: x + 15 } : { right: r.width - x + 15 }), ...(y < r.height / 2 ? { top: y + 15 } : { bottom: r.height - y + 15 }) }, text })
   }
   return (
     <div className="m3dbox">
@@ -147,6 +154,10 @@ export default function Map3DView() {
 }
 const Note = ({ children }: { children: ReactNode }) => <div className="wait" role="alert"><p className="s14 t2" style={{ maxWidth: 360, textAlign: 'center' }}>{children}</p></div>
 
+function pointText({ name, alt }: PointHit): string {
+  const u = readUnits().alt
+  return alt === undefined ? name : `${name}\nAlt: ${Math.trunc(alt * u.multiplier)} ${u.name}`
+}
 function tipText({ aircraft, ownAlt }: Hit): string {
   const u = readUnits()
   return trafficLines(aircraft.plane, aircraft.distance, ownAlt, {

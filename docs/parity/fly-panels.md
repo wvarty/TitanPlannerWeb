@@ -20,6 +20,8 @@ TP paths are in the Titan Planner source; "Where" is under `packages/ui/src/fly/
 | `lockQuickView` of the display configuration | `dashboard/index.tsx` | Browser (double-click only) |
 | Coloring by the Warning Manager (`MainV2.cs`) | | Not ported: waits for P-FLY-20 |
 | New: a unit for one item | `dashboard/units.ts` | D "a tile's unit"; Browser |
+| Trend: the last minute behind the number; on from the start for altitude, speeds and voltage (`Controls/Dashboard.cs`, TP `43e057b72`) | `dashboard/trend-line.ts`, `Trend.tsx` | D "a tile's trend"; looked at |
+| RC RSSI yellow under 30 %, red under 15 % from the start (TP `43e057b72`) | `dashboard/layout.ts` | D "RC RSSI warns from the start" |
 | New: size and width stay as the digits change | `dashboard/TileView.tsx` | Browser |
 
 ## Messages: `Controls/MessagesList.cs`

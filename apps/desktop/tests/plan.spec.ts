@@ -197,6 +197,16 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
   await page.keyboard.press(undo)
   expect([await lat(1), await lat(2), await lat(3)]).toEqual(before)
 
+  // beside a row, from its menu: between the two on the map
+  for (const [name, row] of [['Add Below', 0], ['Add Above', 1]] as const) {
+    await page.locator('.plan-row .num').nth(row).click({ button: 'right' })
+    await page.getByRole('menuitem', { name, exact: true }).click()
+    await expect(rows(page)).toHaveCount(4)
+    expect(Number(await lat(2))).toBeCloseTo((Number(before[0]) + Number(before[1])) / 2, 5)
+    await page.keyboard.press(undo)
+    await expect(rows(page)).toHaveCount(3)
+  }
+
   await page.getByRole('button', { name: 'Add a waypoint between 1 and 2' }).click()
   await expect(rows(page)).toHaveCount(4)
   await page.keyboard.press(undo)

@@ -2,6 +2,7 @@
 import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
 import { fromUtm, utmZone, type LatLng } from '@tpn/core/mission/geodesy.ts'
 import { newItem } from '@tpn/core/mission/items.ts'
+import { newWaypointPlace } from '@tpn/core/mission/new-waypoint.ts'
 import type { MissionItem, MissionType } from '@tpn/core/mission/item.ts'
 import { confirm, prompt, showError, showMessage, toast } from '../components/index.ts'
 import { link, readField, readParam, readUnits } from '../stores/index.ts'
@@ -54,6 +55,22 @@ export function addBelow(): number {
   const [key] = editor.addItems([item], below())
   pickRow(key)
   return key!
+}
+/**
+ * A row's menu: a waypoint of the mission before or after it, on the way between the items either side, else at the map's middle.
+ * It is made as one clicked on the map is, so with Default Alt, Verify Height and Spline. TP FlightPlanner.Table.cs AddWaypointAt.
+ */
+export async function addBeside(key: number, side: 'above' | 'below'): Promise<void> {
+  const index = editor.index(key)
+  if (editor.type !== 0 || index < 0) return
+  const before = side === 'above' ? key : editor.rows[index + 1]?.key
+  const middle = plan().map?.getCenter()
+  const place = newWaypointPlace(editor.items(), side === 'above' ? index : index + 1, editor.home) ?? (middle && { lat: middle.lat, lng: middle.lng })
+  if (!place) return
+  if (editor.settings.verifyHeight && ground.at(place) === undefined) await ground.fetch([place]).catch(() => undefined)
+  // the plan may have changed while the ground was fetched
+  const at = before === undefined ? editor.rows.length : editor.index(before)
+  if (editor.type === 0 && at >= 0) pickRow(editor.add(MAV_CMD.WAYPOINT, place, at))
 }
 export function duplicate(key: number): void {
   const at = editor.index(key), row = editor.rows[at]

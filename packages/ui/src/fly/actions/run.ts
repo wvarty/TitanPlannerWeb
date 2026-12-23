@@ -5,13 +5,13 @@ import { fastRef, link, readField, useVehicles } from '../../stores/index.ts'
 import { actionLabel, altitudeChange, answerText, isGrave, type Action, type Sends } from './actions.ts'
 import { sendSystemTime } from './host.ts'
 
-/** Sends a command once, and says what came of it: a refusal in a window, as TP does, and the rest in passing. */
-export async function report(title: string, command: () => Promise<CommandResult | void>): Promise<boolean> {
+/** Sends a command once, and says what came of it: a refusal in a window, as TP does, and the rest in passing. `why`: what a refusal comes of, where that is known. */
+export async function report(title: string, command: () => Promise<CommandResult | void>, why?: () => string | undefined): Promise<boolean> {
   try {
     const r = await command()
     const answer = r ? answerText(r) : { ok: true, text: 'Sent' }
     if (answer.ok) toast({ key: 'fly-action', tone: r?.outcome === 'accepted' ? 'success' : 'info', title, text: answer.text })
-    else await showMessage(title, answer.text)
+    else await showMessage(title, [answer.text, r?.outcome === 'rejected' && why?.()].filter(Boolean).join('\n'))
     return answer.ok
   } catch (e) {
     await showError(title, e)

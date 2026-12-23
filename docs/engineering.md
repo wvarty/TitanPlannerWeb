@@ -54,7 +54,7 @@ Each of these is found or joined with one line, so that parts can be built side 
 
 - TypeScript strict, `erasableSyntaxOnly` (no `enum`, no parameter properties, no namespaces), imports with their `.ts` extension. No `any` without a comment saying why.
 - A ported function names its TP source once in a comment (`TP CurrentState.cs UpdateCurrentSettings`). Other comments say why, not what. American spelling, TP's words for features.
-- Behavior comes from the TP snapshot at commit `8beccac`. Something TP does that can't be ported goes in `spec/docs/11-decisions-needed.md`; nothing is dropped quietly.
+- Behavior comes from the TP snapshot at commit `8beccac`, and what was brought over since from `development` at `43e057b72` (decision F-39). Something TP does that can't be ported goes in `spec/docs/11-decisions-needed.md`; nothing is dropped quietly.
 - Floats from the wire are 32-bit: compare parameter values through `Math.fround`.
 - UI: use the components in `packages/ui/src/components` and the tokens in `packages/ui/src/theme`. No color outside the tokens except the list in `spec/docs/05-ui-design-system.md`. Every control has an accessible name.
 

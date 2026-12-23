@@ -144,11 +144,18 @@ test('those of PLAN', async ({ started: { app, page, userData } }) => {
 test('those of a page or a window, and that is all of them', async ({ started: { app, page, userData } }) => {
   await page.getByRole('button', { name: 'SITL', exact: true }).click()
   await expect(page.getByRole('main', { name: 'SITL' }).getByRole('button').first()).toBeVisible()
+  // as many as the Swarm card has, at once, as TP: one is enough here
+  const count = page.getByRole('main', { name: 'SITL' }).getByRole('spinbutton', { name: 'Count' })
+  await count.fill('1')
+  await count.press('Enter')
   for (const keys of ['Ctrl+S', 'Ctrl+D']) {
     await press(page, 'SITL screen', keys)
-    const swarm = page.getByRole('dialog', { name: 'Swarm' })
-    await expect(swarm).toContainText('How many vehicles?')
-    await swarm.getByRole('button', { name: 'Cancel' }).click()
+    const stop = page.getByRole('main', { name: 'SITL' }).getByRole('button', { name: 'Stop', exact: true })
+    // the made-up link reaches no simulator, and says so
+    await page.getByRole('alertdialog').filter({ hasText: 'Could not connect to SITL' }).getByRole('button', { name: 'OK' }).click({ timeout: 15_000 })
+    await page.getByRole('button', { name: 'SITL', exact: true }).click()
+    await stop.click()
+    await expect(stop).toBeHidden()
   }
   await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
   await page.getByRole('button', { name: 'Full Parameter List' }).click()

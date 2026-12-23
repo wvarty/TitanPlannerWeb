@@ -8,7 +8,7 @@ const open = async (page: Page) => {
   await expect(page.getByRole('main', { name: 'SITL' })).toBeVisible()
 }
 
-test('locations are kept, chosen and removed, and a swarm asks how many', async ({ started: { page } }) => {
+test('locations are kept, chosen and removed, and a swarm has its count and spacing', async ({ started: { page } }) => {
   await open(page)
   const screen = page.getByRole('main', { name: 'SITL' })
   const where = screen.locator('.sitl-where .pill')
@@ -34,9 +34,9 @@ test('locations are kept, chosen and removed, and a swarm asks how many', async 
   await screen.getByRole('button', { name: 'Remove' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click()
   await expect(location).toHaveText('Apollo XI Field')
-  await page.keyboard.press('ControlOrMeta+s')
-  await expect(page.getByRole('textbox', { name: 'How many vehicles?' })).toHaveValue('10')
-  await page.keyboard.press('Escape')
+  await expect(screen.getByRole('spinbutton', { name: 'Count' })).toHaveValue('10')
+  await expect(screen.getByRole('spinbutton', { name: 'Spacing' })).toHaveValue('10')
+  await expect(screen.getByRole('checkbox', { name: 'Logging' })).toBeChecked()
   await shot(page, 'sitl-screen')
   await page.getByRole('button', { name: 'Use the light theme' }).click()
   await shot(page, 'sitl-screen-light')

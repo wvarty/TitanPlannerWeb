@@ -284,6 +284,33 @@ test.describe('with an aircraft near', () => {
   })
 })
 
+test.describe('with a fence, a rally point and a POI', () => {
+  test.use({
+    query: 'fake=1&fence=1&view=window:map3d',
+    look: { map3d_camera_dist: '300', map3d_camera_height: '150', map3d_stats_for_nerds: 'False', 'poi.txt': `${home.lat + 0.0006}\t${home.lng}\tMast\t#FF8800\r\n` },
+  })
+  test('they are drawn, and say what they are under the mouse', async ({ map: { page } }) => {
+    const pane = page.getByRole('group', { name: '3D Map', exact: true })
+    await expect(pane).toBeVisible()
+    await page.waitForTimeout(3000)
+    await shot(page, 'map3d-fence')
+    const canvas = (await pane.locator('canvas').first().boundingBox())!
+    // the pointer goes over the picture in the page itself: a move of the mouse from here takes ten times as long
+    const seen = await page.evaluate(async ({ x, y, width, height }) => {
+      const found = new Set<string>(), over = document.querySelector('.m3d canvas')!
+      for (let v = 10; v < height; v += 8)
+        for (let u = 10; u < width; u += 8) {
+          over.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x + u, clientY: y + v }))
+          if (u % 160 === 10) await new Promise((r) => setTimeout(r))
+          const text = document.querySelector<HTMLElement>('.m3d [role="tooltip"]')?.innerText
+          if (text) found.add(text)
+        }
+      return [...found]
+    }, canvas)
+    expect(seen.sort()).toEqual(['Mast', 'Rally point 1\nAlt: 60 m'])
+  })
+})
+
 test.describe('without a vehicle', () => {
   test.use({ query: '', look: { maplast_lat: String(home.lat), maplast_lng: String(home.lng) } })
   test('shows the 2D map\'s place, and rests', async ({ map: { page }, pane }) => {

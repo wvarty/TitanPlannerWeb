@@ -1,4 +1,4 @@
-/** One texture with every picture of the scene: TP's waypoint markers, the dot in them, the ring of a vehicle, and the characters of labels. */
+/** One texture with every picture of the scene: TP's waypoint markers, the rally points' and the POIs', the dot in them, the ring of a vehicle, and the characters of labels. */
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from 'three'
 import wp from '../assets/wp_3d.png?url'
 import wpAlt from '../assets/wp_3d_alt.png?url'
@@ -6,11 +6,13 @@ import wpAlt from '../assets/wp_3d_alt.png?url'
 const SIZE = 1024
 const CELL = 256
 const GLYPH = { width: 84, height: 128, top: CELL + 16 }
+/** under the characters: the rally point's, then a pin for each color of the POIs */
+const PIN = 128, PINS_TOP = GLYPH.top + 2 * GLYPH.height, PINS = 8 * 3
 const CHARACTERS = '0123456789HRG'
 /** u, v from the top left, of the picture's left, top, right and bottom */
 export type Area = readonly [number, number, number, number]
 const area = (x: number, y: number, w: number, h: number): Area => [x / SIZE, y / SIZE, (x + w) / SIZE, (y + h) / SIZE]
-export const areas = { waypoint: area(0, 0, CELL, CELL), special: area(CELL, 0, CELL, CELL), ring: area(2 * CELL, 0, CELL, CELL), dot: area(3 * CELL, 0, CELL / 2, CELL / 2) }
+export const areas = { waypoint: area(0, 0, CELL, CELL), special: area(CELL, 0, CELL, CELL), ring: area(2 * CELL, 0, CELL, CELL), dot: area(3 * CELL, 0, CELL / 2, CELL / 2), rally: area(0, PINS_TOP, PIN, PIN) }
 
 /** A label's characters: their place in the texture, and left and right in halves of the label's height. */
 export interface Glyph { area: Area; left: number; right: number }
@@ -18,6 +20,7 @@ export class Atlas {
   readonly texture: CanvasTexture
   readonly #ctx: CanvasRenderingContext2D
   readonly #widths = new Map<string, number>()
+  readonly #pins = new Map<string, Area>()
 
   constructor(ring: string, onChange: () => void) {
     const canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE })
@@ -39,6 +42,13 @@ export class Atlas {
       c.fillText(ch, x, y)
       this.#widths.set(ch, c.measureText(ch).width)
     })
+    // the 2D map's: a black hexagon, its number put over it
+    c.beginPath()
+    for (const [x, y] of [[64, 6], [116, 35], [116, 93], [64, 122], [12, 93], [12, 35]] as const) c.lineTo(x, PINS_TOP + y)
+    c.closePath()
+    Object.assign(c, { fillStyle: '#000', strokeStyle: '#FFF', lineWidth: 6 })
+    c.fill()
+    c.stroke()
     this.ring = ring
     for (const [src, x] of [[wp, 0], [wpAlt, CELL]] as const) {
       const image = new Image()
@@ -63,6 +73,31 @@ export class Atlas {
     c.stroke()
     c.restore()
     this.texture.needsUpdate = true
+  }
+  /** A pin in a color, its tip at the middle of the foot. Past as many as there is room for, the last one's. */
+  pin(color: string): Area {
+    const have = this.#pins.get(color)
+    if (have) return have
+    const n = Math.min(this.#pins.size + 1, PINS - 1), c = this.#ctx
+    const [x, y] = [(n % 8) * PIN, PINS_TOP + Math.floor(n / 8) * PIN]
+    const at = area(x, y, PIN, PIN)
+    if (this.#pins.size + 1 >= PINS) return at
+    c.save()
+    Object.assign(c, { fillStyle: color, strokeStyle: '#FFF', lineWidth: 6 })
+    c.beginPath()
+    c.arc(x + 64, y + 48, 40, Math.PI * 0.85, Math.PI * 0.15)
+    c.lineTo(x + 64, y + 124)
+    c.closePath()
+    c.fill()
+    c.stroke()
+    c.fillStyle = '#FFF'
+    c.beginPath()
+    c.arc(x + 64, y + 48, 14, 0, 2 * Math.PI)
+    c.fill()
+    c.restore()
+    this.#pins.set(color, at)
+    this.texture.needsUpdate = true
+    return at
   }
   glyphs(text: string): Glyph[] {
     const known = [...text].filter((ch) => this.#widths.has(ch))

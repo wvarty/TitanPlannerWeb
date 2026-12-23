@@ -20,8 +20,10 @@ export function parseChoices(listed: string | undefined, areBits: boolean): Para
   })
   return all.length > 0 ? { all, areBits } : undefined
 }
+/** The number a choice is shown by: an option's value, or what a bit adds to it (1, 2, 4), so that those ticked add up to the value. TP ParamChoices.NumberText. */
+export const numberText = (c: ParamChoices, value: number): string => `${c.areBits && Number.isInteger(value) && value >= 0 && value < 64 ? 1n << BigInt(value) : value}`
 /** All of them on a line. */
-export const listChoices = (c: ParamChoices): string => c.all.map((a) => `${a.value}: ${a.name}`).join(', ')
+export const listChoices = (c: ParamChoices): string => c.all.map((a) => `${numberText(c, a.value)}: ${a.name}`).join(', ')
 /** The option a value is, or the bits set in it; undefined for a value that is none of the options. */
 export function nameOfValue(c: ParamChoices, value: number): string | undefined {
   if (!c.areBits) return c.all.find((a) => a.value === value)?.name

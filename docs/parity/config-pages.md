@@ -8,7 +8,7 @@ Tests: `tuning.test` is `packages/core/test/tuning/tuning.test.ts`, `osd.test` a
 
 | TP | Ours | Proof |
 |---|---|---|
-| Order and conditions (`GCSViews/SoftwareConfig.cs`): GeoFence and Basic Tuning for a copter, the plane's Basic Tuning with QP Extended Tuning, a rover's, a tracker's, Onboard OSD when there is an OSD parameter, MAVFtp when the vehicle says it has FTP, Ateryx's two | `*/*.page.ts` | sitl.spec (copter and plane); rover, tracker, Ateryx not proven on screen |
+| Order and conditions (`GCSViews/SoftwareConfig.cs`): GeoFence and Basic Tuning for a copter, the plane's Basic Tuning, with VTOL Tuning where Q_ENABLE is set, a rover's, a tracker's, Onboard OSD when there is an OSD parameter, MAVFtp when the vehicle says it has FTP, Ateryx's two | `*/*.page.ts` | sitl.spec (copter and plane); rover, tracker, Ateryx not proven on screen |
 | The layout's flags displayGeoFence, displayBasicTuning, displayExtendedTuning, displayOSD, displayMavFTP | `display` of each page | not proven |
 | FLY's Tuning tab: the plane's page, the rover's, else the copter's (`GCSViews/FlightData.cs` 7468) | `fly/tuning/index.tsx` | looked at (copter, on made-up values) |
 
@@ -53,10 +53,10 @@ Ateryx (`CV/ConfigAteryx.cs`, `CV/ConfigAteryxSensors.cs`): the rows are in tuni
 | Dragging, with the place it was held by kept; arrow keys are ours | `Preview.tsx` | sitl.spec |
 | Copy Layout, Paste Layout, Hide All Items | `pasteLayout` | osd.test; not pressed in a test |
 | Write, Discard Changes, Refresh with their questions | `Osd.tsx` | sitl.spec (Write, Refresh); the questions not proven |
-| Write changes when leaving the page | `Osd.tsx` | not proven |
+| Write changes live (TP `43e057b72`): 400 ms after the last change, and on leaving; one the vehicle didn't take waits for Write | `Osd.tsx` | sitl.spec; leaving not proven |
 | Screens 5 and 6: which parameter each slot has (`Utilities/OsdTuningSlotProvider.cs`) | `core/host/osd.ts`, `Slots.tsx` | slots.test, with TP's OsdTuningSlotProviderTests; sitl.test (all 18 read, one set and read again); the window itself not proven |
 
-"Write changes when leaving the page" is on in TP and **off** here until it is ticked: a page that is left should not write to the vehicle by itself.
+"Write changes live" is **off** until it is ticked. It took the place of "Write changes when leaving the page", as in TP.
 
 ## MAVFtp (P-CFG-08)
 

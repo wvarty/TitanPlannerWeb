@@ -34,6 +34,7 @@ export function EditItem({ tile, units, customNames, onDone }: { tile: Tile; uni
   const [format, setFormat] = useState(toShown(tile.format))
   const [text, setText] = useState(() => Object.fromEntries(numbers.map((k) => [k, formatDouble(tile[k])])) as Record<NumberKey, string>)
   const [gauge, setGauge] = useState(tile.gauge)
+  const [trend, setTrend] = useState(tile.trend)
   const [coded, setCoded] = useState(tile.colorCoded)
 
   const hex = toHex(fromBox(color))
@@ -49,7 +50,7 @@ export function EditItem({ tile, units, customNames, onDone }: { tile: Tile; uni
     const same = field === (first ?? '')
     const converted = n.scale !== 1 || n.offset !== 0
     onDone({
-      ...tile, ...n, gauge, colorCoded: coded, source: same ? tile.source : sourceOf(field, customNames), label: field && label === auto(field) ? '' : label,
+      ...tile, ...n, gauge, trend, colorCoded: coded, source: same ? tile.source : sourceOf(field, customNames), label: field && label === auto(field) ? '' : label,
       color: fromBox(color), format: fromShown(format) || '0.00', unit: same && !converted ? tile.unit : '',
     })
   }
@@ -101,6 +102,7 @@ export function EditItem({ tile, units, customNames, onDone }: { tile: Tile; uni
         </Labeled>
         {number('scale', 'Scale', 'Scale and offset convert the value to another unit')}
         {number('offset', 'Offset', 'Scale and offset convert the value to another unit')}
+        <div className="wide"><Checkbox checked={trend} onChange={setTrend} tip="The last minute's line behind the value">Trend</Checkbox></div>
         <div className="wide"><Checkbox checked={gauge} onChange={setGauge}>Gauge</Checkbox></div>
         {number('gaugeMin', 'Min', 'Where the gauge starts', !gauge)}
         {number('gaugeMax', 'Max', 'Where the gauge ends', !gauge)}

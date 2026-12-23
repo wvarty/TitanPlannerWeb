@@ -27,6 +27,10 @@ Tests: **U** `packages/core/test/map3d/{terrain,scene}.test.ts` (TP's Map3DTerra
 | P-3D-09, P-VID-26 | HUD Overlay, Alt+H | `Map3D.cs` | E, L |
 | P-3D-09 | Settings under TP's keys, Reset, Camera Dist and Height off in FPV | `Map3DSettingsDialog.cs` | E |
 | P-3D-09 | Smooth Movement | `Scene/` | U |
+| P-3D-05 | The chase and orbit cameras stay out of the model (TP `43e057b72`) | `Scene/ChaseClearance.cs` | U `overlays.test.ts` (TP's tests) |
+| P-3D-06 | The fence's exclusions as red walls (TP `43e057b72`) | `Overlays/FenceOverlay.cs` | U `overlays.test.ts`; L |
+| P-3D-06 | POIs and rally points, their names under the mouse (TP `43e057b72`) | `Overlays/PointsOverlay.cs` | E, L |
+| P-3D-06 | The turn arc for planes only (TP `43e057b72`) | `Common.IsPlane` | U |
 | P-3D-10 | A telemetry log shows in it | `Map3D.Vehicles.cs` | S, with a log of a vehicle on the ground. Speed, pause and rewind: not proven |
 | P-3D-11 | Stats For Nerds | `Map3D.cs` | E |
 | P-3D-12 | Hidden: nothing is drawn. No vehicle: one picture a second | `Map3D.cs` | E |

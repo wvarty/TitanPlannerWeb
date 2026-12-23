@@ -93,11 +93,12 @@ const titleOf = (i: OsdItem, slots: ReadonlyMap<string, string>, meta: ParamMeta
   return m ? `${m[2]}: ${name || 'Empty'}` : showsWhat(meta) || words(i.name)
 }
 
+const LIVE_MS = 400
 /** TP ConfigOSD.cs and ExtLibs/OSDConfigurator. */
 function Osd({ vehicle }: { vehicle: string }) {
   const w = useChanges()
   const armed = useField<boolean>('armed', false)
-  const [onLeave, setOnLeave] = useSetting('OSDWriteOnLeave', false)
+  const [live, setLive] = useSetting('OSDWriteLive', false)
   const [number, setNumber] = useState(1)
   const [copied, setCopied] = useState<OsdScreen>()
   const [slots, setSlots] = useState<readonly OsdSlot[]>()
@@ -111,14 +112,22 @@ function Osd({ vehicle }: { vehicle: string }) {
 
   const write = async (quiet = false) => {
     if (w.changes.size === 0) return quiet ? undefined : void showMessage('Write', 'There are no changes to write.')
-    const wrong = await w.write()
+    // by itself it doesn't send again what the vehicle didn't take
+    const wrong = await w.write(undefined, quiet ? (name) => !w.failed.has(name) : undefined)
     if (wrong.length > 0) void showMessage('Error', `Write Failed for ${wrong.length} params: ${wrong.slice(0, 3).join(', ')}${wrong.length > 3 ? '...' : ''}`)
   }
   useShortcut('Ctrl+S', 'Write the changed parameters', () => void write())
   const leaving = useRef(() => {})
   useEffect(() => {
-    leaving.current = () => { if (onLeave) void write(true) }
+    leaving.current = () => { if (live) void write(true) }
   })
+  // a moment after the last change, so that an item that is dragged is written only where it stops. TP ConfigOSD.cs WriteLive
+  const unsent = live && !w.busy && [...w.changes.keys()].some((name) => !w.failed.has(name))
+  useEffect(() => {
+    if (!unsent) return
+    const t = setTimeout(() => leaving.current(), LIVE_MS)
+    return () => clearTimeout(t)
+  }, [unsent, w.changes])
   useEffect(() => () => leaving.current(), [])
 
   const refresh = async (ask = true) => {
@@ -152,7 +161,7 @@ function Osd({ vehicle }: { vehicle: string }) {
     <>
       <div className="fx g12 wrap">
         <h1 className="h1 grow">Onboard OSD</h1>
-        <Checkbox checked={onLeave} onChange={setOnLeave}>Write changes when leaving the page</Checkbox>
+        <Checkbox checked={live} onChange={setLive} tip="Each change is written as it is made">Write changes live</Checkbox>
       </div>
       <div className="fx g6 wrap">
         <Button variant="danger" disabled={w.busy} count={w.changes.size || undefined} onClick={() => void write()}>Write</Button>

@@ -62,6 +62,20 @@ const classes: Record<string, VehicleClass> = { ArduPlane: 'Plane', Ateryx: 'Pla
 export const MAX_SPEED = 100
 /** The speed it flies at, in m/s, to change it from. TP FlightData.UpdateSpeedAndLoiterRadius. */
 export const startSpeed = (firmware: string, param: Read): number => Math.min(MAX_SPEED, flightSpeeds(classes[firmware] ?? 'Unknown', 0, param).speed)
+/** A plane's airspeed limits in m/s, where it has them. TP FlightData.cs AirspeedLimits. */
+export function speedLimits(firmware: string, param: Read): { min: number; max: number } | undefined {
+  if (firmware !== 'ArduPlane') return undefined
+  const min = param('AIRSPEED_MIN') ?? param('ARSPD_FBW_MIN'), max = param('AIRSPEED_MAX') ?? param('ARSPD_FBW_MAX')
+  return min === undefined || max === undefined || max <= min ? undefined : { min, max }
+}
+/** Why the vehicle refused a speed, where that can be told. TP FlightData.cs SpeedRefused. */
+export function speedRefused(firmware: string, mode: string, param: Read, unit: { name: string; multiplier: number }): string | undefined {
+  if (!['auto', 'guided'].includes(mode.toLowerCase())) return 'The vehicle changes its speed only in Auto and Guided.'
+  const limits = speedLimits(firmware, param), text = (v: number) => Number((v * unit.multiplier).toFixed(1))
+  return limits && `The vehicle takes a speed between ${text(limits.min)} and ${text(limits.max)} ${unit.name}.`
+}
+/** In meters, for a vehicle that has none of its own. */
+export const LOITER_RADIUS = 80
 /** The last one wins, as TP reads them. */
 export const startRadius = (param: Read): number | undefined => param('WP_LOITER_RAD') ?? param('LOITER_RAD')
 export const radiusParam = (param: Read): string | undefined => ['LOITER_RAD', 'WP_LOITER_RAD'].find((n) => param(n) !== undefined)

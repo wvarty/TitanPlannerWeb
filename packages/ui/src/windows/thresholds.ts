@@ -10,19 +10,19 @@ export const EKF_LIMITS = [0.5, 0.8] as const
 export const ekfErrors = [
   ['ekfvelv', 'Velocity'], ['ekfposhor', 'Horizontal position'], ['ekfposvert', 'Vertical position'], ['ekfcompv', 'Compass'], ['ekfteralt', 'Terrain'],
 ] as const
-/** `expects`: an answer that is wrong is red; undefined where either is all right. */
-const estimates: readonly (readonly [flag: number, name: string, expects: boolean | undefined])[] = [
-  [F.EKF_ATTITUDE, 'Attitude', true], [F.EKF_VELOCITY_HORIZ, 'Horizontal speed', true], [F.EKF_VELOCITY_VERT, 'Vertical speed', undefined],
-  [F.EKF_POS_HORIZ_ABS, 'Position on the map', true], [F.EKF_POS_HORIZ_REL, 'Position from where it started', undefined], [F.EKF_POS_VERT_ABS, 'Height', true],
-  [F.EKF_POS_VERT_AGL, 'Height over the ground below', undefined], [F.EKF_PRED_POS_HORIZ_ABS, 'Position on the map, once armed', undefined],
-  [F.EKF_PRED_POS_HORIZ_REL, 'Position from the start, once armed', undefined],
-  [F.EKF_CONST_POS_MODE, 'Has no position to go by', false], [F.EKF_UNINITIALIZED, "Hasn't started yet", false],
+/** `needed`: one that is missing is red; the others are only not in use. */
+const estimates: readonly (readonly [flag: number, name: string, needed: boolean])[] = [
+  [F.EKF_ATTITUDE, 'Attitude', true], [F.EKF_VELOCITY_HORIZ, 'Horizontal velocity', true], [F.EKF_VELOCITY_VERT, 'Vertical velocity', false],
+  [F.EKF_POS_HORIZ_ABS, 'Absolute position', true], [F.EKF_POS_HORIZ_REL, 'Relative position', false], [F.EKF_POS_VERT_ABS, 'Altitude', true],
+  [F.EKF_POS_VERT_AGL, 'Height above ground', false], [F.EKF_PRED_POS_HORIZ_ABS, 'Predicted absolute position', false],
+  [F.EKF_PRED_POS_HORIZ_REL, 'Predicted relative position', false],
 ]
-export interface Estimate { name: string; yes: boolean; wrong: boolean }
-export const ekfEstimates = (flags: number): Estimate[] => estimates.map(([flag, name, expects]) => {
-  const yes = (flags & flag) !== 0
-  return { name, yes, wrong: expects !== undefined && yes !== expects }
-})
+/** What is wrong while it is set. */
+const faults = [[F.EKF_UNINITIALIZED, 'Not initialized'], [F.EKF_CONST_POS_MODE, 'Constant position mode'], [F.EKF_GPS_GLITCHING, 'GPS glitching']] as const
+export const ekfFaults = (flags: number): string[] => faults.filter(([flag]) => (flags & flag) !== 0).map(([, name]) => name)
+export interface Estimate { name: string; light: 'good' | 'bad' | 'off' }
+export const ekfEstimates = (flags: number): Estimate[] =>
+  estimates.map(([flag, name, needed]) => ({ name, light: (flags & flag) !== 0 ? 'good' : needed ? 'bad' : 'off' }))
 
 /** TP Vibration.cs, in m/s²; ArduPilot's guide has over 30 as too much and over 60 as almost always trouble. */
 export const VIBRATION_LIMITS = [30, 60] as const
