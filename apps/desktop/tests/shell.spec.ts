@@ -134,6 +134,37 @@ test.describe('the left bar with a vehicle there', () => {
     await panel.getByRole('button', { name: 'Close' }).click()
     await expect(panel).toHaveCount(0)
   })
+  test('the Connection panel closes with a press outside it, and not with one in what it opened', async ({ started: { app, page } }) => {
+    const panel = page.getByRole('complementary', { name: 'Connection' }), chip = page.locator('.top .chip.conn')
+    // the dot and the vehicle's name
+    await expect(chip).toHaveText('Quadrotor')
+    await chip.click()
+    await expect(panel).toBeVisible()
+    // a swarm is of more than one
+    await expect(panel.getByRole('button', { name: 'Swarm' })).toHaveCount(0)
+    // Link Stats has a window of its own, and none in the page
+    const opened = app.waitForEvent('window')
+    await panel.getByRole('button', { name: 'Link Stats', exact: true }).click()
+    await (await opened).close()
+    await expect(page.getByRole('dialog', { name: 'Link Stats' })).toHaveCount(0)
+    await expect(panel).toBeVisible()
+    // its menu, and what that adds
+    await panel.getByRole('button', { name: 'Add link' }).click()
+    await page.getByRole('menuitem', { name: /^UDP(?! client)/ }).click()
+    await expect(panel.getByRole('region', { name: 'New UDP link' })).toBeVisible()
+    await panel.getByRole('heading', { name: 'Connection' }).click()
+    await expect(panel).toBeVisible()
+    // its own button closes it and opens it; then a press on the page closes it
+    await chip.click()
+    await expect(panel).toBeHidden()
+    await chip.click()
+    await expect(panel).toBeVisible()
+    await page.mouse.click(300, 400)
+    await expect(panel).toBeHidden()
+    // what was added is there when it comes back
+    await chip.click()
+    await expect(panel.getByRole('region', { name: 'New UDP link' })).toBeVisible()
+  })
 })
 
 test('the theme switches, is saved under its key, and lasts', async ({ started, relaunch }) => {
