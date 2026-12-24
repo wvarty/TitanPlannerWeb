@@ -1,7 +1,8 @@
 import './sitl.css'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Button, Card, Checkbox, Combobox, confirm, Field, Icon, LinkButton, NumberField, ProgressBar, prompt, Select, showMessage, Tabs, Tag } from '../components/index.ts'
+import { Button, Card, Checkbox, Combobox, confirm, cx, Field, LinkButton, NumberField, ProgressBar, prompt, Select, showMessage, Tabs, Tag } from '../components/index.ts'
 import { MapMarker, MapView, Scale, useMap, ZoomRail, type LngLat } from '../map/index.ts'
+import { HomeMark } from '../map/MissionLayer.tsx'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { services, useSetting, useUnits } from '../stores/index.ts'
 import { quadPlanePicture, subPicture } from '../theme/vehicle-pictures.tsx'
@@ -113,7 +114,7 @@ export default function Sitl() {
       <div className="pn rel" style={{ display: text && 'none' }}>
         <MapView provider={useSetting('MapType', '')[0]} remember="sitl_map" label="Home location" onClick={({ lat, lng }) => setHome({ lat, lng })}>
           <Show at={shown} />
-          <MapMarker at={home} draggable onDrop={({ lat, lng }) => setHome({ lat, lng })}><div className="sitl-home" role="img" aria-label="Home" data-tip="Home. Click on the map, or drag this, to put it somewhere else"><Icon name="home" size={15} /></div></MapMarker>
+          <MapMarker at={home} draggable onDrop={({ lat, lng }) => setHome({ lat, lng })}><HomeMark tip="Home. Click on the map, or drag this, to put it somewhere else" /></MapMarker>
           <div className="over">
             <ZoomRail />
             <div className="sitl-where col g6"><Scale feet={feet} /><span className="pill n" style={{ height: 30, padding: '0 12px' }}>{home.lat.toFixed(5)} {home.lng.toFixed(5)}</span></div>
@@ -121,7 +122,23 @@ export default function Sitl() {
         </MapView>
       </div>
       <div className="pn side">
-        <div className="cards"><fieldset disabled={text !== undefined}>
+        {/* at the top, by the maintainer: how the start goes, then what runs with its Stop, over the options, which are blurred while it does */}
+        {(starting ?? (status.running || text)) && (
+          <div style={{ padding: '12px 12px 0' }}>
+            {starting ? (
+              <Card role="status" aria-label="Starting the simulator">
+                <div className="fx g12"><span style={{ fontWeight: 700 }}>{starting.what}</span><span className="t2 s12 el grow">{starting.text}</span><LinkButton onClick={starting.cancel}>Cancel</LinkButton></div>
+                <ProgressBar value={starting.percent} label="Starting the simulator" />
+              </Card>
+            ) : (
+              <Card aria-label="Simulator">
+                <div className="fx g12"><span className="grow" style={{ fontWeight: 700 }}>{status.running ? `${status.vehicle ?? 'Simulator'}${status.model ? `, ${status.model}` : ''} is running` : 'The simulator ended'}</span>
+                  <Button size="small" variant={status.running ? 'danger-text' : undefined} onClick={() => void stopSitl()}>{status.running ? 'Stop' : 'Close'}</Button></div>
+              </Card>
+            )}
+          </div>
+        )}
+        <div className={cx('cards', text !== undefined && 'off')}><fieldset disabled={text !== undefined}>
           <div className="sitl-tiles">
             {tiles.map((t) => (
               <button key={t.name} type="button" className="card sitl-tile" disabled={busy} aria-label={`Start ${t.name}`} onClick={() => start(t)}>
@@ -162,21 +179,6 @@ export default function Sitl() {
             ))}
           </Card>
         </fieldset></div>
-        {(starting ?? (status.running || text)) && (
-          <div style={{ padding: '0 12px 12px' }}>
-            {starting ? (
-              <Card role="status" aria-label="Starting the simulator">
-                <div className="fx g12"><span style={{ fontWeight: 700 }}>{starting.what}</span><span className="t2 s12 el grow">{starting.text}</span><LinkButton onClick={starting.cancel}>Cancel</LinkButton></div>
-                <ProgressBar value={starting.percent} label="Starting the simulator" />
-              </Card>
-            ) : (
-              <Card aria-label="Simulator">
-                <div className="fx g12"><span className="grow" style={{ fontWeight: 700 }}>{status.running ? `${status.vehicle ?? 'Simulator'}${status.model ? `, ${status.model}` : ''} is running` : 'The simulator ended'}</span>
-                  <Button size="small" variant={status.running ? 'danger-text' : undefined} onClick={() => void stopSitl()}>{status.running ? 'Stop' : 'Close'}</Button></div>
-              </Card>
-            )}
-          </div>
-        )}
       </div>
     </div>
   )

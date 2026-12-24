@@ -98,6 +98,16 @@ export interface MissionLayerProps {
   /** without the arrowheads, as legacy.ts has it */
   plain?: boolean
 }
+/**
+ * Home as the 2D maps mark it, for what shows a home that is no mission's: the same square with its H, in the color a mission's
+ * home has. Goes into a MapMarker.
+ */
+export function HomeMark({ tip }: { tip?: string }) {
+  const byKind = useAmount('map.waypoint.byKind') > 0
+  const style = useMissionStyle()
+  // a mission's home is a waypoint: MAV_CMD 16
+  return <div className="wpm home" role="img" aria-label="Home" data-tip={tip} style={byKind ? { background: markerColor(markerStyle(16, style).marker) } : undefined}>H</div>
+}
 /** A mission as it is flown. TP WPOverlay2.cs; what it shows is worked out by core/mission/overlay.ts. */
 export function MissionLayer({ overlay, current, selected, onClick, onDoubleClick, onContextMenu, onDragStart, onDrag, onDrop, onInsert, onInsertDrop, fixed, plain = false }: MissionLayerProps) {
   const map = useMap()
