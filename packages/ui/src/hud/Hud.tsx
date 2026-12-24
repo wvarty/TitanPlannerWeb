@@ -6,13 +6,13 @@ import type { Zone } from './look.ts'
 import { flashes, isOpen } from './titan/frame.ts'
 import { BLINK_MS } from './titan/rules.ts'
 
-const names: Record<Zone['id'], string> = { ekf: 'EKF Status', vibe: 'Vibration', prearm: 'Prearm Status' }
+const names: Record<Zone['id'], string> = { ekf: 'EKF Status', vibe: 'Vibration', gps1: 'GPS 1', gps2: 'GPS 2', prearm: 'Prearm Status' }
 
 export interface HudProps {
   data: HudData
   options?: HudOptions
-  /** the EKF's mark, the vibration's or the pre-arm text was pressed */
-  onZone?: (id: Zone['id']) => void
+  /** the EKF's mark, the vibration's, a GPS's or the pre-arm text was pressed; `at`: the mark */
+  onZone?: (id: Zone['id'], at: Element) => void
   onContextMenu?: (e: MouseEvent) => void
   onDoubleClick?: () => void
   /** the marks are off, over a video; the menu still opens here */
@@ -60,6 +60,8 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
     })
     sizes.observe(el)
     const icons = onIcon(() => redraw.current?.())
+    // Snipes' text is in the app's own font, which may come after the first frame
+    void document.fonts.ready.then(() => redraw.current?.())
     return () => {
       icons()
       sizes.disconnect()
@@ -96,9 +98,9 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
 
   return (
     <div className="hud" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick}>
-      <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : 1 }} />
+      <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : options.style === 'snipes' && !data.connected ? 0.45 : 1 }} />
       {onZone && !hidden && zones.map((z) => (
-        <button key={z.id} type="button" aria-label={names[z.id]} data-tip={names[z.id]} onClick={() => { onZone(z.id) }} onDoubleClick={(e) => { e.stopPropagation() }}
+        <button key={z.id} type="button" aria-label={names[z.id]} data-tip={names[z.id]} onClick={(e) => { onZone(z.id, e.currentTarget) }} onDoubleClick={(e) => { e.stopPropagation() }}
           style={{ position: 'absolute', left: z.x, top: z.y, width: z.w, height: z.h, background: 'none', border: 0, padding: 0, cursor: 'pointer' }} />
       ))}
     </div>

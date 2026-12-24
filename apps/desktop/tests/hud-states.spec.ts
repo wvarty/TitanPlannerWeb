@@ -1,4 +1,4 @@
-/** What the HUD draws when something is wrong, in both styles, and in its three shapes and text sizes. */
+/** What the HUD draws when something is wrong, in each of its three styles, and in its three shapes and text sizes. */
 import type { Page } from '@playwright/test'
 import { expect, test } from './app.ts'
 
@@ -26,11 +26,14 @@ for (const [craft, query] of [['quad', 'fake=1'], ['plane', 'fake=3']] as const)
         await hud.click({ button: 'right', position: { x: 200, y: 200 } })
         await page.getByRole('menuitem', { name: list }).hover()
         await page.getByRole('menuitemcheckbox', { name, exact: true }).or(page.getByRole('menuitem', { name, exact: true })).first().click()
+        // a ticked entry leaves its menu open, which would be in the picture
+        for (let i = 0; i < 3 && await page.getByRole('menu').count(); i++) await page.keyboard.press('Escape')
+        await expect(page.getByRole('menu')).toHaveCount(0)
         await page.waitForTimeout(400)
       }
       const take = (name: string) => hud.screenshot({ path: `${PICTURE}/${craft}-${name}.png` })
-      for (const style of ['Titan', 'Legacy']) {
-        if (style === 'Legacy') await choose('HUD Style', style)
+      for (const style of ['Titan', 'Snipes', 'Legacy']) {
+        if (style !== 'Titan') await choose('HUD Style', style)
         for (const [name, state] of Object.entries(states)) {
           await be(page, state)
           await take(`${style}-${name}`)

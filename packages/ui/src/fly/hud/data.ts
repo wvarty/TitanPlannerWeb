@@ -39,10 +39,16 @@ export function waypointRadius(params: Params, plane: boolean, mode: string): nu
 
 /** as core's current-state.ts */
 const METERS_PER_DEGREE = 111_319.5
-/** The vehicle's place from home in meters, on a flat earth as TP's DistToHome; nowhere until home is set. HUD.Titan.cs FillTitanFrame */
-function onGround(home: { lat: number; lng: number } | undefined, lat: number, lng: number): { north: number; east: number } {
-  if ((lat === 0 && lng === 0) || !home || (home.lat === 0 && home.lng === 0)) return { north: NaN, east: NaN }
-  return { north: (lat - home.lat) * METERS_PER_DEGREE, east: (lng - home.lng) * METERS_PER_DEGREE * Math.cos((home.lat * Math.PI) / 180) }
+/**
+ * The vehicle's place from home in meters, on a flat earth as TP's DistToHome; nowhere until home is set. HUD.Titan.cs FillTitanFrame.
+ * `around`: the same, and from the nearest whole degrees until home is set, so that Snipes' grid is always there and still slides by.
+ */
+function onGround(home: { lat: number; lng: number } | undefined, lat: number, lng: number): Pick<HudData, 'north' | 'east' | 'around'> {
+  const set = home !== undefined && (home.lat !== 0 || home.lng !== 0)
+  const away = (from: { lat: number; lng: number }) => ({ north: (lat - from.lat) * METERS_PER_DEGREE, east: (lng - from.lng) * METERS_PER_DEGREE * Math.cos((from.lat * Math.PI) / 180) })
+  if (lat === 0 && lng === 0) return { north: NaN, east: NaN, around: { north: 0, east: 0 } }
+  const around = away(set ? home : { lat: Math.round(lat), lng: Math.round(lng) })
+  return set ? { ...around, around } : { north: NaN, east: NaN, around }
 }
 
 /** The vehicle's state as the HUD shows it, as TP binds it (FlightData.Designer.cs hud1). */
@@ -51,7 +57,8 @@ export function hudData(state: Fields, fast: FastState | undefined, params: Para
   const n = (k: string) => Number(state[k] ?? 0)
   const on = (k: string) => state[k] === true
   const f = (k: keyof FastState) => Number(fast?.[k] ?? state[k] ?? 0)
-  const speed = u.speed.multiplier, mode = String(state['mode'] ?? '')
+  const speed = u.speed.multiplier, mode = String(state['mode'] ?? ''), feet = u.alt.name === 'ft'
+  const minSpeed = params.get('AIRSPEED_MIN')?.value ?? params.get('ARSPD_FBW_MIN')?.value
   const batteries = [{ voltage: n('battery_voltage'), current: n('current'), remaining: n('battery_remaining'), cells: s.cells || undefined }]
   if (n('battery_voltage2') > 0) batteries.push({ voltage: n('battery_voltage2'), current: n('current2'), remaining: n('battery_remaining2'), cells: undefined })
   return {
@@ -59,10 +66,11 @@ export function hudData(state: Fields, fast: FastState | undefined, params: Para
     roll: f('roll'), pitch: f('pitch'), heading: f('yaw'), groundcourse: f('groundcourse'), targetHeading: f('nav_bearing'),
     azToMav: n('AZToMAV'), distToHome: n('DistToHome') * u.dist.multiplier,
     airspeed: f('airspeed') * speed, groundspeed: f('groundspeed') * speed, targetSpeed: n('targetairspeed') * speed, accelAir: n('accel_air') * speed,
-    lowAirspeed: on('lowairspeed'), lowGroundspeed: on('lowgroundspeed'),
+    lowAirspeed: on('lowairspeed'), lowGroundspeed: on('lowgroundspeed'), minSpeed: minSpeed ? minSpeed * speed : undefined,
     alt: f('alt') * u.alt.multiplier, targetAlt: n('targetalt') * u.alt.multiplier, homeAlt: n('HomeAlt'),
     ...onGround(state['HomeLocation'] as { lat: number; lng: number } | undefined, f('lat'), f('lng')), height: f('alt'),
-    climb: f('verticalspeed'), speedPerMeter: speed,
+    // feet a minute with feet, as pilots read it
+    climb: f('verticalspeed'), verticalSpeed: f('verticalspeed') * (feet ? u.alt.multiplier * 60 : 1), speedPerMeter: speed,
     speedUnit: u.speed.name, altUnit: u.alt.name, distUnit: u.dist.name,
     mode, wpno: n('wpno'), wpDist: n('wp_dist') * u.dist.multiplier, targetBearing: f('target_bearing'),
     wpRadius: waypointRadius(params, s.plane === true, mode), atTarget: false,

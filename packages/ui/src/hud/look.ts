@@ -13,8 +13,8 @@ export const OUTLINE = '#262728'
 /** HUDT.resx Font, and what has its measures where it isn't there */
 export const family = 'Arial, "Liberation Sans", Arimo, Helvetica, sans-serif'
 
-/** Where a mark that opens a window was drawn, in CSS pixels. */
-export interface Zone { id: 'ekf' | 'vibe' | 'prearm'; x: number; y: number; w: number; h: number }
+/** Where a mark that opens a window was drawn, in CSS pixels. Snipes has one for each GPS too. */
+export interface Zone { id: 'ekf' | 'vibe' | 'prearm' | 'gps1' | 'gps2'; x: number; y: number; w: number; h: number }
 
 /** The grid on the ground, in the HUD's color; `weight` brightens it on a large HUD. TP HudPainter.cs DrawGroundGrid */
 export function grid(ctx: CanvasRenderingContext2D, g: { H: number; ppd: number }, color: string, d: Pick<HudData, 'pitch' | 'heading' | 'north' | 'east' | 'height'>, weight: number) {

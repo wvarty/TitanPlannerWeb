@@ -4,18 +4,24 @@ import { unitMultiplier } from '@tpn/core/util/units.ts'
 import { Checkbox, Dialog, Field, Menu, prompt, type MenuEntry } from '../../components/index.ts'
 import { defaultHudOptions, Hud, type HudOptions, type HudStyle, type HudTextSize } from '../../hud/index.ts'
 import { BROWN } from '../../hud/look.ts'
+import { snipes } from '../../hud/snipes/index.ts'
 import { targetShown } from '../../hud/titan/rules.ts'
 import { useLook } from '../../theme/theme.ts'
-import { desktop, fastRef, useAllFields, useLinks, useParams, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
+import { desktop, fastRef, useAllFields, useLinks, useParams, useSelectedKey, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
 import { HudBackground, useHudVideo } from '../../video/HudBackground.tsx'
 import { OVERLAY } from '../../video/store.ts'
 import { pluginMenu, usePluginHud } from '../../plugins/parts.tsx'
+import { GpsDetails } from '../../shell/Gps.tsx'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { hudData, itemText } from './data.ts'
 
 const ITEM = 'hud1_useritem_'
 const STYLE = 'HUD_Style', TEXT = 'HUD_TitanTextSize', ALT = 'groundColorToolStripMenuItem'
-const styles: { id: HudStyle; label: string }[] = [{ id: 'titan', label: 'Titan' }, { id: 'legacy', label: 'Legacy' }]
+/** TP's two, with Snipes between them: the HUD this had before, kept by the maintainer */
+const styles: { id: HudStyle; label: string }[] = [{ id: 'titan', label: 'Titan' }, { id: 'snipes', label: 'Snipes' }, { id: 'legacy', label: 'Legacy' }]
+/** Snipes' own: its grid on the ground, on until turned off, and its cross-track error and turn rate marks, off until asked for */
+const MESH = 'HUD_GroundMesh', TRACK = 'HUD_CrossTrack'
+const untracked: HudOptions['hide'] = new Set(['xtrack'])
 const textSizes: { id: HudTextSize; label: string }[] = [{ id: 'large', label: 'Large' }, { id: 'medium', label: 'Medium' }, { id: 'small', label: 'Small' }]
 /** A number that changes each time the vehicle's fast state does, at most once a frame. */
 function useFast(key: string | undefined) {
@@ -49,6 +55,8 @@ export function useHud(clear = false) {
   const [cellCount] = useSetting('HUD_batterycellcount', 4)
   const [showCells] = useSetting('HUD_showbatterycell', false)
   const [brown] = useSetting(ALT, false)
+  const [mesh] = useSetting(MESH, true)
+  const [track] = useSetting(TRACK, false)
   const hud = useLook((s) => s.hud)
   const [styleName] = useSetting(STYLE, 'Titan')
   const [textName] = useSetting(TEXT, 'Medium')
@@ -73,20 +81,26 @@ export function useHud(clear = false) {
   target.current = targetShown(target.current, data.wpDist / units.dist.multiplier, data.wpRadius)
   const atTarget = !target.current
   const shown = useMemo(() => (lost || atTarget ? { ...data, lost, atTarget } : data), [data, lost, atTarget])
+  const style = styles.find((s) => s.label === styleName)?.id ?? 'titan'
   const options = useMemo<HudOptions>(() => ({
-    ...defaultHudOptions, style: styleName === 'Legacy' ? 'legacy' : 'titan', textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium',
-    color: color || hud.text, target: hud.target, sky: hud.sky, ground: brown ? BROWN : hud.ground, ...(clear && { background: 'none' as const }),
-  }), [styleName, textName, brown, color, clear, hud])
-  return { data: shown, options, aspect, showCells }
+    ...defaultHudOptions, style, textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', ...(clear && { background: 'none' as const }),
+    // Snipes is an instrument of its own colors, white unless another is chosen, on brown ground: Alt Ground Color is its green
+    ...(style === 'snipes'
+      ? { color: color || '#fff', sky: snipes.sky, ground: brown ? snipes.green : snipes.brown, mesh, ...(!track && { hide: untracked }) }
+      : { color: color || hud.text, target: hud.target, sky: hud.sky, ground: brown ? BROWN : hud.ground }),
+  }), [style, textName, brown, mesh, track, color, clear, hud])
+  return { data: shown, options, aspect, showCells, brown, mesh, track }
 }
 
 /** The HUD of the selected vehicle with TP's right-click menu; a double click opens it in a window of its own. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
 export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: () => void; popOut?: boolean; overlay?: boolean }) {
   const video = useHudVideo() && !overlay
-  const { data, options, aspect, showCells } = useHud(overlay || video)
+  const { data, options, aspect, showCells, brown, mesh, track } = useHud(overlay || video)
   const [marks] = useSetting(OVERLAY, true)
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   const [picking, setPicking] = useState(false)
+  const [gps, setGps] = useState<Element>()
+  const vehicle = useSelectedKey()
 
   const plugins = usePluginHud(options)
 
@@ -99,7 +113,11 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
     { label: 'Aspect Ratio', items: aspects.map((a) => ({ label: a.label, checked: aspect === a.id, onSelect: () => setAspect(a.id) })) },
     { label: 'User Items', onSelect: () => setPicking(true) },
     ...(onSwap ? [{ label: 'Swap With Map', onSelect: onSwap }] : []),
-    { label: 'Alt Ground Color', checked: options.ground === BROWN, onSelect: () => writeSetting(ALT, options.ground !== BROWN) },
+    { label: 'Alt Ground Color', checked: brown, onSelect: () => writeSetting(ALT, !brown) },
+    ...(options.style === 'snipes' ? [
+      { label: '3D Ground Mesh', checked: mesh, onSelect: () => writeSetting(MESH, !mesh) },
+      { label: 'Cross-Track and Turn Rate', checked: track, onSelect: () => writeSetting(TRACK, !track) },
+    ] : []),
     { label: 'Battery Cell Voltage', checked: showCells, onSelect: () => { void toggleCells(showCells) } },
     ...pluginMenu('hudMenu'),
   ]
@@ -107,7 +125,11 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
     <>
       <HudBackground free={aspect === 'free'} />
       <Hud data={data} options={plugins.options} onPaint={plugins.onPaint} hidden={video && !marks}
-        onZone={(zone) => { if (!plugins.onZone(zone)) showWindow(zone === 'vibe' ? 'vibration' : zone)
+        onZone={(zone, at) => {
+          if (plugins.onZone(zone)) return
+          // Snipes' GPS marks say what each receiver has
+          if (zone === 'gps1' || zone === 'gps2') setGps(at)
+          else showWindow(zone === 'vibe' ? 'vibration' : zone)
         }}
         onContextMenu={(e) => {
           e.preventDefault()
@@ -115,6 +137,7 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
         }}
         {...(!popOut && { onDoubleClick: popOutHud })} />
       {menu && <Menu entries={entries} anchor={menu} label="HUD" onClose={() => setMenu(undefined)} />}
+      {gps && vehicle !== undefined && <GpsDetails vehicle={vehicle} anchor={gps} inject={!popOut} onClose={() => setGps(undefined)} />}
       {picking && <UserItems onClose={() => setPicking(false)} />}
     </>
   )

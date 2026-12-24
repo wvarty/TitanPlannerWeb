@@ -13,7 +13,25 @@ styles for a person to look at.
 | What a vehicle's state gives it: targets, batteries, GPS, EKF, vibration, link, messages, the person's own items | `hud/data.ts`, `fly/hud/data.ts` | HD |
 | The right-click menu, in TP's order (`contextMenuStripHud`): HUD Style with Font Size for Titan, the items, the colors of the ground | `fly/hud/HudPane.tsx` | E; none for each entry |
 | `HUD_Style`, `HUD_TitanTextSize` and the other settings under TP's keys | `fly/hud/HudPane.tsx` | H "starts as TP does ..." |
-| The EKF, vibration and pre-arm marks open their windows | `hud/Hud.tsx` | `fly-screen.spec.ts` "the HUD: its marks open their windows ..." |
+| The EKF, vibration and pre-arm marks open their windows | `hud/Hud.tsx` | `fly-screen.spec.ts` "the HUD: its three styles, the marks that open their windows ..." |
+
+## Snipes, a third style (F-62)
+
+Not in Titan Planner. By the maintainer: the HUD of the mocks, which was the only one here before TP's two, is kept as the style
+**Snipes**, between Titan and Legacy in HUD Style. `HS` is `packages/ui/test/hud-snipes.test.ts`.
+
+| What | Where | Proof |
+|---|---|---|
+| Its painter and geometry, as they were on `development` at `bc46b74` | `hud/snipes/` | HS (the geometry, tapes, ladder, texts and marks, with the tests it had); fly-screen.spec, looked at |
+| HUD Style: Titan, Snipes, Legacy; `HUD_Style` is `Snipes` | `fly/hud/HudPane.tsx` | fly-screen.spec |
+| A mark for each GPS, which says what the receiver has, beside the EKF's and the vibration's | `hud/Hud.tsx`, `shell/Gps.tsx` | HS; fly-screen.spec |
+| Its own colors in every theme, white marks unless `hudcolor` says another. The ground is brown, and green with Alt Ground Color: the other way about from TP's two, so that it starts as it was | `fly/hud/HudPane.tsx` | fly-screen.spec |
+| 3D Ground Mesh (`HUD_GroundMesh`, on) and Cross-Track and Turn Rate (`HUD_CrossTrack`, off) in the menu while it is the style | `fly/hud/HudPane.tsx` | fly-screen.spec (that they are there, and as they start); not pressed |
+| Its grid is there before home is set, from the nearest whole degrees; TP's two have none until then | `fly/hud/data.ts` `around` | HD |
+| The lowest safe airspeed on its tape, and the climb in feet a minute with feet | `fly/hud/data.ts` | HD |
+| Dim while nothing is connected; nothing of it flashes | `hud/Hud.tsx` | HS "nothing of it flashes"; the dimming looked at |
+
+Titan Planner does not know `HUD_Style` `Snipes`. The two keep their settings apart, so it does not meet it.
 
 ## Bugs in TP fixed here
 
@@ -28,4 +46,4 @@ styles for a person to look at.
 ## Not proven
 
 - The pictures of `E` have not been compared with TP's side by side for every state.
-- `fly-screen.spec.ts`'s HUD test is from before this HUD, and fails until it is brought up to it.
+- Snipes over a video, in the HUD's own window and over the 3D map has not been looked at since it came back.

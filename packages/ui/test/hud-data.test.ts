@@ -16,9 +16,12 @@ test('the battery warns by the vehicle’s limits, and by the planner’s where 
 })
 test('the numbers are in the chosen units', () => {
   const d = hudData({ DistToHome: 100, targetalt: 100, wp_dist: 50, battery_voltage: 12 }, { alt: 100, airspeed: 10, verticalspeed: 2 } as never,
-    params({}), displayUnits({ altunits: 'Feet', speedunits: 'knots' }), { ...planner, cells: 0, items: [] }, true)
+    params({ AIRSPEED_MIN: 9 }), displayUnits({ altunits: 'Feet', speedunits: 'knots' }), { ...planner, cells: 0, items: [] }, true)
   expect(d.alt).toBeCloseTo(328.08, 1)
   expect(d.airspeed).toBeCloseTo(19.44, 2)
+  // for Snipes: the lowest safe airspeed, and the climb in feet a minute
+  expect(d.minSpeed).toBeCloseTo(17.49, 2)
+  expect(d.verticalSpeed).toBeCloseTo(393.7, 1)
   expect(d.climb * d.speedPerMeter).toBeCloseTo(3.888, 2)
   expect([d.climb, d.distToHome, d.altUnit, d.speedUnit]).toEqual([2, 100, 'ft', 'kts'])
   expect(d.batteries).toHaveLength(1)
@@ -38,6 +41,10 @@ test('the place from home is in meters whatever the units, and nowhere until hom
   expect(d.east).toBeCloseTo(907.8, 0)
   expect(d.height).toBe(50)
   expect([of(undefined).north, of({ lat: 0, lng: 0, alt: 0 }).east]).toEqual([NaN, NaN])
+  // Snipes' grid is there all the same: from home, and from the nearest whole degrees until that is set
+  expect(d.around).toEqual({ north: d.north, east: d.east })
+  expect(of(undefined).around!.north).toBeCloseTo(-0.35 * 111_319.5, 0)
+  expect(of({ lat: 0, lng: 0, alt: 0 }).around).toEqual(of(undefined).around)
 })
 test('how near a target counts as there: the waypoint radius, and for a plane no less than its circle', () => {
   const plane = params({ WP_RADIUS: 90, WP_LOITER_RAD: -120, RTL_RADIUS: 200 })

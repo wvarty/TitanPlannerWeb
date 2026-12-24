@@ -24,6 +24,8 @@ export interface HudData {
   accelAir: number
   lowAirspeed: boolean
   lowGroundspeed: boolean
+  /** the lowest safe airspeed, when the vehicle's parameters say: Snipes marks it on its tape */
+  minSpeed?: number | undefined
   alt: number
   targetAlt: number
   /** home's altitude above sea level; 0 until home is set */
@@ -31,9 +33,13 @@ export interface HudData {
   /** the vehicle's place from home, NaN until that is set, and its height, in meters: for the grid on the ground */
   north: number
   east: number
+  /** the same, and from the nearest whole degrees until home is set: Snipes' grid, which is always there */
+  around?: { north: number; east: number } | undefined
   height: number
   /** m/s */
   climb: number
+  /** the same as a pilot reads it, feet a minute with feet: Snipes' VS */
+  verticalSpeed: number
   /** the speed's unit in 1 m/s: TP shows the climb in it too */
   speedPerMeter: number
   speedUnit: string
@@ -77,8 +83,11 @@ export interface HudData {
 /** The user's readouts in TP's order, by their fields' names. */
 export const byName = (items: HudData['items']): HudData['items'] => items.toSorted((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'en'))
 
-/** TP HudStyle: Titan is the fighter-style one (titan/), Legacy the one before it (legacy/) */
-export type HudStyle = 'titan' | 'legacy'
+/**
+ * TP HudStyle: Titan is the fighter-style one (titan/), Legacy the one before it (legacy/). Snipes (snipes/) is ours, by the
+ * maintainer: the HUD of the mocks, which this had before TP's two.
+ */
+export type HudStyle = 'titan' | 'snipes' | 'legacy'
 /** TP HudTextSize: how large Titan's text is */
 export type HudTextSize = 'large' | 'medium' | 'small'
 
@@ -93,6 +102,8 @@ export interface HudOptions {
   /** each from its top to its bottom */
   sky: HudColors['sky']
   ground: HudColors['ground']
+  /** Snipes' grid on the ground, there unless it is turned off; Titan's is always there */
+  mesh?: boolean
   hide: ReadonlySet<HudPart>
   /** other words in the places of the EKF and the vibration: a plugin's */
   icons?: Partial<Record<'ekf' | 'vibe', { text: string; color: string }>> | undefined
@@ -105,7 +116,7 @@ export const defaultHudOptions: HudOptions = { style: 'titan', textSize: 'medium
 export const emptyHud: HudData = {
   connected: false, armed: false, roll: 0, pitch: 0, heading: 0, groundcourse: 0, targetHeading: 0, azToMav: 0, distToHome: 0,
   airspeed: 0, groundspeed: 0, targetSpeed: 0, accelAir: 0, lowAirspeed: false, lowGroundspeed: false, alt: 0, targetAlt: 0, homeAlt: 0,
-  north: NaN, east: NaN, height: 0, climb: 0, speedPerMeter: 1, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, wpRadius: 0, atTarget: false, windDir: 0, windSpeed: 0,
+  north: NaN, east: NaN, height: 0, climb: 0, verticalSpeed: 0, speedPerMeter: 1, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, wpRadius: 0, atTarget: false, windDir: 0, windSpeed: 0,
   xtrackError: 0, turnRate: 0, aoa: 0, ssa: 0, critAoa: 25, batteries: [], batteryLevel: 'ok', gps: 0, gps2: 0, ekf: 0, vibe: [0, 0, 0],
   load: 0, linkQuality: 0, prearmOk: false, safety: false, failsafe: false, message: '', severity: 6, items: [],
 }
