@@ -30,6 +30,11 @@
     "default": {
       "type": "boolean"
     },
+    "order": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999
+    },
     "tokens": {
       "$ref": "#/$defs/tokens"
     },
@@ -1653,70 +1658,70 @@
                     "string",
                     "number"
                   ],
-                  "default": "#FFFFFF"
+                  "default": "{hud.text}"
                 },
                 "target": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "#C8F031"
+                  "default": "{hud.target}"
                 },
                 "casing": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "rgba(0,0,0,0.55)"
+                  "default": "{hud.outline}"
                 },
                 "textCasing": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "rgba(0,0,0,0.6)"
+                  "default": "{hud.outline}"
                 },
                 "caution": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "#FFB224"
+                  "default": "{hud.titan.caution}"
                 },
                 "warning": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "#FF453A"
+                  "default": "{hud.titan.warning}"
                 },
                 "skyTop": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "#0B0C0D"
+                  "default": "{hud.skyTop}"
                 },
                 "skyBottom": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "#2A2D30"
+                  "default": "{hud.skyBottom}"
                 },
                 "groundTop": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "#232628"
+                  "default": "{hud.groundTop}"
                 },
                 "groundBottom": {
                   "type": [
                     "string",
                     "number"
                   ],
-                  "default": "#0D0E0F"
+                  "default": "{hud.groundBottom}"
                 },
                 "grid": {
                   "type": [

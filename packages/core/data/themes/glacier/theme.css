@@ -1,0 +1,13 @@
+/* What Glacier has lit. Its colors and measures are theme.json's; the glows are for the dark side, where they read.
+   A theme's palette is no variable here: what is named is a token that has the color. */
+
+/* the open screen in the rail: its picture in aqua, lit */
+[data-theme="dark"] [data-part="nav-item"][aria-current="page"] svg{color:var(--tk-accent-color);filter:drop-shadow(0 0 6px var(--tk-accent-color))}
+/* the open tab's line runs from aqua to the lime of what is being flown */
+[data-part="tabs"] [role="tab"][aria-selected="true"]::after{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--tk-accent-color),var(--tk-progress-flown))}
+/* what a page is first for: from aqua to mint (palette.mint), with its light under it */
+[data-theme="dark"] [data-part="button"][data-variant="primary"]{background:linear-gradient(120deg,var(--tk-accent-color),#7DFFB2);box-shadow:0 0 18px -4px var(--tk-accent-color)}
+/* a tile stands on a little of its own light */
+[data-theme="dark"] [data-part="tile"]{box-shadow:inset 0 1px 0 rgb(255 255 255 / .06),0 8px 24px -16px var(--tk-accent-color)}
+/* the waypoint being flown to */
+[data-theme="dark"] [data-part="waypoint"][data-state="active"]{box-shadow:0 0 14px 3px var(--tk-map-waypoint-active)}

@@ -205,25 +205,32 @@ the one the Recon theme starts with (`"hud": { "view": "recon" }`). Drawn on the
 
 It is the same in dark and in light: it is an instrument.
 
+**Under another theme it is in that theme's HUD colors** (by the maintainer, `11-decisions-needed.md` F-74): the dark picture and the
+signal color are the Recon theme's, and under Titan Dynamics, Snipes or any other the same marks are drawn in `hud.text`, `hud.target`
+and that theme's sky and ground. So `base` has `hud.recon.*` as references to the theme's own HUD tokens, and the Recon theme's file has
+the values below.
+
 **Not in this build: the waypoint in the picture.** The mock's HUD has the active waypoint held in the scene (the green corners,
 `WP 3`, `664 m`). Waypoints in the HUD are being built separately, for every HUD. `drawRecon` draws none; it exports the projection
 below so that work can use it, and the mock is that mark's look in Recon: four corners of a square 17 from its middle with arms of
 8, 2 px, a point of r 2, and `WP n` (14 px, 700) over the range (14 px, 600) at 24 to its right, all in `hud.recon.target`.
 
-### Tokens, in `base/theme.json` under `hud.recon`
+### Tokens, under `hud.recon`
 
-| Token | Value | |
-|---|---|---|
-| `text` | `#FFFFFF` | every mark and text |
-| `target` | `#C8F031` | what is commanded |
-| `casing` | `rgba(0,0,0,0.55)` | under every line |
-| `textCasing` | `rgba(0,0,0,0.6)` | under every text |
-| `caution`, `warning` | `#FFB224`, `#FF453A` | |
-| `skyTop`, `skyBottom` | `#0B0C0D`, `#2A2D30` | the plain picture |
-| `groundTop`, `groundBottom` | `#232628`, `#0D0E0F` | the plain picture |
-| `grid` | `0.3` | the grid's strength on the plain picture |
+| Token | In the Recon theme | In `base`, for every other | |
+|---|---|---|---|
+| `text` | `#FFFFFF` | `{hud.text}` | every mark and text |
+| `target` | `#C8F031` (`palette.signal`) | `{hud.target}` | what is commanded |
+| `casing` | `rgba(0,0,0,0.55)` | `{hud.outline}` | under every line |
+| `textCasing` | `rgba(0,0,0,0.6)` | `{hud.outline}` | under every text |
+| `caution`, `warning` | `#FFB224`, `#FF453A` | `{hud.titan.caution}`, `{hud.titan.warning}` | |
+| `skyTop`, `skyBottom` | `#0B0C0D`, `#2A2D30` | `{hud.skyTop}`, `{hud.skyBottom}` | the plain picture |
+| `groundTop`, `groundBottom` | `#232628`, `#0D0E0F` | `{hud.groundTop}`, `{hud.groundBottom}` | the plain picture |
+| `grid` | `0.3` | `0.3` | the grid's strength on the plain picture |
 
-Add `['hud.recon.warning', 'hud.recon.groundTop', 3]` to `LEGIBLE`.
+`LEGIBLE` has `['hud.recon.warning', 'hud.recon.textCasing', 2.5, 'hud.recon.groundTop']`: what warns is told from the casing its text
+has, on the ground it is drawn on, as Titan's from its outline. (It was the warning on the ground at 3, which a theme with a ground in
+color can't meet and needn't: the text is cased.)
 
 ### The picture behind it
 

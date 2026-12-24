@@ -7,19 +7,66 @@ import { themeJsonSchema } from '../../src/theme/schema.ts'
 
 const at = new URL('../../data/themes/', import.meta.url)
 const text = (path: string) => readFileSync(new URL(path, at), 'utf8')
-const builtin: ThemeSource[] = [{ id: 'base', json: text('base/theme.json') }, { id: 'td', json: text('td/theme.json') }, { id: 'snipes', json: text('snipes/theme.json'), css: text('snipes/theme.css') }, { id: 'recon', json: text('recon/theme.json'), css: text('recon/theme.css') }]
+const builtin: ThemeSource[] = [{ id: 'base', json: text('base/theme.json') }, { id: 'td', json: text('td/theme.json') }, { id: 'snipes', json: text('snipes/theme.json'), css: text('snipes/theme.css') }, { id: 'recon', json: text('recon/theme.json'), css: text('recon/theme.css') }, { id: 'burnt-kermit', json: text('burnt-kermit/theme.json'), css: text('burnt-kermit/theme.css') }, { id: 'glacier', json: text('glacier/theme.json'), css: text('glacier/theme.css') }, { id: 'neon-dusk', json: text('neon-dusk/theme.json'), css: text('neon-dusk/theme.css') }]
 const theme = (id: string, file: object, css?: string): ThemeSource => ({ id, json: JSON.stringify({ version: 1, name: id, dark: {}, light: {}, ...file }), css })
 const resolve = (...own: ThemeSource[]) => resolveTheme(own[0]!.id, new Map([...builtin, ...own].map((s) => [s.id, s])))
 const why = (...own: ThemeSource[]): string => { try { resolve(...own); return '' } catch (e) { return (e as Error).message } }
+/** where a color is round the wheel of hues, in degrees */
+function hue(color: string): number {
+  const [r, g, b] = parseColor(color)!.rgb.map((v) => v / 255) as [number, number, number]
+  const most = Math.max(r, g, b), spread = most - Math.min(r, g, b)
+  if (spread === 0) return 0
+  const at = most === r ? ((g - b) / spread) % 6 : most === g ? (b - r) / spread + 2 : (r - g) / spread + 4
+  return (at * 60 + 360) % 360
+}
 
 describe('the themes that come with the app', () => {
   it('are whole, in dark and in light', () => {
-    for (const id of ['td', 'snipes', 'recon']) {
+    for (const id of ['td', 'snipes', 'recon', 'burnt-kermit', 'glacier', 'neon-dusk']) {
       const t = resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))
       expect(Object.keys(t.dark).filter((k) => !k.startsWith('palette.')).sort()).toEqual(Object.keys(t.light).filter((k) => !k.startsWith('palette.')).sort())
       expect(t.dark['surface.panel']).not.toBe(t.light['surface.panel'])
       expect(Object.values(t.dark).filter((v) => /[{}]/.test(String(v)))).toEqual([])
     }
+  })
+  it('Glacier and Neon Dusk are Titan Dynamics in other colors: its HUD and its panels, and armed keeps the warning\u2019s color, which is not the accent', () => {
+    const [td, glacier, neon] = ['td', 'glacier', 'neon-dusk'].map((id) => resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))) as [ReturnType<typeof resolve>, ReturnType<typeof resolve>, ReturnType<typeof resolve>]
+    for (const t of [glacier, neon]) {
+      expect([t.hud, t.panels, t.map.vehicle]).toEqual([td.hud, td.panels, 'picture'])
+      for (const side of [t.dark, t.light]) {
+        expect(side['status.armed']).toBe(side['status.warning'])
+        expect(side['status.armed']).not.toBe(side['accent.color'])
+        // an accent that is told from what warns: far from it round the wheel of hues
+        const apart = Math.abs(hue(String(side['accent.color'])) - hue(String(side['status.warning'])))
+        expect(Math.min(apart, 360 - apart)).toBeGreaterThan(50)
+      }
+    }
+    expect([glacier.name, glacier.dark['accent.color'], glacier.light['accent.color']]).toEqual(['Glacier', '#00F0FF', '#007E94'])
+    expect([neon.name, neon.dark['accent.color'], neon.light['accent.color'], neon.dark['font.figures']]).toEqual(['Neon Dusk', '#F45CFF', '#A316B8', "'Barlow Semi Condensed', 'Barlow', sans-serif"])
+    // Reset gives the dashboard each one's own colors
+    expect([glacier.resetColors.dark['alt'], glacier.resetColors.dark['wp_dist'], neon.resetColors.dark['airspeed'], neon.resetColors.dark['default']]).toEqual(['#00F0FF', '#C6FF3D', '#F45CFF', '#19F0FF'])
+    // and neither is Snipes in another name: Glacier's accent is another cyan, on teal and not on Snipes' black
+    const snipes = resolveTheme('snipes', new Map(builtin.map((s) => [s.id, s])))
+    expect([glacier.dark['accent.color'], glacier.dark['surface.panel'], glacier.hud]).not.toEqual([snipes.dark['accent.color'], snipes.dark['surface.panel'], snipes.hud])
+  })
+  it('Burnt Kermit is Mission Planner’s: its theme file’s colors, its buttons and its HUD', () => {
+    // ../TitanPlanner/BurntKermit.mpsystheme, by its names
+    const t = resolveTheme('burnt-kermit', new Map(builtin.map((s) => [s.id, s])))
+    expect([t.name, t.hud]).toEqual(['Burnt Kermit', 'legacy'])
+    // BGColor, ControlBGColor, BSVButtonAreaBGColor, TextColor, ZedGraphChartFill
+    expect([t.dark['surface.panel'], t.dark['surface.control'], t.dark['surface.window'], t.dark['text.primary'], t.dark['surface.chart']]).toEqual(['#262728', '#434445', '#141516', '#FFFFFF', '#1F1F20'])
+    // ButBG and ButtonTextColor, in dark and in light; BannerColor1 for what is chosen; HorizontalPBValueColor
+    for (const side of [t.dark, t.light]) expect([side['button.primary'], side['button.primaryText'], side['selection.background']]).toEqual(['#94C11F', '#405704', '#405704'])
+    expect([t.dark['accent.color'], t.dark['accent.bar']]).toEqual(['#94C11F', '#94C11F'])
+    // HudText, HudSkyTop and HudSkyBot (Blue, LightBlue), HudGroundTop and HudGroundBot
+    expect([t.dark['hud.text'], t.dark['hud.skyTop'], t.dark['hud.skyBottom'], t.dark['hud.groundTop'], t.dark['hud.groundBottom']]).toEqual(['#D3D3D3', '#0000FF', '#ADD8E6', '#9BB824', '#414F07'])
+    // MyButton.cs: the gradient to ButBGBot, and its outline; what warns in red text keeps the app's own ground
+    expect(t.css).toContain('linear-gradient(var(--tk-button-primary),#CDE296)')
+    expect(t.css).toContain('inset 0 0 0 1px #799429')
+    expect(t.css).not.toMatch(/danger/)
+    expect(t.dark['button.background']).toBe(t.dark['surface.control'])
+    // the screens stay where Mission Planner has its menu, and a tile is a number under its name
+    expect([t.panels.nav.reveal, t.tile.align, t.tile.unit, t.tile.range]).toEqual(['always', 'center', 'label', 'none'])
   })
   it('Titan Dynamics and Snipes have nothing of what only Recon changes', () => {
     const [td, snipes, recon] = ['td', 'snipes', 'recon'].map((id) => resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))) as [ReturnType<typeof resolve>, ReturnType<typeof resolve>, ReturnType<typeof resolve>]
@@ -107,6 +154,16 @@ describe('the parts', () => {
     expect(['#FFF', 'rgba(0,0,0,.5)', 'red', 4, '4px', '0.2s', '120ms', '0 0 #0000'].map(kindOf)).toEqual(['color', 'color', 'color', 'number', 'length', 'time', 'time', 'text'])
     expect(withAlpha('#102030', 0.5)).toMatch(/^(#10203080|rgba?\()/)
     expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 0)
+  })
+  it('the styles of each that comes with the app name only variables that are there', () => {
+    // a theme's palette is not among them, so a color from it would be no color at all, and what it painted would be bare
+    const all = new Map(builtin.map((s) => [s.id, s]))
+    for (const s of builtin) {
+      if (!s.css) continue
+      const t = resolveTheme(s.id, all), there = new Set([...themeCss(t).matchAll(/(--tk-[\w-]+):/g)].map((m) => m[1]))
+      const used = [...new Set([...t.css.matchAll(/var\(\s*(--tk-[\w-]+)/g)].map((m) => m[1]!))]
+      expect(used.filter((v) => !there.has(v)), s.id).toEqual([])
+    }
   })
   it('a token’s name in the styles, and no palette there', () => {
     expect(tokenVar('map.track')).toBe('--tk-map-track')

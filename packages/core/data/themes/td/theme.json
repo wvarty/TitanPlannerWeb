@@ -4,6 +4,7 @@
   "name": "Titan Dynamics",
   "extends": "base",
   "default": true,
+  "order": 0,
   "tokens": {
     "palette": {
       "orange": "#FF911B",

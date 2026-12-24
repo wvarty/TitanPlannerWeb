@@ -1,6 +1,10 @@
 /** Recon's HUD (src/hud/recon): where its marks go, against spec/reference/recon-theme/recon-hud.svg, and what they say. */
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
+import { resolveTheme } from '@tpn/core/theme/index.ts'
 import { hudView } from '../src/fly/hud/views.ts'
+import { hudColors } from '../src/hud/look.ts'
+import { builtin, standard } from '../src/theme/builtin.ts'
+import { useTokens } from '../src/theme/tokens.ts'
 import { bankAt, bearingX, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, linkTone, project, rungs, scaleBug, scaleTicks, stepOf, three } from '../src/hud/recon/geometry.ts'
 
 const g = geometry(650, 366)
@@ -101,6 +105,25 @@ test('it is in the HUD’s menu under every theme, with the grid alone for its o
   expect(view.id).toBe('recon')
   expect(view.oneGround).toBe(true)
   expect(view.menu?.(choices).map((e) => (typeof e === 'object' && 'label' in e ? e.label : e))).toEqual(['3D Ground Mesh'])
-  expect(view.options(choices)).toMatchObject({ style: 'recon', color: '#FFFFFF', target: '#C8F031', ground: ['#232628', '#0D0E0F'] })
   expect(view.options({ ...choices, altGround: false })).toEqual(view.options(choices))
+})
+describe('its colors', () => {
+  const choices = { textSize: 'medium', altGround: false, mesh: true, track: false, color: '' } as const
+  const options = () => hudView('Recon', 'titan').options(choices)
+  afterEach(() => useTokens.setState({ all: standard.dark }))
+  test('are the theme’s HUD colors under another theme', () => {
+    for (const id of ['td', 'snipes', 'glacier', 'neon-dusk']) for (const side of ['dark', 'light'] as const) {
+      useTokens.setState({ all: resolveTheme(id, builtin)[side] })
+      const { text, target, sky, ground } = hudColors()
+      expect(options(), `${id} ${side}`).toMatchObject({ style: 'recon', color: text, target, sky, ground })
+    }
+  })
+  test('are its own under the Recon theme, the same in dark and in light', () => {
+    for (const side of ['dark', 'light'] as const) {
+      useTokens.setState({ all: resolveTheme('recon', builtin)[side] })
+      expect(options(), side).toMatchObject({ style: 'recon', color: '#FFFFFF', target: '#C8F031', sky: ['#0B0C0D', '#2A2D30'], ground: ['#232628', '#0D0E0F'] })
+      const { all } = useTokens.getState()
+      expect([all['hud.recon.casing'], all['hud.recon.textCasing'], all['hud.recon.caution'], all['hud.recon.warning'], all['hud.recon.grid']]).toEqual(['rgba(0,0,0,0.55)', 'rgba(0,0,0,0.6)', '#FFB224', '#FF453A', 0.3])
+    }
+  })
 })

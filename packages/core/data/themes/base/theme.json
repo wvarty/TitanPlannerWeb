@@ -233,16 +233,16 @@
         "zone": "rgba(0,0,0,0.7)"
       },
       "recon": {
-        "text": "#FFFFFF",
-        "target": "#C8F031",
-        "casing": "rgba(0,0,0,0.55)",
-        "textCasing": "rgba(0,0,0,0.6)",
-        "caution": "#FFB224",
-        "warning": "#FF453A",
-        "skyTop": "#0B0C0D",
-        "skyBottom": "#2A2D30",
-        "groundTop": "#232628",
-        "groundBottom": "#0D0E0F",
+        "text": "{hud.text}",
+        "target": "{hud.target}",
+        "casing": "{hud.outline}",
+        "textCasing": "{hud.outline}",
+        "caution": "{hud.titan.caution}",
+        "warning": "{hud.titan.warning}",
+        "skyTop": "{hud.skyTop}",
+        "skyBottom": "{hud.skyBottom}",
+        "groundTop": "{hud.groundTop}",
+        "groundBottom": "{hud.groundBottom}",
         "grid": 0.3
       }
     },

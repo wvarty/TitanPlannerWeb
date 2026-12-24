@@ -19,8 +19,11 @@ export interface Entry { id: string; name: string; /** why it can't be shown */ 
 /** Reads each, so that one that is wrong says so before it is chosen. */
 export function readThemes(own: readonly ThemeSource[]): { list: Entry[]; sources: ReadonlyMap<string, ThemeSource> } {
   const sources = new Map(builtin), list: Entry[] = [], mine: Entry[] = []
+  // where each asks to be in the list
+  const place = new Map<string, number>()
   for (const s of builtin.values()) {
-    const { hidden, name } = readTheme(s)
+    const { hidden, name, order } = readTheme(s)
+    if (order !== undefined) place.set(s.id, order)
     if (!hidden) list.push({ id: s.id, name })
   }
   // all of them are known before one that extends another is put together
@@ -28,13 +31,18 @@ export function readThemes(own: readonly ThemeSource[]): { list: Entry[]; source
   for (const s of own) {
     try {
       if (builtin.has(s.id)) throw new Error(`${s.id}: a theme that comes with the app has this name`)
-      if (!readTheme(s).hidden) mine.push({ id: s.id, name: resolveTheme(s.id, sources).name })
+      const { hidden, order } = readTheme(s)
+      if (order !== undefined) place.set(s.id, order)
+      if (!hidden) mine.push({ id: s.id, name: resolveTheme(s.id, sources).name })
     } catch (e) {
       mine.push({ id: s.id, name: s.id, problem: e instanceof Error ? e.message : String(e) })
     }
   }
+  // The standard one, then those that come with the app, then the person's own: each lot by the places its themes ask for, and
+  // by name among those that ask for none or for the same
   const at = (e: Entry) => Number(e.id !== standard.id)
-  return { list: [...list.sort((a, b) => at(a) - at(b) || a.name.localeCompare(b.name)), ...mine.sort((a, b) => a.name.localeCompare(b.name))], sources }
+  const by = (a: Entry, b: Entry) => ((place.get(a.id) ?? 1e9) - (place.get(b.id) ?? 1e9)) || a.name.localeCompare(b.name)
+  return { list: [...list.sort((a, b) => at(a) - at(b) || by(a, b)), ...mine.sort(by)], sources }
 }
 export const useThemes = create<{ list: Entry[]; sources: ReadonlyMap<string, ThemeSource>; refused: string | undefined }>(() => ({ ...readThemes([]), refused: undefined }))
 /** The chosen one, or the standard one where that is gone. */

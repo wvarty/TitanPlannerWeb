@@ -4,8 +4,15 @@ A theme says how the interface looks: colors, sizes, corners, times, how the sid
 and which HUD shows. It doesn't move what is on a screen or take anything away. Every theme has a dark and a light side; which one shows
 is the person's (`ui_theme`: dark, light or system).
 
-Three come with the app, in `packages/core/data/themes`: **Titan Dynamics** (`td`, the standard one), **Snipes** (`snipes`) and **Recon**
-(`recon`, `spec/docs/12-recon-theme.md`). All extend `base`, which has a value for every token and isn't in the list. The app knows no theme by its name.
+Six come with the app, in `packages/core/data/themes`: **Titan Dynamics** (`td`, the standard one), **Snipes** (`snipes`), **Recon**
+(`recon`, `spec/docs/12-recon-theme.md`), **Burnt Kermit** (`burnt-kermit`), which is Mission Planner's own: the colors of its
+`BurntKermit.mpsystheme`, its lime buttons (`MyButton.cs`), the Legacy HUD and a tile as a number under its name; and two that are Titan
+Dynamics in other colors, with its HUD and its panels: **Glacier**
+(`glacier`), an electric aqua on deep teal with lime for what is being flown, and **Neon Dusk** (`neon-dusk`), magenta, cyan and violet
+with a sky at dusk in the HUD. Both have glows on their dark side (`theme.css`), condensed figures and their own colors for the dashboard's
+Reset. In both, what warns keeps its red, far from the accent round
+the wheel of hues, which a test holds them to. All extend `base`, which has a value for every token and isn't in the list. The app knows no
+theme by its name.
 
 ## Adding one
 
@@ -47,6 +54,7 @@ at once, and the app follows its files as they are saved. One with a mistake in 
 | `version` | 1 |
 | `name` | in the Theme list |
 | `extends` | another theme's id. Without it, `base` |
+| `order` | its place in the Theme list, the least first. Without it, after those that have one, by its name. The standard theme is always first, and a person's own themes come after the app's |
 | `tokens` | for both sides |
 | `dark`, `light` | for one side, over `tokens`. A theme has both, in itself or from a theme it extends other than `base` |
 | `panels` | `nav`: `mode` and `reveal`; `connection`: `mode`; each with `when` |
@@ -58,12 +66,13 @@ at once, and the app follows its files as they are saved. One with a mistake in 
 
 **Tokens** are colors, lengths (`"6px"`), times (`"0.2s"`), numbers and shadows. `packages/core/data/themes/base/theme.json` has them all with
 their values. A value can be another token, `"{accent.color}"`, or its color at an opacity, `"{accent.color / 40%}"`. `palette` is the
-theme's own: put any color there under a name of yours. What refers to a token you change changes with it, so `accent.color` alone goes a long way.
+theme's own: put any color there under a name of yours. Its colors are for the tokens to refer to and are no variables in `theme.css`:
+name a token that has the color there. What refers to a token you change changes with it, so `accent.color` alone goes a long way.
 
 **Some that do more than color.** `font.figures`: the dashboard's numbers and Recon's HUD. The fonts there are: Open Sans, Barlow and Barlow
 Semi Condensed. `map.imagery`: the pictures of the 2D maps and of the 3D map's ground toned down (`saturation` and `contrast` -1 to 1, `brightness` 0 to 1), and nothing that is drawn
-on them. `map.sky3d`: the 3D map's sky, half way to white, and the haze over what is far. `map.waypoint.radius`: the corners of waypoints, wherever one is shown. `map.route.done` and `map.route.flown`: the legs before the active one, and
-what is behind the vehicle of that one. `dashboard.numberMax`: the largest a number gets.
+on them. `map.sky3d`: the 3D map's sky, half way to white, and the haze over what is far. `map.waypoint.radius`: the corners of waypoints, wherever one is shown. `map.route.active`: the dashed line from the vehicle to the waypoint it flies to, in Auto. `map.route.done` and `map.route.flown`: the legs before that waypoint's, and
+what is behind the vehicle of its own leg. `dashboard.numberMax`: the largest a number gets.
 
 **Panels.** The person's Auto hide left panel when connected in SETTINGS goes before `nav` until another theme is chosen. `mode` is `push`, where the page makes room, or `overlay`, where the panel lies over it. `reveal` is `always`, or `hover`: hidden
 until the mouse or the keyboard asks for it. `when` has other values for while something is so: `connected`, `armed`, `narrow` (a window under

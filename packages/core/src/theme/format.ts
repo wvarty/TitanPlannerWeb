@@ -56,6 +56,8 @@ export const themeSchema = z.strictObject({
   hidden: z.boolean().optional(),
   /** what shows until one is chosen */
   default: z.boolean().optional(),
+  /** its place in the Theme list, the least first. One without it comes after those that have one, by its name */
+  order: z.number().int().min(0).max(999).optional(),
   tokens: tree.optional(),
   dark: tree.optional(),
   light: tree.optional(),

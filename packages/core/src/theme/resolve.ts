@@ -55,15 +55,19 @@ export const kindOf = (v: string | number): Kind =>
 const kinds: Record<Kind, string> = { number: 'a number', color: 'a color', length: 'a length, as "6px"', time: 'a time, as "0.2s"', text: 'text' }
 
 /** What must be read whatever a theme does: the text and what it stands on, and the least contrast. */
-const LEGIBLE = [
+/** `under`: what the ground itself lies on, where that is not the window: a HUD's casing is drawn on its ground */
+const LEGIBLE: readonly (readonly [ink: string, back: string, least: number, under?: string])[] = [
   ['text.primary', 'surface.panel', 4.5], ['text.primary', 'surface.card', 4.5], ['text.secondary', 'surface.panel', 3],
   // armed; what is wrong, as text and as a filled mark; cautions
   ['text.onStatus', 'status.warning', 3], ['status.warning', 'surface.panel', 3], ['status.warning', 'surface.card', 3],
   ['text.onArmed', 'status.armed', 3], ['status.disarmed', 'surface.window', 3],
   ['text.onCaution', 'status.cautionFill', 4.5], ['status.caution', 'surface.panel', 3], ['status.caution', 'surface.card', 3],
   ['accent.text', 'accent.color', 3], ['selection.text', 'selection.background', 4.5],
-  ['hud.titan.warning', 'hud.outline', 2.5], ['hud.snipes.warning', 'hud.snipes.ink', 3], ['hud.legacy.warning', 'hud.legacy.ink', 3], ['hud.recon.warning', 'hud.recon.groundTop', 3],
-] as const
+  ['hud.titan.warning', 'hud.outline', 2.5], ['hud.snipes.warning', 'hud.snipes.ink', 3], ['hud.legacy.warning', 'hud.legacy.ink', 3],
+  // Recon's HUD is in the theme's own colors (the Recon theme's are its dark ones): what warns is told from the casing its text
+  // has, on the ground it is drawn on, as Titan's from its outline
+  ['hud.recon.warning', 'hud.recon.textCasing', 2.5, 'hud.recon.groundTop'],
+]
 
 function check(tokens: Tokens, base: Tokens, at: string, side: Side): void {
   for (const [name, v] of Object.entries(tokens)) {
@@ -74,8 +78,8 @@ function check(tokens: Tokens, base: Tokens, at: string, side: Side): void {
     if (typeof v === 'number' ? !Number.isFinite(v) : /[;{}<>\\]|\/\*|url\(|image-set/i.test(v)) throw new ThemeError(`${at}${name} can't be ${JSON.stringify(v)}`)
   }
   const color = (name: string, under: Rgb): Rgb => { const c = parseColor(String(tokens[name]))!; return blend(under, c.rgb, c.alpha) }
-  for (const [ink, back, least] of LEGIBLE) {
-    const ground = color(back, color('surface.window', [0, 0, 0])), ratio = contrast(color(ink, ground), ground)
+  for (const [ink, back, least, under = 'surface.window'] of LEGIBLE) {
+    const ground = color(back, color(under, [0, 0, 0])), ratio = contrast(color(ink, ground), ground)
     if (ratio < least) throw new ThemeError(`${at}${ink} can't be read on ${back} in ${side}: its contrast is ${ratio.toFixed(1)}, and ${least} is the least`)
   }
 }

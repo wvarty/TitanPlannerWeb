@@ -1,0 +1,320 @@
+{
+  "$schema": "../theme.schema.json",
+  "version": 1,
+  "name": "Neon Dusk",
+  "extends": "td",
+  "order": 5,
+  "tokens": {
+    "palette": {
+      "pink": "#F45CFF",
+      "cyan": "#19F0FF",
+      "yellow": "#FFE45C",
+      "violet": "#9D5CFF",
+      "mint": "#3DFFA2",
+      "ember": "#FF3B30",
+      "night": "#0B0616",
+      "ink": "#1A0022"
+    },
+    "accent": {
+      "bar": "{palette.cyan}"
+    },
+    "font": {
+      "body": "'Barlow', 'Open Sans', system-ui, sans-serif",
+      "figures": "'Barlow Semi Condensed', 'Barlow', sans-serif",
+      "size": "14px"
+    },
+    "radius": {
+      "tiny": "4px",
+      "small": "6px",
+      "field": "8px",
+      "medium": "10px",
+      "large": "14px",
+      "panel": "12px",
+      "segment": "10px",
+      "fit": "10px"
+    },
+    "icon": {
+      "stroke": 1.9,
+      "tile": "{palette.cyan}"
+    },
+    "reading": {
+      "text": "{palette.cyan}"
+    },
+    "planTool": {
+      "hover": "{palette.pink / 30%}",
+      "write": "{palette.ember}",
+      "writeHover": "#FF5A50",
+      "writeText": "#000000"
+    },
+    "dashboard": {
+      "gap": "6px",
+      "padding": "6px",
+      "radius": "14px",
+      "edge": 0.2,
+      "edgeHover": 0.55,
+      "labelWeight": 600,
+      "numberWeight": 700,
+      "trend": 0.5,
+      "trendTinted": 0.9
+    },
+    "progress": {
+      "flown": "{palette.pink}"
+    },
+    "stats": {
+      "fill": "{palette.cyan}",
+      "good": "{palette.mint}",
+      "slow": "{palette.yellow}",
+      "bad": "{palette.ember}"
+    },
+    "hud": {
+      "text": "#FFFFFF",
+      "target": "{palette.cyan}",
+      "skyTop": "#24105E",
+      "skyBottom": "#FF79C6",
+      "groundTop": "#2A1060",
+      "groundBottom": "#07020F",
+      "altGroundTop": "#0E4A5C",
+      "altGroundBottom": "#03161C",
+      "titan": {
+        "good": "{palette.mint}",
+        "trend": "{palette.cyan}"
+      }
+    },
+    "map": {
+      "ground": "{palette.night}",
+      "halo": "#12001F",
+      "imagery": {
+        "saturation": -0.25,
+        "contrast": 0.1,
+        "brightness": 0.85
+      },
+      "track": "#B07CFF",
+      "guided": "{palette.pink}",
+      "compass": "{palette.cyan}",
+      "vehicle": {
+        "heading": "{palette.pink}",
+        "bearing": "{palette.mint}",
+        "course": "#FFFFFF",
+        "target": "{palette.yellow}",
+        "radius": "{palette.violet}",
+        "numberActive": "{palette.cyan}"
+      },
+      "route": {
+        "line": "{palette.cyan}",
+        "width": 3,
+        "active": "{palette.pink}",
+        "flown": "{palette.pink}",
+        "done": "{palette.violet}",
+        "casingWidth": 2.5,
+        "casingOpacity": 0.7,
+        "circle": "#19F0FF55"
+      },
+      "waypoint": {
+        "background": "#F4ECFF",
+        "text": "{palette.ink}",
+        "border": "{palette.ink}",
+        "active": "{palette.pink}",
+        "done": "#3A2A66",
+        "doneText": "#FFFFFF",
+        "picked": "{palette.yellow}",
+        "byKind": 0
+      },
+      "corner": {
+        "background": "{palette.cyan}",
+        "fence": "{palette.yellow}",
+        "return": "{palette.ember}"
+      },
+      "fence": {
+        "inclusion": "{palette.yellow}",
+        "inclusionWidth": 1.8,
+        "exclusion": "{palette.ember}",
+        "exclusionWidth": 2,
+        "exclusionFill": 0.22,
+        "circle": "{palette.yellow}",
+        "home": "{palette.yellow}",
+        "enforced": "{palette.ember}",
+        "return": "{palette.yellow}",
+        "glow": 0.35
+      },
+      "polygon": {
+        "line": "{palette.cyan}",
+        "opacity": 1,
+        "casingWidth": 2.5,
+        "fill": 0.1,
+        "drawnFill": 0.14
+      },
+      "area": {
+        "line": "{palette.violet}",
+        "fill": "{palette.violet}",
+        "fillOpacity": 0.16,
+        "marked": "{palette.yellow}"
+      },
+      "measure": "{palette.yellow}",
+      "measureWidth": 3,
+      "rally": {
+        "background": "{palette.violet}",
+        "text": "#FFFFFF",
+        "border": "#FFFFFF"
+      },
+      "poi": "{palette.pink}",
+      "survey": {
+        "ground": "{palette.cyan}",
+        "area": "{palette.ember}",
+        "line": "{palette.yellow}",
+        "lineWidth": 3,
+        "photo": "{palette.pink}",
+        "dot": "{palette.pink}",
+        "start": "{palette.mint}",
+        "end": "{palette.ember}",
+        "corner": "{palette.yellow}",
+        "casingWidth": 2
+      },
+      "orbit": "{palette.pink}",
+      "sky3d": {
+        "top": "#1B0B4D",
+        "horizon": "#FF6FB5",
+        "blank": "#FFC2DC"
+      },
+      "dot3d": "{palette.cyan}",
+      "scene": {
+        "route": "{palette.cyan}",
+        "target": "{palette.pink}",
+        "trail": "#5A1FA8"
+      }
+    }
+  },
+  "dark": {
+    "surface": {
+      "window": "{palette.night}",
+      "panel": "#140A2A",
+      "card": "#1E1040",
+      "control": "#2A1857",
+      "strong": "#4B3A82",
+      "separator": "#241349",
+      "float": "#190D35",
+      "raised": "#24134A",
+      "chart": "#120925"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#C9B8F0",
+      "tertiary": "#9A86C9",
+      "disabled": "#6A5A94"
+    },
+    "accent": {
+      "color": "{palette.pink}",
+      "text": "{palette.ink}"
+    },
+    "nav": {
+      "text": "#D8C8FF",
+      "mark": "{palette.pink / 20%}"
+    },
+    "selection": {
+      "background": "#5A1FA8",
+      "text": "#FFFFFF",
+      "secondary": "#E6D8FF",
+      "good": "#7CFFB0",
+      "accent": "#FBA8FF",
+      "caution": "{palette.yellow}"
+    },
+    "status": {
+      "good": "{palette.mint}",
+      "caution": "{palette.yellow}",
+      "cautionFill": "{palette.yellow}",
+      "warning": "{palette.ember}",
+      "magenta": "{palette.pink}",
+      "violet": "#B07CFF",
+      "cautionRow": "rgba(255,228,92,0.07)"
+    },
+    "glass": {
+      "dark": "{surface.window / 55%}",
+      "frostDark": "blur(18px) saturate(1.8) brightness(.75)",
+      "deep": "{surface.window / 62%}",
+      "card": "rgba(180,120,255,0.10)",
+      "control": "rgba(180,120,255,0.18)",
+      "strong": "rgba(200,150,255,0.32)"
+    },
+    "outline": {
+      "glass": "inset 0 0 0 1px {palette.pink / 22%}",
+      "topBar": "{surface.control}"
+    },
+    "shadow": {
+      "menu": "0 14px 44px rgba(10,0,30,.7),0 0 26px {palette.pink / 14%}",
+      "toast": "0 10px 36px rgba(10,0,30,.65),0 0 22px {palette.cyan / 12%}"
+    },
+    "switch": {
+      "knobOn": "{palette.ink}"
+    }
+  },
+  "light": {
+    "surface": {
+      "window": "#E9DDF7",
+      "panel": "#FFFFFF",
+      "card": "#F6EFFD",
+      "control": "#E9DDF7",
+      "strong": "#C9B5E8",
+      "separator": "#DDD0F0",
+      "float": "#FFFFFF",
+      "raised": "#FFFFFF"
+    },
+    "text": {
+      "primary": "#170A2B",
+      "secondary": "#47366B",
+      "tertiary": "#6A598F",
+      "disabled": "#A99BC6"
+    },
+    "accent": {
+      "color": "#A316B8",
+      "text": "#FFFFFF",
+      "bar": "#0A8FA3"
+    },
+    "icon": {
+      "tile": "#A316B8"
+    },
+    "reading": {
+      "text": "#A316B8"
+    },
+    "selection": {
+      "background": "#5A1FA8",
+      "text": "#FFFFFF",
+      "secondary": "#E6D8FF",
+      "good": "#A8F4BD",
+      "accent": "#F6C2FF",
+      "caution": "#FFE08A"
+    },
+    "planTool": {
+      "write": "#C2181D",
+      "writeHover": "#D93036",
+      "writeText": "#FFFFFF"
+    }
+  },
+  "tile": {
+    "align": "start",
+    "unit": "number",
+    "range": "bar",
+    "numbers": "alike"
+  },
+  "dashboard": {
+    "resetColors": {
+      "default": "{palette.cyan}",
+      "alt": "{palette.cyan}",
+      "groundspeed": "{palette.mint}",
+      "airspeed": "{palette.pink}",
+      "verticalspeed": "{palette.yellow}",
+      "yaw": "#B07CFF",
+      "timeInAir": "#FFFFFF",
+      "DistToHome": "{palette.mint}",
+      "wp_dist": "{palette.pink}",
+      "distTraveled": "{palette.yellow}",
+      "rxrssi": "{palette.cyan}",
+      "battery_voltage": "{palette.yellow}",
+      "current": "{palette.ember}",
+      "watts": "{palette.ember}",
+      "battery_usedmah": "#B07CFF",
+      "battery_whperkm": "{palette.cyan}"
+    }
+  },
+  "hud": {
+    "view": "titan"
+  }
+}

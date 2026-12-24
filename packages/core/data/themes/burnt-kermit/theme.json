@@ -1,0 +1,110 @@
+{
+  "$schema": "../theme.schema.json",
+  "version": 1,
+  "name": "Burnt Kermit",
+  "extends": "base",
+  "order": 3,
+  "tokens": {
+    "palette": {
+      "kermit": "#94C11F",
+      "kermitLight": "#CDE296",
+      "kermitDark": "#405704",
+      "moss": "#2B3A03"
+    },
+    "radius": {
+      "tiny": "2px",
+      "small": "3px",
+      "field": "3px",
+      "medium": "4px",
+      "large": "4px",
+      "panel": "3px",
+      "segment": "4px",
+      "fit": "4px"
+    },
+    "button": {
+      "primary": "{palette.kermit}",
+      "primaryText": "{palette.kermitDark}"
+    },
+    "dashboard": {
+      "radius": "3px",
+      "gap": "4px",
+      "numberWeight": 700
+    },
+    "stats": {
+      "fill": "{palette.kermit}"
+    },
+    "hud": {
+      "text": "#D3D3D3",
+      "target": "{palette.kermit}",
+      "skyTop": "#0000FF",
+      "skyBottom": "#ADD8E6",
+      "groundTop": "#9BB824",
+      "groundBottom": "#414F07"
+    },
+    "map": {
+      "corner": {
+        "background": "{accent.color}"
+      },
+      "orbit": "{palette.kermit}"
+    }
+  },
+  "dark": {
+    "surface": {
+      "window": "#141516",
+      "panel": "#262728",
+      "card": "#353637",
+      "control": "#434445",
+      "strong": "#5A5A5B",
+      "separator": "#3C3D3E",
+      "float": "#2E2F30",
+      "raised": "#3C3D3E",
+      "chart": "#1F1F20"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#C2C3C3",
+      "tertiary": "#9D9E9E",
+      "disabled": "#78797A"
+    },
+    "accent": {
+      "color": "{palette.kermit}",
+      "text": "{palette.moss}"
+    },
+    "nav": {
+      "text": "#F5F5F5"
+    },
+    "selection": {
+      "background": "{palette.kermitDark}",
+      "text": "#FFFFFF",
+      "secondary": "#DDE1D2",
+      "good": "#51DC74",
+      "accent": "{palette.kermitLight}",
+      "caution": "#FFD426"
+    }
+  },
+  "light": {
+    "accent": {
+      "color": "#567019",
+      "text": "#FFFFFF",
+      "bar": "#72941C"
+    },
+    "selection": {
+      "background": "{palette.kermitDark}",
+      "text": "#FFFFFF",
+      "secondary": "#DDE1D2",
+      "good": "#51DC74",
+      "accent": "{palette.kermitLight}",
+      "caution": "#FFD426"
+    }
+  },
+  "tile": {
+    "align": "center",
+    "unit": "label",
+    "range": "none",
+    "numbers": "fit",
+    "level": "number"
+  },
+  "hud": {
+    "view": "legacy"
+  }
+}

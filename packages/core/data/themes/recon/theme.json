@@ -3,6 +3,7 @@
   "version": 1,
   "name": "Recon",
   "extends": "base",
+  "order": 2,
   "tokens": {
     "palette": {
       "signal": "#C8F031",
@@ -103,7 +104,19 @@
       "fill": "#FFFFFF"
     },
     "hud": {
-      "target": "{palette.signal}"
+      "target": "{palette.signal}",
+      "recon": {
+        "text": "#FFFFFF",
+        "target": "{palette.signal}",
+        "casing": "rgba(0,0,0,0.55)",
+        "textCasing": "rgba(0,0,0,0.6)",
+        "caution": "{palette.amber}",
+        "warning": "{palette.red}",
+        "skyTop": "#0B0C0D",
+        "skyBottom": "#2A2D30",
+        "groundTop": "#232628",
+        "groundBottom": "#0D0E0F"
+      }
     },
     "map": {
       "imagery": {

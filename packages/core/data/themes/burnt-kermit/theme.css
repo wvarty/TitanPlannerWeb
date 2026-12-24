@@ -1,0 +1,11 @@
+/* Mission Planner's buttons (MyButton.cs): lime at the top (ButBG) and paler at the foot (ButBGBot, #CDE296), their text dark green
+   (ButtonTextColor), an edge round them (Outline, #799429), and a dark green wash (#2B3A03) over one that the pointer is on (73 of
+   255), that is pressed (150) or that can't be used (73). What warns and what is only text keep theirs.
+   A theme's palette is no variable here: what is named is a token that has the color, and the rest is written out. */
+[data-part="button"]:is([data-variant="default"],[data-variant="primary"],[data-variant="accent"]){
+  --wash:transparent;
+  background:linear-gradient(var(--wash),var(--wash)),linear-gradient(var(--tk-button-primary),#CDE296);color:var(--tk-button-primaryText);
+  box-shadow:inset 0 0 0 1px #799429;font-weight:700}
+[data-part="button"]:is([data-variant="default"],[data-variant="primary"],[data-variant="accent"]):hover:not(:disabled){--wash:rgb(43 58 3 / .29);filter:none}
+[data-part="button"]:is([data-variant="default"],[data-variant="primary"],[data-variant="accent"]):active:not(:disabled){--wash:rgb(43 58 3 / .59);filter:none}
+[data-part="button"]:is([data-variant="default"],[data-variant="primary"],[data-variant="accent"]):disabled{--wash:rgb(43 58 3 / .29);opacity:.6}

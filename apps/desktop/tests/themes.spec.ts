@@ -73,7 +73,7 @@ test.describe('Recon', () => {
     await resize(page, 1440, 900)
     await go(page, 'SETTINGS')
     await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
-    await expect(page.getByRole('option')).toHaveText(['Titan Dynamics', 'Recon', 'Snipes'])
+    await expect(page.getByRole('option')).toHaveText(['Titan Dynamics', 'Snipes', 'Recon', 'Burnt Kermit', 'Glacier', 'Neon Dusk'])
     await page.getByRole('option', { name: 'Recon' }).click()
     await expect.poll(() => token(page, 'accent-color')).toBe('#c8f031')
     expect(await token(page, 'surface-window')).toBe('#050606')

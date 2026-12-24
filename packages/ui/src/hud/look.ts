@@ -14,7 +14,7 @@ export const snipesColors = (alt = false): HudColors => ({
   text: token('hud.snipes.text'), target: token('hud.snipes.target'), sky: [token('hud.snipes.skyTop'), token('hud.snipes.skyBottom')],
   ground: alt ? [token('hud.snipes.altGroundTop'), token('hud.snipes.altGroundBottom')] : [token('hud.snipes.groundTop'), token('hud.snipes.groundBottom')],
 })
-/** Recon's own: the same in dark and in light. */
+/** Recon's HUD in the theme's HUD colors, the same in dark and in light. The Recon theme has its own for it: dark, with its signal color. */
 export const reconColors = (): HudColors => ({
   text: token('hud.recon.text'), target: token('hud.recon.target'), sky: [token('hud.recon.skyTop'), token('hud.recon.skyBottom')], ground: [token('hud.recon.groundTop'), token('hud.recon.groundBottom')],
 })

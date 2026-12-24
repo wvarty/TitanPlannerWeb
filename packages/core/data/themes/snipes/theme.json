@@ -3,6 +3,7 @@
   "version": 1,
   "name": "Snipes",
   "extends": "base",
+  "order": 1,
   "tokens": {
     "palette": {
       "cyan": "#3CC8FF",
