@@ -27,7 +27,8 @@
 /* TP GMapMarkerRallyPt.cs */
 .wpm.rally{width:24px;height:24px;background:#9C27B0;color:#fff;border:2px solid #fff;line-height:20px;box-shadow:0 0 0 1px rgb(0 0 0 / .235)}
 .wpm.poi{width:auto;height:auto;background:none;border:0;display:flex;align-items:center;gap:5px;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;font-size:12px}
-.wpm.poi i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle,#fff 0 2.5px,var(--color) 3px);box-shadow:0 0 0 1px rgb(0 0 0 / .235)}
+/* TP GMapMarkerPOI.Draw: a disc in its color, with an outline and a dot in the middle that stand out from it (--ink), and a shadow round it */
+.wpm.poi i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink,#fff);background:radial-gradient(circle,var(--ink,#fff) 0 2.5px,var(--color) 3px);box-shadow:0 0 0 1px rgb(0 0 0 / .235)}
 /* text beside the pointer or a vehicle: the mouse goes through it to the map */
 .maplibregl-marker:has(>.ghost){pointer-events:none}
 .map .blocked{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:11}

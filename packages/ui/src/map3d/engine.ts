@@ -376,7 +376,7 @@ export class Engine {
 
     this.#drawTraffic(own, center, eye, multiply(terrainProjection, view), fov, smooth)
     this.#drawFence(own)
-    this.#drawMission(own, selected, eye, now, multiply(overlayProjection, view), fov)
+    this.#drawMission(own, selected, eye, now, multiply(overlayProjection, view), fov, view)
     if (own) this.#drawOwn(own, selected!, eye, smooth)
     this.#gl.lines.end()
     const models = this.#drawVehicles(own, eye, now)
@@ -448,8 +448,10 @@ export class Engine {
     this.#gl.walls.set(wallVertices(f.walls.map((w) => ({ ...w, points: w.points.map((p) => ({ x: p.x - o.x, y: p.y - o.y })) })), height), o)
   }
 
-  /** The POIs, standing on the ground once it is known, and the rally points at their altitudes. TP PointsOverlay.cs. */
-  #drawPoints(own: View | undefined, reference: number | undefined, eye: Vec3, vp: Mat4, fov: number): void {
+  /** The POIs, standing on the ground once it is known, and the rally points at their altitudes, in the 2D map's pictures. TP PointsOverlay.cs. */
+  #drawPoints(own: View | undefined, reference: number | undefined, eye: Vec3, vp: Mat4, fov: number, view: Mat4): void {
+    // the camera's right and up, from its view
+    const right = { x: view[0]!, y: view[4]!, z: view[8]! }, up = { x: view[1]!, y: view[5]!, z: view[9]! }
     const { markers, atlas } = this.#gl
     const { width, height } = this.#size
     const size = this.#settings.markerSize
@@ -457,18 +459,17 @@ export class Engine {
     const points = [
       ...this.#pois.flatMap((p) => {
         const ground = this.#ground.at(p.lat, p.lng), half = size * POI_SIZE
-        return ground === undefined ? [] : [{ at: at(p, ground + half), half, area: atlas.pin(p.color ?? useColors.getState().accent), number: '', hit: { name: p.name } as PointHit }]
+        return ground === undefined ? [] : [{ at: at(p, ground + half), half, area: atlas.poi(p.color ?? useColors.getState().accent), hit: { name: p.name } as PointHit }]
       }),
       ...this.#rally.flatMap((p, i) => (at0(p) ? [] : [{
-        at: at(p, drawHeight({ ...p, kind: 'waypoint', label: '', onRoute: false }, reference, this.#ground.at)), half: size * RALLY_SIZE, area: areas.rally, number: String(i + 1), hit: { name: `Rally point ${i + 1}`, alt: p.alt },
+        at: at(p, drawHeight({ ...p, kind: 'waypoint', label: '', onRoute: false }, reference, this.#ground.at)), half: size * RALLY_SIZE, area: areas.rally, hit: { name: `Rally point ${i + 1}`, alt: p.alt },
       }])),
     ].map((p) => ({ ...p, away: Math.hypot(p.at.x - eye.x, p.at.y - eye.y, p.at.z - eye.z) })).sort((a, b) => b.away - a.away)
     this.#marked = []
     for (const p of points) {
       const opacity = markerOpacity(own ? Math.hypot(p.at.x - own.tracker.x, p.at.y - own.tracker.y, p.at.z - own.tracker.z) : Math.hypot(p.at.x - eye.x, p.at.y - eye.y))
       if (opacity <= 0) continue
-      markers.add(p.area, p.at, eye, [-p.half, -p.half, p.half, p.half], opacity)
-      if (p.number) markers.text(p.number, p.at, eye, p.half * 0.8, 0, opacity)
+      markers.addFacing(p.area, p.at, eye, right, up, p.half, opacity)
       const on = toScreen(vp, { x: p.at.x - eye.x, y: p.at.y - eye.y, z: p.at.z - eye.z }, width, height)
       if (on) this.#marked.push({ hit: p.hit, ...on, radius: Math.max(8, ((p.half / p.away) * (height / 2)) / Math.tan(fov / 2)) })
     }
@@ -487,7 +488,7 @@ export class Engine {
     return homeReference(at0(home) ? readField<LatLngAlt>('PlannedHomeLocation', selected) : home, this.#ground.at)
   }
   #target: { x: number; y: number; z: number } | undefined
-  #drawMission(own: View | undefined, selected: string | undefined, eye: Vec3, now: number, vp: Mat4, fov: number): void {
+  #drawMission(own: View | undefined, selected: string | undefined, eye: Vec3, now: number, vp: Mat4, fov: number, view: Mat4): void {
     const { plan, markers, home, lines } = this.#gl
     const { ratio } = this.#size
     const points = this.#points(selected)
@@ -529,7 +530,7 @@ export class Engine {
       if (p.label && !special) q.add(areas.dot, at, eye, [-dot, -dot, dot, dot], opacity)
       if (p.label) q.text(p.label, at, eye, size * (special ? 0.6 : 0.4), special ? -size / 20 : size * 0.5, opacity)
     }
-    this.#drawPoints(own, reference, eye, vp, fov)
+    this.#drawPoints(own, reference, eye, vp, fov, view)
     for (const b of [plan, markers, home]) b.end()
   }
 

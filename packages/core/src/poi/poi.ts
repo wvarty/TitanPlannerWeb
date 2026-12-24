@@ -8,6 +8,13 @@ export interface Poi {
 }
 const COLOR = /^#[0-9a-f]{6}$/i
 /** A name as a line of the file can hold it. */
+/** What stands out from a POI's disc, its outline and the dot in it: dark on a light one, white on any other. TP GMapMarkerPOI.Draw */
+export function poiInk(color: string | undefined): string {
+  const hex = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color ?? '')
+  if (!hex) return '#FFFFFF'
+  const [r, g, b] = hex.slice(1).map((h) => parseInt(h, 16)) as [number, number, number]
+  return r * 0.299 + g * 0.587 + b * 0.114 > 200 ? '#282C32' : '#FFFFFF'
+}
 export const poiName = (name: string): string => name.split(/[\t\r\n]+/).join(' ').trim() || 'POI'
 /** Two are the same when the file would say the same of them, whatever their color. */
 const key = (p: Poi): string => `${p.lat}\t${p.lng}\t${p.name}`

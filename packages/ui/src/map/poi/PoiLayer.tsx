@@ -1,3 +1,4 @@
+import { poiInk } from '@tpn/core/poi/poi.ts'
 import { useState, type CSSProperties, type MouseEvent } from 'react'
 import { Button, Dialog, Field, Labeled, Menu, NumberField, type MenuEntry } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
@@ -68,7 +69,7 @@ export function PoiLayer({ first }: { first?: { label: string; run(p: Poi): void
               e.preventDefault()
               e.stopPropagation()
               setMenu({ x: e.clientX, y: e.clientY, index })
-            }}><i style={{ '--color': p.color ?? 'var(--cy)' } as CSSProperties} />{p.name}</div>
+            }}><i style={{ '--color': p.color ?? 'var(--cy)', '--ink': poiInk(p.color) } as CSSProperties} />{p.name}</div>
         </MapMarker>
       ))}
       {menu && open && (

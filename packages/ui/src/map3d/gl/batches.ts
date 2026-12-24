@@ -111,6 +111,15 @@ export class Quads {
       o += VERTEX
     }
   }
+  /** One square to the camera, however it looks down on it: `right` and `up` are the camera's own, `half` its half size in meters. TP PointsOverlay.cs */
+  addFacing([u1, v1, u2, v2]: Area, at: Vec3, eye: Vec3, right: Vec3, up: Vec3, half: number, opacity: number): void {
+    if ((this.#count + 1) * 4 * VERTEX > this.#data.length) this.#grow((this.#data.length / 4 / VERTEX) * 2)
+    let o = this.#count++ * 4 * VERTEX
+    for (const [h, v, u, w] of [[-half, half, u1, v1], [half, half, u2, v1], [-half, -half, u1, v2], [half, -half, u2, v2]] as const) {
+      this.#data.set([at.x - eye.x + right.x * h + up.x * v, at.y - eye.y + right.y * h + up.y * v, at.z - eye.z + right.z * h + up.z * v, u, w, opacity], o)
+      o += VERTEX
+    }
+  }
   /** `half`: half the label's height as TP has it, the text being 48 of its 128. `up`: its middle above `at`. */
   text(text: string, at: Vec3, eye: Vec3, half: number, up: number, opacity: number): void {
     // the glyphs are twice as fine, so their cell is half as high

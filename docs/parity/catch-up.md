@@ -16,7 +16,7 @@ To see what a line is about: `git -C ../TitanPlanner show <commit>`, and
 | P-DEV-01 | **Dashboard**: tiles in even rows that fill the tab, a value in its unit, a bar, the last minute's trend, Caution and Warning levels, units of their own, editing with each change shown, `Dashboard_Tiles` as JSON with the old `dashboardItem` keys read | `c3e0377f6` `632f5d349` `0caba2b8e` | Quick tab's rows and columns with gauges | done: `docs/parity/fly-panels.md`, Dashboard |
 | P-DEV-02 | **Multi Plot**: rows as even as they can be | `0caba2b8e` | as many columns as fit | todo |
 | P-DEV-03 | **HUD Style**: Titan beside Legacy, with Font Size | `c69708a7e` and 9 later | the HUD of the mocks, with Titan's ground grid (F-32) | done, as TP's whole HUD (F-42): `packages/ui/test/hud.test.ts`, `hud-data.test.ts` |
-| P-DEV-04 | **3D map**: POIs, rally points, fence exclusions as walls | `68c53725c` | none of the three | todo |
+| P-DEV-04 | **3D map**: POIs, rally points, fence exclusions as walls | `68c53725c` | none of the three | done: `docs/parity/map3d.md` P-3D-06 |
 | P-DEV-05 | **3D map**: chase camera stays outside the model; turn arc for planes only, in meters; straight to the vehicle when shown again | `ee63cf918` `f7fd8e7c0` `abf7f850e` | to check | todo |
 | P-DEV-06 | **2D map**: a rally point is a purple disc with a white R; fence corners are accent dots on PLAN and not drawn on FLY; the map turns with the no-fly zones shown | `68c53725c` `f747a7b18` `eb0ba7f0d` | to check | todo |
 | P-DEV-07 | **2D Map Settings** have Altitude above sea level (kept, from home's height once there is a home) and Clear Track | `9c404c6b0` `a8df8146a` | both in the Actions tab, not kept | todo |

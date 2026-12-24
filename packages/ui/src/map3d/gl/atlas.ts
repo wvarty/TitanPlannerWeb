@@ -1,13 +1,16 @@
 /** One texture with every picture of the scene: TP's waypoint markers, the rally points' and the POIs', the dot in them, the ring of a vehicle, and the characters of labels. */
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from 'three'
+import { poiInk } from '@tpn/core/poi/poi.ts'
 import wp from '../assets/wp_3d.png?url'
 import wpAlt from '../assets/wp_3d_alt.png?url'
 
 const SIZE = 1024
 const CELL = 256
 const GLYPH = { width: 84, height: 128, top: CELL + 16 }
-/** under the characters: the rally point's, then a pin for each color of the POIs */
+/** under the characters: the rally point's picture, then a POI's for each color of them */
 const PIN = 128, PINS_TOP = GLYPH.top + 2 * GLYPH.height, PINS = 8 * 3
+/** TP GMapMarkerRallyPt.Purple */
+const RALLY_PURPLE = '#9C27B0'
 const CHARACTERS = '0123456789HRG'
 /** u, v from the top left, of the picture's left, top, right and bottom */
 export type Area = readonly [number, number, number, number]
@@ -42,13 +45,27 @@ export class Atlas {
       c.fillText(ch, x, y)
       this.#widths.set(ch, c.measureText(ch).width)
     })
-    // the 2D map's: a black hexagon, its number put over it
-    c.beginPath()
-    for (const [x, y] of [[64, 6], [116, 35], [116, 93], [64, 122], [12, 93], [12, 35]] as const) c.lineTo(x, PINS_TOP + y)
-    c.closePath()
-    Object.assign(c, { fillStyle: '#000', strokeStyle: '#FFF', lineWidth: 6 })
-    c.fill()
-    c.stroke()
+    // The 2D map's rally point, as TP's 3D map has it (GMapMarkerRallyPt.Draw): 30 across, a shadow of 13 round a purple disc of
+    // 11 with a white outline 2 wide, and a white R centered by its own shape
+    {
+      const unit = PIN / 30, middle = { x: PIN / 2, y: PINS_TOP + PIN / 2 }
+      const disc = (radius: number) => {
+        c.beginPath()
+        c.arc(middle.x, middle.y, radius * unit, 0, 2 * Math.PI)
+      }
+      c.save()
+      disc(13)
+      c.fillStyle = 'rgb(0 0 0 / 0.235)'
+      c.fill()
+      disc(11)
+      Object.assign(c, { fillStyle: RALLY_PURPLE, strokeStyle: '#FFF', lineWidth: 2 * unit })
+      c.fill()
+      c.stroke()
+      Object.assign(c, { font: `bold ${11 * unit}px "Segoe UI", "Open Sans", Arial, sans-serif`, textAlign: 'left', textBaseline: 'alphabetic', fillStyle: '#FFF' })
+      const m = c.measureText('R')
+      c.fillText('R', middle.x - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, middle.y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
+      c.restore()
+    }
     this.ring = ring
     for (const [src, x] of [[wp, 0], [wpAlt, CELL]] as const) {
       const image = new Image()
@@ -74,25 +91,33 @@ export class Atlas {
     c.restore()
     this.texture.needsUpdate = true
   }
-  /** A pin in a color, its tip at the middle of the foot. Past as many as there is room for, the last one's. */
-  pin(color: string): Area {
+  /**
+   * The 2D map's POI in a color, as TP's 3D map has it (GMapMarkerPOI.Draw): 28 across, a shadow of 12 round a disc of 10 in
+   * the color, with an outline 2 wide and a dot of 3.8 in the middle that stand out from it. Past as many colors as there is
+   * room for, the last one's.
+   */
+  poi(color: string): Area {
     const have = this.#pins.get(color)
     if (have) return have
     const n = Math.min(this.#pins.size + 1, PINS - 1), c = this.#ctx
     const [x, y] = [(n % 8) * PIN, PINS_TOP + Math.floor(n / 8) * PIN]
     const at = area(x, y, PIN, PIN)
     if (this.#pins.size + 1 >= PINS) return at
+    const unit = PIN / 28, ink = poiInk(color)
+    const disc = (radius: number) => {
+      c.beginPath()
+      c.arc(x + PIN / 2, y + PIN / 2, radius * unit, 0, 2 * Math.PI)
+    }
     c.save()
-    Object.assign(c, { fillStyle: color, strokeStyle: '#FFF', lineWidth: 6 })
-    c.beginPath()
-    c.arc(x + 64, y + 48, 40, Math.PI * 0.85, Math.PI * 0.15)
-    c.lineTo(x + 64, y + 124)
-    c.closePath()
+    disc(12)
+    c.fillStyle = 'rgb(0 0 0 / 0.235)'
+    c.fill()
+    disc(10)
+    Object.assign(c, { fillStyle: color, strokeStyle: ink, lineWidth: 2 * unit })
     c.fill()
     c.stroke()
-    c.fillStyle = '#FFF'
-    c.beginPath()
-    c.arc(x + 64, y + 48, 14, 0, 2 * Math.PI)
+    disc(3.8)
+    c.fillStyle = ink
     c.fill()
     c.restore()
     this.#pins.set(color, at)
