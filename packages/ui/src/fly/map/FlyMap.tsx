@@ -26,6 +26,7 @@ import { gimbalMenu, GimbalPointer, GimbalStage } from '../../video/GimbalOnMap.
 import { PhotoLayer } from '../photos/PhotoLayer.tsx'
 import { PluginLayers, pluginMenu } from '../../plugins/parts.tsx'
 import { usePhotos } from '../photos/photos.ts'
+import { css, slot } from '../../theme/tokens.ts'
 
 recordTracks()
 
@@ -132,8 +133,8 @@ function mapMenu(at: LngLat, doubleClick: boolean, overlap: boolean): MenuEntry[
 }
 
 const trackLayers = [
-  { id: 'track-case', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': '#000', 'line-opacity': 0.45, 'line-width': 5 } },
-  { id: 'track', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': '#B48CFF', 'line-width': 2.5 } },
+  { id: 'track-case', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': slot('map.casing'), 'line-opacity': 0.45, 'line-width': 5 } },
+  { id: 'track', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': slot('map.track'), 'line-width': 2.5 } },
 ]
 /** The way the selected vehicle came. */
 function Track() {
@@ -223,15 +224,15 @@ function Wind() {
   const text = shown.toFixed(shown < 10 ? 1 : 0)
   return (
     <svg className="fly-wind" viewBox="-27 -27 54 54" role="img" aria-label={`Wind ${text} ${unit.name} from ${from.toFixed(0)} degrees`}>
-      <circle r="22" fill="none" stroke="#8B9199" strokeDasharray="1 3" />
+      <circle r="22" style={{ fill: 'none', stroke: css('map.compassRing') }} strokeDasharray="1 3" />
       {speed >= 0.5 && (
-        <g transform={`rotate(${from + 180 - turned})`} fill="#3CC8FF">
+        <g transform={`rotate(${from + 180 - turned})`} style={{ fill: css('map.compass') }}>
           <path d={`M0 -25L${size * 0.8} ${-25 + size * 1.1}H${-size * 0.8}Z`} />
           <circle cy="22" r="2.5" opacity=".65" />
         </g>
       )}
-      <text textAnchor="middle" y="3" fill="#fff" fontSize="14" fontWeight="600">{text}</text>
-      <text textAnchor="middle" y="13" fill="#B2B8BF" fontSize="9" fontWeight="600">{unit.name}</text>
+      <text textAnchor="middle" y="3" style={{ fill: css('map.label') }} fontSize="14" fontWeight="600">{text}</text>
+      <text textAnchor="middle" y="13" style={{ fill: css('map.compassUnit') }} fontSize="9" fontWeight="600">{unit.name}</text>
     </svg>
   )
 }

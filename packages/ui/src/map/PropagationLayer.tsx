@@ -6,6 +6,7 @@ import { heightRange, rainbow, shadeClearance, shadeHeight } from '@tpn/core/pro
 import { readField, services, useField, useSelectedKey, useSetting, useUnits } from '../stores/index.ts'
 import { circlePoints, collection, GeoLayer, lineFeature } from './layers.tsx'
 import { useMap, type LngLat } from './MapView.tsx'
+import { slot } from '../theme/tokens.ts'
 
 interface Home { lat: number; lng: number; alt: number }
 const set = (h: Home | undefined): h is Home => h !== undefined && (h.lat !== 0 || h.lng !== 0)
@@ -129,7 +130,7 @@ function TerrainColors({ mode }: { mode: 'clearance' | 'height' }) {
 const ID = 'terrain-colors'
 const gradient = `linear-gradient(90deg, ${Array.from({ length: 21 }, (_, i) => `rgb(${rainbow(Math.min(i / 20, 0.999)).join(' ')}) ${i * 5}%`).join(', ')})`
 
-const rfLayers = [{ id: 'rf-line', type: 'line' as const, paint: { 'line-color': '#ffffff', 'line-width': 3, 'line-dasharray': [3, 2] }, layout: { 'line-join': 'round' as const } }]
+const rfLayers = [{ id: 'rf-line', type: 'line' as const, paint: { 'line-color': slot('map.range.edge'), 'line-width': 3, 'line-dasharray': [3, 2] }, layout: { 'line-join': 'round' as const } }]
 function RfCoverage({ home }: { home: Home }) {
   const [antenna] = useSetting('Propagation_Height', 2)
   const [km] = useSetting('Propagation_Range', 2)
@@ -177,7 +178,7 @@ function RangeLeft({ home, drone }: { home: Home | undefined; drone: boolean }) 
   const data = useMemo(() => {
     if (!(meters > 0) || meters > 5_000_000) return undefined
     const at = [...(home ? [{ lat: home.lat, lng: home.lng }] : []), ...(drone && (lat || lng) ? [{ lat, lng }] : [])]
-    return collection(at.flatMap((c) => [[meters, '#FF3B30'], ...(share > 0 ? [[meters * share, '#FF9F0A']] : [])].map(([r, color]) => {
+    return collection(at.flatMap((c) => [[meters, slot('map.range.limit')], ...(share > 0 ? [[meters * share, slot('map.range.warn')]] : [])].map(([r, color]) => {
       const points = circlePoints(c, r as number)
       return lineFeature([...points, points[0]!], { color })
     })))

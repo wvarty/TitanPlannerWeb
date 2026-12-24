@@ -95,8 +95,19 @@ const unwritten: VitePlugin = {
   },
   load: (id) => (id.startsWith('\0unwritten:') ? `export default () => { throw new Error(${JSON.stringify(`${id.slice(11)} is not written yet`)}) }` : null),
 }
+/**
+ * Every style of the app in one layer, under the theme's (packages/ui/src/theme/theme.ts), so that a theme's rule wins without having
+ * to be more particular than the one it changes; and under that what no theme can change.
+ */
+const layers: VitePlugin = {
+  name: 'layers', enforce: 'pre',
+  transform(code, id) {
+    if (!id.endsWith('.css')) return null
+    return { code: `@layer guard,app,theme;@layer ${id.endsWith('/theme/guard.css') ? 'guard' : 'app'}{${code}\n}`, map: null }
+  },
+}
 export const renderer: InlineConfig = {
-  configFile: false, root: join(root, 'renderer'), plugins: [react(), ...(process.env['TPN_DIST'] ? [unwritten] : [])], logLevel: 'warn',
+  configFile: false, root: join(root, 'renderer'), plugins: [layers, react(), ...(process.env['TPN_DIST'] ? [unwritten] : [])], logLevel: 'warn',
   worker: { format: 'es' },
   // a pre-bundled copy is not the one whose worker packages/ui/src/map/worker.ts names
   optimizeDeps: { exclude: ['maplibre-gl'] },

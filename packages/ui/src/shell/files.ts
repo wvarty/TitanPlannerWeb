@@ -5,7 +5,6 @@ import type { LaunchRequest } from '@tpn/core/link/command-line.ts'
 import { showError, showMessage } from '../components/dialogs.tsx'
 import { desktop } from '../stores/clients.ts'
 import { openLog } from '../fly/tlogs/playback.ts'
-import { openTheme } from '../stores/themes.ts'
 import { navigate } from './navigation.ts'
 
 type Opener = (path: string) => void | Promise<void>
@@ -23,7 +22,6 @@ const plan: Opener = async (path) => {
   await takeFiles([file])
 }
 const openers = new Map<string, Opener>([
-  ['mpsystheme', openTheme], ['mpusertheme', openTheme],
   ['param', params], ['parm', params], ['waypoints', plan], ['mission', plan],
   ['tlog', async (path) => {
     navigate('fly')

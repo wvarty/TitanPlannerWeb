@@ -3,6 +3,7 @@ import { circlePoints, collection, GeoLayer, MapMarker, polygonFeature } from '.
 import { readParam } from '../../stores/index.ts'
 import { orbitRadius } from './orbit.ts'
 import { useOrbit } from './state.ts'
+import { slot } from '../../theme/tokens.ts'
 
 /** The stack's center on the FLY map, and the widest circle of the aircraft ticked. TP FlightData.cs DrawStackedOrbit. */
 export function OrbitLayer() {
@@ -14,7 +15,7 @@ export function OrbitLayer() {
   }, [center, ticked, open])
   return (
     <>
-      <GeoLayer id="stacked-orbit" data={data} layers={[{ id: 'stacked-orbit-l', type: 'line', paint: { 'line-color': '#FF911B', 'line-width': 2.5 } }]} />
+      <GeoLayer id="stacked-orbit" data={data} layers={[{ id: 'stacked-orbit-l', type: 'line', paint: { 'line-color': slot('map.orbit'), 'line-width': 2.5 } }]} />
       {center && open > 0 && <MapMarker at={center} z={3}><span className="pill s12 b" style={{ padding: '3px 8px', height: 'auto', fontFamily: "'Open Sans', sans-serif" }}>Stacked Orbit</span></MapMarker>}
     </>
   )

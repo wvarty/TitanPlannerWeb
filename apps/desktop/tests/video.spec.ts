@@ -337,3 +337,30 @@ test.describe('a capture device', () => {
     await expect(page.getByRole('radio', { name: 'Capture device' })).toBeChecked()
   })
 })
+
+test.describe('with Recon’s HUD', () => {
+  test.use({ query: 'fake=1', settings: { AutoConnect: '[]', ui_theme_id: 'recon' } })
+  test('the picture is behind its marks, and its horizon and ladder stay', async () => {
+    const drawn = () => page.locator('.hud canvas').first().evaluate((el) => {
+      const c = el as HTMLCanvasElement, { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
+      // how much of it is drawn on, all over and between the ladder's edges at the height of the horizon
+      const share = (left: number, right: number, top: number, bottom: number) => {
+        let on = 0, all = 0
+        for (let y = Math.floor(top * c.height); y < bottom * c.height; y++) for (let x = Math.floor(left * c.width); x < right * c.width; x++, all++) if (data[(y * c.width + x) * 4 + 3]! > 200) on++
+        return on / all
+      }
+      return { all: share(0, 1, 0, 1), attitude: share(0.2, 0.42, 0.2, 0.75) }
+    })
+    // but for half a pixel at an edge
+    expect((await drawn()).all).toBeGreaterThan(0.99)
+    const port = await freePort()
+    send('1280x720', ...h264, '-f', 'rtp', `rtp://127.0.0.1:${port}`)
+    await page.getByRole('radio', { name: 'RTSP stream' }).click()
+    await page.getByLabel('The stream’s URL').fill(`udp://:${port}`)
+    await page.getByRole('button', { name: 'Start', exact: true }).click()
+    await expect.poll(() => colorAt(0.25, 0.3), { timeout: 15_000 }).toBe('red')
+    await expect.poll(async () => (await drawn()).all).toBeLessThan(0.1)
+    expect((await drawn()).attitude).toBeGreaterThan(0.002)
+    await shot(page, 'video-recon')
+  })
+})

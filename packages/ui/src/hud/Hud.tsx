@@ -3,6 +3,7 @@ import { defaultHudOptions, type HudData, type HudOptions } from './data.ts'
 import { drawHud } from './draw.ts'
 import { onIcon } from './legacy/icons.ts'
 import type { Zone } from './look.ts'
+import { useTokens } from '../theme/tokens.ts'
 import { flashes, isOpen } from './titan/frame.ts'
 import { BLINK_MS } from './titan/rules.ts'
 
@@ -60,19 +61,23 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
     })
     sizes.observe(el)
     const icons = onIcon(() => redraw.current?.())
-    // Snipes' text is in the app's own font, which may come after the first frame
-    void document.fonts.ready.then(() => redraw.current?.())
+    // text in a font of the theme's own, which may come after the first frame
+    const fonts = () => redraw.current?.()
+    void document.fonts.ready.then(fonts)
+    document.fonts.addEventListener('loadingdone', fonts)
     return () => {
       icons()
+      document.fonts.removeEventListener('loadingdone', fonts)
       sizes.disconnect()
       cancelAnimationFrame(frame)
     }
   }, [])
 
+  const tokens = useTokens((s) => s.all)
   useEffect(() => {
     latest.current = { data, options, onPaint }
     redraw.current?.()
-  }, [data, options, onPaint])
+  }, [data, options, onPaint, tokens])
 
   // ARMED goes 8 s after arming, though nothing else may change by then
   useEffect(() => {
@@ -97,7 +102,7 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
   }, [flashing])
 
   return (
-    <div className="hud" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick}>
+    <div className="hud" data-part="hud" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick}>
       <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : options.style === 'snipes' && !data.connected ? 0.45 : 1 }} />
       {onZone && !hidden && zones.map((z) => (
         <button key={z.id} type="button" aria-label={names[z.id]} data-tip={names[z.id]} onClick={(e) => { onZone(z.id, e.currentTarget) }} onDoubleClick={(e) => { e.stopPropagation() }}

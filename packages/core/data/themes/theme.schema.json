@@ -1,0 +1,3415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Titan Planner Web theme",
+  "type": "object",
+  "required": [
+    "version",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "extends": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "hidden": {
+      "type": "boolean"
+    },
+    "default": {
+      "type": "boolean"
+    },
+    "tokens": {
+      "$ref": "#/$defs/tokens"
+    },
+    "dark": {
+      "$ref": "#/$defs/tokens"
+    },
+    "light": {
+      "$ref": "#/$defs/tokens"
+    },
+    "panels": {
+      "type": "object",
+      "properties": {
+        "nav": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "push",
+                "overlay"
+              ]
+            },
+            "reveal": {
+              "type": "string",
+              "enum": [
+                "always",
+                "hover"
+              ]
+            },
+            "when": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "connected",
+                  "armed",
+                  "narrow"
+                ]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "push",
+                      "overlay"
+                    ]
+                  },
+                  "reveal": {
+                    "type": "string",
+                    "enum": [
+                      "always",
+                      "hover"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "connection": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "push",
+                "overlay"
+              ]
+            },
+            "when": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "connected",
+                  "armed",
+                  "narrow"
+                ]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "push",
+                      "overlay"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "tile": {
+      "type": "object",
+      "properties": {
+        "align": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "number",
+            "label"
+          ]
+        },
+        "range": {
+          "type": "string",
+          "enum": [
+            "bar",
+            "none"
+          ]
+        },
+        "numbers": {
+          "type": "string",
+          "enum": [
+            "alike",
+            "fit"
+          ]
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "tile",
+            "number"
+          ]
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "trend": {
+          "type": "string",
+          "enum": [
+            "behind",
+            "beside"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "vehicle": {
+          "type": "string",
+          "enum": [
+            "picture",
+            "arrow"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "hud": {
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accent": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bar": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color}"
+            },
+            "color": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#C0C0C0"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            }
+          }
+        },
+        "font": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "'Open Sans', system-ui, sans-serif"
+            },
+            "figures": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{font.body}"
+            },
+            "mono": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "ui-monospace, Menlo, Consolas, monospace"
+            },
+            "size": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "13px"
+            },
+            "weight": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 500
+            },
+            "weightStrong": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 600
+            },
+            "weightHeavy": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 700
+            }
+          }
+        },
+        "radius": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tiny": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "3px"
+            },
+            "small": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "4px"
+            },
+            "field": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "5px"
+            },
+            "medium": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "6px"
+            },
+            "large": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "8px"
+            },
+            "panel": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "6px"
+            },
+            "segment": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "7px"
+            },
+            "fit": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "8px"
+            }
+          }
+        },
+        "space": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gutter": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "6px"
+            },
+            "fit": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "3px"
+            },
+            "scale": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 1
+            }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quick": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0.12s"
+            },
+            "normal": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0.22s"
+            },
+            "long": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0.32s"
+            },
+            "ease": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "cubic-bezier(.2,0,0,1)"
+            },
+            "easeMove": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "cubic-bezier(.32,.72,0,1)"
+            },
+            "easeLeave": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "cubic-bezier(.4,0,1,1)"
+            }
+          }
+        },
+        "icon": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stroke": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 1.7
+            },
+            "tile": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color}"
+            }
+          }
+        },
+        "reading": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color}"
+            }
+          }
+        },
+        "nav": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "width": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "68px"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{text.secondary}"
+            },
+            "textActive": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{text.primary}"
+            },
+            "mark": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.card}"
+            },
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.deep}"
+            },
+            "shadow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{outline.glass},{shadow.menu}"
+            }
+          }
+        },
+        "button": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.control}"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{text.primary}"
+            },
+            "primary": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color}"
+            },
+            "primaryText": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.text}"
+            }
+          }
+        },
+        "menu": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.deep}"
+            },
+            "shadow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{outline.glass},{shadow.menu}"
+            }
+          }
+        },
+        "toast": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.deep}"
+            },
+            "shadow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{outline.glass},{shadow.toast}"
+            }
+          }
+        },
+        "mapButton": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.light}"
+            }
+          }
+        },
+        "overlay": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.deep}"
+            },
+            "shadow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{outline.glass},{shadow.menu}"
+            }
+          }
+        },
+        "planTool": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.control}"
+            },
+            "hover": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color / 31%}"
+            },
+            "primary": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color}"
+            },
+            "primaryText": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.text}"
+            },
+            "write": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#AA2D2D"
+            },
+            "writeHover": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#C23A3A"
+            },
+            "writeText": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            }
+          }
+        },
+        "dashboard": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gap": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "6px"
+            },
+            "padding": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "6px"
+            },
+            "radius": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "8px"
+            },
+            "edge": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 0.12
+            },
+            "edgeHover": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 0.3
+            },
+            "label": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "auto"
+            },
+            "labelWeight": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 500
+            },
+            "numberWeight": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 600
+            },
+            "numberMax": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "160px"
+            },
+            "unit": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "auto"
+            },
+            "unitWeight": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 500
+            },
+            "trend": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 0.34
+            },
+            "trendArea": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 1
+            },
+            "trendDot": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 1
+            },
+            "trendTinted": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 0.75
+            },
+            "offline": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 0
+            },
+            "contrast": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 3
+            },
+            "tint": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 1
+            },
+            "target": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "auto"
+            }
+          }
+        },
+        "progress": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "flown": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF5FDC"
+            },
+            "next": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            }
+          }
+        },
+        "terminal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#0C0E11"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#E7EAEE"
+            },
+            "error": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF8A80"
+            },
+            "note": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#9AA3AE"
+            },
+            "shell": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#0C0D10"
+            },
+            "shellText": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#E8E8EA"
+            }
+          }
+        },
+        "video": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "quiet": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#C8CCD0"
+            },
+            "error": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF8A80"
+            },
+            "box": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF2B2B"
+            },
+            "aim": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#1E6BFF"
+            }
+          }
+        },
+        "osdPreview": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "skyTop": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#2D5A8C"
+            },
+            "skyBottom": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#A3B8C6"
+            },
+            "groundTop": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#5D6B3A"
+            },
+            "groundBottom": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#2C3A20"
+            },
+            "line": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.45)"
+            }
+          }
+        },
+        "stats": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "label": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#B2B8BF"
+            },
+            "heading": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#8B9199"
+            },
+            "track": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#3B4046"
+            },
+            "fill": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#3CC8FF"
+            },
+            "good": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#32D65C"
+            },
+            "slow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFD426"
+            },
+            "bad": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF4B3E"
+            },
+            "line": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.35)"
+            }
+          }
+        },
+        "chartLine": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voltage": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#4FC3F7"
+            },
+            "current": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#EF5350"
+            },
+            "power": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFD54F"
+            },
+            "range": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#66BB6A"
+            },
+            "home": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#BDBDBD"
+            },
+            "energy": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#4DD0E1"
+            },
+            "charge": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#BA68C8"
+            },
+            "down": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#32CD32"
+            },
+            "up": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF911B"
+            },
+            "local": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#64B5F6"
+            },
+            "remote": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#F06292"
+            },
+            "sweep": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFD54F"
+            },
+            "steady": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#4FC3F7"
+            }
+          }
+        },
+        "banner": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#388E3C"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "close": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#F5A623"
+            },
+            "closeText": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            },
+            "short": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#D32F2F"
+            },
+            "shortFlash": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#7F1D1D"
+            },
+            "special": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF911B"
+            },
+            "specialText": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            }
+          }
+        },
+        "hud": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "outline": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#262728"
+            },
+            "lost": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#D3D3D3"
+            },
+            "plate": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(0,0,0,0.157)"
+            },
+            "readout": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(0,0,0,0.588)"
+            },
+            "blank": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#F8F8F8"
+            },
+            "target": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color}"
+            },
+            "skyTop": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#4A90C9"
+            },
+            "skyBottom": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#9DC4DB"
+            },
+            "groundTop": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#8BA51E"
+            },
+            "groundBottom": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#364205"
+            },
+            "altGroundTop": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#934E01"
+            },
+            "altGroundBottom": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#3C2104"
+            },
+            "videoText": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "videoTarget": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFA500"
+            },
+            "titan": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "good": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#2ED85A"
+                },
+                "trend": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3D7BFF"
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "caution": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFA500"
+                },
+                "warning": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                }
+              }
+            },
+            "legacy": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ink": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                },
+                "mark": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "good": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#008000"
+                },
+                "warning": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "home": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#0000FF"
+                },
+                "notice": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFF00"
+                },
+                "caution": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFA500"
+                },
+                "lowPlate": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(255,0,0,0.392)"
+                },
+                "ground": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(222,184,135,0.392)"
+                }
+              }
+            },
+            "snipes": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "skyTop": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#1747B8"
+                },
+                "skyBottom": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#4A93F2"
+                },
+                "groundTop": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#9BB824"
+                },
+                "groundBottom": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#414F07"
+                },
+                "altGroundTop": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#8A5A2A"
+                },
+                "altGroundBottom": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#4C3014"
+                },
+                "magenta": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF5FDC"
+                },
+                "held": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(255,95,220,0.5)"
+                },
+                "target": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3CC8FF"
+                },
+                "warning": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF4B3E"
+                },
+                "caution": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFD426"
+                },
+                "good": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#32D65C"
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#D5DADF"
+                },
+                "stripLabel": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#AEB5BD"
+                },
+                "off": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#8E8E8E"
+                },
+                "accel": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#4DA3FF"
+                },
+                "ink": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                },
+                "casing": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.55)"
+                },
+                "lineCasing": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.5)"
+                },
+                "band": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.5)"
+                },
+                "tape": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.42)"
+                },
+                "tapeLow": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(160,0,0,0.55)"
+                },
+                "tapeEdge": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(255,255,255,0.7)"
+                },
+                "ground": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(150,96,40,0.6)"
+                },
+                "strip": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.62)"
+                },
+                "stripEdge": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(255,255,255,0.28)"
+                },
+                "message": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.9)"
+                },
+                "messageText": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#E8EBEE"
+                },
+                "zone": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.7)"
+                }
+              }
+            },
+            "recon": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "target": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#C8F031"
+                },
+                "casing": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.55)"
+                },
+                "textCasing": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(0,0,0,0.6)"
+                },
+                "caution": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFB224"
+                },
+                "warning": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF453A"
+                },
+                "skyTop": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#0B0C0D"
+                },
+                "skyBottom": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#2A2D30"
+                },
+                "groundTop": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#232628"
+                },
+                "groundBottom": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#0D0E0F"
+                },
+                "grid": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.3
+                }
+              }
+            }
+          }
+        },
+        "map": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ground": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#1A1D20"
+            },
+            "label": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "halo": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            },
+            "shadow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(0,0,0,0.235)"
+            },
+            "casing": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            },
+            "imagery": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "saturation": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "contrast": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "brightness": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 1
+                }
+              }
+            },
+            "zoom": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "line": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "4px"
+                }
+              }
+            },
+            "track": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#B48CFF"
+            },
+            "guided": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF5FDC"
+            },
+            "home": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "compass": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#3CC8FF"
+            },
+            "compassRing": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#8B9199"
+            },
+            "compassUnit": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#B2B8BF"
+            },
+            "vehicle": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "heading": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "bearing": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#008000"
+                },
+                "course": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                },
+                "target": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFA500"
+                },
+                "radius": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF69B4"
+                },
+                "avoidWarn": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFA500"
+                },
+                "avoidFail": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "numberActive": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3CC8FF"
+                },
+                "swatch": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#EBECEE"
+                },
+                "arrow": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "arrowEdge": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                },
+                "arrowSize": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 40
+                }
+              }
+            },
+            "route": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "line": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFF00"
+                },
+                "width": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 3
+                },
+                "unknown": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "bookmark": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFA500"
+                },
+                "return": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#87CEFA"
+                },
+                "landing": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#B4FF00"
+                },
+                "circle": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF40"
+                },
+                "active": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF5FDC"
+                },
+                "flown": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "{map.route.active}"
+                },
+                "done": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "{map.route.line}"
+                },
+                "casingWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "casingOpacity": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.5
+                },
+                "gap": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 1
+                },
+                "circleWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 2
+                },
+                "circleGap": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 1
+                }
+              }
+            },
+            "waypoint": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "background": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                },
+                "border": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                },
+                "active": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF5FDC"
+                },
+                "done": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3B4046"
+                },
+                "doneText": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "picked": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "byKind": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 1
+                },
+                "radius": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "50%"
+                }
+              }
+            },
+            "corner": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "background": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "{accent.color}"
+                },
+                "border": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "fence": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FC6355"
+                },
+                "return": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FC6355"
+                },
+                "returnText": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                }
+              }
+            },
+            "fence": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "inclusion": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFC0CB"
+                },
+                "inclusionWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 1
+                },
+                "exclusion": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "exclusionWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 2
+                },
+                "exclusionFill": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.314
+                },
+                "circle": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#0000FF"
+                },
+                "home": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#0000FF"
+                },
+                "enforced": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "return": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FC6355"
+                },
+                "glow": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.431
+                },
+                "gap": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "circleWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 2
+                },
+                "circleGap": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 1
+                }
+              }
+            },
+            "polygon": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "line": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "{accent.color}"
+                },
+                "opacity": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.843
+                },
+                "casingWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "fill": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "width": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 2
+                },
+                "pickedWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 3
+                },
+                "drawnFill": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.196
+                }
+              }
+            },
+            "area": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "line": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#0000FF"
+                },
+                "fill": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#4169E1"
+                },
+                "fillOpacity": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.129
+                },
+                "width": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 2
+                },
+                "marked": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "{map.area.line}"
+                },
+                "markedFill": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.129
+                },
+                "gap": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                }
+              }
+            },
+            "grid": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.panel}"
+            },
+            "measure": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#008000"
+            },
+            "measureWidth": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": 5
+            },
+            "rally": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "background": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#9C27B0"
+                },
+                "text": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "border": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                }
+              }
+            },
+            "poi": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{accent.color}"
+            },
+            "survey": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ground": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "{accent.color}"
+                },
+                "area": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "areaWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 2
+                },
+                "line": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFF00"
+                },
+                "lineWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 4
+                },
+                "photo": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#00E13C"
+                },
+                "dot": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#00E13C"
+                },
+                "start": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#00E13C"
+                },
+                "end": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FC6355"
+                },
+                "corner": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FC6355"
+                },
+                "casingWidth": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "groundFill": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0
+                },
+                "groundByPhoto": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 1
+                }
+              }
+            },
+            "photo": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mark": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "early": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF4B3E"
+                },
+                "ground": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3CC8FF"
+                }
+              }
+            },
+            "orbit": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF911B"
+            },
+            "autoland": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "box": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#00C800"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#00AA00"
+                },
+                "chosen": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3CE63C"
+                },
+                "steep": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFB020"
+                },
+                "steepText": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#000000"
+                },
+                "handle": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#00A82B"
+                },
+                "leader": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "obstacle": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF4B3E"
+                }
+              }
+            },
+            "airspace": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "airport": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "zone": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#0000FF"
+                },
+                "zoneLine": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#800080"
+                },
+                "active": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "scheduled": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFA500"
+                }
+              }
+            },
+            "traffic": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "plane": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFA500"
+                },
+                "danger": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF0000"
+                },
+                "grounded": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "rgba(169,169,169,0.5)"
+                }
+              }
+            },
+            "range": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "edge": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "limit": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF3B30"
+                },
+                "warn": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF9F0A"
+                }
+              }
+            },
+            "log": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mark": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#E0449A"
+                },
+                "mission": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "photo": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFFFF"
+                },
+                "line1": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#37DFF3"
+                },
+                "line2": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFC04A"
+                },
+                "line3": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF7EDB"
+                },
+                "line4": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#8BE36B"
+                },
+                "line5": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#B48CFF"
+                },
+                "line6": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF6B5E"
+                }
+              }
+            },
+            "geotag": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ground": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3CC8FF"
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF911B"
+                },
+                "chosen": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#3CC8FF"
+                },
+                "photo": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#32D65C"
+                }
+              }
+            },
+            "plugin": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#35C2FF"
+            },
+            "sky3d": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "top": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#1747B8"
+                },
+                "horizon": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#4A93F2"
+                },
+                "blank": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#A4C9F8"
+                }
+              }
+            },
+            "dot3d": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFF00"
+            },
+            "scene": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "route": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FFFF00"
+                },
+                "target": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#FF8000"
+                },
+                "trail": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": "#191970"
+                }
+              }
+            }
+          }
+        },
+        "connection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.deep}"
+            },
+            "shadow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{outline.glass},{shadow.menu}"
+            }
+          }
+        },
+        "surface": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "window": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#101010"
+            },
+            "panel": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#1C1C1C"
+            },
+            "card": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#282828"
+            },
+            "control": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#343434"
+            },
+            "strong": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#505050"
+            },
+            "separator": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#303030"
+            },
+            "float": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#242424"
+            },
+            "raised": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#303030"
+            },
+            "chosen": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.control}"
+            },
+            "chart": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.panel}"
+            }
+          }
+        },
+        "text": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "primary": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "secondary": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#C0C0C0"
+            },
+            "tertiary": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#9A9A9A"
+            },
+            "disabled": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#707070"
+            },
+            "onStatus": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            },
+            "onArmed": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{text.onStatus}"
+            },
+            "onCaution": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            },
+            "severity": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#E4E7EA"
+            }
+          }
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#505050"
+            },
+            "text": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "secondary": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#E0E0E0"
+            },
+            "good": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#70E28D"
+            },
+            "accent": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#E0E0E0"
+            },
+            "caution": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFD426"
+            },
+            "mark": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.22)"
+            },
+            "tag": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.2)"
+            },
+            "hover": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.16)"
+            },
+            "dots": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.35)"
+            }
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "good": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#32D65C"
+            },
+            "caution": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFD426"
+            },
+            "cautionFill": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFD426"
+            },
+            "warning": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF4B3E"
+            },
+            "tint": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF911B"
+            },
+            "magenta": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FF5FDC"
+            },
+            "violet": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#B48CFF"
+            },
+            "cautionRow": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,212,38,0.06)"
+            },
+            "armed": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{status.warning}"
+            },
+            "disarmed": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{status.warning}"
+            },
+            "connected": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{status.good}"
+            }
+          }
+        },
+        "glass": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dark": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.window / 40%}"
+            },
+            "frostDark": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "blur(16px) saturate(1.4) brightness(.7)"
+            },
+            "light": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.dark}"
+            },
+            "deep": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.window / 50%}"
+            },
+            "frost": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.frostDark}"
+            },
+            "card": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.07)"
+            },
+            "control": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.13)"
+            },
+            "strong": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(255,255,255,0.24)"
+            },
+            "separator": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{glass.card}"
+            }
+          }
+        },
+        "outline": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "panel": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 0 #0000"
+            },
+            "card": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 0 #0000"
+            },
+            "control": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 0 #0000"
+            },
+            "glass": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "inset 0 0 0 1px rgba(255,255,255,.08)"
+            },
+            "topBar": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.control}"
+            }
+          }
+        },
+        "shadow": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "menu": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 14px 44px rgba(0,0,0,.65)"
+            },
+            "window": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 24px 80px rgba(0,0,0,.72)"
+            },
+            "toast": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 10px 36px rgba(0,0,0,.6)"
+            },
+            "side": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "-18px 0 40px rgba(0,0,0,.55)"
+            },
+            "lifted": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 6px 20px rgba(0,0,0,.4)"
+            },
+            "tab": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "0 4px 16px rgba(0,0,0,.35)"
+            },
+            "scrim": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(0,0,0,0.58)"
+            },
+            "finder": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "rgba(0,0,0,0.5)"
+            }
+          }
+        },
+        "switch": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "track": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "{surface.strong}"
+            },
+            "knob": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#FFFFFF"
+            },
+            "knobOn": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "default": "#000000"
+            }
+          }
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

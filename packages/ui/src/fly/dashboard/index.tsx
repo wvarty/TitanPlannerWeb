@@ -1,11 +1,13 @@
 import './dashboard.css'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { colorFor, defaults, insertTile, loadTiles, moveTile, removeTile, replaceTile, SETTING, tileOf, writeTiles, type DashboardTile } from '@tpn/core/dashboard/tiles.ts'
 import { plannerUnits } from '@tpn/core/dashboard/units.ts'
 import { Menu, type Anchor, type MenuEntry } from '../../components/index.ts'
 import { desktop, useLinks, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
-import { arrange, measure, nearest, widthOf } from './arrange.ts'
+import { arrange, BESIDE, measure, nearest, widthOf } from './arrange.ts'
 import { EditTile } from './EditTile.tsx'
+import { useLook } from '../../theme/theme.ts'
+import { token, useAmount } from '../../theme/tokens.ts'
 import { useTheme } from './look.ts'
 import { isMenuKey, openMenu } from './menu-key.ts'
 import { Tile } from './Tile.tsx'
@@ -30,7 +32,7 @@ const onFont = (changed: () => void) => {
   document.fonts.addEventListener('loadingdone', changed)
   return () => document.fonts.removeEventListener('loadingdone', changed)
 }
-const hasFont = () => document.fonts.check(`500 12px ${getComputedStyle(document.body).fontFamily}`)
+const hasFont = () => [getComputedStyle(document.body).fontFamily, token('font.figures')].map((f) => document.fonts.check(`600 12px ${f}`)).join()
 /** In a window of its own there is nothing to undock it to. */
 const undocked = new URLSearchParams(location.search).has('view')
 /** how far a tile is taken before it is dragged */
@@ -46,7 +48,7 @@ function keysOf(tiles: readonly DashboardTile[]): string[] {
   })
 }
 
-/** TP Controls/Dashboard.cs: tiles that fill the room, each as near twice as wide as high as their count allows. */
+/** TP Controls/Dashboard.cs: tiles that fill the room, each as near twice as wide as high as their count allows, or in the theme's columns. */
 export default function Dashboard() {
   const before = useSettingsFrom('dashboardItem'), [kept] = useSetting(SETTING, '')
   const customSettings = useSettingsFrom('customfield')
@@ -77,9 +79,10 @@ export default function Dashboard() {
     size.observe(el)
     return () => size.disconnect()
   }, [])
-  const font = useSyncExternalStore(onFont, hasFont)
-  const cells = useMemo(() => arrange(tiles.length, width, height), [tiles.length, width, height])
-  const sizes = useMemo(() => (void font, measure(cells, widthOf)), [cells, font])
+  const font = useSyncExternalStore(onFont, hasFont), layout = useLook((s) => s.tile)
+  const pad = useAmount('dashboard.padding'), gap = useAmount('dashboard.gap'), largest = useAmount('dashboard.numberMax'), { columns } = layout, room = useMemo(() => ({ pad, gap, columns }), [pad, gap, columns])
+  const cells = useMemo(() => arrange(tiles.length, width, height, room), [tiles.length, width, height, room])
+  const sizes = useMemo(() => (void font, measure(cells, widthOf, { most: largest, ...(layout.trend === 'beside' && { trend: BESIDE.width }) })), [cells, font, theme, largest, layout.trend])
 
   // the tile dragged, and the place it would go to: those between move up
   const [drag, setDrag] = useState<{ from: number; to: number }>()
@@ -130,6 +133,10 @@ export default function Dashboard() {
     window.addEventListener('blur', cancel)
   }
 
+  const pickUnit = useRef<(at: number, unit: string) => void>(() => undefined)
+  useEffect(() => { pickUnit.current = (at, unit) => { const tile = saved[at]; if (tile) save(replaceTile(saved, at, { ...tile, unit })) } })
+  // the same one each time: a tile renders for its own value alone
+  const setUnit = useCallback((at: number, unit: string) => { pickUnit.current(at, unit) }, [])
   const edit = (at: number) => { const tile = tiles[at]; if (tile && !locked) setEditing({ at, tile }) }
   const cellOn = (at: number): Anchor => box.current?.querySelector(`[data-at="${at}"]`) ?? box.current!
   const keys = (e: KeyboardEvent) => {
@@ -155,7 +162,7 @@ export default function Dashboard() {
   const names = keysOf(tiles), place = drag && cells[order.indexOf(drag.from)]
   return (
     <div
-      className={drag || settling ? 'dash sorting' : 'dash'} ref={box} onPointerDown={press} onKeyDown={keys}
+      data-part="dashboard" className={drag || settling ? 'dash sorting' : 'dash'} ref={box} onPointerDown={press} onKeyDown={keys}
       onContextMenu={(e: MouseEvent) => {
         e.preventDefault()
         const tile = tileAt(e), point = { x: e.clientX, y: e.clientY }
@@ -171,7 +178,7 @@ export default function Dashboard() {
     >
       {width > 0 && tiles.map((tile, at) => {
         const c = cells[order.indexOf(at)]!
-        return <Tile key={names[at]} at={at} tile={tile} left={c.left} top={c.top} width={c.right - c.left} height={c.bottom - c.top} {...{ sizes, theme, planner, customNames, live, locked }} lifted={drag?.from === at} />
+        return <Tile key={names[at]} at={at} tile={tile} left={c.left} top={c.top} width={c.right - c.left} height={c.bottom - c.top} {...{ sizes, theme, layout, planner, customNames, live, locked }} lifted={drag?.from === at} onUnit={setUnit} />
       })}
       {place && <i className="space" style={{ translate: `${place.left}px ${place.top}px`, width: place.right - place.left, height: place.bottom - place.top }} />}
       {tiles.length === 0 && !locked && <button type="button" className="add" onClick={(e) => setAdding({ at: 0, anchor: e.currentTarget })}>+ Add Tile</button>}
@@ -187,7 +194,7 @@ export default function Dashboard() {
       )}
       {edited && (
         <EditTile
-          tile={edited.tile} planner={planner} customNames={customNames} onChange={(tile) => setEditing({ at: edited.at, tile })} onCancel={() => setEditing(undefined)}
+          tile={edited.tile} bars={layout.range === 'bar'} planner={planner} customNames={customNames} onChange={(tile) => setEditing({ at: edited.at, tile })} onCancel={() => setEditing(undefined)}
           onRemove={() => {
             setEditing(undefined)
             save(removeTile(saved, edited.at))

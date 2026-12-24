@@ -30,7 +30,7 @@ export function Trend({ value, of, least, live, width, height, look }: { value: 
     <svg className="trend" width={width} height={height} aria-hidden>
       <polygon points={`${text} ${last[0].toFixed(1)},${height} ${first[0].toFixed(1)},${height}`} fill={look.trendFill} />
       <polyline points={text} stroke={look.trend} />
-      <circle cx={last[0]} cy={last[1]} r={2.5} fill={look.dot} />
+      {look.dot && <circle cx={last[0]} cy={last[1]} r={2.5} fill={look.dot} />}
     </svg>
   )
 }

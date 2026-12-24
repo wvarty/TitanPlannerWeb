@@ -1,12 +1,14 @@
 /** Where the tiles go and how large their texts are, by the room there is. TP Controls/Dashboard.cs. */
+import { token } from '../../theme/tokens.ts'
 import { plotCells, plotColumns, type Cell } from '@tpn/core/plots/multi-plot.ts'
 
-/** round all of them, and between them */
-export const PAD = 6, GAP = 6
+/** round all of them, and between them: the theme's */
+export interface Room { pad: number; gap: number; /** the most in a row; 0: as many as leave each nearest twice as wide as high */ columns: number }
+const ASPECT = 2
+/** the narrowest a tile of a theme's columns gets before there are fewer of them, in a panel narrower than WIDE */
+const NARROW = 100, WIDE = 560
 /** in a tile: at its sides, over its label and under its number */
 export const SIDE = 10, TOP = 7, FOOT = 8
-/** the shape a tile is laid out nearest: twice as wide as high */
-const ASPECT = 2
 /** a figure's height in its font's size, and a line's */
 const FIGURE = 0.72, LINE = 1.36
 /** a unit beside its number */
@@ -22,19 +24,42 @@ export interface Sizes {
   line: number
   number: number
 }
-/** Rows that fill the room, the last one's tiles sharing its width; with none, the place of one, to add it. */
-export function arrange(count: number, width: number, height: number): Cell[] {
-  const places = Math.max(1, count), room = { width: Math.max(0, width - PAD * 2), height: Math.max(0, height - PAD * 2) }
-  return plotCells(places, { left: PAD, top: PAD, right: PAD + room.width, bottom: PAD + room.height }, plotColumns(places, room, GAP, ASPECT), GAP)
+/**
+ * Rows that fill the room; with none, the place of one, to add it. The last one's tiles share its width, or with the theme's columns stay
+ * in theirs, as few rows as those allow.
+ */
+export function arrange(count: number, width: number, height: number, { pad, gap, columns }: Room): Cell[] {
+  const places = Math.max(1, count), room = { width: Math.max(0, width - pad * 2), height: Math.max(0, height - pad * 2) }
+  const area = { left: pad, top: pad, right: pad + room.width, bottom: pad + room.height }
+  if (!columns) return plotCells(places, area, plotColumns(places, room, gap, ASPECT), gap)
+  const most = width < WIDE ? Math.min(columns, Math.max(1, Math.floor(width / NARROW))) : columns
+  const rows = Math.ceil(places / most), across = Math.ceil(places / rows)
+  return plotCells(rows * across, area, across, gap).slice(0, places)
 }
 /** Alike in every tile: as large as the smallest has room for, with five figures and a short unit across it, and a bar under them. */
-export function measure(cells: readonly Cell[], widthOf: WidthOf): Sizes {
+export function measure(cells: readonly Cell[], widthOf: WidthOf, { most = 160, trend = 0 }: { /** the largest a number gets */ most?: number; /** what a trend beside the number takes, in the number's size */ trend?: number } = {}): Sizes {
   const wide = Math.min(...cells.map((c) => c.right - c.left)), high = Math.min(...cells.map((c) => c.bottom - c.top))
   const label = Math.max(11, Math.min(17, Math.round(high * 0.14))), labeled = high >= 52, line = labeled ? Math.round(label * LINE) : 0
   const byHeight = ((high - TOP - line - FOOT - 4) * 0.78) / FIGURE
-  const byWidth = (wide - SIDE * 2) / ((widthOf('00000', 'number', 100) + widthOf(' ft', 'label', 42)) / 100)
-  return { label, labeled, line, number: Math.max(10, Math.min(160, Math.floor(Math.min(byHeight, byWidth)))) }
+  const byWidth = (wide - SIDE * 2) / ((widthOf('00000', 'number', 100) + widthOf(' ft', 'label', 42)) / 100 + trend)
+  return { label, labeled, line, number: Math.max(10, Math.min(most, Math.floor(Math.min(byHeight, byWidth)))) }
 }
+/** what is round a tile's texts where they are as large as it has room for */
+export const CLOSE = { side: 4, top: 3, foot: 3 }
+/**
+ * Each tile's own: the label as large as it fits with the unit beside it, up to a quarter of the height, and the number the rest. `longest`
+ * is the most figures the number has had, so that it doesn't change back and forth between 99.9 and 100.0.
+ */
+export function fitTile({ width, height, label, beside, longest }: { width: number; height: number; label: string; /** the unit's width and the gap, for a label of 1 px, and what doesn't grow with it */ beside: { em: number; px: number }; longest: number }, widthOf: WidthOf): Sizes {
+  const wide = width - CLOSE.side * 2, high = height - CLOSE.top - CLOSE.foot, labeled = high > 26
+  const ems = Math.max(1, widthOf(label, 'label', 100) / 100 + beside.em), most = Math.min(15, Math.max(12, wide * 0.111))
+  const size = Math.max(8.5, Math.min((wide - beside.px) / ems, high * 0.25, most)), line = labeled ? size * 1.25 : 0
+  return { label: size, labeled, line, number: Math.max(8, Math.min(wide * 0.352, (wide * 1.5) / Math.max(4, longest), (high - line) * 0.8)) }
+}
+/** a trend beside the number: its size in the number's, the gap before it, and the least that is one */
+export const BESIDE = { width: 1.42, height: 0.58, gap: 8, least: 24 }
+/** where a line's baseline is under the middle of it, in the font's size */
+export const BASELINE = 0.39
 export const unitPx = (number: number): number => Math.max(9, Math.round(number * UNIT))
 export const unitGap = (number: number): number => Math.max(2, Math.floor(number / 8))
 /** The number's size, smaller only where it is too long for its tile. */
@@ -59,10 +84,10 @@ export function nearest(cells: readonly Cell[], x: number, y: number): number {
 }
 
 let pen: CanvasRenderingContext2D | null | undefined
-/** In the app's font, as the browser has it. */
+/** In the theme's fonts, as the browser has them. */
 export function widthOf(text: string, font: 'label' | 'number', px: number): number {
   pen ??= document.createElement('canvas').getContext('2d')
   if (!pen) return text.length * px * 0.57
-  pen.font = `${font === 'number' ? 600 : 500} 100px ${getComputedStyle(document.body).fontFamily}`
+  pen.font = font === 'number' ? `${token('dashboard.numberWeight')} 100px ${token('font.figures')}` : `${token('dashboard.labelWeight')} 100px ${getComputedStyle(document.body).fontFamily}`
   return (pen.measureText(text).width * px) / 100
 }

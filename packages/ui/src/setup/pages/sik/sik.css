@@ -1,4 +1,4 @@
-.sik{border:1px solid var(--p3);border-radius:6px;overflow:hidden;font-size:13px}
+.sik{border:1px solid var(--p3);border-radius:var(--r3);overflow:hidden;font-size:13px}
 .sikrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,1.1fr) minmax(190px,1.1fr) minmax(200px,1.6fr);gap:12px;align-items:center;padding:5px 12px;min-height:36px;border-top:1px solid var(--p3)}
 .sikrow.th{border-top:0;color:var(--t2);font-size:12px}
 .sikgroup{padding:12px 12px 5px;border-top:1px solid var(--p3)}

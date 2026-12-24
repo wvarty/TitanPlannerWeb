@@ -1,9 +1,9 @@
 .fld.select{justify-content:space-between;width:100%;cursor:pointer}
-.fld.select>.v{font-weight:600}
+.fld.select>.v{font-weight:var(--w6)}
 .fld.select:disabled{cursor:default;color:var(--dis);opacity:.7}
 .fld.combo:not(.off),.fld.combo:not(.off)>svg{cursor:pointer}
 .opts{max-height:min(420px,60vh);min-width:120px}
 .mi.opt{cursor:pointer}
-.mi.opt[aria-selected="true"]>.txt{font-weight:600}
+.mi.opt[aria-selected="true"]>.txt{font-weight:var(--w6)}
 .mi.opt>.sub{color:var(--t3);font-size:12px}
 .none{padding:6px 10px;color:var(--t3)}

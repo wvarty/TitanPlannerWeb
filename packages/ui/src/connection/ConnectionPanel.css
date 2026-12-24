@@ -1,4 +1,4 @@
-.conn-panel{width:336px;flex:none;background:var(--glass-deep);box-shadow:var(--line-glass),var(--shade-menu);padding:10px 12px 12px;gap:6px}
+.conn-panel{width:336px;flex:none;background:var(--tk-connection-background);box-shadow:var(--tk-connection-shadow);padding:10px 12px 12px;gap:6px}
 .conn-panel>.list{display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:0;overflow:auto;margin:0 -12px;padding:0 12px;scrollbar-gutter:auto}
 .conn-panel .sec{height:20px;margin-top:6px;display:flex;align-items:center;flex:none}
 .conn-panel .sec>.cap{flex:1 1 0}

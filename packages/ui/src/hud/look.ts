@@ -1,15 +1,23 @@
-import type { HudColors } from '@tpn/core/theme/index.ts'
+import { token } from '../theme/tokens.ts'
 import type { HudData } from './data.ts'
 import { GRID_STEPS, groundGrid } from './geometry.ts'
 
-/** TP's HUD in its default theme, TitanDynamics.mpsystheme (core/src/theme hudColors), for who is given no other */
-export const theme: HudColors = { text: '#F8F8F8', target: '#FF911B', sky: ['#4A90C9', '#9DC4DB'], ground: ['#8BA51E', '#364205'] }
-/** with Alt Ground Color. TP FlightData.cs groundColorToolStripMenuItem_Click */
-export const BROWN: HudColors['ground'] = ['#934E01', '#3C2104']
-/** what TP has without a link: .NET Color.LightGray */
-export const LIGHT_GRAY = '#D3D3D3'
-/** around text and lines, which holds them against any sky, ground or video */
-export const OUTLINE = '#262728'
+/** What is behind the marks, from the top to the bottom of each, and what the marks are drawn in. TP ThemeManager.cs, the theme's HudText and so on */
+export interface HudColors { text: string; target: string; sky: readonly [string, string]; ground: readonly [string, string] }
+/** The theme's, for Titan and Legacy. `alt`: with Alt Ground Color, TP FlightData.cs groundColorToolStripMenuItem_Click */
+export const hudColors = (alt = false): HudColors => ({
+  text: token('hud.text'), target: token('hud.target'), sky: [token('hud.skyTop'), token('hud.skyBottom')],
+  ground: alt ? [token('hud.altGroundTop'), token('hud.altGroundBottom')] : [token('hud.groundTop'), token('hud.groundBottom')],
+})
+/** Snipes' own: an instrument's. */
+export const snipesColors = (alt = false): HudColors => ({
+  text: token('hud.snipes.text'), target: token('hud.snipes.target'), sky: [token('hud.snipes.skyTop'), token('hud.snipes.skyBottom')],
+  ground: alt ? [token('hud.snipes.altGroundTop'), token('hud.snipes.altGroundBottom')] : [token('hud.snipes.groundTop'), token('hud.snipes.groundBottom')],
+})
+/** Recon's own: the same in dark and in light. */
+export const reconColors = (): HudColors => ({
+  text: token('hud.recon.text'), target: token('hud.recon.target'), sky: [token('hud.recon.skyTop'), token('hud.recon.skyBottom')], ground: [token('hud.recon.groundTop'), token('hud.recon.groundBottom')],
+})
 /** HUDT.resx Font, and what has its measures where it isn't there */
 export const family = 'Arial, "Liberation Sans", Arimo, Helvetica, sans-serif'
 

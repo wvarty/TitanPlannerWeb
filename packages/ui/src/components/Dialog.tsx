@@ -92,7 +92,7 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
   }
   return (
     <dialog
-      ref={el} className={modal ? 'win' : 'win free'} style={{ width, ...(modal ? {} : { left: pos.x, top: pos.y }) }} tabIndex={-1}
+      ref={el} data-part="dialog" className={modal ? 'win' : 'win free'} style={{ width, ...(modal ? {} : { left: pos.x, top: pos.y }) }} tabIndex={-1}
       role={alert ? 'alertdialog' : undefined} aria-labelledby={name}
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return
@@ -109,7 +109,7 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
       }}
     >
       <header
-        className="wt"
+        className="wt" data-part="dialog-title"
         onPointerDown={(e) => {
           if (modal || (e.target as Element).closest('button')) return
           drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y }

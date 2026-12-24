@@ -107,7 +107,7 @@ export async function rail(page: Page): Promise<Locator> {
 /** Away from the rail, which lies over the page while a vehicle is there, until it has gone. */
 export async function away(page: Page): Promise<void> {
   await page.mouse.move(400, 3)
-  if (await page.evaluate(() => innerWidth >= 900 && document.querySelector('.app.flying') !== null)) await expect(page.getByRole('navigation', { name: 'Screens' })).toBeHidden({ timeout: 15_000 })
+  if (await page.evaluate(() => innerWidth >= 900 && document.querySelector('.app[data-reveal="hover"]') !== null)) await expect(page.getByRole('navigation', { name: 'Screens' })).toBeHidden({ timeout: 15_000 })
 }
 /**
  * Opens a screen by its button in the rail. 'CONFIG' is TP's: the section Software of SETUP, which it opens. 'SETTINGS' is the

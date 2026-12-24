@@ -1,5 +1,5 @@
-.bar{height:6px;border-radius:3px;background:var(--p3);position:relative;overflow:hidden;flex:none}
-.bar.lg{height:8px;border-radius:4px}
+.bar{height:6px;border-radius:var(--r1);background:var(--p3);position:relative;overflow:hidden;flex:none}
+.bar.lg{height:8px;border-radius:var(--r2)}
 .bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:inherit}
 /* pushed out to the left by what is missing: motion.ts useFill */
 .bar>.fill{width:100%}

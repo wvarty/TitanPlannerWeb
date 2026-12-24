@@ -3,6 +3,6 @@
 .plot .uplot{position:absolute;inset:0;font-family:inherit}
 .plot .u-cursor-x,.plot .u-cursor-y{border-color:var(--t3)}
 .plot .u-select{background:color-mix(in srgb,var(--cy) 18%,transparent)}
-.plot-tip{position:absolute;top:4px;z-index:2;pointer-events:none;background:var(--raised);box-shadow:var(--shade-toast);border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;gap:2px;max-width:60%}
+.plot-tip{position:absolute;top:4px;z-index:2;pointer-events:none;background:var(--raised);box-shadow:var(--shade-toast);border-radius:var(--r-fld);padding:5px 8px;display:flex;flex-direction:column;gap:2px;max-width:60%}
 .plot-tip>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .plot-key{width:10px;height:3px;border-radius:2px;flex:none;display:inline-block}

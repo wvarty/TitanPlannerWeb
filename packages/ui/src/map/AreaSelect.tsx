@@ -4,11 +4,12 @@ import { downloadArea, openOfflineMaps } from '../windows/maps/open.ts'
 import { fit, useMapArea } from './area.ts'
 import { collection, GeoLayer, polygonFeature } from './layers.tsx'
 import { useMap } from './MapView.tsx'
+import { slot } from '../theme/tokens.ts'
 
 // GMap.NET's own: SelectionPen, and SelectedAreaFill in RoyalBlue
 const layers = [
-  { id: 'area-fill', type: 'fill' as const, paint: { 'fill-color': '#4169E1', 'fill-opacity': 33 / 255 } },
-  { id: 'area-line', type: 'line' as const, paint: { 'line-color': '#0000FF', 'line-width': 2 } },
+  { id: 'area-fill', type: 'fill' as const, paint: { 'fill-color': slot('map.area.fill'), 'fill-opacity': slot('map.area.fillOpacity') as never } },
+  { id: 'area-line', type: 'line' as const, paint: { 'line-color': slot('map.area.line'), 'line-width': slot('map.area.width') as never } },
 ]
 const boxOf = (a: MapArea) => polygonFeature([
   { lng: a.west, lat: a.north }, { lng: a.east, lat: a.north }, { lng: a.east, lat: a.south }, { lng: a.west, lat: a.south },

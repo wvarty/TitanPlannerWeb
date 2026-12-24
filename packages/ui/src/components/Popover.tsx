@@ -110,7 +110,7 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
 
   return createPortal(
     <div
-      ref={el} popover="manual" tabIndex={-1} role={role} id={id} aria-label={label} className={cx('pop', className)} style={style}
+      ref={el} data-part={role === 'menu' || role === 'listbox' ? 'menu' : 'popover'} popover="manual" tabIndex={-1} role={role} id={id} aria-label={label} className={cx('pop', className)} style={style}
       onPointerDown={() => {
         inside.current = true
       }}

@@ -25,13 +25,24 @@ Not in Titan Planner. By the maintainer: the HUD of the mocks, which was the onl
 | Its painter and geometry, as they were on `development` at `bc46b74` | `hud/snipes/` | HS (the geometry, tapes, ladder, texts and marks, with the tests it had); fly-screen.spec, looked at |
 | HUD Style: Titan, Snipes, Legacy; `HUD_Style` is `Snipes` | `fly/hud/HudPane.tsx` | fly-screen.spec |
 | A mark for each GPS, which says what the receiver has, beside the EKF's and the vibration's | `hud/Hud.tsx`, `shell/Gps.tsx` | HS; fly-screen.spec |
-| Its own colors in every theme, white marks unless `hudcolor` says another. The ground is brown, and green with Alt Ground Color: the other way about from TP's two, so that it starts as it was | `fly/hud/HudPane.tsx` | fly-screen.spec |
+| Its own colors in every theme, white marks unless `hudcolor` says another. The ground is brown with Alt Ground Color, as TP's two, and green without; here it is on until it is turned off | `fly/hud/HudPane.tsx` | fly-screen.spec |
 | 3D Ground Mesh (`HUD_GroundMesh`, on) and Cross-Track and Turn Rate (`HUD_CrossTrack`, off) in the menu while it is the style | `fly/hud/HudPane.tsx` | fly-screen.spec (that they are there, and as they start); not pressed |
 | Its grid is there before home is set, from the nearest whole degrees; TP's two have none until then | `fly/hud/data.ts` `around` | HD |
 | The lowest safe airspeed on its tape, and the climb in feet a minute with feet | `fly/hud/data.ts` | HD |
 | Dim while nothing is connected; nothing of it flashes | `hud/Hud.tsx` | HS "nothing of it flashes"; the dimming looked at |
 
 Titan Planner does not know `HUD_Style` `Snipes`. The two keep their settings apart, so it does not meet it.
+
+## Recon, a fourth style
+
+Not in Titan Planner. The HUD of the Recon theme, `spec/docs/12-recon-theme.md`, in HUD Style under every theme. `HR` is `packages/ui/test/hud-recon.test.ts`.
+
+| What | Where | Proof |
+|---|---|---|
+| Its marks, where the drawing has them at 650 x 366; the horizon and the ladder as a camera sees them, and `project()` for a mark held in the scene | `hud/recon/` | HR; looked at beside `recon-hud.png` |
+| The horizon and the ladder stay over video; only the fills go | `hud/recon/index.ts` | `video.spec.ts` "the picture is behind its marks, and its horizon and ladder stay" |
+| The EKF's and the vibration's marks only once they are not fine; the GPS's, theirs and DISARMED open what the other styles' do | `hud/recon/index.ts` | HR for when they show; the zones looked at |
+| 3D Ground Mesh in the menu, and no Alt Ground Color | `fly/hud/views.ts` | HR; `themes.spec.ts` "Recon" |
 
 ## Bugs in TP fixed here
 

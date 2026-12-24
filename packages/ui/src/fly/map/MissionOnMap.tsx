@@ -5,10 +5,11 @@ import { missionOverlay } from '@tpn/core/mission/overlay.ts'
 import type { LatLngAlt } from '@tpn/core/state/geo.ts'
 import type { VehicleClass } from '@tpn/core/state/current-state.ts'
 import { cx } from '../../components/cx.ts'
-import { collection, FenceLayer, GeoLayer, lineFeature, MapMarker, MissionLayer, RallyLayer } from '../../map/index.ts'
+import { collection, FenceLayer, GeoLayer, lineFeature, FlownPart, MapMarker, MissionLayer, RallyLayer } from '../../map/index.ts'
 import { legacyOverlay } from '../../map/legacy.ts'
 import { useField, useItems, useParam, useSelectedVehicle, useSetting, useUnits } from '../../stores/index.ts'
 import { goToWaypoint } from './commands.tsx'
+import { slot } from '../../theme/tokens.ts'
 
 const nowhere: LatLngAlt = { lat: 0, lng: 0, alt: 0 }
 /** The vehicle's mission: its home, and its items with waypoint 1 first. */
@@ -27,7 +28,7 @@ const useRadius = (names: [string, string]): number => {
   return a ?? b ?? 0
 }
 
-const guidedLayers = [{ id: 'guided', type: 'line' as const, paint: { 'line-color': '#FF5FDC', 'line-width': 3 } }]
+const guidedLayers = [{ id: 'guided', type: 'line' as const, paint: { 'line-color': slot('map.guided'), 'line-width': 3 } }]
 /** The vehicle's mission, fence, rally points and where Guided takes it. TP FlightData.cs mainloop, WPOverlay2.cs. */
 export function MissionOnMap() {
   const { home, items } = useMission()
@@ -51,12 +52,14 @@ export function MissionOnMap() {
   const guided = useSelectedVehicle()?.guided
   const lat = useField('lat', 0), lng = useField('lng', 0)
   const target = guided && mode.toLowerCase() === 'guided' && (guided.lat !== 0 || guided.lng !== 0) ? guided : undefined
+  const here = useMemo(() => ({ lat, lng }), [lat, lng])
   const line = useMemo(() => collection(target && (lat !== 0 || lng !== 0) ? [lineFeature([{ lat, lng }, target])] : []), [target, lat, lng])
   const altitude = (i: MissionItem) => `Alt: ${(i.alt * units.alt.multiplier).toFixed(0)} ${units.alt.name}`
   return (
     <>
       <FenceLayer items={fenceItems} home={home} />
       <MissionLayer overlay={overlay} plain={!now} current={wpno} {...(click && { onClick: (n: number) => { if (n > 0) void goToWaypoint(n) } })} />
+      <FlownPart overlay={overlay} current={wpno} at={here} />
       <RallyLayer items={rallyItems} altitude={altitude} />
       <GeoLayer id="guided" data={line} layers={guidedLayers} />
       {target && <MapMarker at={target} z={2}><div className="wpm active" role="img" aria-label="Guided target" data-tip={`Guided Mode\n${altitude(target)}`}>G</div></MapMarker>}
@@ -86,12 +89,12 @@ export function MissionProgressBar() {
   const numbered = new Set<number>()
   points.reduce((before, at, i) => (at - before < total * 0.07 ? before : (numbered.add(i), at)), -total)
   return (
-    <div className="pill fly-progress" role="progressbar" aria-label="Mission progress" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(done)}>
+    <div className="pill fly-progress" data-part="mission-strip" role="progressbar" aria-label="Mission progress" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(done)}>
       <span className="cap">Mission</span>
-      <div className="line">
+      <div className="line" data-part="mission-line">
         <i style={{ width: `${(done / total) * 100}%` }} />
-        {points.map((at, i) => <b key={i} className={cx(done >= at && flying && 'done', flying && ends[i] === wpno && 'next', numbered.has(i) && 'num')} style={{ left: `${(at / total) * 100}%` }}>{numbered.has(i) && (ends[i] || 'H')}</b>)}
-        {flying && <em style={{ left: `${(done / total) * 100}%` }} />}
+        {points.map((at, i) => <b key={i} data-part="mission-mark" data-state={flying && done >= at ? 'done' : flying && ends[i] === wpno ? 'next' : 'ahead'} className={cx(done >= at && flying && 'done', flying && ends[i] === wpno && 'next', numbered.has(i) && 'num')} style={{ left: `${(at / total) * 100}%` }}>{numbered.has(i) && (ends[i] || 'H')}</b>)}
+        {flying && <em data-part="mission-vehicle" style={{ left: `${(done / total) * 100}%` }} />}
       </div>
       <span className="n nw s12">{text(done)} / {text(total)}</span>
     </div>

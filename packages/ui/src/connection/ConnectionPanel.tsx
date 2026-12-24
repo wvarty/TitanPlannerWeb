@@ -62,7 +62,7 @@ export function ConnectionPanel({ ref, going, onClose }: { ref?: Ref<HTMLElement
     </div>
   )
   return (
-    <aside className="pn conn-panel" aria-label="Connection" ref={ref} inert={going} aria-hidden={going || undefined}>
+    <aside className="pn conn-panel" data-part="connection" aria-label="Connection" ref={ref} inert={going} aria-hidden={going || undefined}>
       <div className="fx" style={{ height: 28, flex: 'none' }}>
         <h2 className="h2 grow">Connection</h2>
         {!current && <span className="s12 t2 el">{any ? 'No vehicle chosen' : 'Nothing connected'}</span>}
@@ -148,7 +148,7 @@ function VehicleCard({ vehicle, active, onSwitch }: { vehicle: VehicleInfo; acti
       </div>
       {mode !== '' && (
         <div className="fx g8">
-          <Tag tone={armed ? 'bad' : undefined} style={{ flex: '0 1 66px', minWidth: 56 }}>{armed ? 'Armed' : 'Disarmed'}</Tag>
+          <Tag tone={armed ? 'armed' : undefined} style={{ flex: '0 1 66px', minWidth: 56 }}>{armed ? 'Armed' : 'Disarmed'}</Tag>
           <span className="bb el" style={{ flexShrink: 0.2 }}>{mode}</span>
           <span className="grow" />
           <span className="s12 t2">Battery</span><span className="n s14">{battery}%</span>
@@ -181,7 +181,7 @@ function LinkCard({ link: l, connecting, port, children }: { link: LinkInfo; con
   return (
     <Card data-flip={l.id} className="lcard" aria-label={l.label}>
       <div className="fx g8" style={{ height: 26 }}>
-        <Dot tone={l.state === 'closed' ? 'bad' : l.state === 'connecting' ? 'caution' : 'good'} />
+        <Dot tone={l.state === 'closed' ? 'bad' : l.state === 'connecting' ? 'caution' : 'connected'} />
         <span className="bb el">{port && portName(port) !== l.label ? `${portName(port)} on ${l.label}` : l.label}</span>
         <span className="grow" />
         {again && <Button size="small" onClick={() => void again()}>Connect</Button>}

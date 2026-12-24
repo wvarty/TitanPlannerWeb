@@ -17,8 +17,9 @@ import { useParamKeys } from '../params/keys.ts'
 import { useToolKeys } from '../tools/open.ts'
 import { useOutputKeys } from '../windows/outputs/open.ts'
 import { TopBar } from './TopBar.tsx'
-import { useVehicles } from '../stores/vehicles.ts'
-import { useArrive, useSlide } from '../theme/motion.ts'
+import { useField, useVehicles } from '../stores/vehicles.ts'
+import { useArrive, usePanel } from '../theme/motion.ts'
+import { useConnectionRules, useNavRules } from '../theme/panels.ts'
 import { views } from './views.tsx'
 
 const pages: Record<Screen, ComponentType> = {
@@ -38,7 +39,7 @@ export function Shell() {
   useEffect(() => { preload(Object.values(pages)) }, [])
   const [panel, setPanel] = useState(false)
   const connecting = useConnects((s) => s.list.find((c) => !c.quiet && !c.canceling))
-  const flying = useVehicles((s) => Object.keys(s.vehicles).length > 0)
+  const connected = useVehicles((s) => Object.keys(s.vehicles).length > 0), armed = useField('armed', false), nav = useNavRules()
   useShortcut('F2', 'Open the FLY screen', () => navigate('fly'))
   useShortcut('F3', 'Open the PLAN screen', () => navigate('plan'))
   // TP's F4 is its CONFIG, which is in SETUP here
@@ -49,8 +50,8 @@ export function Shell() {
   useOutputKeys()
   useConnectKeys()
   return (
-    <div className={cx('app', windows && 'own-bar', flying && 'flying')}>
-      <Rail floats={flying} />
+    <div className={cx('app', windows && 'own-bar')} data-part="app" data-nav={nav.mode} data-reveal={nav.reveal} data-connected={connected || undefined} data-armed={armed || undefined}>
+      <Rail {...nav} />
       <div className="main">
         <TopBar panelOpen={panel} onTogglePanel={() => setPanel(!panel)} />
         <div className="stage-area">
@@ -71,14 +72,15 @@ export function Shell() {
   )
 }
 
-/** The Connection panel, over the page's right side. */
+/** The Connection panel, at the page's right side: over it or beside it, as the theme has it. */
 function Side({ open, onClose }: { open: boolean; onClose(): void }) {
-  const box = useRef<HTMLElement>(null)
+  const box = useRef<HTMLElement & HTMLDivElement>(null), { mode } = useConnectionRules(), lies = mode === 'overlay'
   const [there, setThere] = useState(open)
   if (open && !there) setThere(true)
-  useSlide(box, open, () => setThere(false))
+  usePanel(box, open, () => setThere(false), mode)
   // it stays over the page while that is used: its own button in the top bar and its Close take it away, by the maintainer
-  return (open || there) && <div className="side"><ConnectionPanel ref={box} going={!open} onClose={onClose} /></div>
+  // what lies over the page is glass, and only the glass itself can fade; what makes room moves with the gap beside it
+  return (open || there) && <div className="side" ref={lies ? undefined : box} data-lies={lies || undefined}><ConnectionPanel {...(lies && { ref: box })} going={!open} onClose={onClose} /></div>
 }
 
 /** A window with one thing in it. */

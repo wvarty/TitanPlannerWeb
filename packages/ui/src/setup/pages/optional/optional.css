@@ -5,4 +5,4 @@
 .reading>small{font-size:12px;color:var(--t2)}
 .reading>span{grid-column:1/-1;font-size:11.5px;color:var(--t2)}
 .opt-page .says{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
-.opt-page .flow{width:100%;max-width:512px;image-rendering:pixelated;border-radius:6px;background:var(--p1);aspect-ratio:1}
+.opt-page .flow{width:100%;max-width:512px;image-rendering:pixelated;border-radius:var(--r3);background:var(--p1);aspect-ratio:1}

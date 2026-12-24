@@ -89,7 +89,7 @@ export function Menu({ entries, anchor, onClose, label, placement, startAtFirst,
           <button
             key={i} type="button" tabIndex={-1} role={entry.checked === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={entry.checked}
             aria-disabled={entry.disabled} aria-haspopup={entry.items ? 'menu' : undefined} aria-expanded={entry.items ? opened : undefined}
-            className={cx('mi', opened && 'on', entry.tone === 'accent' && 'cy', entry.tone === 'danger' && 'rd')}
+            data-part="menu-item" className={cx('mi', opened && 'on', entry.tone === 'accent' && 'cy', entry.tone === 'danger' && 'rd')}
             data-autofocus={(startAtFirst && i === entries.findIndex(isItem)) || undefined}
             onClick={(e) => choose(entry, i, e.currentTarget, e.detail === 0)}
             onPointerMove={(e) => {

@@ -1041,7 +1041,7 @@
 ],
 "P-SHELL-08": [
 "done",
-"screens.spec: every screen in both themes, held to no overflow and no cut text; looked at, the light ones in part"
+"screens.spec: every screen in dark and light, held to no overflow and no cut text; themes.spec and core/test/theme: the themes (docs/themes.md)"
 ],
 "P-SHELL-09": [
 "done",

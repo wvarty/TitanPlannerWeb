@@ -12,7 +12,7 @@ export function Toast({ toast: { id, tone = 'info', title, text, action } }: { t
   const el = useRef<HTMLDivElement>(null)
   useLeave(el, 'toast')
   return (
-    <div className="toast" ref={el} data-flip={id} role={tone === 'error' ? 'alert' : 'status'}>
+    <div className="toast" ref={el} data-part="toast" data-guard={tone === 'error' || tone === 'caution' ? '' : undefined} data-tone={tone} data-flip={id} role={tone === 'error' ? 'alert' : 'status'}>
       <Icon name={icon} size={18} className={color} />
       <div className="col"><span className="ttl">{title}</span>{text && <span className="s12 t2">{text}</span>}</div>
       {action && (

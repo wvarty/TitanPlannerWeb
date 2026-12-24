@@ -5,6 +5,7 @@ import { distanceOf, type LatLng } from '@tpn/core/mission/geodesy.ts'
 import { distanceText } from '@tpn/core/mission/polygons.ts'
 import { collection, GeoLayer, lineFeature, MapMarker, MapView, polygonFeature, useMap, ZoomRail, type LngLat } from '../../map/index.ts'
 import { useSetting } from '../../stores/index.ts'
+import { css, slot } from '../../theme/tokens.ts'
 
 export interface Shown {
   boundary: boolean
@@ -64,19 +65,19 @@ function Layers({ area, closed, onArea, paths, waypoints, photos, footprints, sh
   }, [map, pointer, paths, shown.lines])
   return (
     <>
-      <GeoLayer id="survey-ground" data={ground} layers={[{ id: 'survey-ground-l', type: 'line', paint: { 'line-color': ['get', 'color'], 'line-width': 1 } }]} />
-      <GeoLayer id="survey-area" data={boundary} layers={[{ id: 'survey-area-l', type: 'line', paint: { 'line-color': '#FF0000', 'line-width': 2 } }]} />
-      <GeoLayer id="survey-lines" data={lines} layers={[{ id: 'survey-lines-l', type: 'line', paint: { 'line-color': '#FFFF00', 'line-width': 4 } }]} />
-      <GeoLayer id="survey-photos" data={taken} layers={[{ id: 'survey-photos-c', type: 'circle', paint: { 'circle-radius': 2.5, 'circle-color': '#00E13C' } }]} />
-      <GeoLayer id="survey-dots" data={dots} layers={[{ id: 'survey-dots-c', type: 'circle', paint: { 'circle-radius': 3.5, 'circle-color': '#00E13C', 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } }]} />
+      <GeoLayer id="survey-ground" data={ground} layers={[{ id: 'survey-ground-l', type: 'line', paint: { 'line-color': ['case', ['>', slot('map.survey.groundByPhoto'), 0], ['get', 'color'], slot('map.survey.ground')] as never, 'line-width': 1 } }, { id: 'survey-ground-f', type: 'fill', paint: { 'fill-color': slot('map.survey.ground'), 'fill-opacity': slot('map.survey.groundFill') as never } }]} />
+      <GeoLayer id="survey-area" data={boundary} layers={[{ id: 'survey-area-l', type: 'line', paint: { 'line-color': slot('map.survey.area'), 'line-width': slot('map.survey.areaWidth') as never } }]} />
+      <GeoLayer id="survey-lines" data={lines} layers={[{ id: 'survey-lines-b', type: 'line', paint: { 'line-color': slot('map.casing'), 'line-opacity': ['case', ['>', slot('map.survey.casingWidth'), 0], 0.5, 0] as never, 'line-width': ['+', slot('map.survey.lineWidth'), slot('map.survey.casingWidth')] as never } }, { id: 'survey-lines-l', type: 'line', paint: { 'line-color': slot('map.survey.line'), 'line-width': slot('map.survey.lineWidth') as never } }]} />
+      <GeoLayer id="survey-photos" data={taken} layers={[{ id: 'survey-photos-c', type: 'circle', paint: { 'circle-radius': 2.5, 'circle-color': slot('map.survey.photo') } }]} />
+      <GeoLayer id="survey-dots" data={dots} layers={[{ id: 'survey-dots-c', type: 'circle', paint: { 'circle-radius': 3.5, 'circle-color': slot('map.survey.dot'), 'circle-stroke-color': slot('map.casing'), 'circle-stroke-width': 1 } }]} />
       {shown.boundary && outline.map((p, i) => (
         <MapMarker key={i} at={p} draggable z={3} onDrag={(at) => { setDrag(area.map((c, j) => (j === i ? { lat: at.lat, lng: at.lng } : c))) }} onDrop={(at) => {
           setDrag(undefined)
           onArea(area.map((c, j) => (j === i ? { lat: at.lat, lng: at.lng } : c)))
         }}><span className="survey-corner" data-tip={`Corner ${i + 1}`} /></MapMarker>
       ))}
-      {shown.lines && start && <MapMarker at={start} z={4}><span className="survey-end" data-tip="Start" style={{ background: '#00E13C' }} /></MapMarker>}
-      {shown.lines && end && <MapMarker at={end} z={4}><span className="survey-end" data-tip="End" style={{ background: '#FC6355' }} /></MapMarker>}
+      {shown.lines && start && <MapMarker at={start} z={4}><span className="survey-end" data-tip="Start" style={{ background: css('map.survey.start') }} /></MapMarker>}
+      {shown.lines && end && <MapMarker at={end} z={4}><span className="survey-end" data-tip="End" style={{ background: css('map.survey.end') }} /></MapMarker>}
       {hover !== undefined && <div className="survey-note">Line: {distanceText(hover, feet)}</div>}
       <ZoomRail />
     </>

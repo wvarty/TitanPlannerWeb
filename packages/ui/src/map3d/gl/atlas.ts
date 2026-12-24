@@ -1,6 +1,7 @@
 /** One texture with every picture of the scene: TP's waypoint markers, the rally points' and the POIs', the dot in them, the ring of a vehicle, and the characters of labels. */
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from 'three'
 import { poiInk } from '@tpn/core/poi/poi.ts'
+import { token } from '../../theme/tokens.ts'
 import wp from '../assets/wp_3d.png?url'
 import wpAlt from '../assets/wp_3d_alt.png?url'
 
@@ -9,8 +10,6 @@ const CELL = 256
 const GLYPH = { width: 84, height: 128, top: CELL + 16 }
 /** under the characters: the rally point's picture, then a POI's for each color of them */
 const PIN = 128, PINS_TOP = GLYPH.top + 2 * GLYPH.height, PINS = 8 * 3
-/** TP GMapMarkerRallyPt.Purple */
-const RALLY_PURPLE = '#9C27B0'
 const CHARACTERS = '0123456789HRG'
 /** u, v from the top left, of the picture's left, top, right and bottom */
 export type Area = readonly [number, number, number, number]
@@ -24,6 +23,8 @@ export class Atlas {
   readonly #ctx: CanvasRenderingContext2D
   readonly #widths = new Map<string, number>()
   readonly #pins = new Map<string, Area>()
+  readonly #pictures: { image: HTMLImageElement; x: number }[] = []
+  #ring: string
 
   constructor(ring: string, onChange: () => void) {
     const canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE })
@@ -31,7 +32,27 @@ export class Atlas {
     this.texture = Object.assign(new CanvasTexture(canvas), {
       flipY: false, premultiplyAlpha: true, colorSpace: NoColorSpace, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: 4,
     })
-    c.fillStyle = '#FF0'
+    this.#ring = ring
+    this.paint()
+    for (const [src, x] of [[wp, 0], [wpAlt, CELL]] as const) {
+      const image = new Image()
+      image.onload = () => {
+        this.#pictures.push({ image, x })
+        c.drawImage(image, x, 0, CELL, CELL)
+        this.texture.needsUpdate = true
+        onChange()
+      }
+      image.src = src
+    }
+  }
+  /** Everything in it, in the theme's colors. */
+  paint(): void {
+    const c = this.#ctx, casing = token('map.casing'), label = token('map.label'), shadow = token('map.shadow')
+    this.#pins.clear()
+    c.save()
+    c.clearRect(0, 0, SIZE, SIZE)
+    for (const { image, x } of this.#pictures) c.drawImage(image, x, 0, CELL, CELL)
+    c.fillStyle = token('map.dot3d')
     c.beginPath()
     c.arc(3 * CELL + 64, 64, 60, 0, 2 * Math.PI)
     c.fill()
@@ -39,9 +60,9 @@ export class Atlas {
     Object.assign(c, { font: 'bold 96px Arial, Helvetica, sans-serif', textAlign: 'center', textBaseline: 'middle', lineJoin: 'round', lineWidth: 12 })
     ;[...CHARACTERS].forEach((ch, i) => {
       const [x, y] = [(i % 12) * GLYPH.width + GLYPH.width / 2, GLYPH.top + Math.floor(i / 12) * GLYPH.height + GLYPH.height / 2 + 6]
-      c.strokeStyle = '#000'
+      c.strokeStyle = casing
       c.strokeText(ch, x, y)
-      c.fillStyle = '#FFF'
+      c.fillStyle = label
       c.fillText(ch, x, y)
       this.#widths.set(ch, c.measureText(ch).width)
     })
@@ -55,30 +76,23 @@ export class Atlas {
       }
       c.save()
       disc(13)
-      c.fillStyle = 'rgb(0 0 0 / 0.235)'
+      c.fillStyle = shadow
       c.fill()
       disc(11)
-      Object.assign(c, { fillStyle: RALLY_PURPLE, strokeStyle: '#FFF', lineWidth: 2 * unit })
+      Object.assign(c, { fillStyle: token('map.rally.background'), strokeStyle: token('map.rally.border'), lineWidth: 2 * unit })
       c.fill()
       c.stroke()
-      Object.assign(c, { font: `bold ${11 * unit}px "Segoe UI", "Open Sans", Arial, sans-serif`, textAlign: 'left', textBaseline: 'alphabetic', fillStyle: '#FFF' })
+      Object.assign(c, { font: `bold ${11 * unit}px "Segoe UI", "Open Sans", Arial, sans-serif`, textAlign: 'left', textBaseline: 'alphabetic', fillStyle: token('map.rally.text') })
       const m = c.measureText('R')
       c.fillText('R', middle.x - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, middle.y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2)
       c.restore()
     }
-    this.ring = ring
-    for (const [src, x] of [[wp, 0], [wpAlt, CELL]] as const) {
-      const image = new Image()
-      image.onload = () => {
-        c.drawImage(image, x, 0, CELL, CELL)
-        this.texture.needsUpdate = true
-        onChange()
-      }
-      image.src = src
-    }
+    c.restore()
+    this.ring = this.#ring
   }
   /** The ring's color. TP VehicleMarkerOverlay.RingTexture: 54 of 60 out, 4 wide. */
   set ring(color: string) {
+    this.#ring = color
     const c = this.#ctx
     const half = CELL / 2
     c.clearRect(2 * CELL, 0, CELL, CELL)
@@ -110,7 +124,7 @@ export class Atlas {
     }
     c.save()
     disc(12)
-    c.fillStyle = 'rgb(0 0 0 / 0.235)'
+    c.fillStyle = token('map.shadow')
     c.fill()
     disc(10)
     Object.assign(c, { fillStyle: color, strokeStyle: ink, lineWidth: 2 * unit })

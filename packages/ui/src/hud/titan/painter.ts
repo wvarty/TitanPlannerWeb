@@ -1,10 +1,9 @@
-import { family, OUTLINE, type Zone } from '../look.ts'
+import { faded, token } from '../../theme/tokens.ts'
+import { family, type Zone } from '../look.ts'
 import { fadeAt, type Fade, type Layout, type Rect } from './rules.ts'
 
 /** how dark the outline of a line is; a text's is opaque */
 const LINE_OUTLINE = 0.75
-/** the backings under the tapes, the heading and the mode, and the darker ones of the speed and altitude readouts */
-const PLATE = `rgba(0,0,0,${40 / 255})`, READOUT = `rgba(0,0,0,${150 / 255})`
 
 export type Align = 'left' | 'center' | 'right'
 export interface TextOptions { align?: Align; bold?: boolean; alpha?: number }
@@ -40,7 +39,7 @@ export class TitanPainter {
       ctx.stroke(path)
     }
     ctx.lineCap = ctx.lineJoin = 'round'
-    draw(OUTLINE, LINE_OUTLINE * alpha, width + 2 * this.l.outline)
+    draw(token('hud.outline'), LINE_OUTLINE * alpha, width + 2 * this.l.outline)
     ctx.lineCap = 'butt'
     ctx.lineJoin = 'miter'
     draw(color, alpha, width)
@@ -51,7 +50,7 @@ export class TitanPainter {
     build(path)
     ctx.lineCap = ctx.lineJoin = 'round'
     ctx.globalAlpha = LINE_OUTLINE * alpha
-    ctx.strokeStyle = OUTLINE
+    ctx.strokeStyle = token('hud.outline')
     ctx.lineWidth = 2 * this.l.outline
     ctx.stroke(path)
     ctx.globalAlpha = alpha
@@ -60,7 +59,7 @@ export class TitanPainter {
     ctx.globalAlpha = 1
   }
   #faded(f: Fade, color: string): CanvasGradient {
-    const { ctx } = this, clear = `${color}00`
+    const { ctx } = this, clear = faded(color, 0)
     if (f.kind === 'radial') {
       const g = ctx.createRadialGradient(f.x, f.y, f.inner, f.x, f.y, f.outer)
       g.addColorStop(0, color)
@@ -73,10 +72,11 @@ export class TitanPainter {
     return g
   }
 
+  /** The backings under the tapes, the heading and the mode, and the darker ones of the speed and altitude readouts. */
   plate(build: (path: Path2D) => void, readout = false): void {
     const path = new Path2D()
     build(path)
-    this.ctx.fillStyle = readout ? READOUT : PLATE
+    this.ctx.fillStyle = token(readout ? 'hud.readout' : 'hud.plate')
     this.ctx.fill(path)
   }
   /** An arrow about a point, pointing `angle` degrees clockwise from straight up. */
@@ -110,7 +110,7 @@ export class TitanPainter {
     ctx.globalAlpha = alpha
     ctx.lineJoin = 'round'
     ctx.lineWidth = 2 * Math.max(1, 0.065 * px)
-    ctx.strokeStyle = OUTLINE
+    ctx.strokeStyle = token('hud.outline')
     ctx.strokeText(text, x, base)
     ctx.fillStyle = color
     ctx.fillText(text, x, base)

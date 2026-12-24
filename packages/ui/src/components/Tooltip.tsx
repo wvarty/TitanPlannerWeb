@@ -51,5 +51,5 @@ export function TooltipHost() {
     box.style.left = `${left}px`
     box.style.top = `${top}px`
   }, [tip])
-  return tip && <div className="tip" role="tooltip" popover="manual" ref={el} key={tip.text + tip.at.x}>{tip.text}</div>
+  return tip && <div className="tip" data-part="tooltip" role="tooltip" popover="manual" ref={el} key={tip.text + tip.at.x}>{tip.text}</div>
 }

@@ -40,6 +40,8 @@ Brief from the product owner: **clean, tight, modern, professional, readable, hi
 
 ### Left alone (not themed)
 
+Since F-67 a theme can change these too, but for the map's imagery and the colors a person gives a tile: `docs/themes.md`.
+
 - HUD sky (`#1747B8` to `#4A93F2`) and ground (`#8A5A2A` to `#4C3014`); symbology is white with a dark casing in both themes.
 - Dashboard item colours: from TP's `Resources/DefaultQuickViewSettings.csv`. Users set them per item, as in TP.
 - Map imagery.

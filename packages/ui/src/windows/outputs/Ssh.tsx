@@ -7,6 +7,7 @@ import { Button, Card, confirm, Field, NumberField, showError } from '../../comp
 import { readSetting, services, useSetting, writeSetting } from '../../stores/index.ts'
 import { Bar } from './parts.tsx'
 import { xtermDocument } from './xterm-document.ts'
+import { css, token } from '../../theme/tokens.ts'
 
 /** as Download Logs over SSH keeps it */
 const keyOf = (host: string, port: number) => `SshHostKey_${host}_${port}`
@@ -20,7 +21,7 @@ export default function Ssh() {
   const box = useRef<HTMLDivElement>(null), term = useRef<Terminal>(undefined), fit = useRef<FitAddon>(undefined), open = useRef<{ id: string; stop: AbortController }>(undefined)
   useEffect(() => {
     const own = xtermDocument()
-    const t = new Terminal({ documentOverride: own.document, fontSize: 13, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', cursorBlink: true, screenReaderMode: true, theme: { background: '#0c0d10', foreground: '#e8e8ea' } })
+    const t = new Terminal({ documentOverride: own.document, fontSize: 13, fontFamily: token('font.mono'), cursorBlink: true, screenReaderMode: true, theme: { background: token('terminal.shell'), foreground: token('terminal.shellText') } })
     const f = new FitAddon()
     t.loadAddon(f)
     own.opening(() => t.open(box.current!))
@@ -89,7 +90,7 @@ export default function Ssh() {
           {on ? <Button onClick={stop}>Disconnect</Button> : <Button variant="primary" disabled={!ready} onClick={() => void connect()}>Connect</Button>}
         </div>
       </Card>
-      <div ref={box} aria-label="Shell" style={{ flex: '1 1 340px', minHeight: 340, padding: 8, background: '#0c0d10', borderRadius: 6, overflow: 'hidden' }} />
+      <div ref={box} aria-label="Shell" style={{ flex: '1 1 340px', minHeight: 340, padding: 8, background: css('terminal.shell'), borderRadius: 'var(--r3)', overflow: 'hidden' }} />
       <Bar status={state === 'on' ? `Connected to ${host}` : on ? `Connecting to ${host}` : 'Not connected'} tone={state === 'on' ? 'good' : on ? 'caution' : 'off'} />
     </div>
   )

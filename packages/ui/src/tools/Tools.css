@@ -4,8 +4,8 @@
 .tools-groups { columns: 3 220px; column-gap: 8px; }
 .tools-groups > section { break-inside: avoid; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
 .tools-groups h3 { margin: 0; padding: 0 2px 2px; }
-.tool { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 5px 2px 10px; border-radius: 5px; background: var(--p2); }
-.tools-sensors { width: 272px; flex: none; overflow: auto; background: var(--p2); border-radius: 6px; padding: 10px 12px; }
+.tool { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 5px 2px 10px; border-radius: var(--r-fld); background: var(--p2); }
+.tools-sensors { width: 272px; flex: none; overflow: auto; background: var(--p2); border-radius: var(--r3); padding: 10px 12px; }
 .tools-sensors table { width: 100%; border-collapse: collapse; }
 .tools-sensors th { text-align: center; font-weight: 400; padding: 2px; }
 .tools-sensors th:first-child { text-align: left; }

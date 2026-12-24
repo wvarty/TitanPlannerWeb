@@ -1,5 +1,6 @@
 /** Snipes, the HUD of the mocks (src/hud/snipes): where its parts go and what its marks say. The grid on the ground it shares with Titan is in hud.test.ts. */
 import { describe, expect, test } from 'vitest'
+import { hudView, isAltGround } from '../src/fly/hud/views.ts'
 import { defaultHudOptions, emptyHud } from '../src/hud/data.ts'
 import { flashes } from '../src/hud/titan/frame.ts'
 import { distance, ekfLevel, geometry, gpsText, headingX, indicators, ladderBars, tapeMarks, tapeScale, vibeLevel, wpLabel } from '../src/hud/snipes/geometry.ts'
@@ -79,4 +80,12 @@ test('nothing of it flashes: that is Titan\u2019s', () => {
   const failed = { ...emptyHud, connected: true, failsafe: true }
   expect(flashes(failed, { ...defaultHudOptions, style: 'titan' })).toBe(true)
   expect(flashes(failed, { ...defaultHudOptions, style: 'snipes' })).toBe(false)
+})
+
+test('the ground is brown until Alt Ground Color is turned off, and the grid is there with nothing connected', () => {
+  const snipes = hudView('Snipes', 'titan'), titan = hudView('Titan', 'snipes')
+  expect([undefined, true, false].map((set) => isAltGround(snipes, set))).toEqual([true, true, false])
+  // TP's two start with the theme's
+  expect([undefined, true, false].map((set) => isAltGround(titan, set))).toEqual([false, true, false])
+  expect(emptyHud.around).toEqual({ north: 0, east: 0 })
 })

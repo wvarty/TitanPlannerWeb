@@ -13,7 +13,7 @@ export interface CardProps extends Omit<ComponentProps<'section'>, 'title'> {
 export function Card({ title, active, row, className, children, ...rest }: CardProps) {
   const t = useT()
   return (
-    <section className={cx('card', active && 'active', row && 'row-card', className)} {...rest}>
+    <section data-part="card" className={cx('card', active && 'active', row && 'row-card', className)} {...rest}>
       {title !== undefined && <span className="ct">{t(title)}</span>}
       {children}
     </section>

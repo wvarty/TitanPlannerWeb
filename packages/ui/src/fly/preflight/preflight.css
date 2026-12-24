@@ -1,5 +1,5 @@
 .preflight{padding:8px;min-height:0}
-.preflight .checks{border:1px solid var(--sep);border-radius:6px}
+.preflight .checks{border:1px solid var(--sep);border-radius:var(--r3)}
 .check{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 12px;position:relative}
 .preflight .checks>*+*{border-top:1px solid var(--sep)}
 .check input{position:absolute;opacity:0;pointer-events:none}

@@ -11,6 +11,7 @@ import { shortcutList } from '../shell/shortcut-list.ts'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { showWindow } from '../windows/WindowHost.tsx'
 import { added, askToPaint, paintPlugins, press, useAdded, type Contribution, type Held } from './store.ts'
+import { slot } from '../theme/tokens.ts'
 
 // ---- menus and the Actions tab
 
@@ -123,9 +124,9 @@ export function PluginLayers() {
 function PluginLayer({ c }: { c: Contribution }) {
   const id = `plugin-${c.plugin}-${c.key}`
   const layers = useMemo(() => [
-    { id: `${id}-fill`, type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as never, paint: { 'fill-color': prop('fill', '#35C2FF') as never, 'fill-opacity': prop('opacity', 0.2) as never } },
-    { id: `${id}-line`, type: 'line' as const, filter: ['!=', ['geometry-type'], 'Point'] as never, paint: { 'line-color': prop('color', '#35C2FF') as never, 'line-width': prop('width', 2) as never } },
-    { id: `${id}-point`, type: 'circle' as const, filter: ['==', ['geometry-type'], 'Point'] as never, paint: { 'circle-color': prop('color', '#35C2FF') as never, 'circle-radius': prop('width', 5) as never } },
+    { id: `${id}-fill`, type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as never, paint: { 'fill-color': prop('fill', slot('map.plugin')) as never, 'fill-opacity': prop('opacity', 0.2) as never } },
+    { id: `${id}-line`, type: 'line' as const, filter: ['!=', ['geometry-type'], 'Point'] as never, paint: { 'line-color': prop('color', slot('map.plugin')) as never, 'line-width': prop('width', 2) as never } },
+    { id: `${id}-point`, type: 'circle' as const, filter: ['==', ['geometry-type'], 'Point'] as never, paint: { 'circle-color': prop('color', slot('map.plugin')) as never, 'circle-radius': prop('width', 5) as never } },
   ], [id])
   return <GeoLayer id={id} data={c.value as GeoJSON.FeatureCollection} layers={layers} />
 }

@@ -7,6 +7,7 @@ import type { HudData, HudOptions } from '../hud/index.ts'
 import { desktop, services } from '../stores/clients.ts'
 import { player } from './player.ts'
 import { place } from './VideoPicture.tsx'
+import { token } from '../theme/tokens.ts'
 
 /** TP's 25 pictures a second */
 const RATE = 25
@@ -21,7 +22,7 @@ export class HudPainter {
   constructor(width: number, height: number) { this.canvas.width = this.#over.width = width; this.canvas.height = this.#over.height = height }
   draw({ data, options, free, marks }: HudNow, picture: { image: CanvasImageSource; width: number; height: number } | null = player('hud').picture): void {
     const { width, height } = this.canvas, ctx = this.canvas.getContext('2d')!
-    ctx.fillStyle = '#000'
+    ctx.fillStyle = token('video.background')
     ctx.fillRect(0, 0, width, height)
     if (picture) {
       const at = place(free ? 'cover' : 'fill', width, height, picture.width, picture.height)

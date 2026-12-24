@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { captionOf } from '@tpn/core/osd/captions.ts'
 import { DJI, NTSC_ROWS, onScreen, type Grid, type OsdItem } from '@tpn/core/osd/config.ts'
+import { token, useTokens } from '../../../theme/tokens.ts'
 import font from './clarity.png?url'
 
 /** The font's characters: 16 by 16 of 12 by 18 with a line between. TP OSDConfigurator clarity.png. */
@@ -41,6 +42,8 @@ export interface PreviewProps {
 export function Preview({ items, grid, digital, names, width, accent, slots, value, selected, onSelect, onMove }: PreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [image, setImage] = useState<HTMLCanvasElement>()
+  // drawn with every render, and so in a new theme's colors
+  useTokens((s) => s.all)
   const drag = useRef<{ name: string; dx: number; dy: number }>(undefined)
   useEffect(() => {
     loadFont().then(setImage, () => undefined)
@@ -51,22 +54,23 @@ export function Preview({ items, grid, digital, names, width, accent, slots, val
     return { item, lines, x: (value(item.x) ?? 0) - offset, y: value(item.y) ?? 0, width: Math.max(1, ...lines.map((l) => l.length)) }
   })
   useEffect(() => {
+    const sees = { skyTop: token('osdPreview.skyTop'), skyBottom: token('osdPreview.skyBottom'), groundTop: token('osdPreview.groundTop'), groundBottom: token('osdPreview.groundBottom'), line: token('osdPreview.line') }
     const c = canvas.current, g = c?.getContext('2d')
     if (!c || !g || !image) return
     c.width = grid.columns * W
     c.height = grid.rows * H
     const sky = g.createLinearGradient(0, 0, 0, c.height * 0.55)
-    sky.addColorStop(0, '#2d5a8c')
-    sky.addColorStop(1, '#a3b8c6')
+    sky.addColorStop(0, sees.skyTop)
+    sky.addColorStop(1, sees.skyBottom)
     g.fillStyle = sky
     g.fillRect(0, 0, c.width, c.height)
     const ground = g.createLinearGradient(0, c.height * 0.55, 0, c.height)
-    ground.addColorStop(0, '#5d6b3a')
-    ground.addColorStop(1, '#2c3a20')
+    ground.addColorStop(0, sees.groundTop)
+    ground.addColorStop(1, sees.groundBottom)
     g.fillStyle = ground
     g.fillRect(0, c.height * 0.55, c.width, c.height)
     g.setLineDash([6, 6])
-    g.strokeStyle = 'rgba(255,255,255,.45)'
+    g.strokeStyle = sees.line
     if (digital) g.strokeRect(0.5, 0.5, DJI.columns * W, DJI.rows * H)
     else {
       g.beginPath()

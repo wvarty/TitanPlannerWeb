@@ -7,7 +7,7 @@ import { describeOsd, osdStep, osdWithin, showsWhat } from '@tpn/core/osd/descri
 import { Button, Checkbox, confirm, cx, Field, NumberField, ProgressDialog, Select, showMessage, Splitter, Tabs, Tick } from '../../../components/index.ts'
 import { link, useField, useSelectedKey, useSetting } from '../../../stores/index.ts'
 import { useShortcut } from '../../../shell/shortcuts.ts'
-import { useColors } from '../../../theme/colors.ts'
+import { useToken } from '../../../theme/tokens.ts'
 import { BitsField } from '../tuning/controls.tsx'
 import { useChanges, type Waiting } from '../tuning/use-changes.ts'
 import { Preview } from './Preview.tsx'
@@ -117,7 +117,7 @@ function Screen({ screen, waiting: w, slots, copied, onCopy }: { screen: OsdScre
   const [names, setNames] = useSetting('OSDItemNames', false)
   const [picked, setPicked] = useState<string>()
   const [search, setSearch] = useState('')
-  const accent = useColors((s) => s.accent)
+  const accent = useToken('accent.color')
   const inUse = screenInUse(screen, w.value)
   const shown = (i: OsdItem) => (w.value(i.enabled) ?? 0) > 0
   /** What an item shows: of screens 5 and 6 the vehicle's parameter, "Not set" for none, nothing while it isn't known. TP OsdScreens.AboutItem */

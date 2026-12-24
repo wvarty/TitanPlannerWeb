@@ -1,4 +1,4 @@
-.win{--under:var(--float);background:var(--float);color:var(--t1);border-radius:8px;box-shadow:var(--shade-win);border:0;padding:0;margin:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:hidden;animation:win-in var(--normal) var(--ease)}
+.win{--under:var(--float);background:var(--float);color:var(--t1);border-radius:var(--r4);box-shadow:var(--shade-win);border:0;padding:0;margin:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:hidden;animation:win-in var(--normal) var(--ease)}
 .win[open],.win.leaving{display:flex;flex-direction:column}
 .win::backdrop{background:var(--scrim);animation:scrim-in var(--normal) var(--ease)}
 .win:focus-visible{outline:0}

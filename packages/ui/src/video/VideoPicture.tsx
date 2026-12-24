@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import type { VideoChannel } from '@tpn/core/api/services-video.ts'
 import { player, type Picture } from './player.ts'
+import { token } from '../theme/tokens.ts'
 
 export type Fit = 'fill' | 'cover' | 'contain'
 /** Where a picture of this size goes in a box, so that presses can be found on it as well. */
@@ -20,7 +21,7 @@ export function VideoPicture({ channel, fit, style }: { channel: VideoChannel; f
       if (el.width !== w || el.height !== h) { el.width = w; el.height = h }
       if (!picture) { ctx.clearRect(0, 0, w, h); return }
       const at = place(fit, w, h, picture.width, picture.height)
-      if (fit === 'contain') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h) }
+      if (fit === 'contain') { ctx.fillStyle = token('video.background'); ctx.fillRect(0, 0, w, h) }
       ctx.drawImage(picture.image, at.x, at.y, at.w, at.h)
       el.dataset['shown'] = String(p.shown)
       el.dataset['latency'] = String(p.latency)

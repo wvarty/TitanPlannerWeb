@@ -57,7 +57,7 @@ test('the dashboard: Titan Planner’s tiles, moved by dragging, edited in their
   await expect.poll(() => groups.getByRole('option').count()).toBeLessThan(all)
   await groups.getByRole('option', { name: 'Satellites', exact: true }).first().click()
   await edit.getByRole('textbox', { name: 'Label' }).fill('Sats')
-  await edit.getByRole('checkbox', { name: 'Bar' }).click()
+  await pick('Range', 'Bar')
   await edit.getByLabel('Range to').fill('30')
   await pick('Alert', 'When below')
   await edit.getByLabel('Warning at').fill('20')
@@ -139,7 +139,7 @@ test('the HUD: its three styles, the marks that open their windows, its menu and
   // TP's two styles, and Snipes between them
   await open()
   await page.getByRole('menuitem', { name: 'HUD Style', exact: true }).click()
-  await expect(page.getByRole('menu').last().getByRole('menuitemcheckbox')).toHaveText(['Titan', 'Snipes', 'Legacy'])
+  await expect(page.getByRole('menu').last().getByRole('menuitemcheckbox')).toHaveText(['From Theme', 'Titan', 'Snipes', 'Legacy'])
   await expect(page.getByRole('menuitemcheckbox', { name: 'Titan', exact: true })).toBeChecked()
   await page.getByRole('menuitemcheckbox', { name: 'Snipes', exact: true }).click()
   await expect.poll(style).toBe('Snipes')
@@ -171,7 +171,6 @@ test('the HUD: its three styles, the marks that open their windows, its menu and
   await expect(page.getByRole('menu')).toHaveCount(0)
   expect(await pixels(page, hud, snipesBrown, 14)).toBeLessThan(50)
   await shot(page, 'hud-snipes')
-  await menu('Alt Ground Color')
   await expect.poll(async () => (await settings(userData))['groundColorToolStripMenuItem']).toBe('False')
 
   await menu('HUD Style', 'Legacy')

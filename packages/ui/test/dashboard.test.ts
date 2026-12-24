@@ -1,12 +1,14 @@
 /** Where the dashboard's tiles go and how they look: TP Controls/Dashboard.cs. Their values, units and settings are core's (packages/core/test/dashboard). */
 import { describe, expect, it } from 'vitest'
 import { blend, brightness, contrast, hex, readColor, type Rgb } from '@tpn/core/theme/color.ts'
-import { arrange, fitNumber, GAP, measure, nearest, PAD, unitGap, unitPx, type WidthOf } from '../src/fly/dashboard/arrange.ts'
+import { arrange as arrangeIn, CLOSE, fitNumber, fitTile, measure, nearest, unitGap, unitPx, type WidthOf } from '../src/fly/dashboard/arrange.ts'
 import { lookOf, type Theme } from '../src/fly/dashboard/look.ts'
 import { addToTrend, leastSpan, trendPoints, TREND_MS, type TrendPoint } from '../src/fly/dashboard/trend-line.ts'
 
 /** a font whose figures are 0.6 of its size wide, and its letters 0.55 */
 const widthOf: WidthOf = (text, font, px) => text.length * px * (font === 'number' ? 0.6 : 0.55)
+const PAD = 6, GAP = 6
+const arrange = (count: number, width: number, height: number) => arrangeIn(count, width, height, { pad: PAD, gap: GAP, columns: 0 })
 const rowsOf = (cells: ReturnType<typeof arrange>) => [...new Set(cells.map((c) => c.top))].map((top) => cells.filter((c) => c.top === top))
 
 describe('the tiles fill the room', () => {
@@ -29,6 +31,15 @@ describe('the tiles fill the room', () => {
     expect(rowsOf(arrange(15, 1500, 60)).map((r) => r.length)).toEqual([15])
     expect(rowsOf(arrange(7, 600, 200)).map((r) => r.length)).toEqual([4, 3])
   })
+  it('or in the theme’s columns, fewer in a narrow panel, and each stays in its own', () => {
+    const rows = (count: number, width: number) => rowsOf(arrangeIn(count, width, 448, { pad: 4, gap: 4, columns: 5 }))
+    expect(rows(15, 649).map((r) => r.length)).toEqual([5, 5, 5])
+    expect(rows(15, 1800).map((r) => r.length)).toEqual([5, 5, 5])
+    const narrow = rows(15, 420)
+    expect(narrow.map((r) => r.length)).toEqual([4, 4, 4, 3])
+    expect(narrow[3]!.map((c) => c.left)).toEqual(narrow[0]!.slice(0, 3).map((c) => c.left))
+    expect([rows(6, 649), rows(3, 649)].map((all) => all.map((r) => r.length))).toEqual([[3, 3], [3]])
+  })
   it('with none there is the place of one, to add it', () => {
     expect(arrange(0, 300, 200)).toEqual(arrange(1, 300, 200))
     expect(arrange(1, 300, 200)).toEqual([{ left: PAD, top: PAD, right: 300 - PAD, bottom: 200 - PAD }])
@@ -49,6 +60,10 @@ describe('the texts are alike in every tile', () => {
   })
   it('never smaller than can be read, nor larger than a tile of TP’s', () => {
     expect(measure([{ left: 0, top: 0, right: 3000, bottom: 2000 }], widthOf)).toEqual({ label: 17, labeled: true, line: 23, number: 160 })
+    // no larger than the theme has them, and with room for a trend at their right
+    expect(measure([{ left: 0, top: 0, right: 3000, bottom: 2000 }], widthOf, { most: 38 }).number).toBe(38)
+    const beside = [{ left: 0, top: 0, right: 200, bottom: 400 }]
+    expect(measure(beside, widthOf, { trend: 1.42 }).number).toBeLessThan(measure(beside, widthOf).number)
     expect(measure([{ left: 0, top: 0, right: 40, bottom: 20 }], widthOf)).toMatchObject({ label: 11, labeled: false, number: 10 })
   })
   it('a number too long for its tile is smaller, alone', () => {
@@ -66,6 +81,22 @@ describe('the texts are alike in every tile', () => {
   it('a unit is smaller than its number, and near it', () => {
     expect([unitPx(40), unitPx(12), unitGap(40), unitGap(10)]).toEqual([17, 9, 5, 2])
   })
+})
+
+describe('a tile as large as it has room for', () => {
+  const fit = (o: Partial<Parameters<typeof fitTile>[0]> = {}) => fitTile({ width: 180, height: 90, label: 'Altitude', beside: { em: 0, px: 1 }, longest: 4, ...o }, widthOf)
+  it('has its number by its width or its height, whichever is less', () => {
+    const wide = 180 - CLOSE.side * 2
+    expect(fit().number).toBeCloseTo(Math.min(wide * 0.352, (wide * 1.5) / 4, (90 - CLOSE.top - CLOSE.foot - fit().line) * 0.8))
+    expect(fit({ longest: 9 }).number).toBeCloseTo((wide * 1.5) / 9)
+    expect(fit({ height: 50 }).number).toBeLessThan(fit().number)
+  })
+  it('has its label smaller where it is long, with its unit in the same line', () => {
+    expect(fit({ width: 90, label: 'Distance to Home' }).label).toBeLessThan(fit().label)
+    expect(fit({ width: 90, beside: { em: 2, px: 17 } }).label).toBeLessThan(fit({ width: 90 }).label)
+    expect(fit({ width: 40, label: 'Distance to Home' }).label).toBe(8.5)
+  })
+  it('too low for both, the number alone', () => { expect(fit({ height: 30 })).toMatchObject({ labeled: false, line: 0 }) })
 })
 
 describe('a tile that is dragged', () => {
@@ -108,11 +139,13 @@ describe('the trend', () => {
 
 describe('a tile’s colors', () => {
   const of = (c: string): Rgb => readColor(c)!
-  const theme: Theme = { card: of('#2B2C2D'), ink: of('#FFFFFF'), accent: of('#FF911B'), caution: of('#FFD426'), warning: of('#FF4B3E') }
+  const theme: Theme = { card: of('#2B2C2D'), ink: of('#FFFFFF'), accent: of('#FF911B'), caution: of('#FFD426'), warning: of('#FF4B3E'), label: 'auto', unit: 'auto', edge: 0.12, hover: 0.3, trend: 0.34, tinted: 0.75, area: 1, dot: true, offline: 0, contrast: 3, tint: 1, target: 'auto' }
   const look = (o: Partial<Parameters<typeof lookOf>[1]> = {}) => lookOf(theme, { color: '', mark: undefined, level: 'normal', live: true, ...o })
   it('are the theme’s, with no data dimmed', () => {
     expect(look()).toMatchObject({ back: '#2B2C2D', ink: '#FFFFFF', number: '#FFFFFF', alert: undefined, edge: hex(blend(theme.card, theme.ink, 0.12)), bar: '#FF911B' })
-    const off = look({ live: false })
+    const off = look({ live: false }), faint = lookOf({ ...theme, offline: 0.5 }, { color: '#ff8080', mark: undefined, level: 'normal', live: false })
+    // or as much of its own as the theme keeps
+    expect(faint.number).toBe(hex(blend(theme.card, readColor('#ff8080')!, 0.5)))
     expect([off.number, off.unit]).toEqual([hex(blend(theme.card, theme.ink, 0.38)), hex(blend(theme.card, theme.ink, 0.38))])
   })
   it('its own color is made to read on the card, and is the bar’s and the trend’s', () => {
@@ -128,6 +161,26 @@ describe('a tile’s colors', () => {
     expect([caution.alert, warning.alert, caution.edge, warning.bar]).toEqual(['#FFD426', '#FF4B3E', '#FFD426', '#FF4B3E'])
     // the mark on the triangle reads on it
     expect([brightness(of(caution.alertInk)) < 128, brightness(of(warning.alertInk)) > 128]).toEqual([true, true])
+  })
+  it('past a level the number alone has its color, by the theme', () => {
+    const warning = look({ level: 'warning', color: 'Blue', only: true })
+    expect(warning).toMatchObject({ back: '#2B2C2D', number: '#FF4B3E', alert: undefined })
+  })
+  it('are what a theme has for the label, the unit and the trend, but for those on a warning’s ground', () => {
+    const t = { ...theme, label: '#B2B8BF', unit: '#3CC8FF', dot: false, area: 0 }, plain = { color: '', mark: undefined, level: 'normal', live: true } as const
+    expect(lookOf(t, plain)).toMatchObject({ quiet: '#B2B8BF', unit: '#3CC8FF', dot: undefined, trendFill: '#2B2C2D' })
+    const marked = lookOf(t, { ...plain, mark: 'yellow' })
+    expect([marked.quiet, marked.unit]).not.toContain('#3CC8FF')
+    expect(brightness(of(marked.unit))).toBeLessThan(128)
+  })
+  it('by the theme, no tile has its own color, and a number about the waypoint has the theme’s for that', () => {
+    const t = { ...theme, tint: 0, target: '#C8F031' }, plain = { color: 'Blue', mark: undefined, level: 'normal', live: true, only: true } as const
+    expect(lookOf(t, plain)).toMatchObject({ number: '#FFFFFF', bar: '#FF911B' })
+    expect(lookOf(t, { ...plain, targeted: true })).toMatchObject({ number: '#C8F031', bar: '#FF911B', trend: lookOf(t, plain).trend })
+    // a level and a warning go before it
+    expect(lookOf(t, { ...plain, targeted: true, level: 'caution' }).number).toBe('#FFD426')
+    expect(lookOf(t, { ...plain, targeted: true, mark: 'yellow' }).number).not.toBe('#C8F031')
+    expect(lookOf(theme, { ...plain, targeted: true })).toEqual(lookOf(theme, plain))
   })
   it('a warning of the Warning Manager is the ground, with black or white on it', () => {
     const [yellow, red] = [look({ mark: 'yellow', color: 'Blue' }), look({ mark: 'red' })]

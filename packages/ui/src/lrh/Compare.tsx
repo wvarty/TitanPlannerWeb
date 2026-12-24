@@ -1,6 +1,7 @@
 import { bestRangeSpeed, maxAirspeed, minAirspeed, type Pps } from '@tpn/core/lrh/pps.ts'
 import { EmptyState } from '../components/index.ts'
 import type { LiveFlight } from './flight.ts'
+import { css } from '../theme/tokens.ts'
 
 /** .NET's "+0;-0": what rounds to nothing is +0. */
 export const signed = (v: number, digits: number): string => {
@@ -35,14 +36,14 @@ export function Compare({ pps, live }: { pps: Pps | undefined; live: LiveFlight 
           {d.rows.length === 0 && <p className="s12 t3" style={{ padding: 12 }}>Nothing to compare yet: this needs 10 s of level, straight, steady flight.</p>}
         </div>
         <figure className="lrh-chart" style={{ margin: 0, flex: '1 1 460px' }}>
-          <div className="s12 fx g12"><span className="b">Power vs Airspeed</span><span className="t2 s11"><i className="lrh-dot" style={{ background: '#FFD54F' }} />PPS</span><span className="t2 s11"><i className="lrh-dot" style={{ background: '#4FC3F7', height: 8, borderRadius: 4 }} />steady flight</span></div>
+          <div className="s12 fx g12"><span className="b">Power vs Airspeed</span><span className="t2 s11"><i className="lrh-dot" style={{ background: css('chartLine.sweep') }} />PPS</span><span className="t2 s11"><i className="lrh-dot" style={{ background: css('chartLine.steady'), height: 8, borderRadius: 'var(--r2)' }} />steady flight</span></div>
           <svg viewBox={`0 0 ${W} ${H}`} style={{ height: 'auto' }} role="img" aria-label={`Power in watts against airspeed, ${low.toFixed(0)} to ${high.toFixed(0)} m/s`}>
             {Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => i * step).map((w) => <g key={w}><line x1={LEFT} x2={W - 10} y1={y(w)} y2={y(w)} stroke="var(--sep)" /><text x={LEFT - 6} y={y(w) + 4} fontSize={11} fill="var(--t2)" textAnchor="end">{w} W</text></g>)}
             {Array.from({ length: 6 }, (_, i) => low + ((high - low) * i) / 5).map((v) => <text key={v} x={x(v)} y={H - BOTTOM + 14} fontSize={11} fill="var(--t2)" textAnchor="middle">{v.toFixed(0)}</text>)}
             <text x={W / 2} y={H - 4} fontSize={11} fill="var(--t3)" textAnchor="middle">airspeed, m/s</text>
             {marks.map(([name, v], i) => <g key={name}><line x1={x(v)} x2={x(v)} y1={12} y2={H - BOTTOM} stroke="var(--t3)" strokeDasharray="4 4" /><text x={x(v) + 4} y={22 + i * 14} fontSize={11} fill="var(--t2)">{name}</text></g>)}
-            <polyline fill="none" stroke="#FFD54F" strokeWidth={2} points={pps.sweep.filter((p) => Number.isFinite(p.power)).map((p) => `${x(p.airspeed).toFixed(1)},${y(p.power).toFixed(1)}`).join(' ')} />
-            {d.points.filter((p) => p.airspeed >= low && p.airspeed <= high).map((p, i) => <circle key={i} cx={x(p.airspeed)} cy={y(p.watts)} r={3} fill="#4FC3F7" />)}
+            <polyline fill="none" style={{ stroke: css('chartLine.sweep') }} strokeWidth={2} points={pps.sweep.filter((p) => Number.isFinite(p.power)).map((p) => `${x(p.airspeed).toFixed(1)},${y(p.power).toFixed(1)}`).join(' ')} />
+            {d.points.filter((p) => p.airspeed >= low && p.airspeed <= high).map((p, i) => <circle key={i} cx={x(p.airspeed)} cy={y(p.watts)} r={3} style={{ fill: css('chartLine.steady') }} />)}
           </svg>
         </figure>
       </div>

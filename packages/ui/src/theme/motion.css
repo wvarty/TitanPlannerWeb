@@ -1,5 +1,4 @@
-/* How long things take and how they slow down: theme/motion.ts has the same. The rules: spec/docs/05-ui-design-system.md, "Motion" */
-:root{--quick:.12s;--normal:.22s;--long:.32s;--ease:cubic-bezier(.2,0,0,1);--ease-move:cubic-bezier(.32,.72,0,1);--ease-leave:cubic-bezier(.4,0,1,1)}
+/* How long things take and how they slow down is the theme's: motion.quick and the rest. The rules: spec/docs/05-ui-design-system.md, "Motion" */
 /* the picture of what has left: it stands still while it goes */
 .leaving,.leaving *,.leaving ::before,.leaving ::after{animation:none!important;transition:none!important}
 .leaving::backdrop{animation:scrim-out .15s var(--ease-leave) var(--hold,0s) forwards!important}

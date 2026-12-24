@@ -3,11 +3,30 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Marker, type GeoJSONSource, type LayerSpecification } from 'maplibre-gl'
 import { useMap, type LngLat } from './MapView.tsx'
+import { filled, useTokens } from '../theme/tokens.ts'
 
 type Layer = LayerSpecification extends infer L ? (L extends { source: string } ? Omit<L, 'source'> : never) : never
 const none: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-/** Draws GeoJSON with MapLibre layers, above the base and whatever was added before. Layers are read once. */
+/**
+ * A layer as MapLibre takes it, its tokens as the theme has them now. A line whose gaps come to nothing has none: MapLibre
+ * would still draw one.
+ */
+function themed(l: Layer): Layer {
+  const now = filled(l), paint = (now as { paint?: Record<string, unknown> }).paint
+  if (Array.isArray(paint?.['line-dasharray']) && paint['line-dasharray'][1] === 0) delete paint['line-dasharray']
+  return now
+}
+function colored(data: GeoJSON.FeatureCollection | undefined): GeoJSON.FeatureCollection {
+  if (!data) return none
+  const named = (f: GeoJSON.Feature) => Object.values(f.properties ?? {}).some((v) => typeof v === 'string' && v.startsWith('{'))
+  return data.features.some(named) ? { ...data, features: data.features.map((f) => (named(f) ? { ...f, properties: filled(f.properties) } : f)) } : data
+}
+
+/**
+ * Draws GeoJSON with MapLibre layers, above the base and whatever was added before. Layers are read once; a color or a width in
+ * them, or in a feature's properties, is one of the theme's by its name (`slot`), and follows it.
+ */
 export function GeoLayer({ id, data, layers, before }: { id: string; data: GeoJSON.FeatureCollection | undefined; layers: Layer[]; before?: string }) {
   const map = useMap()
   const spec = useRef(layers)
@@ -15,8 +34,8 @@ export function GeoLayer({ id, data, layers, before }: { id: string; data: GeoJS
   useEffect(() => {
     const add = () => {
       if (map.getSource(id)) return
-      map.addSource(id, { type: 'geojson', data: latest.current ?? none })
-      for (const l of spec.current) map.addLayer({ ...l, source: id } as LayerSpecification, before && map.getLayer(before) ? before : undefined)
+      map.addSource(id, { type: 'geojson', data: colored(latest.current) })
+      for (const l of spec.current) map.addLayer({ ...themed(l), source: id } as LayerSpecification, before && map.getLayer(before) ? before : undefined)
     }
     add()
     return () => {
@@ -29,8 +48,16 @@ export function GeoLayer({ id, data, layers, before }: { id: string; data: GeoJS
   }, [map, id, before])
   useEffect(() => {
     latest.current = data
-    map.getSource<GeoJSONSource>(id)?.setData(data ?? none)
+    map.getSource<GeoJSONSource>(id)?.setData(colored(data))
   }, [map, id, data])
+  useEffect(() => useTokens.subscribe(() => {
+    map.getSource<GeoJSONSource>(id)?.setData(colored(latest.current))
+    for (const l of spec.current) {
+      if (!map.getLayer(l.id)) continue
+      const { paint = {} } = themed(l) as { paint?: Record<string, unknown> }
+      for (const k of Object.keys((l as { paint?: object }).paint ?? {})) map.setPaintProperty(l.id, k as never, paint[k] as never)
+    }
+  }), [map, id])
   return null
 }
 

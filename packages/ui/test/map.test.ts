@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { pathTo } from '../src/map/path.ts'
 import { addPoint } from '../src/map/track-math.ts'
 import { scaleBar } from '../src/map/scale.ts'
 
@@ -16,4 +17,12 @@ test('the scale bar has a round length that fits', () => {
   expect(scaleBar(1, true)).toMatchObject({ text: '200 ft' })
   expect(scaleBar(100, true)).toMatchObject({ text: '5 mi' })
   expect(scaleBar(0.005, false)).toMatchObject({ text: '0.5 m' })
+})
+
+test('a leg up to where the vehicle is along it', () => {
+  const path = [{ lng: 0, lat: 0 }, { lng: 1, lat: 0 }, { lng: 1, lat: 1 }]
+  expect(pathTo(path, { lng: 0.5, lat: 0.1 })).toEqual([path[0], { lng: 0.5, lat: 0 }])
+  expect(pathTo(path, { lng: 1.2, lat: 0.4 })).toEqual([path[0], path[1], { lng: 1, lat: 0.4 }])
+  expect(pathTo(path, { lng: -1, lat: 0 })).toEqual([path[0], path[0]])
+  expect(pathTo([], { lng: 0, lat: 0 })).toEqual([])
 })

@@ -1,65 +1,82 @@
-/** The themes there are: TP's that come with the app, and the files in the data folder, which Titan Planner's own are in too. TP ThemeManager.cs GetThemesList, LoadTheme */
-import { DEFAULT_THEME, isThemeFile, parseTheme, themeName, type Theme } from '@tpn/core/theme/index.ts'
+/** The themes there are: those that come with the app, and the person's own in the data folder's themes folder. docs/themes.md */
+import { readTheme, resolveTheme, type Theme, type ThemeSource } from '@tpn/core/theme/index.ts'
 import { create } from 'zustand'
-import { confirm, showError } from '../components/dialogs.tsx'
+import { toast } from '../components/toasts.ts'
+import { builtin, standard } from '../theme/builtin.ts'
 import { applyTheme, windowColors, type Mode } from '../theme/theme.ts'
 import { desktop } from './clients.ts'
 import { onSettings, readSetting, writeSetting } from './settings.ts'
 
-/** TP's key: the file's name */
-export const themeKey = 'theme'
+/** the chosen one's id. TP's own key, "theme", has the name of one of its files */
+export const themeKey = 'ui_theme_id'
 /** dark, light or the system's */
 export const modeKey = 'ui_theme'
-interface Entry { file: string; text: string }
-const bundled: Entry[] = Object.entries(import.meta.glob<string>('../../../core/data/themes/*.mpsystheme', { eager: true, query: '?raw', import: 'default' }))
-  .map(([path, text]) => ({ file: path.split('/').pop()!, text })).sort((a, b) => Number(b.file === DEFAULT_THEME) - Number(a.file === DEFAULT_THEME) || a.file.localeCompare(b.file))
-export const useThemes = create<{ list: Entry[] }>(() => ({ list: bundled }))
+/** TP's: the HUD's style, by its label; none is the theme's */
+export const hudStyleKey = 'HUD_Style'
 
-// TP's setting can be "titandynamics.mpsystheme"
-const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
-const find = (file: string) => useThemes.getState().list.find((t) => same(t.file, file))
-/** TP Program.cs: a custom.mpsystheme that comes with a build is the one until another is chosen */
-const standard = () => (find('custom.mpsystheme') ?? find(DEFAULT_THEME)!).file
-/** The chosen one's file; the standard one's where that is gone. */
-export const chosenTheme = (setting: string): string => find(setting)?.file ?? standard()
-export const themeOptions = (list: readonly Entry[]) => list.map(({ file }) => ({ value: file, label: themeName(file) }))
-
-let read: { text: string; theme: Theme } | undefined
-function follow(main: boolean): void {
-  const { text } = find(chosenTheme(readSetting(themeKey, '')))!
-  try {
-    if (read?.text !== text) read = { text, theme: parseTheme(text) }
-  } catch (e) {
-    console.error('The theme could not be read', e)
-    if (!read) return
+export interface Entry { id: string; name: string; /** why it can't be shown */ problem?: string }
+/** Reads each, so that one that is wrong says so before it is chosen. */
+export function readThemes(own: readonly ThemeSource[]): { list: Entry[]; sources: ReadonlyMap<string, ThemeSource> } {
+  const sources = new Map(builtin), list: Entry[] = [], mine: Entry[] = []
+  for (const s of builtin.values()) {
+    const { hidden, name } = readTheme(s)
+    if (!hidden) list.push({ id: s.id, name })
   }
-  applyTheme(read.theme, readSetting(modeKey, 'dark') as Mode)
+  // all of them are known before one that extends another is put together
+  for (const s of own) if (!builtin.has(s.id)) sources.set(s.id, s)
+  for (const s of own) {
+    try {
+      if (builtin.has(s.id)) throw new Error(`${s.id}: a theme that comes with the app has this name`)
+      if (!readTheme(s).hidden) mine.push({ id: s.id, name: resolveTheme(s.id, sources).name })
+    } catch (e) {
+      mine.push({ id: s.id, name: s.id, problem: e instanceof Error ? e.message : String(e) })
+    }
+  }
+  const at = (e: Entry) => Number(e.id !== standard.id)
+  return { list: [...list.sort((a, b) => at(a) - at(b) || a.name.localeCompare(b.name)), ...mine.sort((a, b) => a.name.localeCompare(b.name))], sources }
+}
+export const useThemes = create<{ list: Entry[]; sources: ReadonlyMap<string, ThemeSource>; refused: string | undefined }>(() => ({ ...readThemes([]), refused: undefined }))
+/** The chosen one, or the standard one where that is gone. */
+export const chosenTheme = (setting: string, list: readonly Entry[] = useThemes.getState().list): string => (list.some((t) => t.id === setting) ? setting : standard.id)
+
+/** A theme that is chosen brings its HUD; another style chosen after that stays until the next theme. */
+export function chooseTheme(id: string): void {
+  writeSetting(themeKey, id)
+  writeSetting(hudStyleKey, null)
+}
+
+let shown: { text: string; theme: Theme } | undefined
+let said = ''
+/** One that can't be shown leaves the last good one there. */
+function complain(why: string): void {
+  useThemes.setState({ refused: why })
+  if (why !== said) toast({ tone: 'caution', title: 'Theme not applied', text: why })
+  said = why
+}
+function follow(main: boolean): void {
+  const { sources, list } = useThemes.getState(), id = chosenTheme(readSetting(themeKey, ''), list), mode = readSetting(modeKey, 'dark') as Mode
+  const wrong = list.find((t) => t.id === id)?.problem
+  if (wrong) complain(wrong)
+  else {
+    // the files it is made of, as they were read: again only when one of them changed
+    const text = JSON.stringify([id, ...sources.values()])
+    if (shown?.text !== text) {
+      shown = { text, theme: resolveTheme(id, sources) }
+      said = ''
+      useThemes.setState({ refused: undefined })
+    }
+  }
+  applyTheme(shown?.theme ?? standard, mode, complain)
   // for the next start's empty window, and Windows' buttons on it
   if (main && readSetting('ui_colors', '') !== windowColors()) writeSetting('ui_colors', windowColors())
 }
 async function readList(): Promise<void> {
-  const own = await desktop.call('themes.list', {})
-  useThemes.setState({ list: [...bundled.filter((b) => !own.some((o) => same(o.file, b.file))), ...own] })
+  useThemes.setState(readThemes(await desktop.call('themes.list', {})))
 }
 export async function startThemes(main: boolean): Promise<void> {
   await readList().catch((e: unknown) => { console.error('The themes could not be read', e) })
   follow(main)
   onSettings(() => { follow(main) })
+  desktop.on('themes', () => { readList().then(() => follow(main), console.error) })
 }
-
-/** Takes a theme file in, and shows it. */
-async function add(file: string, text: string): Promise<void> {
-  if (!isThemeFile(file)) throw new Error('Choose a .mpsystheme or .mpusertheme file')
-  parseTheme(text)
-  const there = useThemes.getState().list.find((t) => same(t.file, file))
-  if (there && there.text !== text && !(await confirm({ title: 'Replace theme?', text: `There is already a theme called ${themeName(file)}.`, action: 'Replace' }))) return
-  if (there?.text !== text) await desktop.call('themes.add', { file, text })
-  await readList()
-  writeSetting(themeKey, file)
-}
-const tried = (what: Promise<void>): Promise<void> => what.catch((e: unknown) => showError('Could not load the theme', e))
-export const loadTheme = (): Promise<void> => tried((async () => {
-  const picked = await desktop.call('file.open', { title: 'Load Theme', filters: [{ name: 'Themes', extensions: ['mpsystheme', 'mpusertheme'] }] })
-  if (picked) await add(picked.name, picked.text)
-})())
-export const openTheme = (path: string): Promise<void> => tried(desktop.call('file.read', { path }).then(({ name, data }) => add(name, new TextDecoder().decode(data))))
+export const openThemesFolder = (): void => void desktop.call('shell.openDataFolder', { folder: 'themes' })

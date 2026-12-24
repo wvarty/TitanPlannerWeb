@@ -1,9 +1,9 @@
 .geotag{display:flex;gap:12px;height:min(700px,calc(100vh - 200px))}
 .geotag-left{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
-.geotag-left .map{flex:1 1 0;min-height:180px;position:relative;border-radius:6px;overflow:hidden}
+.geotag-left .map{flex:1 1 0;min-height:180px;position:relative;border-radius:var(--r3);overflow:hidden}
 .geotag-below{flex:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,5fr) minmax(0,3fr);gap:8px;height:200px}
-.geotag-out{overflow:auto;background:var(--p1);border-radius:6px;padding:8px 12px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
-.geotag-photo{background:var(--p1);border-radius:6px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.geotag-out{overflow:auto;background:var(--p1);border-radius:var(--r3);padding:8px 12px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.geotag-photo{background:var(--p1);border-radius:var(--r3);display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .geotag-photo img{flex:1 1 0;height:0;min-height:0;width:100%;object-fit:contain}
 .geotag-photo .none{flex:1;display:grid;place-items:center;text-align:center;color:var(--t3);padding:12px;font-size:12px}
 .geotag-photo .bar{flex:none;display:flex;align-items:center;gap:6px;padding:4px 6px;font-size:12px}

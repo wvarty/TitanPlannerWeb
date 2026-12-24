@@ -3,8 +3,8 @@
 .dial svg{width:100%;height:auto}
 .dial .face{fill:var(--p1);stroke:var(--p4);stroke-width:2}
 .dial .marks path{stroke:var(--t3)}
-.dial text{text-anchor:middle;fill:var(--t2);font-weight:600;font-size:14px}
+.dial text{text-anchor:middle;fill:var(--t2);font-weight:var(--w6);font-size:14px}
 .dial .reading{font-size:26px;fill:var(--t1);paint-order:stroke;stroke:var(--p1);stroke-width:6px}
 .dial .unit{font-size:13px;paint-order:stroke;stroke:var(--p1);stroke-width:5px}
 .dial .hub{fill:var(--t1)}
-.dial figcaption{font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap}
+.dial figcaption{font-size:12px;font-weight:var(--w6);color:var(--t2);white-space:nowrap}

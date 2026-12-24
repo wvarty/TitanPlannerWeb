@@ -3,15 +3,15 @@
 .sitl .cards{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:0;overflow:auto}
 .sitl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .sitl-tile{flex-direction:row;align-items:center;gap:12px;height:86px;text-align:left;padding:0 12px;cursor:pointer}
-.sitl-tile svg{flex:none;color:var(--cy)}
+.sitl-tile svg{flex:none;color:var(--tk-icon-tile)}
 .sitl-tile svg .dim{opacity:.5}
-.sitl-tile:hover:not(:disabled),.sitl-tile:focus-visible{background:var(--sel);color:var(--on-sel);--t1:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2);--cy:var(--sel-cy)}
+.sitl-tile:hover:not(:disabled),.sitl-tile:focus-visible{background:var(--sel);color:var(--on-sel);--t1:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2);--tk-icon-tile:var(--sel-cy)}
 .sitl-tile:disabled{opacity:.5;cursor:default}
-.sitl-home{width:24px;height:24px;border-radius:6px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 0 0 1.5px #000}
+.sitl-home{width:24px;height:24px;border-radius:var(--r3);background:var(--tk-map-waypoint-background);color:var(--tk-map-waypoint-text);display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--tk-map-waypoint-border)}
 .sitl .cards>fieldset{display:contents}
 /* TP SITL.Layout.cs Terminal: Consolas 9 pt, not wrapped, 0.85 of the text's color */
 .sitl-printed{display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.sitl-terminal{flex:1 1 0;min-height:0;overflow:auto;padding:8px 0 8px 10px;font:12px/1.35 Consolas,ui-monospace,Menlo,monospace;white-space:pre;color:color-mix(in srgb,var(--t1) 85%,var(--p1));user-select:text}
+.sitl-terminal{flex:1 1 0;min-height:0;overflow:auto;padding:8px 0 8px 10px;font:12px/1.35 var(--mono);white-space:pre;color:color-mix(in srgb,var(--t1) 85%,var(--p1));user-select:text}
 .sitl-terminal>div{min-height:1lh;width:max-content;min-width:100%}
 .sitl-terminal:focus-visible{outline-offset:-2px}
 .sitl-where{position:absolute;left:12px;bottom:12px;align-items:flex-start}

@@ -125,6 +125,12 @@ describe('tiles', () => {
     expect(readTiles(writeTiles(tiles))).toEqual(tiles)
     expect([readTiles('[]'), readTiles('not tiles'), readTiles(''), readTiles(undefined)]).toEqual([[], undefined, undefined, undefined])
   })
+  it('none starts as a gauge; one that is made one is kept so', () => {
+    expect(defaults.some((t) => t.gauge)).toBe(false)
+    expect(writeTiles(defaults)).not.toContain('Gauge')
+    const tiles = [tileOf('verticalspeed', { gauge: true, barFrom: -10, barTo: 10 })]
+    expect(readTiles(writeTiles(tiles))).toEqual(tiles)
+  })
   it('are read as TP writes them', () => {
     const text = '[{"Value":"current","Label":"","Unit":"","Decimals":-1,"Color":"#FF8080","Bar":true,"BarFrom":0.0,"BarTo":60.0,"Trend":true,"Alert":"Above","Caution":"NaN","Warning":40.0}]'
     expect(readTiles(text)).toEqual([tileOf('current', { color: '#FF8080', bar: true, barTo: 60, trend: true, alert: 'Above', caution: NaN, warning: 40 })])
@@ -171,7 +177,7 @@ describe('tiles', () => {
     expect(tiles).toHaveLength(3)
     expect(tiles[0]).toMatchObject({ value: 'battery_remaining', label: '', decimals: -1, alert: 'Above', warning: 100, caution: 80, color: '' })
     // one decimal more than feet have
-    expect(tiles[1]).toMatchObject({ value: 'alt', label: 'Height', color: 'Red', unit: 'ft', decimals: 1, bar: true, barFrom: 0, alert: 'Below' })
+    expect(tiles[1]).toMatchObject({ value: 'alt', label: 'Height', color: 'Red', unit: 'ft', decimals: 1, bar: false, gauge: true, barFrom: 0, alert: 'Below' })
     expect([tiles[1]!.barTo, tiles[1]!.warning, tiles[1]!.caution].map((v) => +v.toFixed(6))).toEqual([400, 50, 100].map((v) => +(v / FEET).toFixed(6)))
     expect(tiles[2]).toMatchObject({ value: 'timeInAir', unit: '', decimals: -1, color: '' })
   })

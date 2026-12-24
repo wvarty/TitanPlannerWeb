@@ -26,7 +26,7 @@ const sizes = { small: 'sm', normal: '', large: 'lg' }
 export function Button({ variant = 'default', size = 'normal', icon, busy, count, tip, className, children, disabled, 'aria-label': name, ...rest }: ButtonProps) {
   const t = useT()
   return (
-    <button type="button" className={cx('btn', variants[variant], sizes[size], busy && 'busy', className)} disabled={disabled || busy} aria-busy={busy} data-tip={t(tip)} aria-label={t(name)} {...rest}>
+    <button type="button" data-part="button" data-variant={variant} className={cx('btn', variants[variant], sizes[size], busy && 'busy', className)} disabled={disabled || busy} aria-busy={busy} data-tip={t(tip)} aria-label={t(name)} {...rest}>
       {busy ? <i className="spin" /> : icon && <Icon name={icon} size={size === 'small' ? 14 : 16} />}
       {t(children)}
       {count !== undefined && <span className="count">{count}</span>}
@@ -47,7 +47,7 @@ export interface IconButtonProps extends ButtonBase {
 export function IconButton({ icon, label, iconSize = 16, filled, pressed, className, ...rest }: IconButtonProps) {
   const t = useT()
   return (
-    <button type="button" className={cx('ib', filled && 'f', className)} aria-label={t(label)} data-tip={t(label)} aria-pressed={pressed} {...rest}>
+    <button type="button" data-part="icon-button" className={cx('ib', filled && 'f', className)} aria-label={t(label)} data-tip={t(label)} aria-pressed={pressed} {...rest}>
       <Icon name={icon} size={iconSize} />
     </button>
   )

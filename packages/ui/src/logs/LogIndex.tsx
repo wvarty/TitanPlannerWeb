@@ -12,6 +12,7 @@ import { browseLog, chooseFolder, fileName, showInFolder } from './open.tsx'
 import { convertTo } from './run.ts'
 import { thumbOf } from './thumb.ts'
 import { countText } from './vehicle-logs.ts'
+import { css } from '../theme/tokens.ts'
 
 type Sound = Extract<LogIndexEntry, { damaged: false }>
 const sound = (e: LogIndexEntry): Sound | undefined => (e.damaged ? undefined : e)
@@ -30,9 +31,9 @@ const Thumbnail = memo(function Thumbnail({ log }: { log: Sound }) {
       {thumb.pieces.map((p, i) => <polyline key={`c${i}`} points={p.points} className="case" />)}
       {thumb.pieces.map((p, i) => {
         const c = modeColor(log.modes[p.mode] ?? '')
-        return <polyline key={i} points={p.points} style={{ stroke: c === '--t3' ? '#fff' : `var(${c})` }} />
+        return <polyline key={i} points={p.points} style={{ stroke: c === '--t3' ? css('map.label') : `var(${c})` }} />
       })}
-      {thumb.start && <circle cx={thumb.start[0]} cy={thumb.start[1]} r="2" fill="#fff" />}
+      {thumb.start && <circle cx={thumb.start[0]} cy={thumb.start[1]} r="2" style={{ fill: css('map.label') }} />}
     </svg>
   )
 })

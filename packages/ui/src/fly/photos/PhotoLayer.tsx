@@ -4,6 +4,7 @@ import { covers, groundOn, latticeOver, postsOf, type Lattice } from '@tpn/core/
 import { collection, GeoLayer, polygonFeature, useMap } from '../../map/index.ts'
 import { readParam, services, useSelectedVehicle, useSetting, useUnits } from '../../stores/index.ts'
 import { recordPhotos, systemOf, usePhotos } from './photos.ts'
+import { css, slot } from '../../theme/tokens.ts'
 
 recordPhotos()
 /** Footprints drawn without being pointed at. TP FlightData.cs */
@@ -48,8 +49,8 @@ export function PhotoLayer() {
   return (
     <>
       <GeoLayer id="photo-overlap" data={dots} layers={[{ id: 'photo-overlap-c', type: 'circle', paint: { 'circle-color': ['get', 'color'], 'circle-opacity': 0.55, 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 1, 22, 180] } }]} />
-      <GeoLayer id="photo-ground" data={areas} layers={[{ id: 'photo-ground-l', type: 'line', paint: { 'line-color': '#3CC8FF', 'line-width': 1.5 } }, { id: 'photo-ground-f', type: 'fill', paint: { 'fill-color': '#3CC8FF', 'fill-opacity': 0.08 } }]} />
-      <GeoLayer id="photos" data={points} layers={[{ id: 'photos-c', type: 'circle', paint: { 'circle-radius': 5, 'circle-color': ['case', ['get', 'early'], '#FF4B3E', '#fff'], 'circle-stroke-color': '#000', 'circle-stroke-width': 1.5 } }]} />
+      <GeoLayer id="photo-ground" data={areas} layers={[{ id: 'photo-ground-l', type: 'line', paint: { 'line-color': slot('map.photo.ground'), 'line-width': 1.5 } }, { id: 'photo-ground-f', type: 'fill', paint: { 'fill-color': slot('map.photo.ground'), 'fill-opacity': 0.08 } }]} />
+      <GeoLayer id="photos" data={points} layers={[{ id: 'photos-c', type: 'circle', paint: { 'circle-radius': 5, 'circle-color': ['case', ['get', 'early'], slot('map.photo.early'), slot('map.photo.mark')] as never, 'circle-stroke-color': slot('map.casing'), 'circle-stroke-width': 1.5 } }]} />
       {hovered && (
         <div className="pill s12" style={{ position: 'absolute', left: hovered.x + 14, top: hovered.y + 10, height: 'auto', padding: '6px 10px', whiteSpace: 'pre', pointerEvents: 'none', zIndex: 10 }}>
           {`Photo\nAlt: ${(hovered.photo.alt * alt.multiplier).toFixed(0)} ${alt.name}\nNo: ${hovered.photo.image}\nRoll: ${hovered.photo.roll.toFixed(1)}°${hovered.photo.early ? '\nToo soon after the last' : ''}`}
@@ -58,7 +59,7 @@ export function PhotoLayer() {
       {overlap && (
         <div className="pill s11 b fx g4" role="img" aria-label="Photos over each place, 1 to 8 and more" style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', padding: '4px 8px', zIndex: 10 }}>
           <span>Photos</span>
-          {OVERLAP_COLORS.map((c, i) => <span key={c} style={{ background: c, color: [2, 4, 5].includes(i) ? '#000' : '#fff', borderRadius: 3, padding: '0 6px' }}>{i + 1}{i === 7 ? '+' : ''}</span>)}
+          {OVERLAP_COLORS.map((c, i) => <span key={c} style={{ background: c, color: [2, 4, 5].includes(i) ? css('map.waypoint.text') : css('map.label'), borderRadius: 'var(--r1)', padding: '0 6px' }}>{i + 1}{i === 7 ? '+' : ''}</span>)}
         </div>
       )}
     </>

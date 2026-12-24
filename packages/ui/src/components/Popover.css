@@ -1,6 +1,6 @@
 .pop{position:fixed;inset:auto;margin:0;border:0;color:var(--t1);overflow:auto;animation:pop-in .16s var(--ease)}
 .pop:focus-visible{outline:0}
 @keyframes pop-in{from{opacity:0;transform:scale(.94)}}
-.menu{background:var(--glass-deep);border-radius:6px;padding:6px;box-shadow:var(--line-glass),var(--shade-menu);min-width:214px}
+.menu{background:var(--tk-menu-background);border-radius:var(--r3);padding:6px;box-shadow:var(--tk-menu-shadow);min-width:214px}
 /* a list of choices is a part of its field */
 .menu.opts{background:var(--float);box-shadow:var(--shade-menu)}

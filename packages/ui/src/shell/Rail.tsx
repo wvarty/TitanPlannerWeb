@@ -11,10 +11,11 @@ import { useShellActions } from './actions.ts'
 import { listed, navigate, useNavigation } from './navigation.ts'
 
 /**
- * The logo, and the screens under it. With a vehicle there the page has their room (`floats`): they come in over it while the mouse
- * is on the logo, at the window's left edge or on them, from the keyboard while the focus is, and with a press on the logo until one outside.
+ * The logo, and the screens under it. The theme says whether they are always there or hidden until asked for (`reveal`), and whether
+ * they lie over the page or it makes room (`mode`). Hidden, they come in while the mouse is on the logo, at the window's left edge or on them, from the keyboard while the focus is, and with a press on the logo until one outside.
  */
-export function Rail({ floats }: { floats: boolean }) {
+export function Rail({ mode, reveal }: { mode: 'push' | 'overlay'; reveal: 'always' | 'hover' }) {
+  const hides = reveal === 'hover'
   const [over, setOver] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   // not for a mouse on its way past the logo, nor away for one that cuts a corner
@@ -36,26 +37,26 @@ export function Rail({ floats }: { floats: boolean }) {
   const now = useNavigation((s) => s.screen)
   const tools = useShellActions((s) => s.tools)
   const { displaySimulation, displayPlannerSettings } = useDisplay()
-  const { light, own } = useLook(), other = light ? 'dark' : 'light'
+  const light = useLook((s) => s.light), other = light ? 'dark' : 'light'
   return (
     <div
-      className="rails" onPointerEnter={enter(true)} onPointerLeave={enter(false)}
+      className="rails" data-lies={mode === 'overlay' || undefined} onPointerEnter={enter(true)} onPointerLeave={enter(false)}
       onFocus={(e) => { if (e.target.matches(':focus-visible')) soon(true) }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) soon(false) }}
       onKeyDown={(e) => { if (e.key === 'Escape' && over) setOver(false) }}
     >
-      {floats
+      {hides
         ? <button type="button" className="mark" aria-label="Show the screens" aria-expanded={over} onClick={() => { clearTimeout(timer.current); setOver(true) }}><Icon name="td-mark" size={22} /></button>
         : <span className="mark"><Icon name="td-mark" size={22} label="Titan Dynamics" /></span>}
-      {floats && <i className="edge" />}
-    <nav className={cx('rail', over && 'over')} ref={box} aria-label="Screens">
+      {hides && <i className="edge" />}
+    <nav className={cx('rail', over && 'over')} ref={box} data-part="nav" aria-label="Screens">
       {listed.filter((s) => s !== 'sitl' || displaySimulation).map((s) => (
-        <button key={s} type="button" className="rl" aria-current={s === now ? 'page' : undefined} onClick={() => navigate(s)}><Icon name={s satisfies IconName} size={20} />{t(s.toUpperCase())}</button>
+        <button key={s} type="button" className="rl" data-part="nav-item" aria-current={s === now ? 'page' : undefined} onClick={() => navigate(s)}><Icon name={s satisfies IconName} size={20} />{t(s.toUpperCase())}</button>
       ))}
       <span className="grow" />
       <button type="button" className="rl sm" disabled={!tools} onClick={tools}><Icon name="tools" size={19} />TOOLS</button>
-      {!own && <button type="button" className="rl sm" aria-label={`Use the ${other} theme`} onClick={() => writeSetting(modeKey, other)}><Icon name={other === 'light' ? 'sun' : 'moon'} size={19} />{other.toUpperCase()}</button>}
+      <button type="button" className="rl sm" aria-label={`Use the ${other} theme`} onClick={() => writeSetting(modeKey, other)}><Icon name={other === 'light' ? 'sun' : 'moon'} size={19} />{other.toUpperCase()}</button>
       {/* the planner's own settings, under the theme's button: TP's CONFIG > Planner */}
-      {displayPlannerSettings && <button type="button" className="rl sm" aria-current={now === 'settings' ? 'page' : undefined} onClick={() => navigate('settings')}><Icon name="gear" size={19} />{t('SETTINGS')}</button>}
+      {displayPlannerSettings && <button type="button" className="rl sm" data-part="nav-item" aria-current={now === 'settings' ? 'page' : undefined} onClick={() => navigate('settings')}><Icon name="gear" size={19} />{t('SETTINGS')}</button>}
     </nav>
     </div>
   )

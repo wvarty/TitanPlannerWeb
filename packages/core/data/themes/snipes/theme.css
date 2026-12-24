@@ -1,0 +1,19 @@
+/* What Snipes draws in another shape. Its colors and measures are theme.json's. */
+
+/* a polygon's corners are small squares, a fence's larger ones with their number, and the return point is round */
+.wpm.corner,.wpm.corner:hover{width:13px;height:13px;border:1.5px solid var(--tk-map-waypoint-border);border-radius:3px;background:var(--tk-map-corner-background);color:var(--tk-map-waypoint-text);font-size:10px;line-height:17px}
+.wpm.corner[data-n]{width:20px;height:20px;border-radius:4px;background:var(--tk-map-corner-fence)}
+.wpm.corner[data-n]::before{content:attr(data-n)}
+.wpm.corner.return{width:20px;height:20px;border-radius:50%;background:var(--tk-map-corner-return)}
+.wpm.plus{opacity:.75}
+.wpm.plus:hover{opacity:1}
+
+.wpm.rally{width:22px;height:22px;border:0;line-height:22px;box-shadow:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.wpm.poi i{width:13px;height:13px;border:3px solid var(--tk-map-label);background:var(--tk-map-casing);box-shadow:0 0 0 1px var(--tk-map-casing)}
+.profile-mark{width:14px;height:14px;background:var(--cy);border:2.5px solid var(--tk-map-label);box-shadow:0 0 0 1.5px var(--tk-map-casing)}
+.plan-box{border-style:dashed}
+.plan-tools .ptool.pri:hover:not(:disabled){background:var(--p3);filter:none}
+
+.modes .mi.on>button[aria-pressed="true"]{color:var(--sel-cy)}
+.modes .mi>button:hover svg,.modes .mi>button[aria-pressed="true"] svg{fill:none}
+.stage-area>.side[data-lies]>.conn-panel{box-shadow:var(--tk-shadow-side)}

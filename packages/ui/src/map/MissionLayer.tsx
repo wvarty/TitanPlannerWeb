@@ -6,19 +6,32 @@ import type { MissionItem } from '@tpn/core/mission/item.ts'
 import { DEFAULT_STYLE, LEGACY_STYLE, markerColor, markerStyle, readMissionStyle, segmentStyle, type InsertMarker, type MissionOverlay, type MissionStyle } from '@tpn/core/mission/overlay.ts'
 import { SEGMENT } from '@tpn/core/mission/segments.ts'
 import { useSetting } from '../stores/index.ts'
+import { pathTo } from './path.ts'
 import { circlePoints, collection, GeoLayer, lineFeature, MapMarker, polygonFeature } from './layers.tsx'
 import { useMap, type LngLat } from './MapView.tsx'
+import { amount, css, slot, token, useAmount, useToken, useTokens } from '../theme/tokens.ts'
 
+/** TP's rules with the theme's colors in place of TP's, by what each is for. */
+function themedStyle(): MissionStyle {
+  const of: Readonly<Record<string, string>> = { yellow: token('map.route.line'), red: token('map.route.unknown'), orange: token('map.route.bookmark'), lightskyblue: token('map.route.return'), '#b4ff00': token('map.route.landing') }
+  return {
+    segments: DEFAULT_STYLE.segments.map((r) => ({ ...r, ...(r.color && { color: of[r.color] ?? r.color }), ...(r.color === 'yellow' && { width: amount('map.route.width') }) })),
+    markers: DEFAULT_STYLE.markers.map((r) => (r.circle === '#ffffff40' ? { ...r, circle: token('map.route.circle') } : r)),
+  }
+}
 /** TP's rules, or the person's own in place of all of them (TP's setting missionstyle). */
 export function useMissionStyle(): MissionStyle {
   const [json] = useSetting('missionstyle', '')
-  return useMemo(() => (json && readMissionStyle(json)) || DEFAULT_STYLE, [json])
+  const all = useTokens((s) => s.all)
+  return useMemo(() => (json && readMissionStyle(json)) || themedStyle(), [json, all])
 }
-const ACTIVE = '#FF5FDC'
 /** .NET's, in the line's widths */
-const dashes = { Solid: undefined, Dash: [3, 1], Dot: [1, 1], DashDot: [3, 1, 1, 1], DashDotDot: [3, 1, 1, 1, 1, 1] } as const
+const gap = slot('map.route.gap') as unknown as number
+const dashes = { Solid: undefined, Dash: [3, gap], Dot: [1, 1], DashDot: [3, gap, 1, gap], DashDotDot: [3, gap, 1, gap, 1, gap] } as const
 const round = { 'line-join': 'round' as const, 'line-cap': 'round' as const }
+const casing = slot('map.route.casingWidth')
 const routeLayers = [
+  { id: 'route-case', type: 'line' as const, layout: round, paint: { 'line-color': slot('map.casing'), 'line-opacity': ['case', ['>', casing, 0], slot('map.route.casingOpacity'), 0] as never, 'line-width': ['+', ['get', 'width'], casing] as never } },
   ...Object.entries(dashes).map(([dash, pattern]) => ({
     id: `route-${dash}`, type: 'line' as const, filter: ['==', ['get', 'dash'], dash] as never, layout: pattern ? {} : round,
     paint: { 'line-color': ['get', 'color'] as never, 'line-width': ['get', 'width'] as never, ...(pattern && { 'line-dasharray': [...pattern] }) },
@@ -26,10 +39,10 @@ const routeLayers = [
   {
     id: 'route-arrow', type: 'symbol' as const, filter: ['==', ['get', 'arrow'], true] as never,
     layout: { 'symbol-placement': 'line-center' as const, 'icon-image': 'mission-arrow', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'map' as const },
-    paint: { 'icon-color': ['get', 'color'] as never },
+    paint: { 'icon-color': ['get', 'color'] as never, 'icon-halo-color': slot('map.casing'), 'icon-halo-width': ['min', casing, 1.5] as never },
   },
 ]
-const circleLayers = [{ id: 'route-circles', type: 'line' as const, paint: { 'line-color': ['get', 'color'] as never, 'line-width': 2, 'line-dasharray': [3, 1] } }]
+const circleLayers = [{ id: 'route-circles', type: 'line' as const, paint: { 'line-color': ['get', 'color'] as never, 'line-width': slot('map.route.circleWidth') as never, 'line-dasharray': [3, slot('map.route.circleGap')] as never } }]
 
 /** An arrowhead as a signed distance field, so that each line gives it its color. */
 function arrowImage(): ImageData {
@@ -52,6 +65,17 @@ function arrowImage(): ImageData {
     }
   }
   return d
+}
+
+const flownLayers = [{ id: 'route-flown', type: 'line' as const, paint: { 'line-color': slot('map.route.flown'), 'line-width': ['get', 'width'] as never } }]
+/** What is behind the vehicle of the leg being flown, where the theme has another color for it. Under the arrowheads. */
+export function FlownPart({ overlay, current, at }: { overlay: MissionOverlay; current: number; at: LngLat }) {
+  const other = useToken('map.route.flown') !== useToken('map.route.active'), width = Math.max(3, useAmount('map.route.width'))
+  const data = useMemo(() => {
+    const leg = other && current > 0 && (at.lat !== 0 || at.lng !== 0) ? overlay.segments.find((s) => s.end !== undefined && s.end.index + 1 === current && !(s.flags & (SEGMENT.ALTERNATE | SEGMENT.FROM_BOOKMARK))) : undefined
+    return collection(leg ? [lineFeature(pathTo(leg.path, at), { width })] : [])
+  }, [overlay.segments, current, at, other, width])
+  return <GeoLayer id="route-flown" data={data} layers={flownLayers} before="route-arrow" />
 }
 
 export interface MissionLayerProps {
@@ -77,6 +101,7 @@ export interface MissionLayerProps {
 /** A mission as it is flown. TP WPOverlay2.cs; what it shows is worked out by core/mission/overlay.ts. */
 export function MissionLayer({ overlay, current, selected, onClick, onDoubleClick, onContextMenu, onDragStart, onDrag, onDrop, onInsert, onInsertDrop, fixed, plain = false }: MissionLayerProps) {
   const map = useMap()
+  const byKind = useAmount('map.waypoint.byKind') > 0
   const own = useMissionStyle(), style = plain ? LEGACY_STYLE : own
   useEffect(() => {
     if (!map.hasImage('mission-arrow')) map.addImage('mission-arrow', arrowImage(), { sdf: true })
@@ -85,7 +110,8 @@ export function MissionLayer({ overlay, current, selected, onClick, onDoubleClic
     const lines = overlay.segments.map((s) => {
       const look = segmentStyle(s, style)
       const active = current !== undefined && s.end !== undefined && s.end.index + 1 === current && !(s.flags & (SEGMENT.ALTERNATE | SEGMENT.FROM_BOOKMARK))
-      return { active, f: lineFeature(s.path, { ...look, ...(active && { color: ACTIVE, width: Math.max(3, look.width) }) }) }
+      const flown = current !== undefined && s.end !== undefined && s.end.index + 1 < current
+      return { active, f: lineFeature(s.path, { ...look, ...(active ? { color: token('map.route.active'), width: Math.max(3, look.width) } : flown && look.color === token('map.route.line') && { color: token('map.route.done') }) }) }
     })
     // the one being flown on top
     return collection(lines.sort((a, b) => Number(a.active) - Number(b.active)).map((l) => l.f))
@@ -117,8 +143,8 @@ export function MissionLayer({ overlay, current, selected, onClick, onDoubleClic
       {markers.map((m) => (
         <MapMarker key={`${m.number}:${m.label}`} at={m} draggable={m.draggable && onDrop !== undefined && !fixed?.(m.number)} z={m.number === current ? 2 : 1}
           onDragStart={() => onDragStart?.(m.number)} onDrag={(at) => onDrag?.(m.number, at)} onDrop={(at) => onDrop?.(m.number, at)}>
-          <div className={`wpm${m.number === 0 ? ' home' : m.number === current ? ' active' : current !== undefined && m.number < current ? ' done' : ''}${selected?.has(m.number) ? ' picked' : ''}${m.label.length > 2 ? ' long' : ''}`}
-            style={{ background: markerColor(markerStyle(m.command, style).marker) }} data-tip={m.tooltip} aria-label={m.number === 0 ? 'Home' : `Waypoint ${m.label}`} role={onClick ? 'button' : 'img'}
+          <div data-part="waypoint" data-state={m.number === current ? 'active' : m.number > 0 && current !== undefined && m.number < current ? 'done' : undefined} className={`wpm${m.number === 0 ? ' home' : m.number === current ? ' active' : current !== undefined && m.number < current ? ' done' : ''}${selected?.has(m.number) ? ' picked' : ''}${m.label.length > 2 ? ' long' : ''}`}
+            style={byKind ? { background: markerColor(markerStyle(m.command, style).marker) } : undefined} data-tip={m.tooltip} aria-label={m.number === 0 ? 'Home' : `Waypoint ${m.label}`} role={onClick ? 'button' : 'img'}
             onClick={(e) => {
               if (!onClick) return
               e.stopPropagation()
@@ -156,13 +182,13 @@ export function useInView(): (p: LngLat) => boolean {
   }, [bounds])
 }
 
-// TP WPOverlay.cs: Color.Pink, Color.Red and Color.Blue
-const PINK = '#FFC0CB', RED = '#FF0000', BLUE = '#0000FF'
+// TP WPOverlay.cs has them in Color.Pink, Color.Red and Color.Blue
+const area = { color: slot('map.fence.inclusion'), width: slot('map.fence.inclusionWidth'), out: false }, banned = { color: slot('map.fence.exclusion'), width: slot('map.fence.exclusionWidth'), out: true }
 const fenceLayers = [
-  { id: 'fence-fill', type: 'fill' as const, filter: ['==', ['get', 'color'], RED] as never, paint: { 'fill-color': RED, 'fill-opacity': 80 / 255 } },
-  { id: 'fence-glow', type: 'line' as const, filter: ['==', ['get', 'on'], true] as never, layout: round, paint: { 'line-color': ['get', 'color'] as never, 'line-width': 10, 'line-opacity': 110 / 255 } },
-  { id: 'fence-line', type: 'line' as const, filter: ['!=', ['get', 'circle'], true] as never, paint: { 'line-color': ['get', 'color'] as never, 'line-width': ['get', 'width'] as never } },
-  { id: 'fence-circle', type: 'line' as const, filter: ['==', ['get', 'circle'], true] as never, paint: { 'line-color': ['get', 'color'] as never, 'line-width': 2, 'line-dasharray': [3, 1] } },
+  { id: 'fence-fill', type: 'fill' as const, filter: ['==', ['get', 'out'], true] as never, paint: { 'fill-color': ['get', 'color'] as never, 'fill-opacity': slot('map.fence.exclusionFill') as never } },
+  { id: 'fence-glow', type: 'line' as const, filter: ['==', ['get', 'on'], true] as never, layout: round, paint: { 'line-color': ['get', 'color'] as never, 'line-width': 10, 'line-opacity': slot('map.fence.glow') as never } },
+  { id: 'fence-line', type: 'line' as const, filter: ['!=', ['get', 'circle'], true] as never, paint: { 'line-color': ['get', 'color'] as never, 'line-width': ['get', 'width'] as never, 'line-dasharray': [3, slot('map.fence.gap')] as never } },
+  { id: 'fence-circle', type: 'line' as const, filter: ['==', ['get', 'circle'], true] as never, paint: { 'line-color': ['get', 'color'] as never, 'line-width': slot('map.fence.circleWidth') as never, 'line-dasharray': [3, slot('map.fence.circleGap')] as never } },
 ]
 export interface FenceLayerProps {
   items: readonly MissionItem[]
@@ -173,9 +199,9 @@ export interface FenceLayerProps {
 /** Inclusion and exclusion polygons and circles, and the return point. TP WPOverlay.cs: exclusions are filled, circles dashed. */
 export function FenceLayer({ items, home, selected }: FenceLayerProps) {
   const data = useMemo(() => {
-    const areas = fencePolygons(items).map((p) => polygonFeature(p.corners, { ...(p.command === MAV_CMD.FENCE_POLYGON_VERTEX_EXCLUSION ? { color: RED, width: 2 } : { color: PINK, width: 1 }), on: p.start === selected }))
+    const areas = fencePolygons(items).map((p) => polygonFeature(p.corners, { ...(p.command === MAV_CMD.FENCE_POLYGON_VERTEX_EXCLUSION ? banned : area), on: p.start === selected }))
     const circles = items.filter((i) => i.command === MAV_CMD.FENCE_CIRCLE_INCLUSION || i.command === MAV_CMD.FENCE_CIRCLE_EXCLUSION)
-      .map((i) => polygonFeature(circlePoints(i, i.p1), { color: i.command === MAV_CMD.FENCE_CIRCLE_EXCLUSION ? RED : BLUE, circle: true }))
+      .map((i) => polygonFeature(circlePoints(i, i.p1), { ...(i.command === MAV_CMD.FENCE_CIRCLE_EXCLUSION ? banned : { ...area, color: slot('map.fence.circle') }), circle: true }))
     return collection([...areas, ...circles])
   }, [items, selected])
   void home
@@ -183,7 +209,7 @@ export function FenceLayer({ items, home, selected }: FenceLayerProps) {
     <>
       <GeoLayer id="fence" data={data} layers={fenceLayers} />
       {items.filter((i) => i.command === MAV_CMD.FENCE_RETURN_POINT).map((i, n) => (
-        <MapMarker key={n} at={i}><div className="wpm" style={{ background: markerColor('red') }} data-tip="Fence return point" role="img" aria-label="Fence return point">R</div></MapMarker>
+        <MapMarker key={n} at={i}><div className="wpm" style={{ background: css('map.fence.return') }} data-tip="Fence return point" role="img" aria-label="Fence return point">R</div></MapMarker>
       ))}
     </>
   )

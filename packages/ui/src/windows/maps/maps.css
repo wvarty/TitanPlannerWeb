@@ -3,9 +3,9 @@
 .offline-maps .head > *, .offline-maps .row > * { flex: none; }
 .offline-maps .head > .grow, .offline-maps .row > .grow { flex: 1 1 0; min-width: 0; }
 .offline-maps .row { cursor: default; user-select: none; }
-.offline-maps .preview { width: 170px; height: 170px; display: grid; place-items: center; border-radius: 6px; overflow: hidden; background: var(--p1); }
+.offline-maps .preview { width: 170px; height: 170px; display: grid; place-items: center; border-radius: var(--r3); overflow: hidden; background: var(--p1); }
 .offline-maps .preview > div { display: grid; }
-.offline-maps .preview i { position: relative; box-shadow: 0 0 0 .5px rgb(0 0 0 / .55); aspect-ratio: 1; overflow: hidden; }
+.offline-maps .preview i { position: relative; box-shadow: 0 0 0 .5px color-mix(in srgb,var(--tk-map-casing) 55%,transparent); aspect-ratio: 1; overflow: hidden; }
 .offline-maps .preview .gap { background: repeating-linear-gradient(45deg, var(--p3) 0 5px, var(--p1) 5px 10px); }
 .offline-maps .preview img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .zooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; max-height: 120px; overflow: auto; }

@@ -5,8 +5,6 @@ import type { Vec3 } from '@tpn/core/map3d/matrix.ts'
 import type { Atlas, Area } from './atlas.ts'
 
 const LINE = 11
-const color = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]
-export const rgb = color
 
 export class Lines {
   readonly mesh: Mesh<InstancedBufferGeometry>

@@ -22,7 +22,7 @@ export function Screen({ text, on, label, onLine }: { text: string; on: boolean;
   }
   return (
     <div className="col g8 grow" style={{ minHeight: 360 }}>
-      <pre ref={box} role="log" aria-label={label} tabIndex={0} className="grow" style={{ margin: 0, padding: 14, overflow: 'auto', background: 'var(--p2)', borderRadius: 6, minHeight: 0, flex: '1 1 320px', whiteSpace: 'pre-wrap', userSelect: 'text', fontSize: 13 }}>{text}</pre>
+      <pre ref={box} role="log" aria-label={label} tabIndex={0} className="grow" style={{ margin: 0, padding: 14, overflow: 'auto', background: 'var(--p2)', borderRadius: 'var(--r3)', minHeight: 0, flex: '1 1 320px', whiteSpace: 'pre-wrap', userSelect: 'text', fontSize: 13 }}>{text}</pre>
       <Field aria-label="Command" placeholder={on ? 'Type a command and press Enter' : 'Not connected'} disabled={!on} value={line} onChange={setLine} onKeyDown={(e) => {
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
           e.preventDefault()

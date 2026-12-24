@@ -8,6 +8,7 @@ import { Checkbox, EmptyState, NumberField, Select } from '../components/index.t
 import { readField, readParam, useItems, useSelectedVehicle, useSetting } from '../stores/index.ts'
 import { Stat } from './Live.tsx'
 import type { LiveFlight } from './flight.ts'
+import { css } from '../theme/tokens.ts'
 
 const pct = (v: number) => (Number.isFinite(v) ? `${v.toFixed(0)}%` : '–')
 const volts = (v: number) => (Number.isFinite(v) && v > 0 ? `${v.toFixed(1)} V` : '–')
@@ -83,7 +84,7 @@ export function Bingo({ pps, live }: { pps: Pps | undefined; live: LiveFlight })
     <div className="lrh">
       <div className="fx g12" style={{ flexWrap: 'wrap' }}>
         <label className="fx g8 s12">Margin<NumberField small aria-label="Margin" value={margin} min={0} max={50} step={1} decimals={0} unit="%" width={96} onChange={setMargin} /></label>
-        {margin === 0 && <span className="bb" style={{ color: '#FF911B' }}>MO MODE</span>}
+        {margin === 0 && <span className="bb" style={{ color: css('banner.special') }}>MO MODE</span>}
         <span className="s12">Battery</span>
         <Select small label="Chemistry" width={100} value={chemistry} options={CHEMISTRIES.map((value) => ({ value, label: chemistryNames[value] }))} onChange={(c: BatteryChemistry) => setChemistry(c)} />
         <Select small label="Cells in series" width={84} value={cells} options={[{ value: 0, label: 'Auto' }, ...Array.from({ length: 23 }, (_, i) => ({ value: i + 2, label: `${i + 2}S` }))]} onChange={setCells} />

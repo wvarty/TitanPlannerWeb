@@ -4,6 +4,7 @@ import { LngLatBounds } from 'maplibre-gl'
 import type { GeotagMatch } from '@tpn/core/api/services-geotag.ts'
 import { collection, GeoLayer, MapView, polygonFeature, useMap, ZoomRail } from '../../map/index.ts'
 import { useSetting } from '../../stores/index.ts'
+import { slot } from '../../theme/tokens.ts'
 
 const NEAR = 12
 const point = (p: { lat: number; lng: number }, shown = false): GeoJSON.Feature => ({ type: 'Feature', properties: { shown }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })
@@ -36,10 +37,10 @@ function Layers({ match, shown, onPick }: Props) {
   }, [map, match, onPick])
   return (
     <>
-      <GeoLayer id="geotag-ground" data={ground} layers={[{ id: 'geotag-ground-f', type: 'fill', paint: { 'fill-color': '#3CC8FF', 'fill-opacity': 0.15 } }, { id: 'geotag-ground-l', type: 'line', paint: { 'line-color': '#3CC8FF', 'line-width': 1.5 } }]} />
-      <GeoLayer id="geotag-path" data={path} layers={[{ id: 'geotag-path-b', type: 'line', paint: { 'line-color': '#000', 'line-width': 4, 'line-opacity': 0.5 } }, { id: 'geotag-path-l', type: 'line', paint: { 'line-color': '#FF911B', 'line-width': 2 } }]} />
-      <GeoLayer id="geotag-marks" data={marks} layers={[{ id: 'geotag-marks-c', type: 'circle', paint: { 'circle-radius': 6, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } }]} />
-      <GeoLayer id="geotag-photos" data={photos} layers={[{ id: 'geotag-photos-c', type: 'circle', paint: { 'circle-radius': ['case', ['get', 'shown'], 7, 4.5], 'circle-color': ['case', ['get', 'shown'], '#3CC8FF', '#32D65C'], 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } }]} />
+      <GeoLayer id="geotag-ground" data={ground} layers={[{ id: 'geotag-ground-f', type: 'fill', paint: { 'fill-color': slot('map.geotag.ground'), 'fill-opacity': 0.15 } }, { id: 'geotag-ground-l', type: 'line', paint: { 'line-color': slot('map.geotag.ground'), 'line-width': 1.5 } }]} />
+      <GeoLayer id="geotag-path" data={path} layers={[{ id: 'geotag-path-b', type: 'line', paint: { 'line-color': slot('map.casing'), 'line-width': 4, 'line-opacity': 0.5 } }, { id: 'geotag-path-l', type: 'line', paint: { 'line-color': slot('map.geotag.path'), 'line-width': 2 } }]} />
+      <GeoLayer id="geotag-marks" data={marks} layers={[{ id: 'geotag-marks-c', type: 'circle', paint: { 'circle-radius': 6, 'circle-color': 'transparent', 'circle-stroke-color': slot('map.label'), 'circle-stroke-width': 1.5 } }]} />
+      <GeoLayer id="geotag-photos" data={photos} layers={[{ id: 'geotag-photos-c', type: 'circle', paint: { 'circle-radius': ['case', ['get', 'shown'], 7, 4.5], 'circle-color': ['case', ['get', 'shown'], slot('map.geotag.chosen'), slot('map.geotag.photo')] as never, 'circle-stroke-color': slot('map.casing'), 'circle-stroke-width': 1 } }]} />
       <ZoomRail />
     </>
   )

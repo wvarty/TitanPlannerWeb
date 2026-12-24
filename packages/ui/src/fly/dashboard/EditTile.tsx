@@ -13,8 +13,8 @@ const MOST = 1e7
 const colorName = (color: string): string => (!readColor(color) ? 'None' : color.startsWith('#') ? color.toUpperCase() : color.replace(/(?<=[a-z])(?=[A-Z])/g, ' '))
 
 /** TP DashboardTileWindow.cs. The tile shows each change as it is made; Cancel, or Escape, puts it back as it was. */
-export function EditTile({ tile, planner, customNames, onChange, onRemove, onDone, onCancel }: {
-  tile: DashboardTile; planner: PlannerUnits; customNames: ReadonlyMap<string, string>; onChange(tile: DashboardTile): void; onRemove(): void; onDone(): void; onCancel(): void
+export function EditTile({ tile, bars, planner, customNames, onChange, onRemove, onDone, onCancel }: {
+  tile: DashboardTile; /** the theme draws bars */ bars: boolean; planner: PlannerUnits; customNames: ReadonlyMap<string, string>; onChange(tile: DashboardTile): void; onRemove(): void; onDone(): void; onCancel(): void
 }) {
   const options = useMemo(() => valueOptions(customNames, planner), [customNames, planner])
   const value = valueOf(tile.value), unit = value && unitFor(value, tile.unit, planner), measure = value !== undefined && isMeasure(value)
@@ -28,8 +28,8 @@ export function EditTile({ tile, planner, customNames, onChange, onRemove, onDon
       value={Number.isNaN(tile[key]) ? undefined : Number((typed ? fromBase(typed, tile[key]) : tile[key]).toFixed(3))} onChange={(v) => change({ [key]: typed ? toBase(typed, v) : v })}
     />
   )
-  const tick = (name: string, key: 'trend' | 'bar') => row(name, <button type="button" className="tick" role="checkbox" aria-label={name} aria-checked={tile[key]} onClick={() => change({ [key]: !tile[key] })}><Tick on={tile[key]} /></button>)
-  const color = readColor(tile.color)
+  const tick = (name: string, key: 'trend') => row(name, <button type="button" className="tick" role="checkbox" aria-label={name} aria-checked={tile[key]} onClick={() => change({ [key]: !tile[key] })}><Tick on={tile[key]} /></button>)
+  const color = readColor(tile.color), range = tile.gauge ? 'gauge' : tile.bar && bars ? 'bar' : 'none'
   return (
     <Dialog
       title="Dashboard Tile" width={360} onClose={onCancel}
@@ -66,8 +66,13 @@ export function EditTile({ tile, planner, customNames, onChange, onRemove, onDon
         ))}
         {measure && <>
           {tick('Trend', 'trend')}
-          {tick('Bar', 'bar')}
-          {tile.bar && row('Range', <span className="fx g8">{number('Range from', 'barFrom')}{number('Range to', 'barTo')}</span>, true)}
+          {row('Range', (
+            <Select
+              onCard label="Range" value={range} onChange={(v) => change({ bar: v === 'bar', gauge: v === 'gauge' })}
+              options={[{ value: 'none', label: 'None' }, ...(bars ? [{ value: 'bar', label: 'Bar' } as const] : []), { value: 'gauge', label: 'Gauge' }]}
+            />
+          ))}
+          {range !== 'none' && row('From, to', <span className="fx g8">{number('Range from', 'barFrom')}{number('Range to', 'barTo')}</span>, true)}
           {row('Alert', (
             // its levels start empty, as one can be left so
             <Select onCard label="Alert" value={tile.alert} options={alerts} onChange={(v) => change({ alert: v, ...(tile.alert === 'Never' && tile.caution === 0 && tile.warning === 0 && { caution: NaN, warning: NaN }) })} />

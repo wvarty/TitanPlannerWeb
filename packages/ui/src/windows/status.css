@@ -3,7 +3,7 @@
 .stat-big{font-size:22px;font-weight:500;line-height:1.15}
 .inspector-window{height:min(560px,calc(100vh - 160px));min-height:0;margin:0 -12px -12px;flex:1 1 auto}
 .popped>.inspector-window{height:auto;flex:1 1 0}
-.plot-frame{height:200px;display:flex;background:var(--p1);border-radius:6px;padding:8px;box-shadow:var(--line-card)}
+.plot-frame{height:200px;display:flex;background:var(--p1);border-radius:var(--r3);padding:8px;box-shadow:var(--line-card)}
 .raw-pulses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 /* Link Stats. TP ConnectionStats.cs BuildPage: Download and Upload side by side, 3 to 2, a line under each row, over the graph */
 .link-stats{gap:8px}
@@ -15,8 +15,8 @@
 .link-stats .line:last-child{box-shadow:none}
 .link-stats .cell{flex:1 1 0;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .link-stats .cell>.k{color:var(--t2);white-space:nowrap}
-.link-stats .cell>.v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex}
-.link-stats .down .cell>.v{color:var(--cy)}
+.link-stats .cell>.v{font-weight:var(--w7);white-space:nowrap;font-variant-numeric:tabular-nums;display:flex}
+.link-stats .down .cell>.v{color:var(--tk-reading-text)}
 .link-stats .graph{gap:6px}
 .link-stats .graph>.legend{display:flex;flex-direction:column;gap:2px;font-size:11px}
 .link-stats .graph>.room{height:140px;display:flex;flex:none}

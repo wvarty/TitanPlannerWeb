@@ -1,0 +1,8 @@
+/* What no theme can hide: whether the vehicle is armed, and what is wrong. The first layer's !important is the strongest there is */
+[data-guard]{visibility:visible!important;opacity:1!important;filter:none!important;clip-path:none!important;mask:none!important;transform:none!important;content-visibility:visible!important;pointer-events:auto!important}
+.chip[data-guard]{display:inline-flex!important;position:relative!important;min-width:56px!important;min-height:24px!important;max-width:none!important;font-size:max(11px,1em)!important}
+.toast[data-guard]{display:flex!important}
+/* the system's own switch for transparency is off */
+@media (prefers-reduced-transparency:reduce){
+  :root{--glass-dark:rgb(16 17 18 / .94)!important;--glass:var(--p1)!important;--glass-deep:var(--float)!important;--tk-nav-background:var(--float)!important;--tk-menu-background:var(--float)!important;--tk-toast-background:var(--raised)!important;--tk-overlay-background:var(--float)!important;--tk-connection-background:var(--p1)!important;--frost:none!important;--frost-dark:none!important}
+}

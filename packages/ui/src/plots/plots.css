@@ -4,7 +4,7 @@
 .tplot .u-cursor-x,.tplot .u-cursor-y{border-color:var(--t3)}
 .tplot .u-select{background:color-mix(in srgb,var(--cy) 18%,transparent)}
 .tplot.panning .u-over{cursor:grabbing}
-.tplot-tip{position:absolute;top:4px;z-index:2;pointer-events:none;background:var(--raised);box-shadow:var(--shade-toast);border-radius:5px;padding:5px 8px;display:flex;flex-direction:column;gap:2px;max-width:60%;max-height:calc(100% - 8px);overflow:hidden}
+.tplot-tip{position:absolute;top:4px;z-index:2;pointer-events:none;background:var(--raised);box-shadow:var(--shade-toast);border-radius:var(--r-fld);padding:5px 8px;display:flex;flex-direction:column;gap:2px;max-width:60%;max-height:calc(100% - 8px);overflow:hidden}
 .tplot-tip>div{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .plot-legend{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:12px}
 .plot-legend>*{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}

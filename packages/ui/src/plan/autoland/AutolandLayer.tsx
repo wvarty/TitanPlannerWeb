@@ -7,6 +7,7 @@ import { Icon } from '../../theme/Icon.tsx'
 import { useUnits } from '../../stores/index.ts'
 import { usePlan, usePlanScreen } from '../context.ts'
 import { change, select, selectedOf, sequencesOf, useAutoland, type Sequence } from './state.ts'
+import { slot } from '../../theme/tokens.ts'
 
 /** The landing boxes, the heights flown past on the way down, and the handles of the one being edited. */
 export function AutolandLayer() {
@@ -19,7 +20,7 @@ export function AutolandLayer() {
   const shown = all.map((s) => ({ ...s, layout: drag?.key === s.key ? drag.layout : s.layout }))
   const height = (meters: number) => `${(meters * units.alt.multiplier).toFixed(0)} ${units.alt.name}`
   const boxes = collection(shown.map((s) => polygonFeature(s.layout.box, {
-    color: s.layout.finalApproachSteep ? '#FFB020' : s.key === selected?.key ? '#3CE63C' : '#00AA00', width: s.key === selected?.key ? 3 : 2,
+    color: s.layout.finalApproachSteep ? slot('map.autoland.steep') : s.key === selected?.key ? slot('map.autoland.chosen') : slot('map.autoland.path'), width: s.key === selected?.key ? 3 : 2,
   })))
   const leaders = collection(shown.flatMap(({ layout }) => [
     ...layout.approachPoints.map((a) => lineFeature([a, outsideCircuit(layout, a, false)])), lineFeature([layout.baseMiddle, outsideCircuit(layout, layout.baseMiddle, true)]),
@@ -27,9 +28,9 @@ export function AutolandLayer() {
   return (
     <>
       <GeoLayer id="autoland-box" data={boxes} layers={[
-        { id: 'autoland-box-f', type: 'fill', paint: { 'fill-color': '#00C800', 'fill-opacity': 0.31 } }, { id: 'autoland-box-l', type: 'line', paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['case', ['==', ['get', 'width'], 3], 1, 230 / 255] } },
+        { id: 'autoland-box-f', type: 'fill', paint: { 'fill-color': slot('map.autoland.box'), 'fill-opacity': 0.31 } }, { id: 'autoland-box-l', type: 'line', paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['case', ['==', ['get', 'width'], 3], 1, 230 / 255] } },
       ]} />
-      <GeoLayer id="autoland-leaders" data={leaders} layers={[{ id: 'autoland-leaders-l', type: 'line', paint: { 'line-color': '#fff', 'line-width': 1, 'line-opacity': 0.8 } }]} />
+      <GeoLayer id="autoland-leaders" data={leaders} layers={[{ id: 'autoland-leaders-l', type: 'line', paint: { 'line-color': slot('map.autoland.leader'), 'line-width': 1, 'line-opacity': 0.8 } }]} />
       {shown.map((s) => [
         ...s.layout.approachPoints.map((a, i) => <MapMarker key={`${s.key}:${i}`} at={outsideCircuit(s.layout, a, false)} z={2}><span className={s.layout.preApproachSteep ? 'autoland-tag steep' : 'autoland-tag'}>{height(a.alt)}</span></MapMarker>),
         <MapMarker key={`${s.key}:o`} at={outsideCircuit(s.layout, s.layout.baseMiddle, true)} z={2}>

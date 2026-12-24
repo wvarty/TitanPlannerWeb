@@ -117,6 +117,8 @@ docs/                  docs/adr (decisions), docs/parity (proof of each parity a
 - **Strict TypeScript.** No `any` without a comment saying why.
 - **Strings.** `packages/i18n/src/generated` is made from Titan Planner's `.resx` by `gen:i18n`; do not edit it by
   hand. Components look texts up by their English.
+- **Colors and measures** are theme tokens (`packages/core/data/themes`, `docs/themes.md`): none is written into the interface, and no
+  code asks which theme it is. A test holds both.
 - **Icons** are drawn in `packages/ui/src/theme/icon-shapes.ts` on a 24 × 24 grid, stroked in the text's color.
 - **Third-party libraries** are checked (current documentation, licence, maintenance) before they are adopted, and the
   choice is recorded in `docs/adr/`. Every dependency must be compatible with GPL v3.

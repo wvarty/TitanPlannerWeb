@@ -35,7 +35,7 @@ function Options<T>({ id, anchor, options, active, value, onActive, onPick, onCl
         <div key={i}>
           {o.group !== undefined && o.group !== options[i - 1]?.group && <div className="cap mh">{o.group}</div>}
           <div
-            id={`${id}-${i}`} role="option" aria-selected={o.value === value} aria-disabled={o.disabled} className={cx('mi opt', i === active && 'on')}
+            id={`${id}-${i}`} role="option" aria-selected={o.value === value} aria-disabled={o.disabled} data-part="menu-item" className={cx('mi opt', i === active && 'on')}
             onPointerMove={() => {
               if (i === active) return
               byMouse.current = true
@@ -129,7 +129,7 @@ export function Select<T extends string | number>({ value, options, onChange, la
       <button
         ref={button} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={anchor !== undefined} aria-controls={anchor && id} aria-label={say(label)}
         aria-activedescendant={anchor && active >= 0 ? `${id}-${active}` : undefined} disabled={disabled}
-        className={fieldClass({ onCard, small, changed }, 'select', anchor !== undefined && 'open')} style={{ width, ...style }}
+        data-part="select" className={fieldClass({ onCard, small, changed }, 'select', anchor !== undefined && 'open')} style={{ width, ...style }}
         onClick={() => (anchor ? setAnchor(undefined) : open())} onKeyDown={keys} onBlur={() => setAnchor(undefined)}
       >
         <span className={cx('el', chosen >= 0 ? 'v' : 't3')}>{options[chosen]?.label ?? (value === undefined ? say(placeholder) : String(value))}</span>
@@ -196,7 +196,7 @@ export function Combobox({ value, options, onChange, label, placeholder, disable
   return (
     <>
       <span
-        ref={field} className={fieldClass({ onCard, small, changed }, 'num', 'combo', disabled && 'off')} style={{ width }}
+        ref={field} data-part="select" className={fieldClass({ onCard, small, changed }, 'num', 'combo', disabled && 'off')} style={{ width }}
         onMouseDown={(e) => {
           // the arrow and the edges are part of it: the text keeps the focus, or gets it
           if (disabled || e.button !== 0 || e.target === input.current) return

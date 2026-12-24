@@ -12,6 +12,7 @@ import { openFlyTab } from '../open-tab.ts'
 import { downloadLast } from '../../logs/vehicle-logs.ts'
 import { browseLog } from '../../logs/open.tsx'
 import { clock, factsOf, modeColor, modeTotals, titleOf } from './facts.ts'
+import { slot } from '../../theme/tokens.ts'
 
 /** TP's Common.MessageShowAgain key */
 const AGAIN = 'SHOWAGAIN_FlightSummary'
@@ -88,9 +89,9 @@ function Summary({ e, about, width, at, onClose }: { e: FlightEnded; about: stri
   )
 }
 const layers = [
-  { id: 'flown-case', type: 'line' as const, filter: ['==', ['geometry-type'], 'LineString'] as ['==', [string], string], layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': '#000', 'line-opacity': 0.45, 'line-width': 5 } },
-  { id: 'flown', type: 'line' as const, filter: ['==', ['geometry-type'], 'LineString'] as ['==', [string], string], layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': '#B48CFF', 'line-width': 2.5 } },
-  { id: 'flown-start', type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as ['==', [string], string], paint: { 'fill-color': '#fff' } },
+  { id: 'flown-case', type: 'line' as const, filter: ['==', ['geometry-type'], 'LineString'] as ['==', [string], string], layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': slot('map.casing'), 'line-opacity': 0.45, 'line-width': 5 } },
+  { id: 'flown', type: 'line' as const, filter: ['==', ['geometry-type'], 'LineString'] as ['==', [string], string], layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': slot('map.track'), 'line-width': 2.5 } },
+  { id: 'flown-start', type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as ['==', [string], string], paint: { 'fill-color': slot('map.home') } },
 ]
 function Flown({ path }: { path: FlightEnded['path'] }) {
   const map = useMap()

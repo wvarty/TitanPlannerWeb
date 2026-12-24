@@ -21,6 +21,8 @@ export interface DashboardTile {
   bar: boolean
   barFrom: number
   barTo: number
+  /** the bar's range as an arc round the number instead. Not in TP's file, where it is left out unless it is on */
+  gauge: boolean
   /** a line of the last minute's readings behind its number */
   trend: boolean
   alert: AlertWhen
@@ -28,7 +30,7 @@ export interface DashboardTile {
   caution: number
   warning: number
 }
-const blank: DashboardTile = { value: '', label: '', unit: '', decimals: -1, color: '', bar: false, barFrom: 0, barTo: 100, trend: false, alert: 'Never', caution: 0, warning: 0 }
+const blank: DashboardTile = { value: '', label: '', unit: '', decimals: -1, color: '', bar: false, barFrom: 0, barTo: 100, gauge: false, trend: false, alert: 'Never', caution: 0, warning: 0 }
 export const tileOf = (value: string, more: Partial<DashboardTile> = {}): DashboardTile => ({ ...blank, value, ...more })
 
 /** How a reading in the base unit stands against the levels. */
@@ -73,10 +75,10 @@ export function readableOn(color: Rgb, back: Rgb, least = 3): Rgb {
 }
 
 /** As Newtonsoft writes TP's class. */
-const names = { value: 'Value', label: 'Label', unit: 'Unit', decimals: 'Decimals', color: 'Color', bar: 'Bar', barFrom: 'BarFrom', barTo: 'BarTo', trend: 'Trend', alert: 'Alert', caution: 'Caution', warning: 'Warning' } as const
+const names = { value: 'Value', label: 'Label', unit: 'Unit', decimals: 'Decimals', color: 'Color', bar: 'Bar', barFrom: 'BarFrom', barTo: 'BarTo', gauge: 'Gauge', trend: 'Trend', alert: 'Alert', caution: 'Caution', warning: 'Warning' } as const
 type Key = keyof typeof names
 export const writeTiles = (tiles: readonly DashboardTile[]): string =>
-  JSON.stringify(tiles.map((t) => Object.fromEntries((Object.keys(names) as Key[]).map((k) => [names[k], typeof t[k] === 'number' && !Number.isFinite(t[k]) ? String(t[k]) : t[k]]))))
+  JSON.stringify(tiles.map((t) => Object.fromEntries((Object.keys(names) as Key[]).filter((k) => k !== 'gauge' || t.gauge).map((k) => [names[k], typeof t[k] === 'number' && !Number.isFinite(t[k]) ? String(t[k]) : t[k]]))))
 const alerts: readonly AlertWhen[] = ['Never', 'Below', 'Above']
 /** The tiles as kept; undefined where there are none kept, or they can't be read. */
 export function readTiles(text: string | undefined): DashboardTile[] | undefined {
@@ -93,11 +95,11 @@ export function readTiles(text: string | undefined): DashboardTile[] | undefined
     const get = (k: Key) => kept.get(k.toLowerCase())
     const words = (k: 'value' | 'label' | 'unit' | 'color') => { const v = get(k); return typeof v === 'string' ? v : blank[k] }
     const number = (k: 'decimals' | 'barFrom' | 'barTo' | 'caution' | 'warning') => { const v = get(k); return typeof v === 'number' ? v : typeof v === 'string' && v ? Number(v) : blank[k] }
-    const flag = (k: 'bar' | 'trend') => get(k) === true
+    const flag = (k: 'bar' | 'gauge' | 'trend') => get(k) === true
     const alert = get('alert')
     const value = words('value')
     return value ? [{
-      value, label: words('label'), unit: words('unit'), decimals: number('decimals'), color: words('color'), bar: flag('bar'), barFrom: number('barFrom'), barTo: number('barTo'), trend: flag('trend'),
+      value, label: words('label'), unit: words('unit'), decimals: number('decimals'), color: words('color'), bar: flag('bar'), barFrom: number('barFrom'), barTo: number('barTo'), gauge: flag('gauge'), trend: flag('trend'),
       alert: alerts.find((a, i) => (typeof alert === 'string' ? a.toLowerCase() === alert.toLowerCase() : i === alert)) ?? 'Never', caution: number('caution'), warning: number('warning'),
     }] : []
   })
@@ -151,7 +153,7 @@ function colorOf(o: Old): string {
 const isOldRssi = (o: Old) => o.value === 'rxrssi' && o.red === 0 && o.yellow === 15 && o.green === 30
 
 /**
- * The tiles of the dashboard before, in its rows, each as it showed: its scale as a unit, its gauge as a bar, its three colors as levels. One left as it started
+ * The tiles of the dashboard before, in its rows, each as it showed: its scale as a unit, its gauge, its three colors as levels. One left as it started
  * is given the new tiles, in the colors it had them. Undefined for none.
  */
 export function fromOld(items: readonly string[], planner: PlannerUnits): DashboardTile[] | undefined {
@@ -184,7 +186,7 @@ function convert(o: Old, planner: PlannerUnits): DashboardTile | undefined {
     tile.decimals = point < 0 ? 0 : [...o.format.slice(point + 1)].filter((c) => c === '0' || c === '#').length
     if (tile.decimals === decimalsIn(value, unitFor(value, tile.unit, planner))) tile.decimals = -1
   }
-  if (o.gauge && isMeasure(value)) Object.assign(tile, { bar: true, barFrom: base(o.gaugeFrom), barTo: base(o.gaugeTo) })
+  if (o.gauge && isMeasure(value)) Object.assign(tile, { gauge: true, barFrom: base(o.gaugeFrom), barTo: base(o.gaugeTo) })
   // red below yellow below green, or the other way, each from its level up
   if (o.colored && isMeasure(value)) {
     if (o.red <= o.yellow && o.yellow <= o.green) Object.assign(tile, { alert: 'Below', warning: base(o.yellow), caution: base(o.green) })

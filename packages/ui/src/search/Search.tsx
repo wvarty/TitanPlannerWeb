@@ -66,13 +66,13 @@ function useEntries(vehicle: VehicleInfo | undefined, modes: readonly { name: st
   const tools = useShellActions((s) => s.tools)
   const armed = useField<boolean>('armed', false, vehicle?.key)
   return useMemo(() => {
-    const { light, own } = useLook.getState(), other = light ? 'dark' : 'light'
+    const { light } = useLook.getState(), other = light ? 'dark' : 'light'
     const list: Entry[] = []
     if (vehicle && context.connected) {
       for (const m of modes) list.push({ id: `mode/${m.name}`, group: 'Do', kind: 'Flight mode', icon: 'rtl', title: `Set mode ${m.name}`, detail: '', words: m.name, about: `Asks the vehicle to change to ${m.name}, at once.`, run: () => void setMode(vehicle.key, m.name) })
       list.push({ id: 'arm', group: 'Do', kind: 'Command', icon: 'bolt', title: armed ? 'Disarm' : 'Arm', detail: 'Asks first', words: 'motors safety', run: () => void askArm(vehicle, armed) })
     }
-    if (!own) list.push({ id: 'theme', group: 'Do', kind: 'Command', icon: other === 'light' ? 'sun' : 'moon', title: `Use the ${other} theme`, detail: '', words: 'dark light appearance', run: () => writeSetting(modeKey, other) })
+    list.push({ id: 'theme', group: 'Do', kind: 'Command', icon: other === 'light' ? 'sun' : 'moon', title: `Use the ${other} theme`, detail: '', words: 'dark light appearance', run: () => writeSetting(modeKey, other) })
     for (const s of screens) if ((s !== 'sitl' || display.displaySimulation) && (s !== 'settings' || display.displayPlannerSettings)) list.push({ id: `screen/${s}`, group: 'Go to', kind: 'Screen', icon: s === 'settings' ? 'gear' : s, title: s.toUpperCase(), detail: screenNames[s], words: screenWords[s] ?? '', run: () => navigate(s) })
     for (const t of flyTabs) if (isDisplayed(t.id, display)) list.push({ id: `tab/${t.id}`, group: 'Go to', kind: 'Tab', icon: 'fly', title: t.label, detail: 'FLY tab', run: () => openFlyTab(t.id) })
     for (const p of setupPages) if (isShown(p, context, display)) list.push(pageEntry(p, isUsable(p, context)))

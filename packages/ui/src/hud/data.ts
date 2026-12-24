@@ -1,5 +1,4 @@
-import type { HudColors } from '@tpn/core/theme/index.ts'
-import { theme } from './look.ts'
+import { hudColors, type HudColors } from './look.ts'
 
 /** What the HUD shows, already in the units the user chose. */
 export interface HudData {
@@ -65,6 +64,8 @@ export interface HudData {
   batteryLevel: 'ok' | 'low' | 'critical'
   gps: number
   gps2: number
+  /** how many satellites the first one uses */
+  satellites: number
   ekf: number
   vibe: [number, number, number]
   load: number
@@ -85,9 +86,9 @@ export const byName = (items: HudData['items']): HudData['items'] => items.toSor
 
 /**
  * TP HudStyle: Titan is the fighter-style one (titan/), Legacy the one before it (legacy/). Snipes (snipes/) is ours, by the
- * maintainer: the HUD of the mocks, which this had before TP's two.
+ * maintainer: the HUD of the mocks, which this had before TP's two. Recon (recon/) is the Recon theme's.
  */
-export type HudStyle = 'titan' | 'snipes' | 'legacy'
+export type HudStyle = 'titan' | 'snipes' | 'recon' | 'legacy'
 /** TP HudTextSize: how large Titan's text is */
 export type HudTextSize = 'large' | 'medium' | 'small'
 
@@ -102,7 +103,7 @@ export interface HudOptions {
   /** each from its top to its bottom */
   sky: HudColors['sky']
   ground: HudColors['ground']
-  /** Snipes' grid on the ground, there unless it is turned off; Titan's is always there */
+  /** Snipes' and Recon's grid on the ground, there unless it is turned off; Titan's is always there */
   mesh?: boolean
   hide: ReadonlySet<HudPart>
   /** other words in the places of the EKF and the vibration: a plugin's */
@@ -110,13 +111,14 @@ export interface HudOptions {
 }
 export type HudPart = 'heading' | 'speed' | 'altitude' | 'attitude' | 'xtrack' | 'link' | 'aoa' | 'battery' | 'gps' | 'vibe' | 'ekf' | 'prearm' | 'wp' | 'wind'
 
-export const defaultHudOptions: HudOptions = { style: 'titan', textSize: 'medium', background: 'horizon', color: theme.text, target: theme.target, sky: theme.sky, ground: theme.ground, hide: new Set() }
+const { text, ...rest } = hudColors()
+export const defaultHudOptions: HudOptions = { style: 'titan', textSize: 'medium', background: 'horizon', color: text, ...rest, hide: new Set() }
 
 /** Nothing connected. */
 export const emptyHud: HudData = {
   connected: false, armed: false, roll: 0, pitch: 0, heading: 0, groundcourse: 0, targetHeading: 0, azToMav: 0, distToHome: 0,
   airspeed: 0, groundspeed: 0, targetSpeed: 0, accelAir: 0, lowAirspeed: false, lowGroundspeed: false, alt: 0, targetAlt: 0, homeAlt: 0,
-  north: NaN, east: NaN, height: 0, climb: 0, verticalSpeed: 0, speedPerMeter: 1, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, wpRadius: 0, atTarget: false, windDir: 0, windSpeed: 0,
-  xtrackError: 0, turnRate: 0, aoa: 0, ssa: 0, critAoa: 25, batteries: [], batteryLevel: 'ok', gps: 0, gps2: 0, ekf: 0, vibe: [0, 0, 0],
+  north: NaN, east: NaN, around: { north: 0, east: 0 }, height: 0, climb: 0, verticalSpeed: 0, speedPerMeter: 1, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, wpRadius: 0, atTarget: false, windDir: 0, windSpeed: 0,
+  xtrackError: 0, turnRate: 0, aoa: 0, ssa: 0, critAoa: 25, batteries: [], batteryLevel: 'ok', gps: 0, gps2: 0, satellites: 0, ekf: 0, vibe: [0, 0, 0],
   load: 0, linkQuality: 0, prearmOk: false, safety: false, failsafe: false, message: '', severity: 6, items: [],
 }

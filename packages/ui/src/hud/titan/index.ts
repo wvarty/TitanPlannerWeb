@@ -1,19 +1,12 @@
 import type { HudData, HudOptions } from '../data.ts'
-import { LIGHT_GRAY, type Zone } from '../look.ts'
+import { token } from '../../theme/tokens.ts'
+import type { Zone } from '../look.ts'
 import { background, bankScale, flightPath, nose, pitchLadder } from './attitude.ts'
 import { alerts, batteries, flightMode, homeAndWind, systems, targetAndArming, userItems } from './corners.ts'
 import { blinkOn, titanFrame } from './frame.ts'
 import { TitanPainter } from './painter.ts'
 import { layout } from './rules.ts'
 import { altitudeTape, crossTrack, headingTape, speedTape } from './tapes.ts'
-
-const RED = '#FF0000'
-/** A color's name as #rrggbb, which an opacity can be put after. */
-function hex(ctx: CanvasRenderingContext2D, color: string): string {
-  ctx.fillStyle = '#ffffff'
-  ctx.fillStyle = color
-  return /^#\w{6}$/.test(ctx.fillStyle) ? ctx.fillStyle : '#ffffff'
-}
 
 /** Titan, the fighter-style HUD: one frame of it, as drawHud. TP TitanHud/HudPainter.cs Paint, at eb0ba7f0d */
 export function drawTitan(ctx: CanvasRenderingContext2D, width: number, height: number, dpr: number, d: HudData, o: HudOptions, now: number): Zone[] {
@@ -24,9 +17,9 @@ export function drawTitan(ctx: CanvasRenderingContext2D, width: number, height: 
   ctx.letterSpacing = '0px'
   ctx.fontKerning = 'none'
   ctx.miterLimit = 4
-  const live = (color: string) => (f.live ? color : LIGHT_GRAY)
+  const live = (color: string) => (f.live ? color : token('hud.lost'))
   const p = new TitanPainter(ctx, l, {
-    symbol: live(hex(ctx, o.color)), target: live(hex(ctx, o.target)), good: live('#2ED85A'), trend: live('#3D7BFF'), reference: live(RED), caution: '#FFA500', warning: RED,
+    symbol: live(o.color), target: live(o.target), good: live(token('hud.titan.good')), trend: live(token('hud.titan.trend')), reference: live(token('hud.titan.reference')), caution: token('hud.titan.caution'), warning: token('hud.titan.warning'),
   })
   const shows = (part: 'attitude' | 'heading' | 'speed' | 'altitude') => !o.hide.has(part), detailed = l.detail !== 'minimal'
   p.column.bottom = l.H - l.margin
@@ -49,7 +42,7 @@ export function drawTitan(ctx: CanvasRenderingContext2D, width: number, height: 
   if (shows('speed')) speedTape(p, f, d.speedUnit)
   if (shows('altitude')) altitudeTape(p, f, d.altUnit)
   if (shows('attitude')) {
-    nose(p, RED)
+    nose(p, token('hud.titan.reference'))
     flightPath(p, f)
   }
   if (f.connected) {

@@ -1,12 +1,23 @@
 import { byName, type HudData, type HudOptions, type HudPart } from '../data.ts'
-import { LIGHT_GRAY, OUTLINE, type Zone } from '../look.ts'
+import type { Zone } from '../look.ts'
+import { token } from '../../theme/tokens.ts'
 import { batteryIcon, ekfIcon, gpsIcon, icon, vibeIcon } from './icons.ts'
 import { clamp, courseMark, headingMarks, int, ladder, layout, onBar, rate, slot, target, type Layout } from './rules.ts'
 import { LegacyText } from './text.ts'
 
-// .NET's colors by these names
-const GREEN = '#008000', RED = '#FF0000', BLUE = '#0000FF', YELLOW = '#FFFF00', ORANGE = '#FFA500'
-const PLATE = `rgba(0,0,0,${40 / 255})`, LOW_PLATE = `rgba(255,0,0,${100 / 255})`, READOUT = `rgba(0,0,0,${150 / 255})`, GROUND = `rgba(222,184,135,${100 / 255})`
+/** TP has these by .NET's names: Green, Red, Blue, Yellow and Orange */
+const c = {
+  get ink() { return token('hud.legacy.ink') },
+  get mark() { return token('hud.legacy.mark') },
+  get good() { return token('hud.legacy.good') },
+  get warning() { return token('hud.legacy.warning') },
+  get home() { return token('hud.legacy.home') },
+  get notice() { return token('hud.legacy.notice') },
+  get caution() { return token('hud.legacy.caution') },
+  get lowPlate() { return token('hud.legacy.lowPlate') },
+  get ground() { return token('hud.legacy.ground') },
+}
+const plate = () => token('hud.plate'), dark = () => token('hud.readout')
 const rad = Math.PI / 180
 type Point = readonly [number, number]
 
@@ -73,7 +84,7 @@ class Legacy {
 export function drawLegacy(ctx: CanvasRenderingContext2D, width: number, height: number, dpr: number, data: HudData, o: HudOptions, now: number): Zone[] {
   const connected = data.connected && !data.lost, lame = ![data.roll, data.pitch, data.heading].every((v) => !Number.isNaN(v))
   const d = lame ? { ...data, roll: 0, pitch: 0, heading: 0 } : data
-  const l = layout(int(width), int(height)), p = new Legacy(ctx, l, d, connected ? o.color : LIGHT_GRAY)
+  const l = layout(int(width), int(height)), p = new Legacy(ctx, l, d, connected ? o.color : token('hud.lost'))
   const shows = (part: HudPart) => !o.hide.has(part)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, width, height)
@@ -99,7 +110,7 @@ export function drawLegacy(ctx: CanvasRenderingContext2D, width: number, height:
   if (shows('aoa')) attack(p)
   if (shows('battery')) batteries(p)
   if (shows('gps')) for (const [i, fix] of [d.gps, d.gps2].entries()) if (i === 0 || fix > 0) p.image(gpsIcon(fix), slot(l, i === 0 && d.gps2 > 0 ? 2 : 1), l.icon.y, l.icon.w, l.icon.h)
-  if (lame) p.text.draw(`NaN Error ${new Date(now).toLocaleString()}`, int(l.H / 30) + 10, RED, 50, 50)
+  if (lame) p.text.draw(`NaN Error ${new Date(now).toLocaleString()}`, int(l.H / 30) + 10, c.warning, 50, 50)
   let y = l.hh + 5
   for (const item of byName(d.items)) {
     p.text.draw(item.label + (item.name === 'string' ? '' : item.value), l.f - 2, p.color, int(l.W / 8) + 20, y)
@@ -137,13 +148,13 @@ function attitude(p: Legacy): void {
     const short = int(W / 14), long = int(W / 10)
     for (const a of ladder(d.pitch)) {
       const at = (d.pitch - a) * ppd, half = a % 10 ? short : long
-      p.line(-half, at, half, at, a === 0 ? GREEN : p.color)
+      p.line(-half, at, half, at, a === 0 ? c.good : p.color)
       if (a % 10 === 0) text.draw(String(a), f + 2, p.color, -long - f, at - f / 1.5, true)
     }
   })
   // the bank: its needle stays, the scale turns
   const u = int(H / 66), out = int((H / 15) * 4.9), n = u + 2
-  p.at(x, y, 0, () => { p.shape([[0, -n * 2 - out], [-n, -n - out], [n, -n - out]], { stroke: RED, width: Math.abs(d.roll) > 45 ? 4 : 2 }) })
+  p.at(x, y, 0, () => { p.shape([[0, -n * 2 - out], [-n, -n - out], [n, -n - out]], { stroke: c.warning, width: Math.abs(d.roll) > 45 ? 4 : 2 }) })
   for (const a of [-60, -45, -30, -15, 0, 15, 30, 45, 60]) {
     p.at(x, y, a - d.roll, () => {
       p.line(0, -u * 3 - out, 0, -u * 4 - out)
@@ -159,7 +170,7 @@ function attitude(p: Legacy): void {
     ctx.stroke()
     // the nose
     const left = -int(hw / 2), right = left + hw, wing = int(hw / 5), down = int(hh / 10)
-    for (const [x1, y1, x2, y2] of [[left - wing, 0, left, 0], [right, 0, right + wing, 0], [-1, 0, right - int(hw / 3), down], [1, 0, left + int(hw / 3), down]] as const) p.line(x1, y1, x2, y2, RED, 4, 200 / 255)
+    for (const [x1, y1, x2, y2] of [[left - wing, 0, left, 0], [right, 0, right + wing, 0], [-1, 0, right - int(hw / 3), down], [1, 0, left + int(hw / 3), down]] as const) p.line(x1, y1, x2, y2, c.warning, 4, 200 / 255)
   })
 }
 
@@ -167,32 +178,32 @@ function attitude(p: Legacy): void {
 function flightPath(p: Legacy): void {
   const { ctx, l, d } = p, x = d.ssa * l.ppd, y = d.aoa * l.ppd, far = int(l.hw / 20), near = int(l.hw / 40)
   p.at(int(l.W / 2), int(l.H / 2), 0, () => {
-    ctx.strokeStyle = RED
+    ctx.strokeStyle = c.warning
     ctx.lineWidth = 2
     ctx.beginPath()
     ctx.arc(int(x - near) + far / 2, int(y - near) + far / 2, far / 2, 0, 2 * Math.PI)
     ctx.stroke()
-    p.line(x - far, y, x - near, y, RED)
-    p.line(x + far, y, x + near, y, RED)
-    p.line(x, y - far, x, y - near, RED)
+    p.line(x - far, y, x - near, y, c.warning)
+    p.line(x + far, y, x + near, y, c.warning)
+    p.line(x, y - far, x, y - near, c.warning)
   })
 }
 
 function headingBar(p: Legacy, targetColor: string): void {
   const { l, d, text } = p, { W, f, heading: h } = l, space = W / 120, top = int(f / 5)
-  p.rect(0, 0, W, h, PLATE)
-  p.line(0, h, W, h, '#000')
+  p.rect(0, 0, W, h, plate())
+  p.line(0, h, W, h, c.ink)
   const course = courseMark(d.heading, d.groundcourse)
-  if (course !== undefined) p.line(space * course, h, space * course, 0, '#000', 6)
+  if (course !== undefined) p.line(space * course, h, space * course, 0, c.ink, 6)
   for (const m of headingMarks(d.heading)) {
     p.line(space * m.at, h - 5, space * m.at, h - 10)
     if (m.label) text.draw(m.label, m.named ? f : f - 2, p.color, space * m.at, top, true)
   }
-  p.rect(int(W / 2) - (f * 3) / 2, 0, f * 3, h, PLATE)
+  p.rect(int(W / 2) - (f * 3) / 2, 0, f * 3, h, plate())
   const to = onBar(d.targetHeading, d.heading), x = to.past < 0 ? 3 : to.past > 0 ? W - 3 : 2 + space * to.at
   p.line(x, h, x, 0, targetColor, 6)
   const home = onBar(d.azToMav + 180, d.heading)
-  if (d.distToHome > 0 && !home.past) text.draw('H', f, GREEN, 5 + space * home.at, top, true)
+  if (d.distToHome > 0 && !home.past) text.draw('H', f, c.good, 5 + space * home.at, top, true)
   text.draw(String(int(d.heading % 360)).padStart(3), f, p.color, int(W / 2), top, true)
 }
 
@@ -200,14 +211,14 @@ function headingBar(p: Legacy, targetColor: string): void {
 function track(p: Legacy): void {
   const { l, d } = p, x = int(l.W / 10), space = l.W / 30, top = l.heading + 10, bottom = l.heading + int(l.H / 10) + 5
   const error = clamp(d.xtrackError, 40), at = x + (error / 20) * space
-  p.line(at, top, at, bottom, GREEN, 2, Math.abs(error) === 40 ? 128 / 255 : 1)
+  p.line(at, top, at, bottom, c.good, 2, Math.abs(error) === 40 ? 128 / 255 : 1)
   p.line(x, top, x, bottom)
   for (const n of [-2, -1, 1, 2]) p.line(x + n * space, top + 10, x + n * space, bottom - 10)
   const y = bottom + 10
   for (const n of [-2, 0, 2]) p.line(x + (n - 0.5) * space, y, x + (n + 0.5) * space, y, p.color, 4)
   const turn = clamp(d.turnRate, 6), t = x + (turn / 12) * 4 * space, alpha = Math.abs(turn) === 6 ? 128 / 255 : 1
-  p.line(t - space / 2, y + 3, t + space / 2, y + 3, GREEN, 4, alpha)
-  p.line(t, y + 3, t, y + 10, GREEN, 4, alpha)
+  p.line(t - space / 2, y + 3, t + space / 2, y + 3, c.good, 4, alpha)
+  p.line(t, y + 3, t, y + 10, c.good, 4, alpha)
 }
 
 /** A tape's box, its marks each 5 and the target's line, 26 units from end to end. `side`: 1 the left one. */
@@ -218,12 +229,12 @@ function tape(p: Legacy, side: 1 | -1, value: number, start: number, aim: number
   ctx.strokeRect(left, top, w, h)
   p.rect(left, top, w, h, plate)
   // held at the end it is past
-  if (start > aim) p.line(left, bottom, left + w, bottom, GREEN, 6, 128 / 255)
-  if (value + 13 < aim) p.line(left, bottom - space * 26, left + w, bottom - space * 26, GREEN, 6, 128 / 255)
+  if (start > aim) p.line(left, bottom, left + w, bottom, c.good, 6, 128 / 255)
+  if (value + 13 < aim) p.line(left, bottom - space * 26, left + w, bottom - space * 26, c.good, 6, 128 / 255)
   for (let a = start; a <= (side > 0 ? int(value + 13) : value + 13); a++) {
     const y = bottom - space * (a - start)
-    if (aim !== 0 && isAim(a)) p.line(left, y, left + w, y, GREEN, 6)
-    if (ground && a === 0) p.rect(left, y, w, bottom - y, GROUND)
+    if (aim !== 0 && isAim(a)) p.line(left, y, left + w, y, c.good, 6)
+    if (ground && a === 0) p.rect(left, y, w, bottom - y, c.ground)
     if (a % 5) continue
     p.line(inner, y, inner - side * int(w / 5), y)
     label(a, y)
@@ -233,7 +244,7 @@ function tape(p: Legacy, side: 1 | -1, value: number, start: number, aim: number
 function rateBar(p: Legacy, side: 1 | -1, value: number, shown: boolean): void {
   const { w, h, top, bottom, right, wedge } = p.l.tape, x = side > 0 ? w : right, out = x + side * wedge, middle = top + int(h / 2)
   const { to, peak } = rate(value, h, wedge)
-  if (shown) p.shape([[x, middle], [out, middle], [out, middle + to + peak], [x, middle + to]], { fill: BLUE })
+  if (shown) p.shape([[x, middle], [out, middle], [out, middle + to + peak], [x, middle + to]], { fill: c.home })
   p.shape([[x, top], [out, top + wedge], [out, bottom - wedge], [x, bottom]], { stroke: p.color })
   for (let a = 1; a < 12; a++) p.line(out, top + (a / 12) * h, x + side * int(w / 8), top + (a / 12) * h)
 }
@@ -241,12 +252,12 @@ function rateBar(p: Legacy, side: 1 | -1, value: number, shown: boolean): void {
 function speedTape(p: Legacy, shows: (part: HudPart) => boolean): void {
   const { l, d, text } = p, { f } = l, { w, notch, tip, arrow } = l.tape, low = d.lowAirspeed && d.armed, y = int(l.H / 2)
   const speed = d.airspeed || d.groundspeed
-  tape(p, 1, speed, int(speed - 13), d.targetSpeed, (a) => a === int(d.targetSpeed), low ? LOW_PLATE : PLATE,
+  tape(p, 1, speed, int(speed - 13), d.targetSpeed, (a) => a === int(d.targetSpeed), low ? c.lowPlate : plate(),
     (a, at) => { text.draw(String(a).padStart(5), f, p.color, w - int(w / 5) - f * 2.25, at - f / 1.5) })
   const more = arrow + int(f * 1.25), box = (foot: number): Point[] => [[0, y - arrow], [w - notch, y - arrow], [w - tip, y], [w - notch, y + foot], [0, y + foot]]
-  p.shape(box(arrow), { fill: '#000', stroke: '#000' })
-  p.shape(box(more), { fill: READOUT, stroke: '#000' })
-  const own = low ? RED : '#fff', at = notch / 3
+  p.shape(box(arrow), { fill: c.ink, stroke: c.ink })
+  p.shape(box(more), { fill: dark(), stroke: c.ink })
+  const own = low ? c.warning : c.mark, at = notch / 3
   text.draw(`A:${speed.toFixed(0)}${d.speedUnit}`, f * 0.75, own, at, y - f * 0.4 - 2)
   text.draw(`G:${d.groundspeed.toFixed(0)}${d.speedUnit}`, f * 0.75, own, at, y + arrow + f * 0.125)
   rateBar(p, 1, d.accelAir, d.armed)
@@ -264,11 +275,11 @@ function speedTape(p: Legacy, shows: (part: HudPart) => boolean): void {
 
 function altitudeTape(p: Legacy): void {
   const { l, d, text } = p, { f } = l, { w, right, notch, tip, arrow } = l.tape, y = int(l.H / 2)
-  tape(p, -1, d.alt, int(d.alt) - 13, d.targetAlt, (a) => a === Math.round(d.targetAlt), PLATE,
+  tape(p, -1, d.alt, int(d.alt) - 13, d.targetAlt, (a) => a === Math.round(d.targetAlt), plate(),
     (a, at) => { text.draw(String(a), f, p.color, right + int(w / 5) * 1.75, at - f / 1.5) }, d.homeAlt !== 0)
   rateBar(p, -1, d.climb * d.speedPerMeter, true)
-  p.shape([[l.W, y - arrow], [right + notch, y - arrow], [right + tip, y], [right + notch, y + arrow], [l.W, y + arrow]], { fill: '#000', stroke: '#000' })
-  text.draw(`${int(d.alt)}${d.altUnit}`, f * 0.75, '#fff', right + notch * 1.25, y - f * 0.4 - 2)
+  p.shape([[l.W, y - arrow], [right + notch, y - arrow], [right + tip, y], [right + notch, y + arrow], [l.W, y + arrow]], { fill: c.ink, stroke: c.ink })
+  text.draw(`${int(d.alt)}${d.altUnit}`, f * 0.75, c.mark, right + notch * 1.25, y - f * 0.4 - 2)
 }
 
 /** A label, an arrow for a bearing as seen from the nose, and a value. TP DrawArrowReadout */
@@ -280,7 +291,7 @@ function readout(p: Legacy, label: string, bearing: number | undefined, value: s
   p.at(end + gap + s / 2, y + size * 0.65, bearing - p.d.heading, () => {
     const width = Math.max(2, size / 9)
     ctx.lineCap = 'round'
-    for (const [color, w] of [[OUTLINE, width + 2], ['#fff', width]] as const) for (const [fx, fy] of [[0, s / 2], [-s * 0.32, -s * 0.12], [s * 0.32, -s * 0.12]] as const) p.line(fx, fy, 0, -s / 2, color, w)
+    for (const [color, w] of [[token('hud.outline'), width + 2], [c.mark, width]] as const) for (const [fx, fy] of [[0, s / 2], [-s * 0.32, -s * 0.12], [s * 0.32, -s * 0.12]] as const) p.line(fx, fy, 0, -s / 2, color, w)
   })
   text.draw(value, size, p.color, end + 2 * gap + s, y)
 }
@@ -288,28 +299,28 @@ function readout(p: Legacy, label: string, bearing: number | undefined, value: s
 /** The link's bars and quality over the altitude tape, crossed out at none. */
 function signal(p: Legacy): void {
   const { l, d } = p, { f } = l, q = Number.isFinite(d.linkQuality) ? d.linkQuality : 0, x = l.tape.right + f * 0.2, y = l.tape.top - f * 0.3
-  for (const [i, past] of [20, 50, 80].entries()) p.line(x + i * f * 0.35, y, x + i * f * 0.35, y - f * [0.4, 0.7, 1][i]!, q > past ? GREEN : RED, f * 0.2)
+  for (const [i, past] of [20, 50, 80].entries()) p.line(x + i * f * 0.35, y, x + i * f * 0.35, y - f * [0.4, 0.7, 1][i]!, q > past ? c.good : c.warning, f * 0.2)
   p.text.draw(`${q.toFixed(0)}%`, f - 2, p.color, x + f * 1.25, y - f)
   if (q !== 0) return
-  p.line(x, y - f, x + f * 0.7, y - f * 0.3, RED)
-  p.line(x, y - f * 0.3, x + f * 0.7, y - f, RED)
+  p.line(x, y - f, x + f * 0.7, y - f * 0.3, c.warning)
+  p.line(x, y - f * 0.3, x + f * 0.7, y - f, c.warning)
 }
 
 /** The angle of attack, from none at the foot to the critical one at the top. */
 function attack(p: Legacy): void {
   const { l, d } = p, x = int((l.W * 6) / 7) - int(l.tape.w / 8), y = l.hh + int(l.hh / 10) - l.tape.wedge, w = int(l.W / 50), h = int(l.H / 5)
-  p.rect(x, y, w, h * 0.15, RED)
-  p.rect(x, y + h * 0.15, w, h * 0.25, YELLOW)
-  p.rect(x, y + h * 0.4, w, h * 0.6, GREEN)
+  p.rect(x, y, w, h * 0.15, c.warning)
+  p.rect(x, y + h * 0.15, w, h * 0.25, c.notice)
+  p.rect(x, y + h * 0.4, w, h * 0.6, c.good)
   p.ctx.strokeStyle = p.color
   p.ctx.lineWidth = 2
   p.ctx.strokeRect(x, y, w, h)
   const at = y + h * (1 - Math.max(0, Math.min(1, d.aoa / (d.critAoa || 25)))), left = x - w * 0.75
-  p.shape([[left + w, at], [left, at - w / 2], [left, at + w / 2]], { fill: '#000', stroke: p.color })
+  p.shape([[left + w, at], [left, at - w / 2], [left, at + w / 2]], { fill: c.ink, stroke: p.color })
 }
 
 function batteries(p: Legacy): void {
-  const { l, d, text } = p, { f } = l, { w, h } = l.battery, color = d.batteryLevel === 'critical' ? RED : d.batteryLevel === 'low' ? ORANGE : p.color
+  const { l, d, text } = p, { f } = l, { w, h } = l.battery, color = d.batteryLevel === 'critical' ? c.warning : d.batteryLevel === 'low' ? c.caution : p.color
   let x = 3
   for (const [i, b] of (d.batteries.length ? d.batteries : [{ voltage: 0, current: 0, remaining: 0, cells: undefined }]).entries()) {
     // Battery Cell Voltage: TP leaves it out of its HUD with pictures, where its menu then does nothing
@@ -325,11 +336,11 @@ function batteries(p: Legacy): void {
 function words(p: Legacy, now: number): void {
   const { l, d, text } = p, { f, hh } = l
   p.at(int(l.W / 2), int(l.H / 2), 0, () => {
-    if (!d.armed) text.draw('DISARMED', f + 10, RED, 0, -int(hh / 3), true)
-    else if (d.armedAt !== undefined && now < d.armedAt + 8000) text.draw('ARMED', f + 20, RED, 0, -int(hh / 3), true)
-    if (d.safety) text.draw('SAFE', f + 10, RED, 0, -int(hh / 2), true)
-    if (d.failsafe) text.draw('FAILSAFE', f + 20, RED, 0, -int(hh / 5), true)
-    if (d.message) text.draw(d.message, f * 1.25, d.severity <= 3 ? RED : d.severity === 4 ? YELLOW : p.color, 0, int(hh / 3), true)
+    if (!d.armed) text.draw('DISARMED', f + 10, c.warning, 0, -int(hh / 3), true)
+    else if (d.armedAt !== undefined && now < d.armedAt + 8000) text.draw('ARMED', f + 20, c.warning, 0, -int(hh / 3), true)
+    if (d.safety) text.draw('SAFE', f + 10, c.warning, 0, -int(hh / 2), true)
+    if (d.failsafe) text.draw('FAILSAFE', f + 20, c.warning, 0, -int(hh / 5), true)
+    if (d.message) text.draw(d.message, f * 1.25, d.severity <= 3 ? c.warning : d.severity === 4 ? c.notice : p.color, 0, int(hh / 3), true)
   })
 }
 
@@ -345,15 +356,15 @@ function marks(p: Legacy, o: HudOptions, shows: (part: HudPart) => boolean): voi
     p.zones.push({ id, x, y, w, h })
   }
   // TP shows it at 90 exactly, though it says more
-  if (d.load >= 90) text.draw('CPU > 90%', f - 2, RED, shows('vibe') ? slot(l, (shows('gps') ? (d.gps2 > 0 ? 2 : 1) : 0) + 1) + w : l.W - 3 - w, y - f * 2, true)
+  if (d.load >= 90) text.draw('CPU > 90%', f - 2, c.warning, shows('vibe') ? slot(l, (shows('gps') ? (d.gps2 > 0 ? 2 : 1) : 0) + 1) + w : l.W - 3 - w, y - f * 2, true)
   if (d.armed || !shows('prearm')) return
   const words = d.prearmOk ? 'Ready to Arm' : 'Not Ready to Arm', wide = text.width(words, f)
-  text.draw(words, f, d.prearmOk ? p.color : RED, int(l.W / 2), l.H - f * 4, true)
+  text.draw(words, f, d.prearmOk ? p.color : c.warning, int(l.W / 2), l.H - f * 4, true)
   p.zones.push({ id: 'prearm', x: int(l.W / 2) - wide / 2, y: l.H - f * 4, w: wide, h: f * 1.2 })
 }
 
 function mode(p: Legacy): void {
   const { l, d } = p, { f, H } = l, x = int(l.W / 2), half = (d.mode.length * f * 0.35) / 2, h = f * 2
-  p.shape([[x - half - h, H], [x - half - h / 2, H - h], [x + half + h / 2, H - h], [x + half + h, H]], { fill: PLATE, stroke: p.color })
+  p.shape([[x - half - h, H], [x - half - h / 2, H - h], [x + half + h / 2, H - h], [x + half + h, H]], { fill: plate(), stroke: p.color })
   p.text.draw(d.mode, f, p.color, x, H - f * 1.5, true)
 }

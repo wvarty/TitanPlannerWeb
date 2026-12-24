@@ -3,8 +3,8 @@
 .or .oh { grid-column: 1 / -1; }
 .obar { display: flex; align-items: center; gap: 10px; min-height: 34px; }
 .obar > .grow { min-width: 0; overflow-wrap: anywhere; }
-.olast { margin: 0; max-height: 190px; overflow: auto; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; color: var(--t2); }
+.olast { margin: 0; max-height: 190px; overflow: auto; font: 11px/1.5 var(--mono); white-space: pre; color: var(--t2); }
 .otab { width: 100%; border-collapse: collapse; }
-.otab th { text-align: left; font-weight: 600; font-size: 12px; color: var(--t2); padding: 4px 8px 4px 0; white-space: nowrap; }
-.otab td { padding: 3px 8px 3px 0; border-top: 1px solid var(--line, rgba(128, 128, 128, .25)); overflow-wrap: anywhere; }
+.otab th { text-align: left; font-weight:var(--w6); font-size: 12px; color: var(--t2); padding: 4px 8px 4px 0; white-space: nowrap; }
+.otab td { padding: 3px 8px 3px 0; border-top: 1px solid var(--sep); overflow-wrap: anywhere; }
 .oscroll { overflow: auto; max-height: 240px; }

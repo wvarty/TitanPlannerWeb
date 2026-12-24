@@ -10,16 +10,16 @@
 .plan-top>.pill{pointer-events:auto}
 /* TP Controls/PlanMapOverlay.cs: the app's own buttons on the glass, each a chip; FlightPlanner.MapOverlay.cs AddPlanButtons says which is which */
 .plan-tools{height:38px;padding:0 4px;gap:4px}
-.plan-tools .ptool{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:4px;background:var(--glass-up);font-size:12px;font-weight:700;white-space:nowrap}
-.plan-tools .ptool:hover:not(:disabled),.plan-tools .method:hover,.plan-tools .ib:hover:not(:disabled){background:color-mix(in srgb,var(--cy) 31%,var(--glass-up))}
-.plan-tools .ptool.pri,.plan-tools .ptool.pri:hover:not(:disabled){background:var(--cy);color:var(--on-cy)}
-/* the one that changes the vehicle, in TP's red whatever the theme: TuningLayout.StyleWrite */
-.plan-tools .ptool.write{background:#AA2D2D;color:#fff}
-.plan-tools .ptool.write:hover:not(:disabled){background:#C23A3A}
+.plan-tools .ptool{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:var(--r2);background:var(--tk-planTool-background);font-size:12px;font-weight:var(--w7);white-space:nowrap}
+.plan-tools .ptool:hover:not(:disabled),.plan-tools .method:hover,.plan-tools .ib:hover:not(:disabled){background:linear-gradient(var(--tk-planTool-hover),var(--tk-planTool-hover)),var(--tk-planTool-background)}
+.plan-tools .ptool.pri,.plan-tools .ptool.pri:hover:not(:disabled){background:var(--tk-planTool-primary);color:var(--tk-planTool-primaryText)}
+/* the one that changes the vehicle: TuningLayout.StyleWrite has it in red */
+.plan-tools .ptool.write{background:var(--tk-planTool-write);color:var(--tk-planTool-writeText)}
+.plan-tools .ptool.write:hover:not(:disabled){background:var(--tk-planTool-writeHover)}
 .plan-tools .ptool.pri:hover:not(:disabled){filter:brightness(1.08)}
 .plan-tools .ptool:disabled{opacity:.45}
-.plan-tools .ib{width:30px;height:30px;border-radius:4px;background:var(--glass-up)}
-.plan-tools .method{height:30px;padding:0 8px 0 10px;border-radius:4px;background:var(--glass-up);color:var(--t1)}
+.plan-tools .ib{width:30px;height:30px;border-radius:var(--r2);background:var(--tk-planTool-background)}
+.plan-tools .method{height:30px;padding:0 8px 0 10px;border-radius:var(--r2);background:var(--tk-planTool-background);color:var(--t1)}
 .plan-map .credit{bottom:calc(var(--foot) + 36px)}
 .plan-left{position:absolute;left:12px;top:56px}
 .plan-scale{position:absolute;left:12px;pointer-events:none!important}
@@ -27,29 +27,29 @@
 .plan-map .zoom{top:90px;bottom:var(--foot);max-height:none;height:auto}
 .plan-type{position:absolute;right:12px;top:56px;height:26px;padding:0 8px 0 10px;gap:6px}
 .plan-home{height:30px;padding:0 8px 0 12px;gap:10px}
-.plan-prompt{position:absolute;left:50%;top:60px;transform:translateX(-50%);height:40px;padding:0 6px 0 14px;gap:12px;font-weight:600}
-.plan-card{position:absolute;padding:12px;border-radius:8px;background:var(--glass-deep);box-shadow:var(--line-glass),var(--shade-menu);z-index:3;max-height:calc(100% - 200px);overflow:auto}
+.plan-prompt{position:absolute;left:50%;top:60px;transform:translateX(-50%);height:40px;padding:0 6px 0 14px;gap:12px;font-weight:var(--w6)}
+.plan-card{position:absolute;padding:12px;border-radius:var(--r4);background:var(--tk-overlay-background);box-shadow:var(--tk-overlay-shadow);z-index:3;max-height:calc(100% - 200px);overflow:auto}
 .plan-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .plan-read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:12px}
 .plan-read>.n{text-align:right;white-space:pre-line}
-.plan-box{position:absolute;border:2px solid #00F;background:rgb(65 105 225 / .13);pointer-events:none!important}
+.plan-box{position:absolute;border:calc(var(--tk-map-area-width) * 1px) solid var(--tk-map-area-line);background:color-mix(in srgb,var(--tk-map-area-fill) calc(var(--tk-map-area-fillOpacity) * 100%),transparent);pointer-events:none!important}
 /* TP GMapMarkerCorner.cs: a dot, easier to grab than it looks */
-.wpm.corner{width:14px;height:14px;background:var(--cy);border:2px solid #fff;position:relative}
+.wpm.corner{width:14px;height:14px;background:var(--tk-map-corner-background);border:2px solid var(--tk-map-corner-border);position:relative}
 .wpm.corner::after{content:'';position:absolute;inset:-6px;border-radius:50%}
-.wpm.corner:hover{background:#fff;border-color:var(--cy)}
-.wpm.corner.red{background:#FC6355}
-.wpm.corner.return{width:22px;height:22px;background:#FC6355;color:#000;border:1.5px solid #000}
+.wpm.corner:hover{background:var(--tk-map-corner-border);border-color:var(--tk-map-corner-background)}
+.wpm.corner.red{background:var(--tk-map-corner-fence)}
+.wpm.corner.return{width:22px;height:22px;background:var(--tk-map-corner-return);color:var(--tk-map-corner-returnText);border:1.5px solid var(--tk-map-casing)}
 /* TP TerrainProfilePanel.cs DrawMapMarker */
-.profile-mark{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--cy) 0 4.5px,color-mix(in srgb,var(--cy) 31%,transparent) 5px 6px,#fff 6.5px 7.5px,color-mix(in srgb,var(--cy) 31%,transparent) 8px);pointer-events:none}
+.profile-mark{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--cy) 0 4.5px,color-mix(in srgb,var(--cy) 31%,transparent) 5px 6px,var(--tk-map-label) 6.5px 7.5px,color-mix(in srgb,var(--cy) 31%,transparent) 8px);pointer-events:none}
 
-.plan-profile{position:absolute;left:12px;right:12px;bottom:12px;border-radius:6px;background:var(--glass);box-shadow:var(--line-glass);overflow:hidden}
+.plan-profile{position:absolute;left:12px;right:12px;bottom:12px;border-radius:var(--r3);background:var(--glass);box-shadow:var(--line-glass);overflow:hidden}
 .plan-profile .grip{position:absolute;left:0;right:0;top:0;height:6px;cursor:ns-resize;z-index:2;touch-action:none}
 .plan-profile .grip:focus-visible{background:var(--cy);outline:0}
 .plan-profile .head{height:30px;padding:0 6px 0 12px;overflow:hidden}
 .plan-profile .none{padding:6px 12px}
 .plan-profile .chart{position:relative;touch-action:none;cursor:crosshair;user-select:none}
 .plan-profile svg{display:block}
-.plan-profile text{fill:var(--t2);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.plan-profile text{fill:var(--t2);font-size:10px;font-weight:var(--w6);font-variant-numeric:tabular-nums}
 .plan-profile text.lbl{fill:var(--t1);font-size:11px}
 .plan-profile .grid{stroke:var(--p3);stroke-width:1}
 .plan-profile .ground{fill:var(--t3);opacity:.38}
@@ -58,12 +58,12 @@
 .plan-profile .bad{fill:none;stroke:var(--rd);stroke-width:3}
 .plan-profile .limit{stroke:var(--rd);stroke-width:1.5;stroke-dasharray:5 4}
 .plan-profile .limit.off{stroke:var(--t3)}
-.plan-profile .wp{fill:var(--t1);stroke:var(--k);stroke-width:1}
+.plan-profile .wp{rx:var(--tk-map-waypoint-radius);ry:var(--tk-map-waypoint-radius);fill:var(--t1);stroke:var(--k);stroke-width:1}
 .plan-profile .wp.rally{fill:var(--vi)}
 .plan-profile .wp.out{fill:var(--rd)}
 .plan-profile .sel{fill:var(--cy);opacity:.22}
 .plan-profile .cross{stroke:var(--t1);stroke-width:1}
-.plan-profile .readout{position:absolute;top:4px;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:6px;background:var(--glass-deep);box-shadow:var(--line-glass),var(--shade-menu);pointer-events:none;white-space:nowrap}
+.plan-profile .readout{position:absolute;top:4px;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:var(--r3);background:var(--tk-overlay-background);box-shadow:var(--tk-overlay-shadow);pointer-events:none;white-space:nowrap}
 .t1{color:var(--t1)}
 
 .plan-lower{overflow:hidden}
@@ -84,7 +84,7 @@
 .wp-card>.wp-tick{grid-area:tick;display:flex}
 .wp-card>.hold{grid-area:hold;display:flex;align-items:center;gap:4px;height:28px;padding:0 2px;border-radius:var(--r-fld);color:var(--t3);cursor:grab;touch-action:none}
 .wp-card>.hold:hover{color:var(--t1)}
-.wp-card .num{min-width:22px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:var(--p4);color:var(--t1);font-size:12px}
+.wp-card .num{min-width:22px;height:20px;padding:0 5px;border-radius:min(var(--tk-map-waypoint-radius),10px);display:grid;place-items:center;background:var(--p4);color:var(--t1);font-size:12px}
 .wp-card.on .num{background:var(--cy);color:var(--on-cy)}
 /* the command's name stands over the left edge of its values */
 .wp-card>.cmd{grid-area:cmd;display:flex;min-width:0}
@@ -92,16 +92,16 @@
 .wp-card>.cmd .fld.select:hover,.wp-card>.cmd .fld.select.open{background:var(--c)}
 .wp-card>.cmd .fld.select:focus-visible{box-shadow:inset 0 0 0 1.5px var(--cy)}
 .wp-card>.acts{grid-area:acts;display:flex;align-items:center;gap:2px}
-.wp-card .ib{width:26px;height:26px;border-radius:4px}
+.wp-card .ib{width:26px;height:26px;border-radius:var(--r2)}
 .wp-card>.line{grid-area:line;display:flex;align-items:center;gap:6px;min-width:0;min-height:26px;padding-right:6px}
 /* the altitude and its unit are one field */
 .wp-card>.line .alt{display:flex;align-items:center;flex:none;height:26px;padding-right:8px;border-radius:var(--r-fld);background:var(--c);box-shadow:var(--line)}
 .wp-card>.line .alt:focus-within{box-shadow:inset 0 0 0 1.5px var(--cy)}
 .wp-card>.line .alt:has(.cell.bad){box-shadow:inset 0 0 0 1.5px var(--rd)}
 .wp-card>.line .alt .cell,.wp-card>.line .alt .cell:focus{width:58px;background:none;box-shadow:none}
-.wp-card>.line .alt>.unit{font-size:11px;font-weight:600;color:var(--t2)}
+.wp-card>.line .alt>.unit{font-size:11px;font-weight:var(--w6);color:var(--t2)}
 .wp-card>.line .fld.select{width:auto;flex:none;padding:0 8px;gap:6px;background:var(--c)}
-.wp-card .cell{width:100%;height:26px;padding:0 8px;border-radius:var(--r-fld);background:var(--c);box-shadow:var(--line);user-select:text;font-size:13px;font-weight:600}
+.wp-card .cell{width:100%;height:26px;padding:0 8px;border-radius:var(--r-fld);background:var(--c);box-shadow:var(--line);user-select:text;font-size:13px;font-weight:var(--w6)}
 .wp-card .cell:focus{outline:0;box-shadow:inset 0 0 0 1.5px var(--cy)}
 .wp-card .cell.bad{box-shadow:inset 0 0 0 1.5px var(--rd)}
 .wp-card>.rest{grid-area:rest;display:flex;flex-direction:column;gap:6px;padding:2px 6px 0 0;animation:wp-open var(--normal) var(--ease)}
@@ -118,7 +118,7 @@
 }
 @media (prefers-reduced-motion:reduce){.wp-card{transition:none}}
 .plan-empty{padding:18px 8px;max-width:420px}
-.plan-rules{max-height:180px;overflow:auto;background:var(--p2);border-radius:6px;padding:2px}
+.plan-rules{max-height:180px;overflow:auto;background:var(--p2);border-radius:var(--r3);padding:2px}
 /* by the map's own width: the table may be beside it */
 @container (max-width:920px){.plan-tools .ptool span{display:none}.plan-tools .ptool{padding:0 8px}.plan-tools .ptool .kept{display:inline}}
 @container (max-height:460px){.plan-left{flex-direction:row}.plan-scale{display:none}}

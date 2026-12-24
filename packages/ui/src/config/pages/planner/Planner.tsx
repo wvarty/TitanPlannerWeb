@@ -12,8 +12,7 @@ import { ShortcutGrid } from '../../../shell/ShortcutGrid.tsx'
 import { layoutNames, parseLayout, presets, useLayout, writeLayout, type LayoutName } from '../../../stores/display.ts'
 import { useDebugMavlink } from '../../../stores/host-config.ts'
 import { desktop, useSetting, writeSetting } from '../../../stores/index.ts'
-import { chosenTheme, loadTheme, modeKey, themeKey, themeOptions, useThemes } from '../../../stores/themes.ts'
-import { useLook } from '../../../theme/theme.ts'
+import { chooseTheme, chosenTheme, modeKey, openThemesFolder, themeKey, useThemes } from '../../../stores/themes.ts'
 import { appWindows } from '../../../windows/registry.ts'
 import { showWindow } from '../../../windows/WindowHost.tsx'
 import { loadProfile, resetSettings, saveProfile } from './profiles.ts'
@@ -84,9 +83,9 @@ function Language() {
 }
 
 function Appearance() {
-  const [theme, setTheme] = useSetting(themeKey, '')
+  const [theme] = useSetting(themeKey, '')
   const [mode, setMode] = useSetting(modeKey, 'dark')
-  const themes = useThemes((s) => s.list), own = useLook((s) => s.own)
+  const { list: themes, refused } = useThemes()
   const [wide, setWide] = useSetting('HUD_SixteenXNine', true)
   const [free, setFree] = useSetting('HUD_Freeform', false)
   const { name, display } = useLayout()
@@ -101,8 +100,9 @@ function Appearance() {
     <Card>
       <span className="cap">Appearance</span>
       <Language />
-      <Line name="Theme"><Button size="small" onClick={() => void loadTheme()}>Load…</Button><Select label="Theme" onCard width={170} value={chosenTheme(theme)} onChange={setTheme} options={themeOptions(themes)} /></Line>
-      {!own && <Line name="Light or dark"><Select label="Light or dark" onCard width={170} value={mode} onChange={setMode} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'System' }]} /></Line>}
+      <Line name="Theme"><Button size="small" title="Open the themes folder" onClick={openThemesFolder}>Open Folder</Button><Select label="Theme" onCard width={170} value={chosenTheme(theme)} onChange={chooseTheme} options={themes.map((t) => ({ value: t.id, label: t.problem ? `${t.name} (error)` : t.name }))} /></Line>
+      {refused && <span className="s12 yl" role="alert">{refused}</span>}
+      <Line name="Light or dark"><Select label="Light or dark" onCard width={170} value={mode} onChange={setMode} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'System' }]} /></Line>
       <Line name="HUD"><Select label="HUD shape" onCard width={170} value={free ? 'free' : wide ? '16:9' : '4:3'} options={[{ value: '16:9', label: '16:9' }, { value: '4:3', label: '4:3' }, { value: 'free', label: 'Fill the space' }]}
         onChange={(v) => {
           if (v !== 'free') setWide(v === '16:9')

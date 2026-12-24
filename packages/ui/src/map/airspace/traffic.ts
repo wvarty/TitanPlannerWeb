@@ -5,6 +5,7 @@ import { distanceOf } from '@tpn/core/mission/geodesy.ts'
 import { categoryName, DEFAULT_SERVER, emitterOf, migrateServer, predict, type Plane } from '@tpn/core/outputs/adsb/index.ts'
 import { link } from '../../stores/index.ts'
 import type { DisplayUnits } from '@tpn/core/util/units.ts'
+import { token } from '../../theme/tokens.ts'
 
 /** The aircraft around, as the link host last told: once a second while there are any. */
 export const useTraffic = create<TrafficState>(() => ({ on: false, planes: [], status: '', failed: false }))
@@ -30,7 +31,7 @@ export function sprite(category: string): { name: string; scale: number } {
   const [name, scale = 1] = pictures[emitterOf(category)] ?? ['unknown']
   return { name, scale: scale * 0.5 }
 }
-export const planeColor = (p: Pick<Plane, 'onGround' | 'threat'>): string => (p.onGround ? 'rgba(169,169,169,.5)' : p.threat === 2 ? '#FF0000' : '#FFA500')
+export const planeColor = (p: Pick<Plane, 'onGround' | 'threat'>): string => (p.onGround ? token('map.traffic.grounded') : p.threat === 2 ? token('map.traffic.danger') : token('map.traffic.plane'))
 
 export interface PlaneFacts { away?: string; above?: string; name: string; kind: string; lines: string[]; risk?: 'Warning' | 'Danger' }
 /**

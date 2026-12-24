@@ -30,7 +30,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
     e.currentTarget.querySelectorAll<HTMLElement>('.sg')[options.indexOf(next)]?.focus()
   }
   return (
-    <div ref={box} className={cx('seg', look === 'panel' && 'small', look === 'card' && 'wide', look === 'accent' && 'acc')} role="radiogroup" aria-label={t(label)} onKeyDown={keys} style={style}>
+    <div ref={box} data-part="segmented" className={cx('seg', look === 'panel' && 'small', look === 'card' && 'wide', look === 'accent' && 'acc')} role="radiogroup" aria-label={t(label)} onKeyDown={keys} style={style}>
       {options.map((o) => (
         <button
           key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} disabled={o.disabled} data-tip={t(o.tip)}

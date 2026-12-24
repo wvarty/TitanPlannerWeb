@@ -1,0 +1,101 @@
+{
+  "$schema": "../theme.schema.json",
+  "version": 1,
+  "name": "Titan Dynamics",
+  "extends": "base",
+  "default": true,
+  "tokens": {
+    "palette": {
+      "orange": "#FF911B",
+      "brown": "#834514",
+      "charcoal": "#1E1F20"
+    },
+    "map": {
+      "corner": {
+        "background": "{accent.color}"
+      },
+      "orbit": "{palette.orange}"
+    },
+    "hud": {
+      "text": "#F8F8F8",
+      "target": "{palette.orange}",
+      "skyTop": "#4A90C9",
+      "skyBottom": "#9DC4DB",
+      "groundTop": "#8BA51E",
+      "groundBottom": "#364205"
+    }
+  },
+  "dark": {
+    "surface": {
+      "window": "#101112",
+      "panel": "{palette.charcoal}",
+      "card": "#2B2C2D",
+      "control": "#38393A",
+      "strong": "#5A5A5B",
+      "separator": "#353536",
+      "float": "#252627",
+      "raised": "#323334",
+      "chart": "#1F1F20"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#C0C0C1",
+      "tertiary": "#9A9A9B",
+      "disabled": "#747475"
+    },
+    "accent": {
+      "color": "{palette.orange}",
+      "text": "#522507"
+    },
+    "nav": {
+      "text": "#F5F5F5"
+    },
+    "selection": {
+      "background": "{palette.brown}",
+      "text": "#FFFFFF",
+      "secondary": "#E9DED5",
+      "good": "#70E28D",
+      "accent": "#FFBF77",
+      "caution": "#FFD426"
+    }
+  },
+  "light": {
+    "accent": {
+      "color": "#9D5D17",
+      "text": "#FFFFFF",
+      "bar": "#CE7719"
+    },
+    "selection": {
+      "background": "{palette.brown}",
+      "text": "#FFFFFF",
+      "secondary": "#E9DED5",
+      "good": "#70E28D",
+      "accent": "#FFBF77",
+      "caution": "#FFD426"
+    }
+  },
+  "panels": {
+    "nav": {
+      "mode": "push",
+      "reveal": "always",
+      "when": {
+        "connected": {
+          "mode": "overlay",
+          "reveal": "hover"
+        }
+      }
+    },
+    "connection": {
+      "mode": "overlay"
+    }
+  },
+  "tile": {
+    "align": "start",
+    "unit": "number",
+    "range": "bar",
+    "numbers": "alike"
+  },
+  "hud": {
+    "view": "titan"
+  }
+}

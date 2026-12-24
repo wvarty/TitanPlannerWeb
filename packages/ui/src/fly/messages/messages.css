@@ -3,7 +3,7 @@
 .msgs>.inner{position:relative}
 .msgs .row{position:absolute;left:0;right:0;height:27px;gap:8px;font-size:12px}
 .msgs .row>.at{width:56px;flex:none;color:var(--t3)}
-.msgs .row>.text{flex:1 1 0;min-width:0;font-weight:600}
+.msgs .row>.text{flex:1 1 0;min-width:0;font-weight:var(--w6)}
 .msgs .row:hover:not(.on){background:var(--p2)}
 .msgs .row.warn{background:var(--warn-row)}
 .msgs .row.warn:not(.on)>.text{color:var(--yl)}

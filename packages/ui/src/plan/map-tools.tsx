@@ -15,6 +15,7 @@ import { plan } from './context.ts'
 import { useDrawing } from './drawing.ts'
 import { placesOf } from './view.ts'
 import { usePointer } from './state.ts'
+import { slot } from '../theme/tokens.ts'
 
 // ---- measure ----
 
@@ -29,7 +30,7 @@ export async function measure(): Promise<void> {
   useMeasure.setState({ from: undefined })
   if (to) await showMessage('Measure Distance', `Distance: ${distanceText(distanceOf(from, to), readUnits().dist.name === 'ft')} AZ: ${azimuthText(from, to)}`)
 }
-const layers = [{ id: 'plan-measure', type: 'line' as const, paint: { 'line-color': '#008000', 'line-width': 5 } }]
+const layers = [{ id: 'plan-measure', type: 'line' as const, paint: { 'line-color': slot('map.measure'), 'line-width': slot('map.measureWidth') as never } }]
 export function Measure() {
   const from = useMeasure((s) => s.from), at = usePointer((s) => s.at)
   const feet = useUnits().dist.name === 'ft'

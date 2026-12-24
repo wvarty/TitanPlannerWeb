@@ -6,7 +6,7 @@ import { useT } from './text.ts'
 
 /** The box alone, for a row or menu item that is itself the control. */
 export function Tick({ on, mixed }: { on: boolean; mixed?: boolean }) {
-  return <span className={cx('ck', (on || mixed) && 'on')}><Icon name={mixed ? 'minus' : 'check'} size={12} stroke={3} /></span>
+  return <span data-part="checkbox" className={cx('ck', (on || mixed) && 'on')}><Icon name={mixed ? 'minus' : 'check'} size={12} stroke={3} /></span>
 }
 
 export interface CheckboxProps {

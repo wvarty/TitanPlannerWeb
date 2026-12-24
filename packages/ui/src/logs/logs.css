@@ -6,7 +6,7 @@
 .lb-body{align-items:stretch;min-height:0}
 .lb-body>.split{flex:1;min-width:0}
 .lb-tree{height:100%;padding-right:6px}
-.lb-tree .list{overflow:auto;position:relative;background:var(--p1);border-radius:6px;font-size:12px}
+.lb-tree .list{overflow:auto;position:relative;background:var(--p1);border-radius:var(--r3);font-size:12px}
 .lb-tree .list>div{position:relative}
 .lb-tree .none{padding:12px}
 .lb-tree .ln{position:absolute;left:0;right:0;height:26px;display:flex;align-items:center;gap:6px;padding-right:8px;cursor:pointer}
@@ -16,20 +16,20 @@
 .lb-tree .arrow{width:12px;flex:none;display:inline-flex;transition:transform .18s var(--ease)}
 .lb-tree .arrow.turn{transform:rotate(90deg)}
 .lb-tree .about{height:48px;overflow:auto;line-height:16px;flex:none;user-select:text}
-.lb-dot{width:11px;height:11px;border-radius:3px;border:1.5px solid var(--t3);flex:none}
+.lb-dot{width:11px;height:11px;border-radius:var(--r1);border:1.5px solid var(--t3);flex:none}
 .lb-graph{min-height:0;padding:0 4px}
 .lb-hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:20px}
 .lb-busy{position:absolute;left:30%;right:30%;top:45%;z-index:2;pointer-events:none}
 .lb-graph .plot-legend{max-height:74px;overflow:auto;flex:none;gap:2px 16px}
 .lb-key button:not(.ib){display:inline-flex;align-items:center;gap:6px}
 .lb-key .ib{width:20px;height:20px}
-.lb-map{position:relative;border-radius:6px;overflow:hidden;height:100%;margin-left:4px}
+.lb-map{position:relative;border-radius:var(--r3);overflow:hidden;height:100%;margin-left:4px}
 .lb-map .keys{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:1}
 .lb-map .keys .pill{height:26px;padding:0 9px;border:0;font-family:inherit;cursor:pointer}
 .lb-map .keys .off{opacity:.5}
 .lb-map .keys i{width:10px;height:3px;border-radius:2px}
-.lb-here{display:block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #E0449A;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
-.lb-table{flex:1 1 0;min-height:0;overflow:auto;background:var(--p1);border-radius:6px;position:relative}
+.lb-here{display:block;width:14px;height:14px;border-radius:50%;background:var(--tk-map-waypoint-background);border:3px solid var(--tk-map-log-mark);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tk-map-casing) 50%,transparent)}
+.lb-table{flex:1 1 0;min-height:0;overflow:auto;background:var(--p1);border-radius:var(--r3);position:relative}
 .lb-table .in{position:sticky;top:0}
 .lb-table .r{display:flex;align-items:center;height:24px;gap:12px;padding:0 10px;white-space:nowrap;cursor:default;width:max-content;min-width:100%;user-select:text}
 .lb-table .r.cap{border-bottom:1px solid var(--sep)}
@@ -40,9 +40,9 @@
 .lb-table .v{min-width:84px;max-width:420px;overflow:hidden;text-overflow:ellipsis}
 .li{height:min(780px,calc(100vh - 200px))}
 .popped .li{height:100%}
-.li-map{width:60px;height:60px;border-radius:6px;background:#1a1d20;flex:none;display:grid;place-items:center;overflow:hidden}
+.li-map{width:60px;height:60px;border-radius:var(--r3);background:var(--tk-map-ground);flex:none;display:grid;place-items:center;overflow:hidden}
 svg.li-map{display:block}
 .li-map polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-.li-map .case{stroke:#000;stroke-opacity:.5;stroke-width:3.4}
+.li-map .case{stroke:var(--tk-map-casing);stroke-opacity:.5;stroke-width:3.4}
 .li-name{min-width:0;width:100%}
 .li .row.bad .b{color:var(--t2)}

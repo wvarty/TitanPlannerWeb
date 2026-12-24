@@ -11,16 +11,16 @@
 .actions .why>.btn{flex:1 1 0;min-width:0;pointer-events:none}
 .outs-hd{height:20px}
 .outs-row{display:flex;align-items:center;gap:8px;height:28px}
-.outs-row .nm{min-width:24px;flex:0 1 auto;text-align:left;border-radius:3px}
+.outs-row .nm{min-width:24px;flex:0 1 auto;text-align:left;border-radius:var(--r1)}
 .outs-row .nm.w{flex:1 1 0}
 .outs-row .btn.sm{height:28px}
-.pos{display:flex;align-items:center;background:var(--p1);border-radius:5px;padding:2px;gap:2px;flex:none}
-.pos>button{min-width:58px;max-width:110px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:600;color:var(--t2);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pos{display:flex;align-items:center;background:var(--p1);border-radius:var(--r-fld);padding:2px;gap:2px;flex:none}
+.pos>button{min-width:58px;max-width:110px;height:24px;padding:0 8px;border-radius:var(--r2);font-size:12px;font-weight:var(--w6);color:var(--t2);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pos.slim>button{min-width:42px;padding:0 4px}
 .pos>button:hover:not(:disabled){color:var(--t1)}
-.pos>button.on{background:var(--p4);color:var(--t1);font-weight:700}
+.pos>button.on{background:var(--p4);color:var(--t1);font-weight:var(--w7)}
 .pos>button:disabled{opacity:.45}
-.aux-fn .fld{background:none;box-shadow:none;padding-left:0;font-weight:600}
+.aux-fn .fld{background:none;box-shadow:none;padding-left:0;font-weight:var(--w6)}
 .aux-fn.off .fld{color:var(--t3)}
 .aux-fn.off .fld .v{color:var(--t3)}
 @container (max-width:520px){.actions-cols.outs{grid-template-columns:1fr}:is(.outs-row,.outs-hd) .pwm{width:74px!important}}

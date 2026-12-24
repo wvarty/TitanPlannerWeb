@@ -8,7 +8,7 @@
 .param-list .tree.groups>.tr.h{padding-left:8px}
 .param-list .groups .tr[aria-level="2"]{padding-left:18px}
 .param-list .groups .tr[aria-level="3"]{padding-left:28px!important}
-.param-list .tree.groups>.tr.on{color:var(--t1);font-weight:600}
+.param-list .tree.groups>.tr.on{color:var(--t1);font-weight:var(--w6)}
 .param-list .groups .tr.on::after{display:none}
 .param-list .vt .row>.c>.col{min-width:0}
 .param-list .val{display:block;width:100%;text-align:right;overflow:hidden;text-overflow:ellipsis}
@@ -29,15 +29,15 @@
 .param-list>.detail>.h2{margin-top:-8px}
 .param-list .about{line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
 .lk.wrapping{white-space:normal;text-align:left;display:inline}
-.param-list .fld.big{height:52px;border-radius:6px;padding:0 12px}
-.param-list .fld.big>input{font-size:28px;font-weight:600}
+.param-list .fld.big{height:52px;border-radius:var(--r3);padding:0 12px}
+.param-list .fld.big>input{font-size:28px;font-weight:var(--w6)}
 .param-list .ib.tall{width:40px;height:52px}
 .param-list .param-facts>.kv{height:32px;border-bottom:1px solid var(--sep)}
 .param-list:not(.embedded){container:params/inline-size}
 @container params (max-width:900px){.param-list>.detail{display:none}}
 .param-report .list{max-height:220px;overflow:auto}
 .param-report table{width:100%;border-collapse:collapse}
-.param-report th{position:sticky;top:0;background:var(--p2);text-align:left;font-size:11px;font-weight:600;color:var(--t3);padding:6px 12px}
+.param-report th{position:sticky;top:0;background:var(--p2);text-align:left;font-size:11px;font-weight:var(--w6);color:var(--t3);padding:6px 12px}
 .param-report td{padding:5px 12px;border-top:1px solid var(--sep);overflow-wrap:anywhere}
 .param-report .r{text-align:right}
 .param-compare{display:flex}

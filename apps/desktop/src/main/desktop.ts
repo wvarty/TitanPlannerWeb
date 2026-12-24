@@ -1,9 +1,8 @@
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, extname } from 'node:path'
 import { app, clipboard, dialog, shell, type BrowserWindow } from 'electron'
 import { desktopMethods, type AppInfo, type DesktopEvents } from '@tpn/core/api/desktop.ts'
 import { serve, type Port, type Server } from '@tpn/core/rpc/index.ts'
-import { isThemeFile } from '@tpn/core/theme/index.ts'
 import { underTest } from './errors.ts'
 import { readWithSidecars } from './files.ts'
 import type { platformMethods } from '@tpn/core/api/platform.ts'
@@ -11,6 +10,7 @@ import type { Handlers } from '@tpn/core/rpc/index.ts'
 import type { Launches } from './launch.ts'
 import type { AppLog } from './logging.ts'
 import type { Settings } from './settings.ts'
+import { onThemes, prepareThemes, readOwnThemes, watchThemes } from './themes.ts'
 import { WebViews } from './web-view.ts'
 import type { Windows } from './windows.ts'
 
@@ -22,19 +22,6 @@ export function folders(settings: Settings): { dataDir: string; logDir: string }
 
 /** A file that comes with a build of the app, beside it. */
 export const besideApp = (name: string): string => join(dirname(app.getPath('exe')), name)
-
-/** TP ThemeManager.cs GetThemesList: a user's themes are in the data folder. A .mpsystheme there counts here too; TP has its own beside the program. */
-async function listThemes(folder: string): Promise<{ file: string; text: string }[]> {
-  const names = await readdir(folder).catch(() => [])
-  const read = async (path: string) => {
-    try {
-      return (await stat(path)).size > 1_000_000 ? [] : [{ file: basename(path), text: await readFile(path, 'utf8') }]
-    } catch {
-      return []
-    }
-  }
-  return (await Promise.all([...names.filter(isThemeFile).sort().map((n) => join(folder, n)), besideApp('custom.mpsystheme')].map(read))).flat()
-}
 
 /** What main does for one window. */
 export function serveDesktop(port: Port, win: BrowserWindow, settings: Settings, windows: Windows, log: AppLog, launches: Launches, platform: Handlers<typeof platformMethods>): Server<DesktopEvents> {
@@ -72,11 +59,10 @@ export function serveDesktop(port: Port, win: BrowserWindow, settings: Settings,
       app.quit()
     },
     'layout.custom': () => readFile(besideApp('custom.displayview'), 'utf8').catch(() => null),
-    'themes.list': () => listThemes(folders(settings).dataDir),
-    'themes.add': async ({ file, text }) => {
-      const { dataDir } = folders(settings)
-      await mkdir(dataDir, { recursive: true })
-      await writeFile(join(dataDir, file), text)
+    'themes.list': () => {
+      const folder = join(folders(settings).dataDir, 'themes')
+      watchThemes(folder)
+      return readOwnThemes(folder)
     },
     'log.recent': () => [...log.lines],
     'file.open': async ({ title, filters }) => {
@@ -111,11 +97,13 @@ export function serveDesktop(port: Port, win: BrowserWindow, settings: Settings,
     'shell.showItem': ({ path }) => shell.showItemInFolder(path),
     'shell.openDataFolder': async ({ folder }) => {
       const path = join(folders(settings).dataDir, folder)
-      await mkdir(path, { recursive: true })
+      if (folder === 'themes') await prepareThemes(path)
+      else await mkdir(path, { recursive: true })
       const failed = await shell.openPath(path)
       if (failed) throw new Error(failed)
     },
     'clipboard.write': ({ text }) => clipboard.writeText(text),
   })
+  win.once('closed', onThemes(() => server.emit('themes', {})))
   return server
 }

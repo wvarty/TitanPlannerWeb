@@ -1,38 +1,40 @@
 .app{height:100%;display:flex;background:var(--k);position:relative;overflow:hidden}
-/* the logo and the screens stand at the left, and the page beside them; with a vehicle there the page has their room too, and
-   they come in over it (Rail.tsx) */
+/* the logo and the screens stand at the left, and the page beside them. The theme can have them hidden until they are asked for, and
+   lie over the page (Rail.tsx, theme/panels.ts); a narrow window has them along its foot whatever it says */
 .rails{display:contents}
-.app>.rails>.mark{position:absolute;left:0;top:0;z-index:21;width:68px;height:40px;display:grid;place-items:center;color:var(--t1)}
-.rails>.rail{position:absolute;left:0;top:0;bottom:0;z-index:20;width:68px;display:flex;flex-direction:column;align-items:center;padding:40px 0 8px;gap:2px;isolation:isolate}
+.app>.rails>.mark{position:absolute;left:0;top:0;z-index:21;width:var(--tk-nav-width);height:40px;display:grid;place-items:center;color:var(--t1)}
+.rails>.rail{position:absolute;left:0;top:0;bottom:0;z-index:20;width:var(--tk-nav-width);display:flex;flex-direction:column;align-items:center;padding:40px 0 8px;gap:2px;isolation:isolate}
 @media (min-width:900px){
-  .flying .rails>.rail{background:var(--glass-deep);box-shadow:var(--line-glass),var(--shade-menu);border-radius:0 8px 8px 0;transition:translate var(--normal) var(--ease-move),opacity var(--normal),visibility 0s}
-  .flying .rails>.rail:not(.over){translate:-100% 0;opacity:.3;visibility:hidden;pointer-events:none;box-shadow:none;transition-delay:0s,0s,var(--normal)}
-  .flying .stage-area{margin-left:6px}
+  .rails[data-lies]>.rail{background:var(--tk-nav-background);box-shadow:var(--tk-nav-shadow);border-radius:0 var(--r4) var(--r4) 0}
+  .app[data-reveal="hover"]>.rails>.rail{transition:translate var(--normal) var(--ease-move),opacity var(--normal),visibility 0s}
+  .app[data-reveal="hover"]>.rails>.rail:not(.over){translate:-100% 0;opacity:.3;visibility:hidden;pointer-events:none;box-shadow:none;transition-delay:0s,0s,var(--normal)}
+  .app:is([data-nav="overlay"],[data-reveal="hover"]:not(:has(>.rails>.over))) .stage-area{margin-left:var(--gut)}
   /* the window's left edge brings them in too */
   .rails>.edge{position:absolute;left:0;top:0;bottom:0;z-index:19;width:6px}
 }
-.rl{width:58px;height:54px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--nav);font-size:10px;font-weight:700;letter-spacing:.06em;flex:none;position:relative;transition:color var(--quick)}
-.rl:hover:not(:disabled){color:var(--t1)}
-.rl[aria-current="page"]{color:var(--t1)}
-.rl[aria-current="page"]::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--p2)}
+.rl{width:58px;height:54px;border-radius:var(--r3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--tk-nav-text);font-size:10px;font-weight:var(--w7);letter-spacing:.06em;flex:none;position:relative;transition:color var(--quick)}
+.rl:hover:not(:disabled){color:var(--tk-nav-textActive)}
+.rl[aria-current="page"]{color:var(--tk-nav-textActive)}
+.rl[aria-current="page"]::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--tk-nav-mark)}
 .rl>svg{transition:scale .18s var(--ease)}
 .rl:active:not(:disabled)>svg{scale:.86}
 .rl:disabled{opacity:.45}
 .rl.sm{height:46px}
 .app>.main{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-.stage-area{flex:1 1 0;min-height:0;display:flex;position:relative;overflow:clip;margin-left:68px;transition:margin-left var(--normal) var(--ease-move)}
-.stage-area>.side{position:absolute;right:0;top:0;bottom:0;display:flex;z-index:5;padding:0 6px 6px 0;pointer-events:none}
+.stage-area{flex:1 1 0;min-height:0;display:flex;position:relative;overflow:clip;margin-left:var(--tk-nav-width);transition:margin-left var(--normal) var(--ease-move)}
+.stage-area>.side{flex:none;display:flex;z-index:5;padding:0 var(--gut) var(--gut) 0}
+.stage-area>.side[data-lies]{position:absolute;right:0;top:0;bottom:0;pointer-events:none}
 .stage-area>.side>*{pointer-events:auto}
 .screen{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;container:screen/inline-size}
 /* a page of panels with the ground between them */
-.body{flex:1 1 0;min-height:0;display:flex;gap:6px;padding:0 6px 6px 0}
+.body{flex:1 1 0;min-height:0;display:flex;gap:var(--gut);padding:0 var(--gut) var(--gut) 0}
 
 /* by its element as well: other parts have a .top of their own, which must not be a part of the title bar */
-header.top{height:40px;flex:none;display:flex;align-items:center;gap:5px;margin-left:68px;padding:0 6px 0 0}
-.top .armed{background:var(--rd);color:var(--on);font-weight:700}
-.top .armed:hover{filter:brightness(1.08);background:var(--rd)}
-.top .disarmed{box-shadow:inset 0 0 0 1.5px var(--rd)}
-.top .mode{box-shadow:inset 0 0 0 1.5px var(--cy);gap:6px;padding:0 9px;font-weight:700}
+header.top{height:40px;flex:none;display:flex;align-items:center;gap:5px;margin-left:var(--tk-nav-width);padding:0 6px 0 0}
+.top .armed{background:var(--tk-status-armed);color:var(--tk-text-onArmed);font-weight:var(--w7)}
+.top .armed:hover{filter:brightness(1.08);background:var(--tk-status-armed)}
+.top .disarmed{box-shadow:inset 0 0 0 1.5px var(--tk-status-disarmed)}
+.top .mode{box-shadow:inset 0 0 0 1.5px var(--cy);gap:6px;padding:0 9px;font-weight:var(--w7)}
 .top .mode>svg{color:var(--t2)}
 /* the other texts it can have are in the same place, out of sight */
 .steady{display:inline-grid;text-align:center;white-space:nowrap}
@@ -40,7 +42,7 @@ header.top{height:40px;flex:none;display:flex;align-items:center;gap:5px;margin-
 .steady>i{visibility:hidden;height:0;overflow:hidden;font-style:normal}
 .steady>i::before{content:attr(data-text)}
 /* pins that do not fit wrap out of sight, the last ones first, as TP drops them */
-.pins{display:flex;flex-wrap:wrap;align-items:center;height:28px;padding:2px;gap:2px;background:var(--p1);border-radius:6px;overflow:hidden;flex:0 1 auto;min-width:0;box-shadow:var(--line);isolation:isolate}
+.pins{display:flex;flex-wrap:wrap;align-items:center;height:28px;padding:2px;gap:2px;background:var(--p1);border-radius:var(--r3);overflow:hidden;flex:0 1 auto;min-width:0;box-shadow:var(--line);isolation:isolate}
 .pins>.sg{height:24px;padding:0 6px;font-size:11.5px;flex:none}
 .pins>.div{width:1px;height:16px;background:var(--t3);margin:4px 3px}
 .top .conn{gap:8px;padding:0 9px}

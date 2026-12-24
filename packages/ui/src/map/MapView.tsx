@@ -8,6 +8,7 @@ import type { MapProvider } from '@tpn/core/api/services.ts'
 import { IconButton, Pill } from '../components/index.ts'
 import { readSetting, services, writeSetting } from '../stores/index.ts'
 import { scaleBar } from './scale.ts'
+import { amount, token, useTokens } from '../theme/tokens.ts'
 
 const Context = createContext<GlMap | undefined>(undefined)
 /** The MapLibre map around this component. */
@@ -45,6 +46,8 @@ export const pickProvider = (list: MapProvider[], id: string): MapProvider | und
   list.find((p) => p.id === id) ?? list.find((p) => p.default) ?? list[0]
 
 const TILE = 256
+/** The theme's tone for the imagery. On the tiles' own layers, so that what is drawn over them keeps its colors. */
+const tone = () => ({ 'raster-saturation': amount('map.imagery.saturation'), 'raster-contrast': amount('map.imagery.contrast'), 'raster-brightness-max': amount('map.imagery.brightness') })
 /** what the services say of a map that turned this app away */
 const BLOCKED = 'blocks this app'
 /** The style for one provider: its layers, bottom first. MapLibre's zoom is one less than everyone else's for 256-pixel tiles. */
@@ -57,8 +60,8 @@ export function providerStyle(p: MapProvider | undefined): StyleSpecification {
       ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
     }])),
     layers: [
-      { id: 'ground', type: 'background', paint: { 'background-color': '#1a1d20' } },
-      ...ids.map((id) => ({ id: `base:${id}`, type: 'raster' as const, source: `base:${id}`, paint: { 'raster-fade-duration': 100 } })),
+      { id: 'ground', type: 'background', paint: { 'background-color': token('map.ground') } },
+      ...ids.map((id) => ({ id: `base:${id}`, type: 'raster' as const, source: `base:${id}`, paint: { 'raster-fade-duration': 100, ...tone() } })),
     ],
   }
 }
@@ -160,6 +163,11 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
     map.setMaxZoom(Math.min(23, chosen.maxZoom + 3))
   }, [map, chosen])
 
+  useEffect(() => (map ? useTokens.subscribe(() => {
+    if (map.getLayer('ground')) map.setPaintProperty('ground', 'background-color', token('map.ground'))
+    for (const { id } of map.getStyle().layers) if (id.startsWith('base:')) for (const [k, v] of Object.entries(tone())) map.setPaintProperty(id, k as keyof ReturnType<typeof tone>, v)
+  }) : undefined), [map])
+
   return (
     <div className="map" role="application" aria-label={label} onContextMenu={(e) => {
       if (!map || !onContextMenu || !(e.target instanceof HTMLCanvasElement || (e.target as Element).closest('.maplibregl-marker'))) return
@@ -197,7 +205,7 @@ export function ZoomRail() {
     map.jumpTo({ zoom: max - 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * (max - min) })
   }
   return (
-    <Pill className="zoom">
+    <Pill className="zoom" data-part="map-zoom">
       <IconButton icon="plus" label="Zoom in" iconSize={17} onClick={() => { map.zoomTo(Math.round(map.getZoom()) + 1) }} />
       <span className="n s12">{Math.round(zoom)}</span>
       <div className="rail" role="slider" aria-label="Zoom" aria-valuemin={min} aria-valuemax={max} aria-valuenow={Math.round(zoom)} tabIndex={0}
@@ -210,7 +218,7 @@ export function ZoomRail() {
           to(e)
         }}
         onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) to(e) }}>
-        <i style={{ top: `${((max - zoom) / (max - min)) * 100}%` }} />
+        <i data-part="map-zoom-knob" style={{ top: `${((max - zoom) / (max - min)) * 100}%` }} />
       </div>
       <IconButton icon="minus" label="Zoom out" iconSize={17} onClick={() => { map.zoomTo(Math.round(map.getZoom()) - 1) }} />
     </Pill>

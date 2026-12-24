@@ -5,11 +5,12 @@ import { ask } from '../../components/dialogs.tsx'
 import { readSetting, writeSetting } from '../../stores/index.ts'
 import { MapMarker } from '../layers.tsx'
 import type { LngLat } from '../MapView.tsx'
-import { useColors } from '../../theme/colors.ts'
+import { hex, parseColor } from '@tpn/core/theme/color.ts'
+import { css, useToken } from '../../theme/tokens.ts'
 import { addPoi, changePoi, clearPois, deletePoi, exportPois, hasPois, importPois, usePois, type Poi } from './store.ts'
 
-/** One without a color of its own is in the theme's accent. */
-const useAccent = () => useColors((s) => s.accent)
+/** One without a color of its own is in the theme's, as a color field takes it. */
+const useAccent = () => hex(parseColor(useToken('map.poi'))!.rgb)
 /** Asks for a point's name, color and position. TP PoiDialog.cs. */
 function PoiDialog({ title, poi, onAnswer }: { title: string; poi: Poi; onAnswer(p: Poi | null): void }) {
   const accent = useAccent()
@@ -56,7 +57,7 @@ export const poiMenu = (at: LngLat): MenuEntry => ({
 
 /** The points of interest. Each can be dragged, and has a menu of its own; `first` is what that has before Edit and Delete. */
 export function PoiLayer({ first }: { first?: { label: string; run(p: Poi): void } }) {
-  const pois = usePois()
+  const pois = usePois(), color = useAccent()
   const [menu, setMenu] = useState<{ x: number; y: number; index: number }>()
   const open = menu && pois[menu.index]
   return (
@@ -69,7 +70,7 @@ export function PoiLayer({ first }: { first?: { label: string; run(p: Poi): void
               e.preventDefault()
               e.stopPropagation()
               setMenu({ x: e.clientX, y: e.clientY, index })
-            }}><i style={{ '--color': p.color ?? 'var(--cy)', '--ink': poiInk(p.color) } as CSSProperties} />{p.name}</div>
+            }}><i style={{ '--color': p.color ?? css('map.poi'), '--ink': poiInk(p.color ?? color) } as CSSProperties} />{p.name}</div>
         </MapMarker>
       ))}
       {menu && open && (

@@ -26,11 +26,11 @@ import { desktop, fastRef, readField, readParam, readSetting, writeSetting, type
 import { onSettings } from '../stores/settings.ts'
 import { useLinks, useVehicles } from '../stores/vehicles.ts'
 import { areas } from './gl/atlas.ts'
-import { rgb } from './gl/batches.ts'
 import { Gl, OVERLAY_NEAR, type ModelDraw } from './gl/scene.ts'
 import { keys, readMap3D, cameraMode, type CameraMode } from './settings.ts'
 import { MapSources, modelUrl } from './sources.ts'
-import { useColors } from '../theme/colors.ts'
+import { rgbOf, token, useTokens, type TokenName } from '../theme/tokens.ts'
+import { readColor } from '@tpn/core/theme/color.ts'
 
 const RAD = Math.PI / 180
 /** Without anything moving it is drawn this often, for what has come meanwhile */
@@ -49,9 +49,10 @@ const POI_SIZE = 0.45, RALLY_SIZE = 0.55
 const PULSE_MS = 3000
 const PULSES = 2
 const RING_NEAREST = 30.5
-const TRAIL: readonly [number, number, number] = [25 / 255, 25 / 255, 112 / 255]
-const PINK: readonly [number, number, number] = [1, 105 / 255, 180 / 255]
-const ORANGE: readonly [number, number, number] = [1, 0.5, 0]
+type Color = readonly [number, number, number]
+const unit = (c: Color): Color => [c[0] / 255, c[1] / 255, c[2] / 255]
+/** a token's color, 0 to 1 */
+const ink = (name: TokenName): Color => unit(rgbOf(name))
 
 interface View { tracker: VehicleTracker; trail: Trail; ground: number; place: string; at: number; trailAt: number; scene: SceneVehicle }
 export interface SceneStats {
@@ -112,6 +113,10 @@ export class Engine {
     this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none'
     this.#ring = this.#settings.color
     this.#gl = new Gl(this.canvas, this.#ring, () => this.wake())
+    this.#off.push(useTokens.subscribe(() => {
+      this.#gl.atlas.paint()
+      this.wake()
+    }))
     this.#ground = new GroundPatches((id, n) => this.#sources.heights(id, n))
     this.terrain = new Terrain<ImageBitmap>(this.frame, { load: this.#sources.load, gpu: this.#gl, drop: (r) => r.image?.close() })
     this.#place = this.#placement()
@@ -387,7 +392,7 @@ export class Engine {
     const m = view
     this.#gl.render({
       eye, view, terrainProjection, overlayProjection, near, tan: [Math.tan(fov / 2) * (width / height), Math.tan(fov / 2)], right: { x: m[0]!, y: m[4]!, z: m[8]! }, up: { x: m[1]!, y: m[5]!, z: m[9]! }, forward,
-      radius, ground: this.#groundHeight, sky: SKY, originE: this.frame.originE, originN: this.frame.originN, clouds: s.clouds > 0 ? { density: s.clouds, base: this.#clouds.base, time: now / 1000 } : undefined, tree: this.terrain.tree, models,
+      radius, ground: this.#groundHeight, sky: sky(), originE: this.frame.originE, originN: this.frame.originN, clouds: s.clouds > 0 ? { density: s.clouds, base: this.#clouds.base, time: now / 1000 } : undefined, tree: this.terrain.tree, models,
     })
 
     const { start, end } = fogRange(radius)
@@ -459,7 +464,7 @@ export class Engine {
     const points = [
       ...this.#pois.flatMap((p) => {
         const ground = this.#ground.at(p.lat, p.lng), half = size * POI_SIZE
-        return ground === undefined ? [] : [{ at: at(p, ground + half), half, area: atlas.poi(p.color ?? useColors.getState().accent), hit: { name: p.name } as PointHit }]
+        return ground === undefined ? [] : [{ at: at(p, ground + half), half, area: atlas.poi(p.color ?? token('map.poi')), hit: { name: p.name } as PointHit }]
       }),
       ...this.#rally.flatMap((p, i) => (at0(p) ? [] : [{
         at: at(p, drawHeight({ ...p, kind: 'waypoint', label: '', onRoute: false }, reference, this.#ground.at)), half: size * RALLY_SIZE, area: areas.rally, hit: { name: `Rally point ${i + 1}`, alt: p.alt },
@@ -505,7 +510,7 @@ export class Engine {
     plan.add(this.#plan.path.flatMap((p) => {
       const l = this.frame.at(p)
       return [l.x, l.y, l.z]
-    }), eye, [1, 1, 0], 3 * ratio)
+    }), eye, ink('map.scene.route'), 3 * ratio)
 
     const wpno = Math.round(readField('wpno', selected) ?? 0)
     const target = navigationTarget(readField<string>('mode', selected) ?? '', wpno, points)
@@ -540,13 +545,13 @@ export class Engine {
     const { ratio } = this.#size
     const t = own.tracker
     if (!s.fpv) {
-      if (s.heading) lines.add(directionLine(t, t.yaw, t.pitch), eye, [1, 0, 0], 1.5 * ratio)
-      if (s.navBearing) lines.add(this.#target ? [t.x, t.y, t.z, this.#target.x, this.#target.y, this.#target.z] : directionLine(t, t.navBearing, t.pitch), eye, ORANGE, 1.5 * ratio)
-      if (s.gpsHeading) lines.add(directionLine(t, t.gpsHeading, 0), eye, [0, 0, 0], 1.5 * ratio)
+      if (s.heading) lines.add(directionLine(t, t.yaw, t.pitch), eye, ink('map.vehicle.heading'), 1.5 * ratio)
+      if (s.navBearing) lines.add(this.#target ? [t.x, t.y, t.z, this.#target.x, this.#target.y, this.#target.z] : directionLine(t, t.navBearing, t.pitch), eye, ink('map.scene.target'), 1.5 * ratio)
+      if (s.gpsHeading) lines.add(directionLine(t, t.gpsHeading, 0), eye, ink('map.vehicle.course'), 1.5 * ratio)
       // a plane's only, as the 2D map has it
-      if (s.turnRadius && isPlaneType(useVehicles.getState().vehicles[key]?.type ?? 0)) lines.add(turnArc(t, t.gpsHeading, readField('radius', key) ?? 0, t.pitch), eye, PINK, 2 * ratio)
+      if (s.turnRadius && isPlaneType(useVehicles.getState().vehicles[key]?.type ?? 0)) lines.add(turnArc(t, t.gpsHeading, readField('radius', key) ?? 0, t.pitch), eye, ink('map.vehicle.radius'), 2 * ratio)
     }
-    if (s.trail && readField<boolean>('armed', key)) lines.add(own.trail.line(this.frame, t, smooth, this.#velocity(key)), eye, TRAIL, 5 * ratio, 144 / 255)
+    if (s.trail && readField<boolean>('armed', key)) lines.add(own.trail.line(this.frame, t, smooth, this.#velocity(key)), eye, ink('map.scene.trail'), 5 * ratio, 144 / 255)
   }
 
   /** The followed vehicle solid, the others as the 2D map shows them, each in a ring with its system id above it. */
@@ -554,7 +559,7 @@ export class Engine {
     const s = this.#settings
     const { beacons } = this.#gl
     if (this.#ring !== s.color) this.#gl.atlas.ring = this.#ring = s.color
-    const color = rgb(s.color)
+    const color = [...unit(readColor(s.color) ?? [255, 0, 0])] as [number, number, number]
     const out: ModelDraw[] = []
     const add = (v: View, opacity: number) => {
       const model = this.#model(v.scene.model)
@@ -617,8 +622,8 @@ export class Engine {
 }
 
 /** The HUD's sky, half way to white. TP Map3D.SkyColors. */
-const lighter = (hex: string) => rgb(hex).map((v) => v * 0.5 + 0.5) as [number, number, number]
-const SKY = { top: lighter('#1747B8'), horizon: lighter('#4A93F2') }
+const lighter = (name: TokenName) => ink(name).map((v) => v * 0.5 + 0.5) as [number, number, number]
+const sky = () => ({ top: lighter('map.sky3d.top'), horizon: lighter('map.sky3d.horizon') })
 const moved = (eye: Vec3): Mat4 => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -eye.x, -eye.y, -eye.z, 1]
 
 /** Millimeters to the scene: turned nose up, rolled, pitched and turned to its heading. TP VehicleOverlay.DrawModel. */

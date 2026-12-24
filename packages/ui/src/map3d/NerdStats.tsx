@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Engine } from './engine.ts'
+import { css, token } from '../theme/tokens.ts'
 
 const MB = 1024 * 1024
-const colors = { good: '#32D65C', slow: '#FFD426', bad: '#FF4B3E', cpu: '#3CC8FF' }
+const names = { good: 'stats.good', slow: 'stats.slow', bad: 'stats.bad', cpu: 'stats.fill' } as const
+const colors = { good: css(names.good), slow: css(names.slow), bad: css(names.bad), cpu: css(names.cpu) }
 /** The graph's height stands for so many ms */
 const TALL = 50
 const pad = (v: number, n = 1): string => v.toFixed(n)
@@ -60,12 +62,12 @@ function graph(el: HTMLCanvasElement, { stats }: Engine): void {
   c.clearRect(0, 0, width, height)
   for (let i = 0; i < stats.count; i++) {
     const ms = stats.interval(i)
-    c.fillStyle = ms <= 17.5 ? colors.good : ms <= 34 ? colors.slow : colors.bad
+    c.fillStyle = token(ms <= 17.5 ? names.good : ms <= 34 ? names.slow : names.bad)
     c.fillRect((stats.capacity - stats.count + i) * step, y(ms), step - 0.5, height)
   }
-  c.strokeStyle = 'rgba(255,255,255,.35)'
+  c.strokeStyle = token('stats.line')
   for (const ms of [1000 / 60, 1000 / 30]) c.strokeRect(0, y(ms), width, 0)
-  c.strokeStyle = colors.cpu
+  c.strokeStyle = token(names.cpu)
   c.beginPath()
   for (let i = 0; i < stats.count; i++) c.lineTo((stats.capacity - stats.count + i) * step, y(stats.cpu(i)))
   c.stroke()

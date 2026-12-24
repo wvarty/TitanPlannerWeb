@@ -1,3 +1,4 @@
+import './theme/guard.css'
 import './theme/tokens.css'
 import './theme/base.css'
 import './theme/motion.css'

@@ -1,4 +1,5 @@
-import { family, OUTLINE } from '../look.ts'
+import { token } from '../../theme/tokens.ts'
+import { family } from '../look.ts'
 
 const inks = new Map<string, number>()
 /** How far right of its origin a character's ink goes, in a font 5 px larger than the one asked for. */
@@ -36,7 +37,7 @@ export class LegacyText {
     ctx.textAlign = 'left'
     ctx.lineJoin = 'round'
     ctx.lineWidth = (2 * size) / (size + 5)
-    ctx.strokeStyle = OUTLINE
+    ctx.strokeStyle = token('hud.outline')
     ctx.fillStyle = color
     // Arial's ascent, from the top of the line to the baseline
     const base = y + 0.905 * size

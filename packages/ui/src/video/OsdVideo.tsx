@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, TlogFile, TlogPlayer } from '@tpn/core/link/index.ts'
 import { Button, Checkbox, NumberField, ProgressBar, showError, Slider, toast } from '../components/index.ts'
 import { hudData } from '../fly/hud/data.ts'
+import { css, token } from '../theme/tokens.ts'
 import { defaultHudOptions, type HudOptions } from '../hud/index.ts'
 import { services } from '../stores/clients.ts'
 import { readSetting, useSetting, writeSetting } from '../stores/settings.ts'
@@ -11,7 +12,7 @@ import { fileName, filmSize, HudPainter, recordType, show } from './recording.ts
 const clock = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const none = new Map()
 /** TP OSDVideo.Designer.cs hud1: the Legacy one, white, with an orange target heading */
-const osd: HudOptions = { ...defaultHudOptions, style: 'legacy', color: '#FFFFFF', target: '#FFA500' }
+const osd = (): HudOptions => ({ ...defaultHudOptions, style: 'legacy', color: token('hud.videoText'), target: token('hud.videoTarget') })
 /** Draws the HUD of a telemetry log over a film, as a new film. TP OSDVideo.cs */
 export default function OsdVideo() {
   const units = useUnits()
@@ -40,7 +41,7 @@ export default function OsdVideo() {
     }
     const vehicle = log?.player.link.visibleVehicles[0]
     const data = hudData((vehicle?.state ?? {}) as unknown as Record<string, unknown>, undefined, none, units, { warnVolts: 0, warnPercent: 0, cells: 0, items: [] }, vehicle !== undefined)
-    painter.current.draw({ data, options: osd, free: false, marks: vehicle !== undefined }, { image: v, width: v.videoWidth, height: v.videoHeight })
+    painter.current.draw({ data, options: osd(), free: false, marks: vehicle !== undefined }, { image: v, width: v.videoWidth, height: v.videoHeight })
     setAt(v.currentTime)
   }
   useEffect(() => { if (!running) draw() })
@@ -97,7 +98,7 @@ export default function OsdVideo() {
       <Checkbox checked={full} disabled={running} onChange={setFull}>Full Res</Checkbox>
       <video ref={video} src={film?.url} muted playsInline preload="auto" style={{ display: 'none' }} onLoadedMetadata={(e) => { setLength(e.currentTarget.duration); e.currentTarget.currentTime = 0.001 }} onSeeked={() => { if (!running) draw() }}
         onError={() => { if (film) void showError('The film can’t be played', new Error('MP4 (H.264, H.265) and WebM films can. Convert an AVI or MPEG film to MP4 first.')) }} />
-      <div ref={preview} style={{ background: '#000', minHeight: film ? 0 : 120 }} />
+      <div ref={preview} style={{ background: css('video.background'), minHeight: film ? 0 : 120 }} />
       {running ? <div className="fx g8"><ProgressBar value={length ? (at / length) * 100 : 0} label="Making the film" /><Button size="small" onClick={() => cancel.current?.()}>Cancel</Button></div>
         : <div className="fx g8"><Slider label="Playback timeline" min={0} max={Math.max(length, 0.1)} step={0.1} value={at} disabled={!film} onChange={(t) => { if (video.current) video.current.currentTime = t }} /><span className="n nw s12">{clock(at)} / {clock(length)}</span></div>}
       <div className="fx g8"><span className="t3 s12 grow">Saved to the log folder, without sound</span><Button variant="primary" disabled={!film || !log || running} onClick={() => void start()}>Start</Button></div>

@@ -21,7 +21,7 @@ export function TopBar({ panelOpen, onTogglePanel }: { panelOpen: boolean; onTog
   const key = mac ? '⌘K' : 'Ctrl K'
   useShortcut('Ctrl+K', 'Search everything', () => search?.())
   return (
-    <header className="top">
+    <header className="top" data-part="topbar">
       {vehicle && <VehicleState key={vehicle.key} vehicle={vehicle} />}
       <JoystickChip />
       <span className="grow" />
@@ -48,7 +48,7 @@ function VehicleState({ vehicle }: { vehicle: VehicleInfo }) {
   const pin = (m: string) => <button key={m} type="button" className={cx('sg', m === mode && 'sel')} aria-pressed={m === mode} onClick={() => void setMode(vehicle.key, m)}>{m}</button>
   return (
     <>
-      <Chip className={armed ? 'armed' : 'disarmed'} data-tip={armed ? 'Disarm' : 'Arm'} onClick={() => void armOrDisarm(vehicle.key)}><Steady text={t(armed ? 'Armed' : 'Disarmed')} of={[t('Armed'), t('Disarmed')]} /></Chip>
+      <Chip data-guard className={armed ? 'armed' : 'disarmed'} data-tip={armed ? 'Disarm' : 'Arm'} onClick={() => void armOrDisarm(vehicle.key)}><Steady text={t(armed ? 'Armed' : 'Disarmed')} of={[t('Armed'), t('Disarmed')]} /></Chip>
       <Chip className="mode" aria-label={`Flight mode: ${mode || 'unknown'}`} aria-haspopup="dialog" aria-expanded={list !== undefined} onClick={(e) => setList(list ? undefined : e.currentTarget)}><span>{mode || '---'}</span><Icon name="down" size={14} /></Chip>
       {list && (
         <ModeMenu anchor={list} modes={modes} configured={configured} current={mode} pins={pins} onClose={() => setList(undefined)} onPick={(m) => {
@@ -75,7 +75,7 @@ function ConnectionChip({ vehicle, open, onClick }: { vehicle: VehicleInfo | und
   const lost = useLinks((s) => vehicle !== undefined && s.links[vehicle.linkId]?.state === 'closed')
   return (
     <Chip className="conn" aria-label={vehicle ? `Connection: ${vehicleName(vehicle)}` : 'Connection'} aria-expanded={open} onClick={onClick}>
-      <Dot tone={vehicle ? (lost ? 'bad' : 'good') : vehicles.length ? 'caution' : undefined} />
+      <Dot tone={vehicle ? (lost ? 'bad' : 'connected') : vehicles.length ? 'caution' : undefined} />
       {vehicle ? <span className="bb">{vehicleName(vehicle)}</span> : <span className="t2">{vehicles.length ? 'Choose a vehicle' : 'Not connected'}</span>}
       {vehicle && aircraft.length > 1 && aircraft.includes(vehicle) && <Tag>{aircraft.indexOf(vehicle) + 1} of {aircraft.length}</Tag>}
     </Chip>

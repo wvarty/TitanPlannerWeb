@@ -9,7 +9,9 @@ import { join } from 'node:path'
 import { chromium, type Page } from '@playwright/test'
 import { expect, go, rail, resize, test } from './app.ts'
 
-const out = join(import.meta.dirname, '..', 'test-results', 'screens')
+/** another theme than the standard one: TPN_THEME=snipes */
+const themeId = process.env['TPN_THEME'] ?? ''
+const out = join(import.meta.dirname, '..', 'test-results', themeId ? `screens-${themeId}` : 'screens')
 const mocks = join(import.meta.dirname, '..', '..', '..', 'spec', 'design', 'mocks', 'png')
 
 /** In the page: what is wrong with what it shows. */
@@ -93,7 +95,7 @@ test('what is wrong is found', async ({ started: { page } }) => {
 for (const theme of ['dark', 'light'] as const) {
   test.describe(theme, () => {
     // PLAN's map starts where a map was left
-    test.use({ settings: { ui_theme: theme, maplast_lat: '-27.7642', maplast_lng: '153.3306', maplast_zoom: '15.5' } })
+    test.use({ settings: { ui_theme: theme, ...(themeId && { ui_theme_id: themeId }), maplast_lat: '-27.7642', maplast_lng: '153.3306', maplast_zoom: '15.5' } })
     test.setTimeout(300_000)
     /** Keeps the picture, and says what is wrong in it. */
     const look = async (page: Page, name: string, wait = 350) => {

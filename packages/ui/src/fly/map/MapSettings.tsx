@@ -6,6 +6,7 @@ import { lineColors } from '../../map/index.ts'
 import { ProviderPicker } from '../../map/ProviderPicker.tsx'
 import { desktop, readSetting, useSetting, useSettingsFrom, writeSetting } from '../../stores/index.ts'
 import { COORD_SYSTEMS, coordSystem } from './coords.ts'
+import { css } from '../../theme/tokens.ts'
 
 /**
  * Each line with the setting that draws it. TP's window has Direction to WP and Target Heading the other way round: there,
@@ -48,7 +49,7 @@ export function MapSettings({ onClose }: { onClose(): void }) {
           <Group title="Legend">
             {lines.map(([label, key, color]) => (
               <div key={key} className="fx g8">
-                <svg width="30" height="16" aria-hidden><rect width="30" height="16" rx="4" fill="#EBECEE" /><path d="M6 8H24" stroke={color} strokeWidth="3" strokeLinecap="round" /></svg>
+                <svg width="30" height="16" aria-hidden><rect width="30" height="16" rx="4" style={{ fill: css('map.vehicle.swatch') }} /><path d="M6 8H24" style={{ stroke: css(color) }} strokeWidth="3" strokeLinecap="round" /></svg>
                 <Toggle label={label} setting={key} />
               </div>
             ))}

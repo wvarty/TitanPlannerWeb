@@ -1,0 +1,183 @@
+/**
+ * Themes in the app: the three that come with it, and one that is only files in the data folder and changes about everything a theme can,
+ * with nothing in the app that knows of it. docs/themes.md
+ */
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { Page } from '@playwright/test'
+import { call, expect, go, resize, shot, test } from './app.ts'
+
+const token = (page: Page, name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(`--tk-${n}`).trim().toLowerCase(), name)
+const folder = async (page: Page) => join(((await page.evaluate(call, ['desktop', 'app.info', {}] as const)) as { dataDir: string }).dataDir, 'themes')
+const put = async (page: Page, id: string, files: Record<string, string | object>) => {
+  const to = join(await folder(page), id)
+  await mkdir(to, { recursive: true })
+  for (const [name, text] of Object.entries(files)) await writeFile(join(to, name), typeof text === 'string' ? text : JSON.stringify(text))
+}
+const use = (page: Page, values: Record<string, string>) => page.evaluate(call, ['desktop', 'settings.set', { values }] as const)
+const again = async (page: Page) => { await page.reload(); await page.locator('.app').waitFor() }
+const left = (page: Page) => page.locator('.stage-area').evaluate((e) => e.getBoundingClientRect().left)
+const pageWidth = (page: Page) => page.locator('main.screen:visible').evaluate((e) => e.getBoundingClientRect().width)
+const connection = (page: Page) => page.locator('.top .conn')
+const loud = {
+  version: 1, name: 'Loud', extends: 'snipes',
+  tokens: { palette: { lime: '#B6FF00' }, dashboard: { gap: '14px', padding: '10px', radius: '20px' }, nav: { width: '96px' }, map: { route: { line: '{palette.lime}', width: 7 } }, icon: { stroke: 3 } },
+  dark: { accent: { color: '{palette.lime}', text: '#000000' }, surface: { panel: '#2A0033' } }, light: { accent: { color: '#3A5200' } },
+  panels: { nav: { mode: 'push', reveal: 'hover' }, connection: { mode: 'overlay' } }, tile: { align: 'start', unit: 'number', range: 'bar', numbers: 'alike' }, hud: { view: 'legacy' },
+}
+
+test.use({ query: 'fake=1' })
+test.describe('Titan Dynamics', () => {
+  test('the screens hide with a vehicle there, and the connection panel lies over the page', async ({ started: { page } }) => {
+    await resize(page, 1440, 900)
+    await expect(page.getByRole('navigation', { name: 'Screens' })).toBeHidden()
+    await expect.poll(() => left(page)).toBe(6)
+    const width = await pageWidth(page)
+    await connection(page).click()
+    await expect(page.locator('.conn-panel')).toBeVisible()
+    await page.waitForTimeout(500)
+    expect(await pageWidth(page)).toBe(width)
+    expect(await token(page, 'accent-color')).toBe('#ff911b')
+    await shot(page, 'theme-td')
+    await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'HUD Style' }).hover()
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Titan', exact: true })).toHaveAttribute('aria-checked', 'true')
+  })
+})
+test.describe('Snipes', () => {
+  test.use({ settings: { ui_theme_id: 'snipes' } })
+  test('the screens stay, the connection panel makes room, and a narrow window has it over the page', async ({ started: { page } }) => {
+    await resize(page, 1440, 900)
+    await expect(page.getByRole('navigation', { name: 'Screens' })).toBeVisible()
+    expect(await left(page)).toBe(68)
+    const width = await pageWidth(page)
+    await connection(page).click()
+    await expect.poll(() => pageWidth(page)).toBe(width - 336 - 6)
+    expect(await token(page, 'accent-color')).toBe('#3cc8ff')
+    const tile = page.locator('.dash>.tile').first()
+    await expect(tile).toHaveCSS('border-radius', '6px')
+    await expect(tile).toHaveClass(/\bmid\b/)
+    await shot(page, 'theme-snipes')
+    await connection(page).click()
+    await expect.poll(() => pageWidth(page)).toBe(width)
+    await resize(page, 1100, 800)
+    const narrow = await pageWidth(page)
+    await connection(page).click()
+    await page.waitForTimeout(500)
+    expect(await pageWidth(page)).toBe(narrow)
+  })
+})
+test.describe('Recon', () => {
+  test.use({ settings: { maplast_lat: '-27.7642', maplast_lng: '153.3306', maplast_zoom: '15.5' } })
+  test('is chosen in the Theme list', async ({ started: { page } }) => {
+    await resize(page, 1440, 900)
+    await go(page, 'SETTINGS')
+    await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
+    await expect(page.getByRole('option')).toHaveText(['Titan Dynamics', 'Recon', 'Snipes'])
+    await page.getByRole('option', { name: 'Recon' }).click()
+    await expect.poll(() => token(page, 'accent-color')).toBe('#c8f031')
+    expect(await token(page, 'surface-window')).toBe('#050606')
+    await expect(page.getByText('Theme not applied')).toHaveCount(0)
+    await go(page, 'FLY')
+    await expect(page.getByRole('navigation', { name: 'Screens' })).toBeVisible()
+    // what is live is the accent, also in the Connection panel; a waypoint is a square; its HUD comes with it
+    const accent = 'rgb(200, 240, 49)'
+    await expect(page.locator('.top .armed')).toHaveCSS('background-color', accent)
+    await expect(page.locator('.wpm.active').first()).toHaveCSS('border-radius', '2px')
+    await expect(page.locator('[data-part="mission-mark"][data-state="next"]')).toHaveCSS('background-color', accent)
+    await expect(page.locator('.dash .num').first()).toHaveCSS('font-family', /^"Barlow Semi Condensed"/)
+    expect(await page.evaluate(async () => { await document.fonts.ready; return ['600 12px Barlow', '600 12px "Barlow Semi Condensed"'].map((f) => document.fonts.check(f)) })).toEqual([true, true])
+    await shot(page, 'theme-recon')
+    // a trend is beside its number, not through it
+    const over = await page.locator('.dash>.tile:has([data-part="tile-trend"])').evaluateAll((all) => all.filter((t) => { const text = document.createRange(); text.selectNodeContents(t.querySelector('.num')!); return text.getBoundingClientRect().right > t.querySelector('[data-part="tile-trend"]')!.getBoundingClientRect().left }).length)
+    expect(over).toBe(0)
+    await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
+    await expect(page.getByRole('menuitemcheckbox', { name: '3D Ground Mesh' })).toBeVisible()
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Alt Ground Color' })).toHaveCount(0)
+    await page.getByRole('menuitem', { name: 'HUD Style' }).hover()
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Recon', exact: true })).toHaveAttribute('aria-checked', 'true')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
+    await connection(page).click()
+    await expect(page.locator('.vcard .tag.armed')).toHaveCSS('background-color', accent)
+  })
+})
+test.describe('one of files', () => {
+  test('changes colors, measures, panels, tiles, the HUD and the map, and follows its files as they are saved', async ({ started: { page } }) => {
+    await resize(page, 1440, 900)
+    await put(page, 'loud', { 'theme.json': loud, 'theme.css': '[data-part="button"]{text-transform:uppercase}.chip[data-guard]{display:none}' })
+    await use(page, { ui_theme_id: 'loud' })
+    await again(page)
+    await expect.poll(() => token(page, 'accent-color')).toBe('#b6ff00')
+    expect([await token(page, 'surface-panel'), await token(page, 'nav-width'), await token(page, 'map-route-width')]).toEqual(['#2a0033', '96px', '7'])
+    await expect(page.locator('.dash>.tile').first()).toHaveCSS('border-radius', '20px')
+    await expect(page.locator('.dash>.tile').first()).not.toHaveClass(/\bmid\b/)
+    // hidden until asked for, and then the page makes room
+    await expect.poll(() => left(page)).toBe(6)
+    await page.getByRole('button', { name: 'Show the screens' }).click()
+    await expect.poll(() => left(page)).toBe(96)
+    // what no theme can hide
+    await expect(page.locator('.top .chip[data-guard]')).toBeVisible()
+    await shot(page, 'theme-loud')
+    await page.mouse.click(700, 500)
+    // saved again: no restart
+    await put(page, 'loud', { 'theme.json': { ...loud, dark: { ...loud.dark, accent: { color: '#00E5FF', text: '#000000' } } } })
+    await expect.poll(() => token(page, 'accent-color')).toBe('#00e5ff')
+    // a mistake is said, and the last good one stays
+    await put(page, 'loud', { 'theme.json': '{ "version": 1, "name": "Loud", ' })
+    await expect(page.locator('.toast', { hasText: 'Theme not applied' })).toContainText('not valid JSON')
+    expect(await token(page, 'accent-color')).toBe('#00e5ff')
+    await put(page, 'loud', { 'theme.json': loud })
+    await expect.poll(() => token(page, 'accent-color')).toBe('#b6ff00')
+  })
+  test('is chosen in SETTINGS, live, in dark and in light', async ({ started: { page } }) => {
+    await resize(page, 1440, 900)
+    await put(page, 'loud', { 'theme.json': loud })
+    await put(page, 'wrong', { 'theme.json': { version: 1, name: 'Wrong', dark: { accent: { colour: '#FFF' } }, light: {} } })
+    await again(page)
+    await go(page, 'SETTINGS')
+    const pick = async (name: string) => { await page.getByRole('combobox', { name: 'Theme', exact: true }).click(); await page.getByRole('option', { name, exact: true }).click() }
+    await pick('Snipes')
+    await expect.poll(() => token(page, 'accent-color')).toBe('#3cc8ff')
+    await pick('Loud')
+    await expect.poll(() => token(page, 'accent-color')).toBe('#b6ff00')
+    await page.getByRole('combobox', { name: 'Light or dark' }).click()
+    await page.getByRole('option', { name: 'Light', exact: true }).click()
+    await expect.poll(() => token(page, 'accent-color')).toBe('#3a5200')
+    await pick('wrong (error)')
+    await expect(page.getByRole('main', { name: 'SETTINGS' }).getByRole('alert')).toContainText('there is no token accent.colour')
+    expect(await token(page, 'accent-color')).toBe('#3a5200')
+    await pick('Titan Dynamics')
+    await expect.poll(() => token(page, 'accent-color')).toBe('#9d5d17')
+  })
+})
+test.describe('a theme that is chosen', () => {
+  test.use({ settings: { HUD_Style: 'Titan' } })
+  test('brings its HUD, whatever style was chosen before', async ({ started: { page, userData } }) => {
+    const style = async () => (JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>)['HUD_Style']
+    await resize(page, 1440, 900)
+    await go(page, 'SETTINGS')
+    await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
+    await page.getByRole('option', { name: 'Snipes', exact: true }).click()
+    await expect.poll(style).toBeUndefined()
+    await go(page, 'FLY')
+    await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'HUD Style' }).hover()
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Snipes', exact: true })).toHaveAttribute('aria-checked', 'true')
+  })
+})
+test.describe('the HUD', () => {
+  test.use({ settings: { ui_theme_id: 'snipes', HUD_Style: 'Titan' } })
+  test('is the person’s choice, and the theme’s again when that is given up', async ({ started: { page } }) => {
+    const menu = async () => {
+      await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
+      await page.getByRole('menuitem', { name: 'HUD Style' }).hover()
+    }
+    const item = (name: string) => page.getByRole('menuitemcheckbox', { name, exact: true })
+    await menu()
+    await expect(item('Titan')).toHaveAttribute('aria-checked', 'true')
+    await item('From Theme').click()
+    await menu()
+    await expect(item('Snipes')).toHaveAttribute('aria-checked', 'true')
+  })
+})

@@ -1,10 +1,10 @@
 .tabs{height:32px;flex:none;display:flex;align-items:stretch;gap:2px;background:var(--p1);position:relative;min-width:0;isolation:isolate}
-.tab{padding:0 8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--t3);white-space:nowrap;flex:none;position:relative;transition:color var(--quick)}
+.tab{padding:0 8px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:var(--w6);color:var(--t3);white-space:nowrap;flex:none;position:relative;transition:color var(--quick)}
 .tab:hover{color:var(--t1)}
 .tab:focus-visible{outline-offset:-3px}
 .tab.on{color:var(--t1)}
 .tab.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cy)}
 .tabs>.sizes{position:absolute;visibility:hidden;pointer-events:none;display:flex;gap:2px;height:0;overflow:hidden}
 .tab.lifted{opacity:.4}
-.tab-ghost{position:fixed;z-index:1000;height:32px;pointer-events:none;background:var(--p2);color:var(--t1);border-radius:6px;box-shadow:0 4px 16px rgb(0 0 0 / .35);opacity:.9}
+.tab-ghost{position:fixed;z-index:1000;height:32px;pointer-events:none;background:var(--p2);color:var(--t1);border-radius:var(--r3);box-shadow:var(--tk-shadow-tab);opacity:.9}
 .tab-drop{position:fixed;z-index:1000;width:3px;pointer-events:none;background:var(--cy);border-radius:2px}

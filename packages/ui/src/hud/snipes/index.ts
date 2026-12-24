@@ -1,14 +1,36 @@
 import type { HudData, HudOptions } from '../data.ts'
 import { GRID_STEPS, angleDiff, groundGrid } from '../geometry.ts'
-import { LIGHT_GRAY, type Zone } from '../look.ts'
+import { token } from '../../theme/tokens.ts'
+import type { Zone } from '../look.ts'
 import { BAND, HEADING_PX, distance, geometry, headingX, indicators, ladderBars, tapeMarks, tapeScale, wpLabel, type HudGeometry, type Level } from './geometry.ts'
 
-/** Its sky and its two grounds: an instrument's, the same in every theme. The brown is the one it starts with; Alt Ground Color has the green. */
-export const snipes = { sky: ['#1747B8', '#4A93F2'], brown: ['#8A5A2A', '#4C3014'], green: ['#9BB824', '#414F07'] } as const satisfies Record<string, readonly [string, string]>
 const c = {
-  magenta: '#FF5FDC', cyan: '#3CC8FF', red: '#FF4B3E', yellow: '#FFD426', good: '#32D65C', label: '#D5DADF', stripLabel: '#AEB5BD', off: '#8E8E8E', accel: '#4DA3FF',
-} as const
-const levels: Record<Level, string> = { good: c.good, plain: '#fff', caution: c.yellow, bad: c.red, off: c.off }
+  get text() { return token('hud.snipes.text') },
+  get magenta() { return token('hud.snipes.magenta') },
+  get cyan() { return token('hud.snipes.target') },
+  get red() { return token('hud.snipes.warning') },
+  get yellow() { return token('hud.snipes.caution') },
+  get good() { return token('hud.snipes.good') },
+  get label() { return token('hud.snipes.label') },
+  get stripLabel() { return token('hud.snipes.stripLabel') },
+  get off() { return token('hud.snipes.off') },
+  get accel() { return token('hud.snipes.accel') },
+  get ink() { return token('hud.snipes.ink') },
+  get casing() { return token('hud.snipes.casing') },
+  get lineCasing() { return token('hud.snipes.lineCasing') },
+  get band() { return token('hud.snipes.band') },
+  get tape() { return token('hud.snipes.tape') },
+  get tapeLow() { return token('hud.snipes.tapeLow') },
+  get tapeEdge() { return token('hud.snipes.tapeEdge') },
+  get ground() { return token('hud.snipes.ground') },
+  get held() { return token('hud.snipes.held') },
+  get strip() { return token('hud.snipes.strip') },
+  get stripEdge() { return token('hud.snipes.stripEdge') },
+  get message() { return token('hud.snipes.message') },
+  get messageText() { return token('hud.snipes.messageText') },
+  get zone() { return token('hud.snipes.zone') },
+}
+const levels: Record<Level, () => string> = { good: () => c.good, plain: () => c.text, caution: () => c.yellow, bad: () => c.red, off: () => c.off }
 const family = '"Open Sans", system-ui, sans-serif'
 const compass = ['N', '', '', '', '', '', '', '', '', 'E', '', '', '', '', '', '', '', '', 'S', '', '', '', '', '', '', '', '', 'W']
 const rad = Math.PI / 180
@@ -23,7 +45,7 @@ export function drawSnipes(ctx: CanvasRenderingContext2D, width: number, height:
   ctx.scale(g.scale, g.scale)
   ctx.save()
   // TP HUD.cs 2293: with no vehicle's data coming, what it draws in white or the HUD's color is light gray
-  const p = new Painter(ctx, g, d.lost ? LIGHT_GRAY : o.color, d.lost === true)
+  const p = new Painter(ctx, g, d.lost ? token('hud.lost') : o.color, d.lost === true)
   const bad = Number.isNaN(d.roll) || Number.isNaN(d.pitch) || Number.isNaN(d.heading)
   const v = bad ? { ...d, roll: 0, pitch: 0, heading: 0 } : d
 
@@ -58,7 +80,7 @@ class Painter {
   }
   /** white as TP's white brush and pen: light gray while the link is lost */
   white(color: string): string {
-    return this.#gray && /^(#fff|#ffffff|white)$/i.test(color) ? LIGHT_GRAY : color
+    return this.#gray && (color === c.text || /^(#fff|#ffffff|white)$/i.test(color)) ? token('hud.lost') : color
   }
   text(s: string, x: number, y: number, { size, weight = 600, fill: given = this.color, align = 'left', casing, spacing = 0 }: TextOptions): number {
     const fill = this.white(given)
@@ -69,7 +91,7 @@ class Painter {
     if (casing) {
       ctx.lineJoin = 'round'
       ctx.lineWidth = 2.6
-      ctx.strokeStyle = 'rgba(0,0,0,.55)'
+      ctx.strokeStyle = c.casing
       ctx.strokeText(s, x, y)
     }
     ctx.fillStyle = fill
@@ -87,7 +109,7 @@ class Painter {
     build(path)
     const { ctx } = this
     ctx.lineJoin = 'miter'
-    ctx.strokeStyle = 'rgba(0,0,0,.5)'
+    ctx.strokeStyle = c.lineCasing
     ctx.lineWidth = width + 2
     ctx.stroke(path)
     ctx.strokeStyle = color
@@ -214,7 +236,7 @@ function attitude(p: Painter, d: HudData) {
       }
     }
   })
-  p.shape('M 0 -1.5 l -6.5 -11 h 13 z', p.color, 'rgba(0,0,0,.55)', 1, cx, cy - R)
+  p.shape('M 0 -1.5 l -6.5 -11 h 13 z', p.color, c.casing, 1, cx, cy - R)
   // past 45 degrees of bank TP thickens its pointer; here it turns red too
   const steep = Math.abs(d.roll) > 45
   p.turned(-d.roll, () => {
@@ -226,7 +248,7 @@ function attitude(p: Painter, d: HudData) {
       path.rect(-9, -R + 17, 18, 4)
     }, steep ? c.red : p.color, steep ? 3 : 1.5)
   })
-  for (const wing of ['M -96 -3.5 h 58 v 16 h -7 v -9 h -51 z', 'M 96 -3.5 h -58 v 16 h 7 v -9 h 51 z', 'M -3.5 -3.5 h 7 v 7 h -7 z']) p.shape(wing, '#000', '#fff', 1.5, cx, cy)
+  for (const wing of ['M -96 -3.5 h 58 v 16 h -7 v -9 h -51 z', 'M 96 -3.5 h -58 v 16 h 7 v -9 h 51 z', 'M -3.5 -3.5 h 7 v 7 h -7 z']) p.shape(wing, c.ink, c.text, 1.5, cx, cy)
 }
 
 /** The flight path marker and the angle-of-attack gauge, for vehicles that measure it. */
@@ -246,16 +268,16 @@ function angles(p: Painter, d: HudData) {
   p.rect(left, top, 8, h * 0.15, c.red)
   p.rect(left, top + h * 0.15, 8, h * 0.25, c.yellow)
   p.rect(left, top + h * 0.4, 8, h * 0.6, c.good)
-  p.ctx.strokeStyle = '#000'
+  p.ctx.strokeStyle = c.ink
   p.ctx.lineWidth = 1
   p.ctx.strokeRect(left - 0.5, top - 0.5, 9, h + 1)
   const ratio = Math.max(0, Math.min(1, d.aoa / (d.critAoa || 25)))
-  p.shape('M 0 0 l -9 -5 v 10 z', '#000', '#fff', 1.5, left - 1, top + h * (1 - ratio))
+  p.shape('M 0 0 l -9 -5 v 10 z', c.ink, c.text, 1.5, left - 1, top + h * (1 - ratio))
 }
 
 function headingScale(p: Painter, d: HudData) {
   const { g } = p
-  p.rect(0, 0, g.W, BAND, 'rgba(0,0,0,.5)')
+  p.rect(0, 0, g.W, BAND, c.band)
   const half = g.W / 2 / HEADING_PX
   for (let i = Math.ceil((d.heading - half) / 5); i * 5 <= d.heading + half; i++) {
     const x = g.cx + (i * 5 - d.heading) * HEADING_PX
@@ -269,33 +291,33 @@ function headingScale(p: Painter, d: HudData) {
   if (!d.connected) return box()
   // the track over the ground, which TP marks with a thick line across the scale
   const track = headingX(g, d.groundcourse, d.heading)
-  if (!track.off && d.groundspeed > 0) p.shape('M 0 0 l 4.5 6 h -9 z', p.color, '#000', 1, track.x, BAND - 6)
+  if (!track.off && d.groundspeed > 0) p.shape('M 0 0 l 4.5 6 h -9 z', p.color, c.ink, 1, track.x, BAND - 6)
   if (d.distToHome > 0) {
     const home = headingX(g, d.azToMav + 180, d.heading)
     if (!home.off) {
-      p.shape('M 0 0 l 7 5 v 11 h -14 v -11 z', '#000', '#fff', 1.5, home.x, BAND)
-      p.text('H', home.x, BAND + 13.5, { size: 10, weight: 800, align: 'center', fill: '#fff' })
+      p.shape('M 0 0 l 7 5 v 11 h -14 v -11 z', c.ink, c.text, 1.5, home.x, BAND)
+      p.text('H', home.x, BAND + 13.5, { size: 10, weight: 800, align: 'center', fill: c.text })
     }
   }
-  p.shape('M 0 -6 l 6 6 -6 6 -6 -6 z', c.magenta, '#000', 1, headingX(g, d.targetHeading, d.heading).x, BAND)
+  p.shape('M 0 -6 l 6 6 -6 6 -6 -6 z', c.magenta, c.ink, 1, headingX(g, d.targetHeading, d.heading).x, BAND)
   box()
 
   function box() {
-    p.shape('M -29 0 h 58 v 27 h -23 l -6 6 -6 -6 h -23 z', '#000', '#fff', 1.5, g.cx, 0)
-    p.text(`${Math.trunc(((d.heading % 360) + 360) % 360)}°`, g.cx, 19, { size: 16, weight: 700, align: 'center', fill: '#fff' })
+    p.shape('M -29 0 h 58 v 27 h -23 l -6 6 -6 -6 h -23 z', c.ink, c.text, 1.5, g.cx, 0)
+    p.text(`${Math.trunc(((d.heading % 360) + 360) % 360)}°`, g.cx, 19, { size: 16, weight: 700, align: 'center', fill: c.text })
   }
 }
 
 /** The digits in a tape's window get smaller so that they fit. */
 const digits = (s: string) => (s.length <= 3 ? 21 : s.length === 4 ? 18 : 14.5)
 
-function tape(p: Painter, side: 'left' | 'right', value: number, unit: string, caption: string, fill = 'rgba(0,0,0,.42)') {
+function tape(p: Painter, side: 'left' | 'right', value: number, unit: string, caption: string, fill = c.tape) {
   const { g } = p
   const { top, height, width } = g.tape
   const x = g.tape[side], edge = side === 'left' ? x + width : x, dir = side === 'left' ? -1 : 1
   const scale = tapeScale(unit)
   p.rect(x, top, width, height, fill)
-  p.line(edge, top, edge, top + height, 'rgba(255,255,255,.7)')
+  p.line(edge, top, edge, top + height, c.tapeEdge)
   p.text(`${caption} ${unit.toUpperCase()}`, x + width / 2, top - 5, { size: 9.5, weight: 700, fill: c.label, align: 'center', casing: true, spacing: 0.6 })
   for (const m of tapeMarks(value, scale, height)) {
     if (side === 'left' && m.value < 0) continue
@@ -314,7 +336,7 @@ function trend(p: Painter, x: number, rate: number, color: string) {
   const { g } = p
   const length = (Math.max(-6, Math.min(6, rate)) / 12) * g.tape.height
   if (Math.abs(length) < 1) return
-  p.rect(x - 0.5, Math.min(g.cy, g.cy - length) - 0.5, 5, Math.abs(length) + 1, 'rgba(0,0,0,.5)')
+  p.rect(x - 0.5, Math.min(g.cy, g.cy - length) - 0.5, 5, Math.abs(length) + 1, c.band)
   p.rect(x, Math.min(g.cy, g.cy - length), 4, Math.abs(length), color)
 }
 
@@ -324,18 +346,18 @@ function speedTape(p: Painter, d: HudData) {
   // as TP: the ground speed when there is no airspeed, and the caption says which
   const air = d.airspeed !== 0
   const speed = air ? d.airspeed : d.groundspeed
-  const { edge, scale } = tape(p, 'left', speed, d.speedUnit, air || !d.connected ? 'IAS' : 'GS', low ? 'rgba(160,0,0,.55)' : undefined)
+  const { edge, scale } = tape(p, 'left', speed, d.speedUnit, air || !d.connected ? 'IAS' : 'GS', low ? c.tapeLow : undefined)
   const bottom = g.tape.top + g.tape.height
   if (d.minSpeed && d.armed) {
     const y = Math.max(g.tape.top, g.cy + (speed - d.minSpeed) * scale.px)
     if (y < bottom) p.rect(edge - 4, y, 4, bottom - y, c.red)
   }
   trend(p, edge + 3, d.accelAir, c.accel)
-  if (d.targetSpeed !== 0) p.shape('M 1 -8 h 8 v 5 l -5 3 5 3 v 5 h -8 z', c.cyan, '#000', 1, edge, bugY(g, d.targetSpeed, speed, scale.px))
-  p.shape('M -1 -15 h 52 v 9 l 9 6 -9 6 v 9 h -52 z', '#000', low ? c.red : '#fff', 1.5, g.tape.left, g.cy)
+  if (d.targetSpeed !== 0) p.shape('M 1 -8 h 8 v 5 l -5 3 5 3 v 5 h -8 z', c.cyan, c.ink, 1, edge, bugY(g, d.targetSpeed, speed, scale.px))
+  p.shape('M -1 -15 h 52 v 9 l 9 6 -9 6 v 9 h -52 z', c.ink, low ? c.red : c.text, 1.5, g.tape.left, g.cy)
   const s = speed.toFixed(0)
-  p.text(s, g.tape.left + 26, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: low ? c.red : '#fff' })
-  if (d.connected) readout(ctx, p, g.tape.left + 31, bottom + 16, 'GS ', d.groundspeed.toFixed(0), d.lowGroundspeed ? c.red : '#fff')
+  p.text(s, g.tape.left + 26, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: low ? c.red : c.text })
+  if (d.connected) readout(ctx, p, g.tape.left + 31, bottom + 16, 'GS ', d.groundspeed.toFixed(0), d.lowGroundspeed ? c.red : c.text)
 }
 
 function altitudeTape(p: Painter, d: HudData) {
@@ -344,14 +366,14 @@ function altitudeTape(p: Painter, d: HudData) {
   const bottom = g.tape.top + g.tape.height
   // the ground: 0 is home's height, and shows only once home is set
   const groundY = Math.max(g.tape.top, g.cy + d.alt * scale.px)
-  if (d.homeAlt !== 0 && groundY < bottom) p.rect(edge + 1, groundY, g.tape.width - 1, bottom - groundY, 'rgba(150,96,40,.6)')
+  if (d.homeAlt !== 0 && groundY < bottom) p.rect(edge + 1, groundY, g.tape.width - 1, bottom - groundY, c.ground)
   trend(p, edge - 7, d.climb, c.accel)
-  if (d.targetAlt !== 0) p.shape('M -1 -8 h -8 v 5 l 5 3 -5 3 v 5 h 8 z', c.cyan, '#000', 1, edge, bugY(g, d.targetAlt, d.alt, scale.px))
-  p.shape('M 63 -15 h -52 v 9 l -9 6 9 6 v 9 h 52 z', '#000', '#fff', 1.5, edge, g.cy)
+  if (d.targetAlt !== 0) p.shape('M -1 -8 h -8 v 5 l 5 3 -5 3 v 5 h 8 z', c.cyan, c.ink, 1, edge, bugY(g, d.targetAlt, d.alt, scale.px))
+  p.shape('M 63 -15 h -52 v 9 l -9 6 9 6 v 9 h 52 z', c.ink, c.text, 1.5, edge, g.cy)
   const s = String(Math.trunc(d.alt) || 0)
-  p.text(s, edge + 36, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: '#fff' })
+  p.text(s, edge + 36, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: c.text })
   const vs = Math.abs(d.verticalSpeed) < 10 && d.altUnit === 'm' ? d.verticalSpeed.toFixed(1) : d.verticalSpeed.toFixed(0)
-  if (d.connected) readout(ctx, p, edge + 31, bottom + 16, 'VS ', (Number(vs) >= 0 ? '+' : '') + vs.replace(/^-(0(\.0)?)$/, '$1'), '#fff')
+  if (d.connected) readout(ctx, p, edge + 31, bottom + 16, 'VS ', (Number(vs) >= 0 ? '+' : '') + vs.replace(/^-(0(\.0)?)$/, '$1'), c.text)
 }
 
 /** "GS 51", centered as a whole. */
@@ -377,7 +399,7 @@ function crossTrack(p: Painter, d: HudData) {
     for (const i of [-2, 0, 2]) line(path, cx + i * step - 5, y + 14, cx + i * step + 5, y + 14)
   })
   const error = Math.max(-40, Math.min(40, d.xtrackError)), rate = Math.max(-6, Math.min(6, d.turnRate))
-  const held = (full: boolean) => (full ? 'rgba(255,95,220,.5)' : c.magenta)
+  const held = (full: boolean) => (full ? c.held : c.magenta)
   p.line(cx + (error / 20) * step, y - 8, cx + (error / 20) * step, y + 8, held(Math.abs(error) === 40), 3)
   p.line(cx + (rate / 6) * 2 * step - 5, y + 18, cx + (rate / 6) * 2 * step + 5, y + 18, held(Math.abs(rate) === 6), 3)
 }
@@ -419,8 +441,8 @@ function arrow(p: Painter, x: number, y: number, direction: number, heading: num
 
 function strip(p: Painter, d: HudData, o: HudOptions): Zone[] {
   const { ctx, g } = p
-  p.rect(0, g.strip, g.W, 44, 'rgba(0,0,0,.62)')
-  p.line(0, g.strip, g.W, g.strip, 'rgba(255,255,255,.28)', 1)
+  p.rect(0, g.strip, g.W, 44, c.strip)
+  p.line(0, g.strip, g.W, g.strip, c.stripEdge, 1)
   const rows = [g.strip + 18, g.strip + 35] as const
 
   // the right side first: it keeps its place, and the left side stops short of it
@@ -429,7 +451,7 @@ function strip(p: Painter, d: HudData, o: HudOptions): Zone[] {
   ctx.letterSpacing = '0px'
   for (const i of indicators(d, o.hide)) {
     const own = i.id === 'ekf' || i.id === 'vibe' ? o.icons?.[i.id] : undefined
-    const w = p.text(own?.text ?? i.text, ends[i.row], rows[i.row], { size: 12.5, weight: 700, fill: own?.color ?? levels[i.level], align: 'right' })
+    const w = p.text(own?.text ?? i.text, ends[i.row], rows[i.row], { size: 12.5, weight: 700, fill: own?.color ?? levels[i.level](), align: 'right' })
     zones.push({ id: i.id, x: ends[i.row] - w - 4, y: rows[i.row] - 13, w: w + 8, h: 17 })
     ends[i.row] -= w + 14
   }
@@ -451,13 +473,13 @@ function strip(p: Painter, d: HudData, o: HudOptions): Zone[] {
   }
   const wind = `${d.windSpeed.toFixed(d.windSpeed < 10 ? 1 : 0)} ${d.speedUnit}`
   if (!o.hide.has('wind') && fits(0, x, 'WIND ', wind)) {
-    x = p.labeled('WIND', wind, x, rows[0], '#fff')
+    x = p.labeled('WIND', wind, x, rows[0], c.text)
     // the wind's direction is where it comes from; the arrow shows where it blows
-    if (d.windSpeed >= 0.05 && fits(0, x, '', '', 16)) arrow(p, x + 11, rows[0] - 4.5, d.windDir + 180, d.heading, '#fff')
+    if (d.windSpeed >= 0.05 && fits(0, x, '', '', 16)) arrow(p, x + 11, rows[0] - 4.5, d.windDir + 180, d.heading, c.text)
   }
   if (o.hide.has('battery')) return zones
   x = 14
-  const fill = d.batteryLevel === 'critical' ? c.red : d.batteryLevel === 'low' ? c.yellow : '#fff'
+  const fill = d.batteryLevel === 'critical' ? c.red : d.batteryLevel === 'low' ? c.yellow : c.text
   for (const [i, b] of d.batteries.entries()) {
     const volts = b.cells ? `${(b.voltage / b.cells).toFixed(2)} V/cell` : `${b.voltage.toFixed(1)} V`
     const value = `${volts}  ${b.current.toFixed(1)} A  ${b.remaining.toFixed(0)}%`
@@ -475,7 +497,7 @@ function warnings(p: Painter, d: HudData, o: HudOptions, now: number): Zone[] {
     ctx.font = `800 ${size}px ${family}`
     ctx.letterSpacing = `${size * 0.12}px`
     const w = Math.max(132, ctx.measureText(text).width + 26)
-    p.rect(g.cx - w / 2, y, w, size + 9.5, 'rgba(0,0,0,.9)')
+    p.rect(g.cx - w / 2, y, w, size + 9.5, c.message)
     ctx.strokeStyle = c.red
     ctx.lineWidth = 1.5
     ctx.strokeRect(g.cx - w / 2, y, w, size + 9.5)
@@ -493,12 +515,12 @@ function warnings(p: Painter, d: HudData, o: HudOptions, now: number): Zone[] {
     ctx.letterSpacing = '0px'
     const w = ctx.measureText(text).width
     const zone: Zone = { id: 'prearm', x: g.cx - w / 2 - 8, y: y - 2, w: w + 16, h: 18 }
-    p.rect(zone.x, zone.y, zone.w, zone.h, 'rgba(0,0,0,.7)')
+    p.rect(zone.x, zone.y, zone.w, zone.h, c.zone)
     p.text(text, g.cx, y + 11, { size: 12, weight: 700, fill: d.prearmOk ? c.good : c.red, align: 'center' })
     zones.push(zone)
   }
   if (d.message) {
-    const color = d.severity <= 3 ? c.red : d.severity <= 4 ? c.yellow : '#E8EBEE'
+    const color = d.severity <= 3 ? c.red : d.severity <= 4 ? c.yellow : c.messageText
     const text = d.message.toUpperCase()
     ctx.letterSpacing = '0.26px'
     let size = 13
@@ -512,14 +534,14 @@ function warnings(p: Painter, d: HudData, o: HudOptions, now: number): Zone[] {
     }
     const bar = Math.min(room, Math.max(Math.min(260, room), w + 24))
     p.rect(g.cx - bar / 2, g.strip - 34, bar, 24, color)
-    ctx.strokeStyle = '#000'
+    ctx.strokeStyle = c.ink
     ctx.lineWidth = 1
     ctx.strokeRect(g.cx - bar / 2, g.strip - 34, bar, 24)
     ctx.save()
     ctx.beginPath()
     ctx.rect(g.cx - bar / 2 + 4, g.strip - 34, bar - 8, 24)
     ctx.clip()
-    p.text(text, g.cx, g.strip - 17, { size, weight: 700, fill: '#000', align: 'center', spacing: 0.26 })
+    p.text(text, g.cx, g.strip - 17, { size, weight: 700, fill: c.ink, align: 'center', spacing: 0.26 })
     ctx.restore()
   }
   return zones

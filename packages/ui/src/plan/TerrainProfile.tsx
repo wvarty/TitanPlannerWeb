@@ -263,7 +263,7 @@ function Chart({ profile, shown, zoomed, height, onLook, onPan, onBack }: { prof
         {profile.circleCrossings.filter((d) => d >= shown.start && d <= shown.end).map((d) => <line key={d} x1={x(d)} x2={x(d)} y1={TOP} y2={TOP + h} className="limit" />)}
         <path d={lines.route} className="route" />
         <path d={lines.bad} className="bad" />
-        {points.map((p, i) => <g key={i}><circle cx={x(p.distance)} cy={y(Number.isFinite(p.altitude) ? p.altitude : low)} r="3.5" className={cx('wp', outside.has(p) && 'out', p.label.startsWith('R') && p.label !== 'RTL' && 'rally')} />
+        {points.map((p, i) => <g key={i}><rect x={x(p.distance) - 3.5} y={y(Number.isFinite(p.altitude) ? p.altitude : low) - 3.5} width="7" height="7" className={cx('wp', outside.has(p) && 'out', p.label.startsWith('R') && p.label !== 'RTL' && 'rally')} />
           {(points.length < w / 24) && <text x={x(p.distance)} y={Math.max(9, y(Number.isFinite(p.altitude) ? p.altitude : low) - 7)} textAnchor="middle" className="lbl">{p.label}</text>}</g>)}
         {select && <rect x={x(Math.min(select.start, select.end))} width={Math.abs(x(select.end) - x(select.start))} y={TOP} height={h} className="sel" />}
         {now !== undefined && now >= shown.start && now <= shown.end && <line x1={x(now)} x2={x(now)} y1={TOP} y2={TOP + h} className="cross" />}

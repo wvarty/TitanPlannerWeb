@@ -1,15 +1,15 @@
-.finder{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:flex-start;padding:92px 16px 16px;animation:scrim-in .16s var(--ease)}
-.finder>.box{width:880px;max-width:100%;height:min(618px,100%);background:var(--p1);border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,.6),var(--line-card,none);display:flex;flex-direction:column;overflow:hidden;animation:finder-in var(--normal) var(--ease)}
+.finder{position:fixed;inset:0;z-index:60;background:var(--tk-shadow-finder);display:flex;justify-content:center;align-items:flex-start;padding:92px 16px 16px;animation:scrim-in .16s var(--ease)}
+.finder>.box{width:880px;max-width:100%;height:min(618px,100%);background:var(--p1);border-radius:var(--r4);box-shadow:var(--shade-win),var(--line-card);display:flex;flex-direction:column;overflow:hidden;animation:finder-in var(--normal) var(--ease)}
 @keyframes finder-in{from{transform:translateY(-10px) scale(.98)}}
 .finder .ask{height:58px;flex:none;display:flex;align-items:center;gap:12px;padding:0 18px 0 20px;border-bottom:1px solid var(--p3)}
 .finder .ask input{flex:1 1 0;min-width:0;background:none;border:0;outline:0;font-size:20px;color:var(--t1)}
 .finder .found{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px}
 .finder .list{overflow:auto;padding:4px 6px 10px}
 .finder .list .cap{padding:10px 14px 4px}
-.finder .hit{width:100%;min-height:34px;padding:0 10px 0 12px;border-radius:4px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer}
+.finder .hit{width:100%;min-height:34px;padding:0 10px 0 12px;border-radius:var(--r2);display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer}
 .finder .hit svg{flex:none}
 .finder .hit[aria-selected="true"]{background:var(--sel);color:var(--on-sel);--t1:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2);--cy:var(--on-sel)}
-.finder .hit[aria-selected="true"] .kbd{background:rgba(255,255,255,.22);color:#fff}
+.finder .hit[aria-selected="true"] .kbd{background:var(--tk-selection-mark);color:var(--on-sel)}
 .finder .all{padding:4px 10px 4px 38px}
 .finder .look{background:var(--p2);padding:18px 16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .finder .foot{height:38px;flex:none;border-top:1px solid var(--p3);display:flex;align-items:center;gap:14px;padding:0 14px}

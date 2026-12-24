@@ -9,6 +9,7 @@ import { desktop, link, useSetting, writeSetting } from '../../stores/index.ts'
 import { circlePoints, collection, GeoLayer, lineFeature, polygonFeature } from '../layers.tsx'
 import { useMap, type LngLat } from '../MapView.tsx'
 import { Tip } from './AdsbLayer.tsx'
+import { slot } from '../../theme/tokens.ts'
 
 let folder: Promise<string> | undefined
 const dataDir = () => (folder ??= desktop.call('app.info', {}).then((i) => i.dataDir))
@@ -104,7 +105,7 @@ export function Airspace({ plan = false }: { plan?: boolean }) {
   </>
 }
 
-const airportLayers = [{ id: 'airports', type: 'fill' as const, minzoom: 2, paint: { 'fill-color': '#FF0000', 'fill-opacity': 25 / 255 } }]
+const airportLayers = [{ id: 'airports', type: 'fill' as const, minzoom: 2, paint: { 'fill-color': slot('map.airspace.airport'), 'fill-opacity': 25 / 255 } }]
 const airportsAt = ({ lat, lng }: LatLng) => link.call('airports.near', { lat, lng })
 /** TP GMapMarkerAirport */
 export function AirportsLayer({ on }: { on: boolean }) {
@@ -115,8 +116,8 @@ export function AirportsLayer({ on }: { on: boolean }) {
 }
 
 const zoneLayers = [
-  { id: 'nofly', type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as never, paint: { 'fill-color': '#0000FF', 'fill-opacity': 30 / 255 } },
-  { id: 'nofly-line', type: 'line' as const, paint: { 'line-color': '#800080', 'line-width': 2 } },
+  { id: 'nofly', type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as never, paint: { 'fill-color': slot('map.airspace.zone'), 'fill-opacity': 30 / 255 } },
+  { id: 'nofly-line', type: 'line' as const, paint: { 'line-color': slot('map.airspace.zoneLine'), 'line-width': 2 } },
 ]
 /** TP NoFly.cs. Near Hong Kong it asks, once, whether to fetch its zones. */
 export function NoFlyLayer({ on }: { on: boolean }) {
@@ -141,8 +142,7 @@ export function NoFlyLayer({ on }: { on: boolean }) {
   return <><GeoLayer id="nofly" data={data} layers={zoneLayers} />{tip && <Tip {...tip} />}</>
 }
 
-const red = '#FF0000', orange = '#FFA500'
-const tfrColor = ['case', ['get', 'now'], red, orange] as never
+const tfrColor = ['case', ['get', 'now'], slot('map.airspace.active'), slot('map.airspace.scheduled')] as never
 const tfrLayers = [
   { id: 'tfr', type: 'fill' as const, layout: { 'fill-sort-key': ['case', ['get', 'now'], 1, 0] as never }, paint: { 'fill-color': tfrColor, 'fill-opacity': 30 / 255 } },
   { id: 'tfr-line', type: 'line' as const, layout: { 'line-sort-key': ['case', ['get', 'now'], 1, 0] as never }, paint: { 'line-color': tfrColor, 'line-width': 3 } },

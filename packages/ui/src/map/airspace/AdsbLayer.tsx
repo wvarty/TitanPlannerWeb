@@ -6,6 +6,7 @@ import { useMap, type LngLat } from '../MapView.tsx'
 import { IconButton } from '../../components/index.ts'
 import { PlaneFacts } from './PlaneFacts.tsx'
 import { factsFrom, planeColor, sprite, useTraffic } from './traffic.ts'
+import { token } from '../../theme/tokens.ts'
 
 const SIZE = 72, RAD = Math.PI / 180
 const files = import.meta.glob<string>('./sprites/*.png', { eager: true, query: '?url', import: 'default' })
@@ -69,7 +70,7 @@ export function AdsbLayer() {
         const at = predict(p, now), { x, y } = map.project([at.lng, at.lat])
         if (x < -60 || y < -60 || x > w + 60 || y > h + 60) continue
         if (p.obstacle !== undefined) {
-          ctx.strokeStyle = '#FF0000'
+          ctx.strokeStyle = token('map.traffic.danger')
           ctx.lineWidth = 3
           ctx.beginPath()
           ctx.arc(x, y, Math.max(2, (p.obstacle * 512 * 2 ** map.getZoom()) / (40075016.686 * Math.cos(at.lat * RAD))), 0, 2 * Math.PI)

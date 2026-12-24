@@ -31,7 +31,7 @@ export interface FieldProps extends FieldLook, Omit<ComponentProps<'input'>, 'on
 /** One line of text. Name it with `aria-label`, or put it in a <Labeled>. */
 export function Field({ value, onChange, icon, start, end, error, clearable, onCard, small, changed, width, className, disabled, style, ...rest }: FieldProps) {
   return (
-    <span className={cx(fieldClass({ onCard, small, changed }, error !== undefined && 'bad', disabled && 'off'), className)} style={{ width, ...style }} data-tip={error}>
+    <span data-part="field" className={cx(fieldClass({ onCard, small, changed }, error !== undefined && 'bad', disabled && 'off'), className)} style={{ width, ...style }} data-tip={error}>
       {icon && <Icon name={icon} size={14} />}
       {start !== undefined && <span className="start">{start}</span>}
       <input type="text" value={value} disabled={disabled} aria-invalid={error !== undefined} spellCheck={false} autoComplete="off" onChange={(e) => onChange?.(e.target.value)} {...rest} />

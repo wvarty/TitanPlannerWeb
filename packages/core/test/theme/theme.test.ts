@@ -1,61 +1,123 @@
-/** TP's themes, read, and the interface's colors worked out from them. */
+/** Themes: the format, how one is made from others, and what one can't do. docs/themes.md */
 import { readFileSync } from 'node:fs'
-import { describe, expect, test } from 'vitest'
-import { blend, contrast, hex, readable, readColor, type Rgb } from '../../src/theme/color.ts'
-import { hudColors, isDark, isThemeFile, parseTheme, themeName, themeTokens } from '../../src/theme/index.ts'
+import { describe, expect, it } from 'vitest'
+import { contrast, parseColor, withAlpha } from '../../src/theme/color.ts'
+import { kindOf, readTheme, resolveTheme, ruled, themeCss, tokenVar, type ThemeSource } from '../../src/theme/index.ts'
+import { themeJsonSchema } from '../../src/theme/schema.ts'
 
-const load = (name: string) => parseTheme(readFileSync(new URL(`../../data/themes/${name}.mpsystheme`, import.meta.url), 'utf8'))
-const file = (colors: string) => `<?xml version="1.0"?><ThemeColorTable><colors>${colors}</colors><iconSet>BurnKermitIconSet</iconSet></ThemeColorTable>`
-const item = (name: string, web: string) => `<ThemeColor><strColorItemName>x</strColorItemName><clrColor Web="${web}" /><strVariableName>${name}</strVariableName></ThemeColor>`
+const at = new URL('../../data/themes/', import.meta.url)
+const text = (path: string) => readFileSync(new URL(path, at), 'utf8')
+const builtin: ThemeSource[] = [{ id: 'base', json: text('base/theme.json') }, { id: 'td', json: text('td/theme.json') }, { id: 'snipes', json: text('snipes/theme.json'), css: text('snipes/theme.css') }, { id: 'recon', json: text('recon/theme.json'), css: text('recon/theme.css') }]
+const theme = (id: string, file: object, css?: string): ThemeSource => ({ id, json: JSON.stringify({ version: 1, name: id, dark: {}, light: {}, ...file }), css })
+const resolve = (...own: ThemeSource[]) => resolveTheme(own[0]!.id, new Map([...builtin, ...own].map((s) => [s.id, s])))
+const why = (...own: ThemeSource[]): string => { try { resolve(...own); return '' } catch (e) { return (e as Error).message } }
 
-test('colors by name and number, as .NET reads them', () => {
-  expect(['White', 'WhiteSmoke', 'LightGrey', '#9bb824', '#fff', 'ButtonFace', 'nonsense', ''].map((c) => { const v = readColor(c); return v && hex(v) }))
-    .toEqual(['#FFFFFF', '#F5F5F5', '#D3D3D3', '#9BB824', '#FFFFFF', '#F0F0F0', undefined, undefined])
-  expect(hex(blend([0, 0, 0], [255, 255, 255], 0.5))).toBe('#808080')
-})
-test('a color is taken toward the text as far as it must be to be read', () => {
-  const page: Rgb = [0xEE, 0xEE, 0xEE], c = readable([0xFF, 0xFF, 0x99], page, [0, 0, 0])
-  expect(contrast(c, page)).toBeGreaterThanOrEqual(4.5)
-  expect(readable([0, 0, 0], page, [0, 0, 0])).toEqual([0, 0, 0])
-})
-describe('files', () => {
-  test('TP\u2019s default', () => {
-    const t = load('TitanDynamics')
-    expect(isDark(t)).toBe(true)
-    expect(themeTokens(t)).toMatchObject({ '--k': '#101112', '--p1': '#1E1F20', '--p3': '#38393A', '--t1': '#FFFFFF', '--cy': '#FF911B', '--on-cy': '#522507', '--sel': '#834514' })
-    expect(hudColors(t)).toEqual({ text: '#F8F8F8', target: '#FF911B', sky: ['#4A90C9', '#9DC4DB'], ground: ['#8BA51E', '#364205'] })
-  })
-  test('the colors that tokens.css starts with are the default\u2019s', () => {
-    const css = readFileSync(new URL('../../../ui/src/theme/tokens.css', import.meta.url), 'utf8'), at = css.indexOf('[data-theme="light"]{')
-    for (const [part, light] of [[css.slice(0, at), false], [css.slice(at), true]] as const)
-      for (const [k, v] of Object.entries(themeTokens(load('TitanDynamics'), light))) expect.soft(new RegExp(`(?<=[{;\\s])${k}:([^;}]*)`).exec(part)?.[1], `${k} ${light ? 'light' : 'dark'}`).toBe(v)
-  })
-  test('a light one is light, with no other side', () => {
-    const t = load('HighContrast')
-    expect(isDark(t)).toBe(false)
-    expect(themeTokens(t, true)).toEqual(themeTokens(t))
-  })
-  test('what is written on what can be read, in each', () => {
-    for (const name of ['TitanDynamics', 'BurntKermit', 'HighContrast']) {
-      const c = Object.fromEntries(Object.entries(themeTokens(load(name))).map(([k, v]) => [k, readColor(v)!]))
-      for (const [text, back] of [['--t1', '--p3'], ['--t2', '--p2'], ['--t3', '--p2'], ['--cy', '--p2'], ['--on-cy', '--cy'], ['--on-sel', '--sel'], ['--nav', '--k']] as const) expect.soft(contrast(c[text]!, c[back]!), `${name} ${text} on ${back}`).toBeGreaterThanOrEqual(4.5)
+describe('the themes that come with the app', () => {
+  it('are whole, in dark and in light', () => {
+    for (const id of ['td', 'snipes', 'recon']) {
+      const t = resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))
+      expect(Object.keys(t.dark).filter((k) => !k.startsWith('palette.')).sort()).toEqual(Object.keys(t.light).filter((k) => !k.startsWith('palette.')).sort())
+      expect(t.dark['surface.panel']).not.toBe(t.light['surface.panel'])
+      expect(Object.values(t.dark).filter((v) => /[{}]/.test(String(v)))).toEqual([])
     }
   })
-  test('one that leaves colors out has TP\u2019s for them, and one that can\u2019t be read is black', () => {
-    const t = parseTheme(`\uFEFF${file(item('ButBG', '#112233') + item('TextColor', 'what') + item('Unknown', 'Red'))}`)
-    expect([t.ButBG, t.TextColor, t.HudGroundTop]).toEqual([[0x11, 0x22, 0x33], [0, 0, 0], [0x9B, 0xB8, 0x24]])
+  it('Titan Dynamics and Snipes have nothing of what only Recon changes', () => {
+    const [td, snipes, recon] = ['td', 'snipes', 'recon'].map((id) => resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))) as [ReturnType<typeof resolve>, ReturnType<typeof resolve>, ReturnType<typeof resolve>]
+    for (const t of [td, snipes]) {
+      expect([t.map.vehicle, t.tile.trend]).toEqual(['picture', 'behind'])
+      for (const side of [t.dark, t.light]) {
+        expect(['map.imagery.saturation', 'map.imagery.contrast', 'map.imagery.brightness', 'map.waypoint.radius', 'map.zoom.line', 'dashboard.tint', 'dashboard.target', 'dashboard.numberMax'].map((k) => side[k])).toEqual([0, 0, 1, '50%', '4px', 1, 'auto', '160px'])
+        for (const [k, same] of [['status.armed', 'status.warning'], ['text.onArmed', 'text.onStatus'], ['status.disarmed', 'status.warning'], ['status.connected', 'status.good'], ['font.figures', 'font.body'], ['map.route.done', 'map.route.line'], ['map.route.flown', 'map.route.active']] as const) expect(side[k], k).toBe(side[same])
+      }
+    }
+    expect([recon.map.vehicle, recon.tile.trend, recon.dark['status.armed'], recon.light['status.armed']]).toEqual(['arrow', 'beside', '#C8F031', '#476000'])
   })
-  test('one of a single color, and what is no theme', () => {
-    expect(parseTheme(file(item('ButBG', 'Red'))).ButBG).toEqual([255, 0, 0])
-    for (const bad of ['', 'hello', '<a/>', '<ThemeColorTable/>']) expect(() => parseTheme(bad)).toThrow('not a theme')
+  it('have the schema an editor reads as it is made now: node tools/themes/schema.ts', () => {
+    expect(JSON.parse(text('theme.schema.json'))).toEqual(JSON.parse(JSON.stringify(themeJsonSchema(text('base/theme.json')))))
   })
-  test('panels are told apart, though a file has one gray for all', () => {
-    const same = ['BGColor', 'ControlBGColor', 'BSVButtonAreaBGColor', 'BGColorTextBox'].map((n) => item(n, '#303030')).join('')
-    const c = themeTokens(parseTheme(file(same)))
-    expect(new Set([c['--k'], c['--p1'], c['--p2'], c['--p3'], c['--p4']]).size).toBe(5)
+})
+
+describe('a theme from a file', () => {
+  it('has what it extends, and its own over that', () => {
+    const t = resolve(theme('mine', { extends: 'snipes', tokens: { palette: { blood: '#C00' }, map: { track: '{palette.blood}' } }, light: { accent: { color: '#125FB3' } }, tile: { range: 'bar' } }, '.x{color:red}'))
+    expect([t.dark['map.track'], t.light['map.track']]).toEqual(['#C00', '#C00'])
+    expect(t.tile).toEqual({ align: 'center', unit: 'label', range: 'bar', numbers: 'fit', level: 'number', columns: 5, trend: 'behind' })
+    expect(t.hud).toBe('snipes')
+    // the styles too, its own last
+    expect(t.css.indexOf('.wpm')).toBeLessThan(t.css.indexOf('.x{'))
   })
-  test('names', () => {
-    expect(['TitanDynamics.mpsystheme', 'BurntKermit.mpsystheme', 'myTheme.mpusertheme'].map(themeName)).toEqual(['Titan Dynamics', 'Burnt Kermit', 'myTheme'])
-    expect(['a.mpsystheme', 'My one.MPUSERTHEME', '../a.mpsystheme', 'a.xml', '.mpsystheme'].map(isThemeFile)).toEqual([true, true, false, false, false])
+  it('what refers to a token it changes follows, also where the base has it', () => {
+    const t = resolve(theme('mine', { extends: 'td', dark: { accent: { color: '#33CCAA', text: '#000000' } } }))
+    expect([t.dark['icon.tile'], t.dark['reading.text']]).toEqual(['#33CCAA', '#33CCAA'])
+    expect(t.light['icon.tile']).not.toBe('#33CCAA')
+  })
+  it('a color can be had at an opacity', () => {
+    const t = resolve(theme('mine', { tokens: { palette: { a: '#102030' }, map: { track: '{palette.a / 40%}' } } }))
+    expect(parseColor(String(t.dark['map.track']))).toEqual({ rgb: [16, 32, 48], alpha: 0.4 })
+  })
+  it('extends the base where it says nothing', () => {
+    expect(resolve(theme('mine', {})).dark['map.track']).toBe(resolveTheme('base', new Map(builtin.map((s) => [s.id, s]))).dark['map.track'])
+  })
+  it('without one of its sides is none', () => {
+    expect(why({ id: 'half', json: JSON.stringify({ version: 1, name: 'Half', dark: {} }) })).toContain('it has no "light"')
+  })
+})
+
+describe('what is wrong is said, with its place', () => {
+  it.each([
+    ['not JSON', { id: 'a', json: '{' }, 'theme.json is not valid JSON'],
+    ['another version', theme('a', { version: 2 }), '"version": 1'],
+    ['a key there isn’t', theme('a', { colours: {} }), 'colours'],
+    ['a token there isn’t', theme('a', { tokens: { map: { trak: '#FFF' } } }), 'there is no token map.trak'],
+    ['a color that isn’t one', theme('a', { dark: { accent: { color: 'orangeish' } } }), 'accent.color must be a color'],
+    ['a length that isn’t one', theme('a', { tokens: { dashboard: { gap: 4 } } }), 'dashboard.gap must be a length'],
+    ['a reference to nothing', theme('a', { tokens: { map: { track: '{palette.none}' } } }), 'map.track refers to palette.none'],
+    ['a circle', theme('a', { tokens: { palette: { a: '{palette.b}', b: '{palette.a}' } } }), 'goes round in a circle'],
+    ['a theme to extend that isn’t there', theme('a', { extends: 'gone' }), 'there is no theme gone to extend'],
+    ['itself', theme('a', { extends: 'a' }), 'go round in a circle'],
+    ['a rule for what can’t be asked', theme('a', { panels: { nav: { when: { raining: { mode: 'push' } } } } }), 'panels.nav.when'],
+    ['more than a value', theme('a', { tokens: { shadow: { side: '0 0 0 red;} body{display:none' } } }), 'shadow.side can\u2019t be'.replace('\u2019', "'")],
+    ['another sheet', theme('a', {}, '@import "http://example.com/x.css";'), "can't import"],
+    ['a picture from elsewhere', theme('a', {}, '.x{background:url(https://example.com/x.png)}'), 'pictures written into it'],
+    ['the same, spelled another way', theme('a', {}, '.x{background:u\\72l(https://example.com/x.png)}'), 'pictures written into it'],
+    ['a layer of its own', theme('a', {}, '@layer guard{.x{color:red}}'), "can't have layers"],
+  ])('%s', (_, source, words) => { expect(why(source)).toContain(words) })
+  it('a picture that is in the file is one', () => {
+    expect(why(theme('a', {}, '.x{background:url("data:image/png;base64,AAAA")}'))).toBe('')
+  })
+})
+
+describe('what must be read can be, whatever a theme does', () => {
+  it.each([
+    ['text on a panel', { dark: { text: { primary: '#333333' } } }, 'text.primary can\'t be read on surface.'],
+    ['what is wrong', { dark: { status: { warning: '#222222' } } }, 'on status.warning in dark'],
+    ['in light as well', { light: { text: { primary: '#EEEEEE' } } }, 'in light'],
+    ['a color nobody sees', { dark: { status: { warning: '#FF000000' } } }, 'can\'t be read'],
+  ])('%s', (_, file, words) => { expect(why(theme('a', file))).toContain(words) })
+})
+
+describe('the parts', () => {
+  it('a value’s kind', () => {
+    expect(['#FFF', 'rgba(0,0,0,.5)', 'red', 4, '4px', '0.2s', '120ms', '0 0 #0000'].map(kindOf)).toEqual(['color', 'color', 'color', 'number', 'length', 'time', 'time', 'text'])
+    expect(withAlpha('#102030', 0.5)).toMatch(/^(#10203080|rgba?\()/)
+    expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 0)
+  })
+  it('a token’s name in the styles, and no palette there', () => {
+    expect(tokenVar('map.track')).toBe('--tk-map-track')
+    const css = themeCss(resolve(theme('mine', {})))
+    expect(css).toMatch(/^:root\{color-scheme:dark;.*--tk-map-track:/)
+    expect(css).toContain('[data-theme="light"]{color-scheme:light;')
+    expect(css).not.toContain('--tk-palette')
+  })
+  it('a panel’s rules: what is so now goes over the rest, the last of them most', () => {
+    const rules = { mode: 'push' as const, when: { connected: { mode: 'overlay' as const, reveal: 'hover' as const }, narrow: { reveal: 'always' as const } } }
+    const now = (connected: boolean, narrow = false) => ruled<{ mode?: 'push' | 'overlay' | undefined; reveal?: 'always' | 'hover' | undefined }>(rules, { connected, armed: false, narrow }, { mode: 'push', reveal: 'always' })
+    expect(now(false)).toEqual({ mode: 'push', reveal: 'always' })
+    expect(now(true)).toEqual({ mode: 'overlay', reveal: 'hover' })
+    expect(now(true, true)).toEqual({ mode: 'overlay', reveal: 'always' })
+    expect(ruled(undefined, { connected: true, armed: true, narrow: true }, { mode: 'push' })).toEqual({ mode: 'push' })
+  })
+  it('a file says its own version and name', () => {
+    expect(readTheme(theme('a', { name: 'A' }))).toMatchObject({ version: 1, name: 'A' })
   })
 })

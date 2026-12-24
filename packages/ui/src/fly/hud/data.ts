@@ -77,7 +77,7 @@ export function hudData(state: Fields, fast: FastState | undefined, params: Para
     windDir: n('wind_dir'), windSpeed: n('wind_vel') * speed, xtrackError: n('xtrack_error'), turnRate: n('turnrate'),
     aoa: n('AOA'), ssa: n('SSA'), critAoa: n('crit_AOA') || 25,
     batteries, batteryLevel: batteryLevel(n('battery_voltage'), n('battery_remaining'), params, s),
-    gps: n('gpsstatus'), gps2: n('gpsstatus2'), ekf: n('ekfstatus'), vibe: [n('vibex'), n('vibey'), n('vibez')],
+    gps: n('gpsstatus'), gps2: n('gpsstatus2'), satellites: n('satcount'), ekf: n('ekfstatus'), vibe: [n('vibex'), n('vibey'), n('vibez')],
     load: n('load'), linkQuality: n('linkqualitygcs'), prearmOk: on('prearmstatus'), safety: on('safetyactive'), failsafe: on('failsafe'),
     message: String(state['messageHigh'] ?? ''), severity: n('messageHighSeverity'), items: s.items,
   }

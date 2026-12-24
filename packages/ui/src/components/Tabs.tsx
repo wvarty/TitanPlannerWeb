@@ -150,7 +150,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, add, onTa
     bar.current?.querySelectorAll<HTMLElement>('[role=tab]')[shown.indexOf(tab)]?.focus()
   }
   return (
-    <div className="tabs" ref={bar} role="tablist" aria-label={say(label)} onKeyDown={keys} {...(drag && { 'data-tab-group': drag.group, 'data-strip': drag.strip })}>
+    <div className="tabs" data-part="tabs" ref={bar} role="tablist" aria-label={say(label)} onKeyDown={keys} {...(drag && { 'data-tab-group': drag.group, 'data-strip': drag.strip })}>
       {shown.map((t) => (
         <button
           key={t.id} type="button" role="tab" className={cx('tab', t.id === value && 'on', dragging?.id === t.id && 'lifted')} aria-selected={t.id === value} tabIndex={t.id === value || (!open && t === shown[0]) ? 0 : -1}

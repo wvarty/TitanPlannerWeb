@@ -1,8 +1,8 @@
 .rtk{display:grid;grid-template-columns:minmax(330px,420px) minmax(300px,1fr);gap:6px;align-items:start}
 @media (max-width:1000px){.rtk{grid-template-columns:1fr}}
-.rtk .mapbox{height:300px;border-radius:6px;overflow:hidden;position:relative}
+.rtk .mapbox{height:300px;border-radius:var(--r3);overflow:hidden;position:relative}
 .rtk .heard{display:grid;grid-template-columns:78px 1fr auto;gap:8px 10px;align-items:center}
 .snr{display:flex;gap:2px;align-items:flex-end;height:22px}
 .snr i{width:6px;min-height:2px;background:var(--t3)}
 .snr i.good{background:var(--gn)}
-.rtk .base{width:14px;height:14px;border-radius:50%;background:var(--cy);border:2px solid #fff}
+.rtk .base{width:14px;height:14px;border-radius:50%;background:var(--cy);border:2px solid var(--tk-map-corner-border)}

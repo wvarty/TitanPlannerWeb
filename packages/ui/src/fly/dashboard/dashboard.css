@@ -1,26 +1,41 @@
 /* the tiles are put where arrange.ts says, over the room there is; their colors are look.ts's */
 .dash{flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;position:relative;overflow:hidden;touch-action:none}
-.dash>.tile{position:absolute;left:0;top:0;padding:0;border-radius:8px;box-shadow:inset 0 0 0 1px var(--edge);overflow:hidden}
+.dash>.tile{position:absolute;left:0;top:0;padding:0;border-radius:var(--tk-dashboard-radius);box-shadow:inset 0 0 0 1px var(--edge);overflow:hidden}
 .dash>.tile:hover{box-shadow:inset 0 0 0 1px var(--hover)}
 .dash>.tile:focus-visible{outline-offset:-2px}
 .dash.sorting>.tile:not(.lifted){transition:translate var(--normal) var(--ease-move)}
-.dash>.tile.lifted{z-index:2;cursor:move;box-shadow:inset 0 0 0 1px var(--cy),0 6px 20px rgb(0 0 0 / .4)}
+.dash>.tile.lifted{z-index:2;cursor:move;box-shadow:inset 0 0 0 1px var(--cy),var(--tk-shadow-lifted)}
 /* where a tile that is dragged would go */
-.dash>.space{position:absolute;left:0;top:0;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%)}
-.dash>.add{position:absolute;inset:0;margin:auto;width:min(220px,100% - 12px);height:min(90px,100% - 12px);border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%);text-align:center;font-weight:600;color:var(--t2)}
+.dash>.space{position:absolute;left:0;top:0;border-radius:var(--tk-dashboard-radius);border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%)}
+.dash>.add{position:absolute;inset:0;margin:auto;width:min(220px,100% - 12px);height:min(90px,100% - 12px);border-radius:var(--tk-dashboard-radius);border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%);text-align:center;font-weight:var(--w6);color:var(--t2)}
 .dash>.add:hover{color:var(--cy)}
-.dash .what{position:absolute;left:10px;right:10px;top:7px;display:flex;align-items:center;gap:6px;font-weight:500;line-height:1}
+.dash .what{position:absolute;display:flex;align-items:center;gap:6px;font-weight:var(--tk-dashboard-labelWeight);line-height:1}
 .dash .what>.el{flex:1 1 0;min-width:0;line-height:1.36}
 .dash .alert{flex:none}
 .dash>.tile>.alert{position:absolute;right:4px;top:4px;z-index:1}
 /* the figures in the middle of what the label and the bar leave */
-.dash .value{position:absolute;left:10px;right:0;display:grid;align-content:center;white-space:nowrap}
-.dash .num{font-weight:600;line-height:1}
-.dash .unit{font-weight:500}
+.dash .value{position:absolute;display:grid;align-content:center;white-space:nowrap}
+.dash .num{font-family:var(--tk-font-figures);font-weight:var(--tk-dashboard-numberWeight);line-height:1}
+.dash .unit{font-weight:var(--tk-dashboard-unitWeight)}
+/* the unit beside the label, which can be a menu of the others */
+.dash .what>.unit{flex:none;display:flex;align-items:center;gap:2px;font-size:.95em;border-radius:var(--r1)}
+.dash button.unit:hover{background:var(--p3)}
+/* a tile about its middle */
+.dash .mid>.what{justify-content:center;gap:3px}
+.dash .mid>.what>.el{flex:0 1 auto}
+.dash .mid>.value{justify-content:center}
+.dash .mid>.what>.alert{position:absolute;right:0;top:0}
+.dash .arc{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:240px}
+.dash .arc path{fill:none;stroke-linecap:round}
+.dash .arc .track{stroke:var(--p4)}
+.dash .arc .tick{stroke:var(--t2);stroke-linecap:butt}
+.dash .arc text{text-anchor:middle}
+.dash .arc .num{fill:currentColor}
+.dash .arc .end{font-size:15px;font-weight:var(--w6);fill:var(--t3)}
 .dash .behind{position:absolute;left:1px;right:1px}
 .dash .trend{position:absolute;inset:0}
 .dash .trend polyline{fill:none;stroke-width:1.5;stroke-linejoin:round}
-.dash .bar{position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:2px}
+.dash .bar{position:absolute;bottom:6px;height:4px;border-radius:2px}
 .dash .bar>i{position:absolute;top:0;bottom:0;border-radius:2px;min-width:4px}
 .dash .bar>.zero{top:-2px;bottom:-2px;width:2px;min-width:0;margin-left:-1px;border-radius:0}
 .dash-values{width:290px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
@@ -29,8 +44,8 @@
 .dash-edit>.line{display:grid;grid-template-columns:minmax(0,1fr) 200px;align-items:center;gap:12px;min-height:32px}
 .dash-edit>.line.in>span:first-child{padding-left:16px;color:var(--t2)}
 .dash-edit .fld{width:100%;min-width:0}
-.dash-edit .tick{justify-self:start;padding:4px 0;border-radius:3px}
+.dash-edit .tick{justify-self:start;padding:4px 0;border-radius:var(--r1)}
 .dash-edit .hue{cursor:pointer}
-.dash-edit input[type="color"]{width:36px;height:20px;flex:none;border-radius:4px;cursor:pointer;appearance:none}
+.dash-edit input[type="color"]{width:36px;height:20px;flex:none;border-radius:var(--r2);cursor:pointer;appearance:none}
 .dash-edit input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
-.dash-edit input[type="color"]::-webkit-color-swatch{border:0;border-radius:4px;box-shadow:inset 0 0 0 1px var(--p4)}
+.dash-edit input[type="color"]::-webkit-color-swatch{border:0;border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--p4)}

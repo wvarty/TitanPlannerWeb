@@ -3,10 +3,10 @@
 .la .lb.none{height:auto}
 .la .bar{flex:none}
 .la-grid{display:grid;gap:10px;overflow:auto;grid-auto-rows:minmax(220px,1fr)}
-.la-graph{min-height:0;background:var(--p1);border-radius:6px;padding:8px 10px}
-.la-scale{width:90px;height:10px;border-radius:3px}
+.la-graph{min-height:0;background:var(--p1);border-radius:var(--r3);padding:8px 10px}
+.la-scale{width:90px;height:10px;border-radius:var(--r1)}
 .la-picture{min-height:0;align-items:stretch}
-.la-picture canvas{flex:1 1 0;min-width:0;width:0;height:100%;border-radius:4px;image-rendering:auto}
+.la-picture canvas{flex:1 1 0;min-width:0;width:0;height:100%;border-radius:var(--r2);image-rendering:auto}
 .la-picture .freq{width:46px;justify-content:space-between;text-align:right}
 .la-graph .times{padding-left:52px}
 .la-scroll{overflow:auto;user-select:text}

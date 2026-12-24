@@ -7,10 +7,12 @@
  * press goes to what is there now.
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { token } from './tokens.ts'
 
-/** motion.css has the same as --quick, --normal, --long and --ease, --ease-move, --ease-leave. */
-const quick = 120, normal = 220, long = 320
-const ease = 'cubic-bezier(.2,0,0,1)', easeMove = 'cubic-bezier(.32,.72,0,1)', easeLeave = 'cubic-bezier(.4,0,1,1)'
+/** The theme's times, in ms, and how things slow down. Each movement asks for them as it starts. */
+const time = (name: 'motion.quick' | 'motion.normal' | 'motion.long') => { const v = token(name); return Number.parseFloat(v) * (v.endsWith('ms') ? 1 : 1000) }
+const normal = () => time('motion.normal'), long = () => time('motion.long')
+const ease = () => token('motion.ease'), easeMove = () => token('motion.easeMove'), easeLeave = () => token('motion.easeLeave')
 
 // (the unit tests have no window)
 const page = typeof window === 'undefined' ? undefined : window
@@ -26,11 +28,11 @@ const lastPress = (): { x: number; y: number } | undefined => (pressed && perfor
 // What leaves
 
 export type Leaving = 'window' | 'menu' | 'toast' | 'fade'
-const ways: Record<Leaving, { to: Keyframe; ms: number; easing: string }> = {
-  window: { to: { opacity: 0, transform: 'scale(.97)' }, ms: 150, easing: easeLeave },
-  menu: { to: { opacity: 0, transform: 'scale(.98)' }, ms: quick, easing: easeLeave },
-  toast: { to: { opacity: 0, transform: 'translateX(32px)' }, ms: 160, easing: easeLeave },
-  fade: { to: { opacity: 0 }, ms: quick, easing: easeLeave },
+const ways: Record<Leaving, { to: Keyframe; /** of motion.normal */ share: number }> = {
+  window: { to: { opacity: 0, transform: 'scale(.97)' }, share: .68 },
+  menu: { to: { opacity: 0, transform: 'scale(.98)' }, share: .55 },
+  toast: { to: { opacity: 0, transform: 'translateX(32px)' }, share: .73 },
+  fade: { to: { opacity: 0 }, share: .55 },
 }
 /** Too much to copy for a tenth of a second of picture. */
 const MOST = 3000
@@ -97,11 +99,11 @@ function leave(el: HTMLElement, way: Leaving): void {
   copy.popover = 'manual'
   document.body.append(copy)
   copy.showPopover()
-  const { to, ms, easing } = ways[way]
+  const { to, share } = ways[way]
   const gone = () => copy.remove()
   const delay = fillUp(copy)
   copy.style.setProperty('--hold', `${delay}ms`)
-  copy.animate([start, to], { duration: ms, delay, easing, fill: 'both' }).finished.then(gone, gone)
+  copy.animate([start, to], { duration: normal() * share, delay, easing: easeLeave(), fill: 'both' }).finished.then(gone, gone)
   // it only went out of sight with the screen it is on, or stayed after all
   queueMicrotask(() => { if (el.isConnected) gone() })
 }
@@ -126,7 +128,7 @@ export function useArrive(page: string | undefined, index: number, axis: 'x' | '
     if (!el || last.current.page === page) return
     const by = index < last.current.index ? -far : far
     last.current = { page, index }
-    if (!still()) el.animate([{ opacity: 0, translate: axis === 'x' ? `${by}px 0` : `0 ${by}px` }, { opacity: 1, translate: '0 0' }], { duration: 170, easing: ease })
+    if (!still()) el.animate([{ opacity: 0, translate: axis === 'x' ? `${by}px 0` : `0 ${by}px` }, { opacity: 1, translate: '0 0' }], { duration: normal() * .77, easing: ease() })
   }
 }
 
@@ -147,7 +149,7 @@ export function useGlide(box: RefObject<HTMLElement | null>, chosen: string, mar
     if (!a.width || !b.width) return
     for (const { of, sized } of marks) {
       const size = (r: DOMRect) => ({ ...(sized && { width: `${r.width}px` }), ...(sized === 'both' && { height: `${r.height}px` }) })
-      now.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px`, ...size(a) }, { translate: '0 0', ...size(b) }], { duration: normal, easing: easeMove, pseudoElement: of })
+      now.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px`, ...size(a) }, { translate: '0 0', ...size(b) }], { duration: normal(), easing: easeMove(), pseudoElement: of })
     }
   })
 }
@@ -159,7 +161,7 @@ export function slideFrom(el: Element, from: { left: number; top: number }): voi
   const to = el.getBoundingClientRect()
   const x = from.left - to.left, y = from.top - to.top
   if (still() || (Math.abs(x) < 1 && Math.abs(y) < 1)) return
-  el.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: normal, easing: easeMove })
+  el.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: normal(), easing: easeMove() })
 }
 /** The children with a `data-flip` name slide to their new places when one comes, goes or is moved. Not when the box is resized or scrolled. */
 export function useFlip(box: RefObject<HTMLElement | null>): void {
@@ -178,8 +180,8 @@ export function useFlip(box: RefObject<HTMLElement | null>): void {
     for (const el of all) {
       const a = was.at.get(el.dataset['flip']!), b = at.get(el.dataset['flip']!)!
       // a new one, unless it has its own way to come
-      if (!a && !el.getAnimations().length) el.animate([{ opacity: 0, scale: .97 }, { opacity: 1, scale: 1 }], { duration: normal, easing: ease })
-      if (a && (a.left !== b.left || a.top !== b.top)) el.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px` }, { translate: '0 0' }], { duration: normal, easing: easeMove })
+      if (!a && !el.getAnimations().length) el.animate([{ opacity: 0, scale: .97 }, { opacity: 1, scale: 1 }], { duration: normal(), easing: ease() })
+      if (a && (a.left !== b.left || a.top !== b.top)) el.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px` }, { translate: '0 0' }], { duration: normal(), easing: easeMove() })
     }
   })
 }
@@ -199,7 +201,7 @@ export function useFold(box: RefObject<HTMLElement | null>, open: boolean, done:
     for (const a of el.getAnimations()) a.cancel()
     if (still()) return open ? undefined : end.current()
     el.style.overflow = 'clip' // only now: it would cut off the focus ring of what is in it
-    const move = el.animate([{ height: `${from}px`, opacity: open ? 0 : 1 }, { height: `${open ? el.scrollHeight : 0}px`, opacity: open ? 1 : 0 }], { duration: open ? normal : 180, easing: easeMove, fill: open ? 'none' : 'forwards' })
+    const move = el.animate([{ height: `${from}px`, opacity: open ? 0 : 1 }, { height: `${open ? el.scrollHeight : 0}px`, opacity: open ? 1 : 0 }], { duration: normal() * (open ? 1 : .82), easing: easeMove(), fill: open ? 'none' : 'forwards' })
     move.finished.then(() => {
       el.style.overflow = ''
       if (!open) end.current()
@@ -213,7 +215,7 @@ export function useFold(box: RefObject<HTMLElement | null>, open: boolean, done:
  * Brings a panel in from an edge and takes it out again, `done` once it is out of sight. It moves by its margin, which makes the
  * room beside it follow: the page is pushed, not covered. The map and the HUD size themselves in the same frame (MapView.tsx, Hud.tsx).
  */
-export function usePush(box: RefObject<HTMLElement | null>, open: boolean, done: () => void, edge: 'Right' | 'Left' | 'Top' | 'Bottom' = 'Right'): void {
+export function usePush(box: RefObject<HTMLElement | null>, open: boolean, done: () => void, edge: 'Right' | 'Left' | 'Top' | 'Bottom' = 'Right', on = true): void {
   // one that is open from the start is there at once
   const last = useRef(open)
   const end = useRef(done)
@@ -222,14 +224,15 @@ export function usePush(box: RefObject<HTMLElement | null>, open: boolean, done:
     const el = box.current
     if (!el || last.current === open) return
     last.current = open
+    if (!on) return
     const margin = `margin${edge}` as const
     const out = `${-(edge === 'Right' || edge === 'Left' ? el.offsetWidth : el.offsetHeight)}px`
     const from = el.getAnimations().length ? getComputedStyle(el)[margin] : open ? out : '0px'
     for (const a of el.getAnimations()) a.cancel()
     if (still()) return open ? undefined : end.current()
-    const move = el.animate([{ [margin]: from }, { [margin]: open ? '0px' : out }], { duration: open ? long : 260, easing: easeMove, fill: open ? 'none' : 'forwards' })
+    const move = el.animate([{ [margin]: from }, { [margin]: open ? '0px' : out }], { duration: long() * (open ? 1 : .81), easing: easeMove(), fill: open ? 'none' : 'forwards' })
     if (!open) move.finished.then(() => end.current(), () => undefined)
-  }, [box, open, edge])
+  }, [box, open, edge, on])
 }
 
 // What lies over the page
@@ -238,7 +241,7 @@ export function usePush(box: RefObject<HTMLElement | null>, open: boolean, done:
  * Brings something in over the page from the side it stands at, and takes it out again, `done` once it is out of sight. The page
  * stays as it is.
  */
-export function useSlide(box: RefObject<HTMLElement | null>, open: boolean, done: () => void): void {
+export function useSlide(box: RefObject<HTMLElement | null>, open: boolean, done: () => void, on = true): void {
   // one that is open from the start is there at once
   const last = useRef(open)
   const end = useRef(done)
@@ -247,13 +250,19 @@ export function useSlide(box: RefObject<HTMLElement | null>, open: boolean, done
     const el = box.current
     if (!el || last.current === open) return
     last.current = open
+    if (!on) return
     const was = getComputedStyle(el), out = { translate: '100% 0', opacity: 0.3 }, there = { translate: '0 0', opacity: 1 }
     const from = el.getAnimations().length ? { translate: was.translate, opacity: Number(was.opacity) } : open ? out : there
     for (const a of el.getAnimations()) a.cancel()
     if (still()) return open ? undefined : end.current()
-    const move = el.animate([from, open ? there : out], { duration: open ? long : normal, easing: easeMove, fill: open ? 'none' : 'forwards' })
+    const move = el.animate([from, open ? there : out], { duration: open ? long() : normal(), easing: easeMove(), fill: open ? 'none' : 'forwards' })
     if (!open) move.finished.then(() => end.current(), () => undefined)
-  }, [box, open])
+  }, [box, open, on])
+}
+/** A panel at the window's right edge, by what the theme has it do. */
+export function usePanel(box: RefObject<HTMLElement | null>, open: boolean, done: () => void, mode: 'push' | 'overlay'): void {
+  usePush(box, open, done, 'Right', mode === 'push')
+  useSlide(box, open, done, mode === 'overlay')
 }
 
 // The theme
@@ -267,7 +276,7 @@ export function spread(change: () => void): void {
   view.ready.then(() => {
     document.documentElement.animate(
       { clipPath: [`circle(0 at ${from.x}px ${from.y}px)`, `circle(${far}px at ${from.x}px ${from.y}px)`] },
-      { duration: long * 1.4, easing: ease, pseudoElement: '::view-transition-new(root)' },
+      { duration: long() * 1.4, easing: ease(), pseudoElement: '::view-transition-new(root)' },
     )
   }).catch(() => undefined) // a window that cannot show it has the colors all the same
   view.finished.catch(() => undefined)

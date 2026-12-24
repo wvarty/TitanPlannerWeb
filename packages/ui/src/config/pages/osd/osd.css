@@ -4,7 +4,7 @@
 .osd-page{flex:1 1 0;min-height:520px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .osd-tab{flex:1 1 0;min-height:0;min-width:0;display:flex}
 .osd-all{flex:1 1 0;min-width:0;max-width:980px;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.osd-set{border:1px solid var(--p3);border-radius:6px;overflow:hidden}
+.osd-set{border:1px solid var(--p3);border-radius:var(--r3);overflow:hidden}
 .osd-row{display:grid;grid-template-columns:minmax(0,1.05fr) 160px minmax(0,1.9fr);gap:16px;align-items:center;min-height:37px;padding:4px 12px;border-bottom:1px solid var(--sep)}
 .osd-row:last-child{border-bottom:0}
 .osd-row.hd{min-height:30px;background:var(--p2)}
@@ -18,7 +18,7 @@
 .osd-group{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .osd-stage{flex:1 1 0;min-height:120px;min-width:0;overflow:hidden}
 /* never wider than its side, also in the moment before that is measured again */
-.osd-view{display:block;max-width:100%;border-radius:6px;touch-action:none}
+.osd-view{display:block;max-width:100%;border-radius:var(--r3);touch-action:none}
 .osd-hint{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .osd-view:focus-visible{outline-offset:-2px}
 .osd-side{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding-left:4px}
@@ -29,9 +29,9 @@
 .osd-item.on{background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2)}
 /* an item's name, and what it shows after it, dim */
 .osd-what{display:flex;align-items:baseline;gap:14px;min-width:0}
-.osd-what>b{flex:none;font-weight:700}
+.osd-what>b{flex:none;font-weight:var(--w7)}
 .osd-what>span{min-width:0;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.osd-place{width:100%;height:24px;padding:0 8px;border-radius:var(--r-fld);background:var(--p3);font-weight:600;cursor:text}
+.osd-place{width:100%;height:24px;padding:0 8px;border-radius:var(--r-fld);background:var(--p3);font-weight:var(--w6);cursor:text}
 .osd-item.on .osd-place{background:color-mix(in srgb,var(--on-sel) 16%,transparent)}
 .osd-place:focus{box-shadow:inset 0 0 0 1.5px var(--cy)}
 .osd-more{flex:0 1 auto;max-height:40%;min-height:0;overflow:auto}

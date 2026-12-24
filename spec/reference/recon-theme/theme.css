@@ -1,0 +1,27 @@
+/* the open screen's icon is the one colored mark in the rail */
+[data-part="nav-item"][aria-current="page"] svg{color:var(--tk-accent-color)}
+/* a chip is a control, on any ground; the one that arms keeps its own colors */
+[data-part="chip"]:not([data-guard]){background:var(--tk-surface-control)}
+[data-part="chip"]:not([data-guard]):hover:not(:disabled),[data-part="chip"]:not([data-guard])[aria-expanded="true"]{background:var(--tk-surface-strong)}
+/* the flight mode has no outline */
+[data-part="topbar"] [data-part="chip"][aria-haspopup="dialog"]{box-shadow:none}
+/* a strip of tabs is a plate, and its names are read before they are chosen */
+[data-part="tabs"]{background:var(--tk-surface-card)}
+[data-part="tabs"] [role="tab"]{color:var(--tk-text-secondary);font-size:13px}
+[data-part="tabs"] [role="tab"]:hover,[data-part="tabs"] [role="tab"][aria-selected="true"]{color:var(--tk-text-primary)}
+/* what is chosen of a few is gray, never the accent: the accent is for what is live */
+[data-part="segmented"] [role="radio"][aria-checked="true"]{color:var(--tk-text-primary)}
+[data-part="segmented"] [role="radio"][aria-checked="true"]::before{background:var(--tk-surface-strong)}
+/* a unit that can be changed is a control: the accent, as anything that acts */
+[data-part="tile-label"] button{color:var(--tk-accent-color)!important;font-weight:600}
+/* figures in the narrower cut of the face (goes with the token font.figures) */
+[data-part="tile-value"]{font-family:'Barlow Semi Condensed','Barlow',sans-serif;letter-spacing:-.01em}
+/* the mission's strip over the map: its parts come with E9 */
+[data-part="mission-line"]{height:2px;border-radius:0}
+[data-part="mission-mark"]{border-radius:1px;box-shadow:none;background:var(--tk-map-waypoint-background);color:var(--tk-map-waypoint-text)}
+[data-part="mission-mark"][data-state="done"]{background:var(--tk-map-waypoint-done);color:var(--tk-map-waypoint-doneText)}
+[data-part="mission-mark"][data-state="next"]{background:var(--tk-map-waypoint-active);color:var(--tk-accent-text)}
+[data-part="mission-vehicle"]{border-radius:0;box-shadow:none;background:var(--tk-text-primary);clip-path:polygon(0 0,100% 50%,0 100%)}
+/* the zoom's rail: its parts come with E10 */
+[data-part="map-zoom"]{border-radius:var(--tk-radius-medium)}
+[data-part="map-zoom-knob"]{border-radius:1px;height:6px;margin-top:-3px}
