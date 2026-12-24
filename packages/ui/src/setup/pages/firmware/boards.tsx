@@ -1,7 +1,7 @@
 /** Which board: named before anything is done to it. */
 import type { DfuBoard, UsbBoard } from '@tpn/core/api/services-firmware.ts'
 import { useState } from 'react'
-import { Button, Dialog } from '../../../components/index.ts'
+import { Button, Dialog, Radios } from '../../../components/index.ts'
 import { ask } from '../../../components/dialogs.tsx'
 import { services } from '../../../stores/index.ts'
 import { useSeen } from './job.ts'
@@ -13,9 +13,7 @@ function Which({ choices, onAnswer }: { choices: { id: string; name: string; sub
   const [id, setId] = useState(choices[0]!.id)
   return (
     <Dialog title="Which board?" onClose={() => onAnswer(null)} width={440} footer={<><Button variant="primary" onClick={() => onAnswer(id)}>Use this board</Button><Button onClick={() => onAnswer(null)}>Cancel</Button></>}>
-      <div className="col g4" role="radiogroup" aria-label="Boards">
-        {choices.map((c) => <label key={c.id} className="fwpick"><input type="radio" name="board" checked={c.id === id} onChange={() => setId(c.id)} /><span className="b">{c.name}</span><span className="t2 s12">{c.sub}</span></label>)}
-      </div>
+      <Radios boxed label="Boards" value={id} onChange={setId} options={choices.map((c) => ({ value: c.id, label: c.name, hint: c.sub }))} />
     </Dialog>
   )
 }

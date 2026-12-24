@@ -29,6 +29,15 @@ export interface FrameDrawingProps {
   onPick?: ((letter: string) => void) | undefined
   size?: number | string
 }
+/** A frame to pick: its drawing, its name and a word about it, pressed while it is the vehicle's. One with no drawing has its first letter. */
+export function FramePick({ frame, name, about, on, disabled, onPick }: { frame: MotorFrame | undefined; name: string; about: string; on: boolean; disabled?: boolean; onPick(): void }) {
+  return (
+    <button type="button" className="pick" aria-pressed={on} aria-label={`${name}, ${about}`} disabled={disabled} onClick={onPick}>
+      <span className="art" aria-hidden>{frame ? <FrameDrawing frame={frame} label="" /> : <span className="t3" style={{ fontSize: 26 }}>{name[0]}</span>}</span>
+      <span className="n">{name}</span><small>{about}</small>
+    </button>
+  )
+}
 export function FrameDrawing({ frame, label, letters, spinning = [], onPick, size = 78 }: FrameDrawingProps) {
   if (!frame) return <span className="t3">No diagram</span>
   const all = [...frame.motors.flatMap((m) => [[m.x - PROPELLER, m.y - PROPELLER], [m.x + PROPELLER, m.y + PROPELLER]]), [-60, -60], [60, 60]] as [number, number][]

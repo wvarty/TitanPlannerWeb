@@ -41,6 +41,17 @@ export function place(box: { width: number; height: number }, at: { left: number
   return { left: clamp(placement === 'below-end' ? at.right - box.width : at.left, box.width, room.width), top: clamp(top, box.height, room.height) }
 }
 
+/** the least a list is cut down to: a few rows */
+const LEAST = 96
+/**
+ * How tall it may be: no taller than its own styles say (`own`, none: NaN) or than the window, and, hung under or over a control,
+ * than the room on the roomier side of that control: a long list never lies over the field it belongs to.
+ */
+export function tallest(own: number, control: { top: number; bottom: number } | undefined, room: number): number {
+  const window = room - 2 * gap, beside = control ? Math.max(room - control.bottom, control.top) - 2 * gap : Infinity
+  return Math.max(Math.min(LEAST, window), Math.min(Number.isFinite(own) ? own : Infinity, window, beside))
+}
+
 /** The layer under menus, lists and panels that hang from a control. It closes on Escape and on a press anywhere else. */
 export function Popover({ anchor, onClose, children, placement = 'below', role, label, id, className, style, fit, takeFocus = true, onKeyDown, ref }: PopoverProps) {
   const own = useRef<HTMLDivElement>(null)
@@ -60,7 +71,9 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
     const put = () => {
       const r = anchor instanceof Element ? anchor.getBoundingClientRect() : new DOMRect(anchor.x, anchor.y, 0, 0)
       if (fit) box.style.minWidth = `${r.width}px`
-      box.style.maxHeight = `${window.innerHeight - 2 * gap}px`
+      // its styles' own limit is read without the one set here
+      box.style.maxHeight = ''
+      box.style.maxHeight = `${tallest(Number.parseFloat(getComputedStyle(box).maxHeight), anchor instanceof Element && placement !== 'right' ? r : undefined, window.innerHeight)}px`
       const at = place({ width: box.offsetWidth, height: box.offsetHeight }, r, placement, { width: window.innerWidth, height: window.innerHeight })
       box.style.left = `${at.left}px`
       box.style.top = `${at.top}px`

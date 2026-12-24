@@ -16,7 +16,8 @@ export function useGraphTools(startDerivative = false) {
 }
 export type GraphTools = ReturnType<typeof useGraphTools>
 
-export const ToolButtons = ({ tools }: { tools: GraphTools }) => (
+/** `onCard`: on a card's ground */
+export const ToolButtons = ({ tools, onCard = false }: { tools: GraphTools; onCard?: boolean }) => (
   <>
     <MenuButton
       className={cx('btn sm', tools.smooth > 0 && 'lit')} label="Smooth: averages each reading with those around it, to show the trend under the noise. The readings stay faint behind it."
@@ -26,7 +27,7 @@ export const ToolButtons = ({ tools }: { tools: GraphTools }) => (
     </MenuButton>
     <Button size="small" className={cx(tools.bestFit && 'lit')} aria-pressed={tools.bestFit} tip="The straight line of best fit through the readings shown." onClick={() => tools.setBestFit(!tools.bestFit)}>Best fit</Button>
     <Button size="small" className={cx(tools.derivative && 'lit')} aria-pressed={tools.derivative} tip="Graphs how fast the value changes, per second, in place of the value." onClick={() => tools.setDerivative(!tools.derivative)}>Derivative</Button>
-    <NumberField value={tools.points} onChange={tools.setPoints} min={MIN_POINTS} max={MAX_POINTS} step={50} decimals={0} small width={112} start="Points" aria-label="Points" data-tip="How many readings the graph keeps." />
+    <NumberField value={tools.points} onChange={tools.setPoints} min={MIN_POINTS} max={MAX_POINTS} step={50} decimals={0} small onCard={onCard} width={112} start="Points" aria-label="Points" data-tip="How many readings the graph keeps." />
   </>
 )
 

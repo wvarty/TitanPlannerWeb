@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { MessageDialog } from '../src/components/Dialog.tsx'
 import { formatNumber, parseNumber } from '../src/components/number.ts'
-import { place } from '../src/components/Popover.tsx'
+import { place, tallest } from '../src/components/Popover.tsx'
 import { dropIndex, fitting, showing } from '../src/components/Tabs.tsx'
 import { sortRows } from '../src/components/VirtualTable.tsx'
 
@@ -30,6 +30,19 @@ describe('place', () => {
   const box = { width: 200, height: 300 }
   it('goes under its anchor', () => expect(place(box, { left: 100, top: 50, right: 180, bottom: 78 }, 'below', room)).toMatchObject({ left: 100 }))
   it('goes over it when there is no room under', () => expect(place(box, { left: 100, top: 700, right: 180, bottom: 728 }, 'below', room).top).toBeLessThan(700 - 290))
+  it('a long list is cut to the room beside its field, and so is never over it', () => {
+    // a field in the middle of a window 800 high, and a list with no limit of its own: under it, to the window's foot
+    const field = { left: 100, top: 300, right: 400, bottom: 330 }, h = tallest(NaN, field, 800)
+    expect(h).toBe(800 - 330 - 8)
+    expect(place({ width: 300, height: h }, field, 'below', room).top).toBe(334)
+    // near the foot: over it, and its foot above the field
+    const low = { left: 100, top: 600, right: 400, bottom: 630 }, over = tallest(NaN, low, 800), at = place({ width: 300, height: over }, low, 'below', room)
+    expect([over, at.top + over]).toEqual([592, 596])
+    // its own limit (the lists of a Select have 420 px) is kept, and a menu at the pointer has the window
+    expect([tallest(420, field, 800), tallest(NaN, undefined, 800), tallest(420, undefined, 300)]).toEqual([420, 792, 292])
+    // a few rows at least, in a window that has them
+    expect([tallest(NaN, { top: 60, bottom: 90 }, 150), tallest(NaN, { top: 10, bottom: 40 }, 80)]).toEqual([96, 72])
+  })
   it('stays in the window', () => {
     const { left, top } = place(box, { left: 950, top: 400, right: 990, bottom: 428 }, 'right', room)
     expect(left).toBeGreaterThanOrEqual(0)

@@ -13,4 +13,3 @@
 .fwways>section{background:var(--p2);border-radius:var(--r3);padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
 .fwways p{font-size:12px;color:var(--t2);line-height:1.4;flex:1 1 auto}
 .fwfilters{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:12px}
-.fwpick{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-fld);background:var(--p2);cursor:pointer}

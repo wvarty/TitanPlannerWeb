@@ -12,7 +12,7 @@ type Over = 'port' | 'ssh'
 export default function Terminal() {
   const [over, setOver] = useState<Over>('port')
   return (
-    <SetupPage title="Terminal" actions={<Segmented<Over> label="Over" value={over} options={[{ value: 'port', label: 'Vehicle or port' }, { value: 'ssh', label: 'SSH' }]} onChange={setOver} />}>
+    <SetupPage title="Terminal" actions={<Segmented<Over> look="accent" label="Over" value={over} options={[{ value: 'port', label: 'Vehicle or port' }, { value: 'ssh', label: 'SSH' }]} onChange={setOver} />}>
       {over === 'ssh' ? <Suspense><Ssh /></Suspense> : <PortTerminal />}
     </SetupPage>
   )

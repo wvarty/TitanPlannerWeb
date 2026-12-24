@@ -141,7 +141,7 @@ export default function Map3DView() {
             setDialog(true)
           }} />
           <span className="grow" style={{ pointerEvents: 'none', flex: 1 }} />
-          <Segmented<CameraMode> label="Camera" value={mode} onChange={setMode} options={[
+          <Segmented<CameraMode> look="accent" label="Camera" value={mode} onChange={setMode} options={[
             { value: 'chase', label: 'Chase', tip: 'Behind the vehicle. Drag to go round it, scroll to come closer, double-click to go behind it again' },
             { value: 'fpv', label: 'FPV', tip: `From the vehicle (${keysText('Alt+F')})` },
           ]} />

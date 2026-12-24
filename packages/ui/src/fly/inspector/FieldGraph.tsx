@@ -1,14 +1,15 @@
 import './inspector.css'
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { Button, cx, Icon, LinkButton, MenuButton, NumberField, showError, toast, useContextMenu } from '../../components/index.ts'
-import { desktop, useSetting } from '../../stores/index.ts'
+import { Icon, LinkButton, showError, toast, useContextMenu } from '../../components/index.ts'
+import { desktop } from '../../stores/index.ts'
 import { fieldDef, fieldKeyName, fieldKeyTitle, fieldValues, type FieldKey } from './fields.ts'
 import {
-  clockText, csvName, csvOf, DEFAULT_POINTS, graphUnits, keptPoints, makeGraph, MAX_POINTS, MIN_POINTS, roomFor, smoothChoice, smoothChoices, STATS_ROWS, timeTicks, type Sample,
+  clockText, csvName, csvOf, graphUnits, makeGraph, roomFor, smoothChoices, STATS_ROWS, timeTicks, type Sample,
 } from './graph.ts'
 import { Plot, type PlotLine } from './Plot.tsx'
 import { graphNumber, holdRange } from './series-analysis.ts'
 import { readings, watch } from './watch.ts'
+import { ToolButtons, useGraphTools } from '../../plots/LiveGraph.tsx'
 
 const REDRAW = 100
 /** the app's line colors, in the order graphs take them */
@@ -25,14 +26,10 @@ function samplesOf(k: FieldKey, points: number): Sample[] {
 
 /** A live graph of one field, a line for each element of an array. TP MAVLinkFieldGraph.cs. */
 export function FieldGraph({ k, onPopOut }: { k: FieldKey; onPopOut?: () => void }) {
-  const [savedPoints, setPoints] = useSetting('MAVLinkInspector_GraphPoints', DEFAULT_POINTS)
-  const [savedSmooth, setSmooth] = useSetting('MAVLinkInspector_GraphSmooth', 0)
-  const [bestFit, setBestFit] = useSetting('MAVLinkInspector_GraphBestFit', false)
-  const [derivative, setDerivative] = useState(false)
+  const tools = useGraphTools(), { points, smooth, bestFit, derivative } = tools
   const [zoom, setZoom] = useState<[number, number]>()
   const [tick, redraw] = useReducer((n: number) => n + 1, 0)
   const held = useRef<{ of: string; range: [number, number] }>(undefined)
-  const points = keptPoints(savedPoints), smooth = smoothChoice(savedSmooth)
   const name = fieldKeyName(k)
 
   useEffect(() => watch(k.vehicle, k.message, points), [k.vehicle, k.message, points])
@@ -89,15 +86,7 @@ export function FieldGraph({ k, onPopOut }: { k: FieldKey; onPopOut?: () => void
         <span className="id s12 el" data-tip={fieldKeyTitle(k)}>{name}</span>
         <span className="t3 s11">{units}</span>
         <span className="grow" />
-        <MenuButton
-          className={cx('btn sm', smooth > 0 && 'lit')} label="Averages each reading with those around it, to show the trend under the noise. The readings stay faint behind it."
-          entries={smoothChoices.map((c, i) => ({ label: c.name, checked: i === smooth, onSelect: () => setSmooth(i) }))}
-        >
-          {`Smooth: ${smoothChoices[smooth]!.name}`}
-        </MenuButton>
-        <Button size="small" className={cx(bestFit && 'lit')} aria-pressed={bestFit} tip="The straight line of best fit through the readings shown. Its slope, the change per second, is under the graph." onClick={() => setBestFit(!bestFit)}>Best fit</Button>
-        <Button size="small" className={cx(derivative && 'lit')} aria-pressed={derivative} tip="Graphs how fast the value changes, per second, in place of the value." onClick={() => setDerivative(!derivative)}>Derivative</Button>
-        <NumberField value={points} onChange={setPoints} min={MIN_POINTS} max={MAX_POINTS} step={50} decimals={0} onCard small width={58} aria-label="Points: how many readings the graph keeps" />
+        <ToolButtons tools={tools} onCard />
         {onPopOut && <LinkButton className="s12 fx g4" onClick={onPopOut}><Icon name="pop" size={13} />Pop out</LinkButton>}
       </div>
       {several && (

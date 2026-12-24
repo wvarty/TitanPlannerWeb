@@ -4,14 +4,13 @@ import { Button, Card } from '../../../components/index.ts'
 import { writeParam } from '../../../params/index.ts'
 import { useParam, useSelectedVehicle } from '../../../stores/index.ts'
 import { navigate } from '../../../shell/navigation.ts'
-import { FrameDrawing, useFrame } from './frames.tsx'
+import { FramePick, useFrame } from './frames.tsx'
 import { About, LinkTo, SetupPage } from './parts.tsx'
 
 const frames = [{ value: 1, name: 'X', about: 'Y6A too', type: 1 }, { value: 0, name: 'Plus', about: 'One arm forward', type: 0 }, { value: 3, name: 'H', about: 'Turns opposite to X', type: 3 }, { value: 2, name: 'V', about: 'Wider at the front', type: 2 },
   { value: 4, name: 'V-tail', about: 'Rear blows outward', type: 4 }, { value: 10, name: 'Y', about: 'Y6B', type: 10 }] as const
 function Tile({ f, quad, on }: { f: (typeof frames)[number]; quad: number; on: boolean }) {
-  const frame = useFrame(f.value === 10 ? 5 : quad, f.type)
-  return <button type="button" className="pick" aria-pressed={on} aria-label={`${f.name}, ${f.about}`} onClick={() => void writeParam('FRAME', f.value)}><span className="art" aria-hidden><FrameDrawing frame={frame} label="" /></span><span className="n">{f.name}</span><small>{f.about}</small></button>
+  return <FramePick frame={useFrame(f.value === 10 ? 5 : quad, f.type)} name={f.name} about={f.about} on={on} onPick={() => void writeParam('FRAME', f.value)} />
 }
 export default function FrameOld() {
   const now = useParam('FRAME')?.value, v = useSelectedVehicle()

@@ -4,17 +4,11 @@ import { CLASS, classTiles, frameWarning, sameType, typeName, typesOf } from '@t
 import { Card } from '../../../components/index.ts'
 import { ParamSelect, useMeta } from '../../../params/index.ts'
 import { useParams } from '../../../stores/index.ts'
-import { FrameDrawing, useFrame } from './frames.tsx'
+import { FramePick, useFrame } from './frames.tsx'
 import { About, isPlaneFirmware, isRover, RebootCard, Said, Setting, SetupPage, useFirmware, writeAll } from './parts.tsx'
 
 function Tile({ frameClass, type, name, about, on, busy, onPick }: { frameClass: number; type: number; name: string; about: string; on: boolean; busy: boolean; onPick(): void }) {
-  const frame = useFrame(frameClass, type)
-  return (
-    <button type="button" className="pick" aria-pressed={on} aria-label={`${name}, ${about}`} disabled={busy} onClick={onPick}>
-      <span className="art" aria-hidden>{frame ? <FrameDrawing frame={frame} label="" /> : <span className="t3" style={{ fontSize: 26 }}>{name[0]}</span>}</span>
-      <span className="n">{name}</span><small>{about}</small>
-    </button>
-  )
+  return <FramePick frame={useFrame(frameClass, type)} name={name} about={about} on={on} disabled={busy} onPick={onPick} />
 }
 export default function Frame() {
   const params = useParams(), meta = useMeta(), firmware = useFirmware(), rover = isRover(firmware)

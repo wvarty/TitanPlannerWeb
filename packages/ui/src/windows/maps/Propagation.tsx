@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { Checkbox, KeyValue, NumberField, Select } from '../../components/index.ts'
+import { Checkbox, KeyValue, NumberField, Radios, Select } from '../../components/index.ts'
 import { useSetting } from '../../stores/index.ts'
 
 const Section = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => {
@@ -22,19 +22,14 @@ export default function Propagation() {
   const [cell, setCell] = useSetting('Propagation_Resolution', 4)
   const [step, setStep] = useSetting('Propagation_Rotational', 1)
   const [band, setBand] = useSetting('Propagation_Setalt', false)
-  const name = useId()
   const mode = clearance ? 'clearance' : height ? 'height' : 'off'
   return (
     <div className="col g16">
       <Section title="Terrain Colors" text="Colors the ground around the vehicle.">
-        <div className="col g4" role="radiogroup" aria-label="Terrain colors">
-          {([['off', 'Off'], ['clearance', 'Height above the ground (the vehicle’s clearance)'], ['height', 'Height of the ground (above sea level)']] as const).map(([value, label]) => (
-            <label key={value} className="fx g8"><input type="radio" name={name} checked={mode === value} onChange={() => {
-              setClearance(value === 'clearance')
-              setHeight(value === 'height')
-            }} />{label}</label>
-          ))}
-        </div>
+        <Radios label="Terrain colors" value={mode} onChange={(value) => {
+          setClearance(value === 'clearance')
+          setHeight(value === 'height')
+        }} options={[{ value: 'off', label: 'Off' }, { value: 'clearance', label: 'Height above the ground (the vehicle’s clearance)' }, { value: 'height', label: 'Height of the ground (above sea level)' }]} />
         <div title="Smaller cells are finer and slower."><KeyValue name="Cell size">
           <Select label="Cell size" value={cell} onChange={setCell} width={120} options={[2, 4, 6, 8, 10].map((v) => ({ value: v, label: `${v} px` }))} />
         </KeyValue></div>

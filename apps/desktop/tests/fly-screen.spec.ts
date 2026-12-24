@@ -53,6 +53,11 @@ test('the dashboard: Titan Planner’s tiles, moved by dragging, edited in their
   const groups = page.getByRole('listbox')
   await expect(groups.getByText('Battery', { exact: true }).first()).toBeVisible()
   const all = await groups.getByRole('option').count()
+  // long as it is, the list hangs under its field or stands over it, and is never on it
+  await expect.poll(async () => {
+    const field = await value.boundingBox(), list = await groups.boundingBox()
+    return field && list ? list.y >= field.y + field.height || list.y + list.height <= field.y : false
+  }).toBe(true)
   await value.fill('Satell')
   await expect.poll(() => groups.getByRole('option').count()).toBeLessThan(all)
   await groups.getByRole('option', { name: 'Satellites', exact: true }).first().click()

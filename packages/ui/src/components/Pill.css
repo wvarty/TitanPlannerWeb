@@ -1,7 +1,9 @@
 .pill{background:var(--glass);border-radius:var(--r3);display:flex;align-items:center;color:var(--t1);height:36px;padding:0 12px;gap:8px;box-shadow:var(--line-glass)}
 .disc{width:36px;height:36px;border-radius:var(--r3);background:var(--tk-mapButton-background);display:flex;align-items:center;justify-content:center;color:var(--t1);flex:none;box-shadow:var(--line-glass)}
 .disc:hover{background:var(--p3)}
-.disc[aria-pressed="true"]{background:var(--t1);color:var(--on)}
+/* on: in the theme's accent, as what is chosen in a selector */
+.disc[aria-pressed="true"]{background:var(--cy);color:var(--on-cy)}
+.disc[aria-pressed="true"]:hover{background:color-mix(in srgb,var(--cy),var(--on-cy) 12%)}
 .chip{height:28px;padding:0 10px;border-radius:var(--r2);background:var(--p1);display:flex;align-items:center;gap:7px;font-weight:var(--w6);white-space:nowrap;flex:none;box-shadow:var(--line)}
 .chip:hover:not(:disabled){background:var(--p3)}
 .chip:disabled{color:var(--dis)}

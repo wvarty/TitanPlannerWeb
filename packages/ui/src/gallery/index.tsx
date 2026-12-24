@@ -2,7 +2,7 @@ import './gallery.css'
 import { useState, type ReactNode } from 'react'
 import {
   Button, Card, Checkbox, Chip, Combobox, ContextMenu, Dialog, Disc, Disclosure, Dot, EmptyState, Field, Icon, IconButton, KeyValue, Labeled, LinkButton, MenuButton, NumberField, Panel, Pill, ProgressBar,
-  ProgressDialog, Row, Segmented, Select, SeverityTag, Slider, Splitter, Switch, Tabs, Tag, Tooltip, Tree, VirtualTable, confirm, iconNames, prompt, showError, toast, type Column, type MenuEntry,
+  ProgressDialog, Radios, Row, Segmented, Select, SeverityTag, Slider, Splitter, Switch, Tabs, Tag, Tooltip, Tree, VirtualTable, confirm, iconNames, prompt, showError, toast, type Column, type MenuEntry,
 } from '../components/index.ts'
 import { Toast } from '../components/Toast.tsx'
 import { useSetting } from '../stores/settings.ts'
@@ -71,6 +71,8 @@ export default function Gallery() {
         <Line><Switch label="On" checked={on} onChange={setOn} /><Switch label="Off" checked={!on} onChange={(v) => setOn(!v)} /><Switch label="Disabled" checked disabled /></Line>
         <Line><Segmented label="Bar" value={mode} options={choices} onChange={setMode} /><Segmented label="Panel" look="panel" value={mode} options={choices} onChange={setMode} /></Line>
         <Card><Segmented label="Card" look="card" value={mode} options={choices} onChange={setMode} /></Card>
+        <Line><Segmented label="Accent" look="accent" value={mode} options={choices} onChange={setMode} /></Line>
+        <Line><Radios label="Radios" value={mode} options={choices} onChange={setMode} /><Radios boxed label="Boxed radios" value={mode} options={choices.map((c) => ({ ...c, hint: 'a word about it' }))} onChange={setMode} /></Line>
         <Slider label="Volume" min={0} max={100} value={slide} onChange={setSlide} /><Slider label="Disabled slider" min={0} max={100} value={30} disabled />
       </Show>
       <Show title="Tabs">

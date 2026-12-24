@@ -75,7 +75,7 @@ export default function Video() {
 
   return (
     <div className="vtab">
-      <Segmented label="Video source" options={kinds} value={kind} onChange={setKind} />
+      <Segmented look="accent" label="Video source" options={kinds} value={kind} onChange={setKind} />
       <Card title={kinds.find((k) => k.value === kind)!.label}>
         {kind === 'Camera' && <Devices devices={devices} />}
         {kind === 'Rtsp' && (

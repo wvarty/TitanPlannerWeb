@@ -192,7 +192,7 @@ export function NodePane({ n, newer }: { n: CanNodeState; newer: string | undefi
     <aside className="can-side" aria-label={`Node ${n.id}`}>
       <div className="col"><span className="cap">{`Node ${n.id}`}</span><span className="h3" style={{ overflowWrap: 'anywhere' }}>{n.info?.name ?? "It hasn't said its name yet."}</span></div>
       {quiet && <p className="yl s12">It is silent: check its power and wiring.</p>}
-      <Segmented label="About the node" value={tab} onChange={setTab} options={tabs.map((t) => ({ value: t, label: t }))} />
+      <Segmented look="accent" label="About the node" value={tab} onChange={setTab} options={tabs.map((t) => ({ value: t, label: t }))} />
       {tab === 'Parameters' && <Params key={n.id} node={n.id} />}
       {tab === 'Files' && <Files key={n.id} node={n.id} />}
       {tab === 'Details' && <Details n={n} />}

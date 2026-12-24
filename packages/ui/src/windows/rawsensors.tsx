@@ -66,7 +66,7 @@ export default function RawSensors() {
   if (vehicle === undefined) return <NoVehicle />
   return (
     <div className="col g8">
-      <Segmented label="Raw Sensors" value={tab} options={[{ value: 'sensors', label: 'Raw Sensor' }, { value: 'radio', label: 'Radio' }]} onChange={setTab} />
+      <Segmented look="accent" label="Raw Sensors" value={tab} options={[{ value: 'sensors', label: 'Raw Sensor' }, { value: 'radio', label: 'Radio' }]} onChange={setTab} />
       {tab === 'sensors' ? <Graph vehicle={vehicle} /> : <div className="raw-pulses"><Pulses way="in" title="Radio IN" count={16} /><Pulses way="out" title="Servo/Motor OUT" count={16} /></div>}
     </div>
   )
