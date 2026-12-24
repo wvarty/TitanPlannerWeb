@@ -114,7 +114,9 @@ test.describe('over FLY', () => {
   test.use({ query: 'fake=3' })
   test('a stacked orbit asks first, and sends to one plane after the other', async ({ started: { page } }) => {
     await page.locator('.map canvas').first().click({ button: 'right', position: { x: 300, y: 200 } })
-    await page.getByRole('menuitem', { name: 'Stacked Orbit Here' }).click()
+    // in Misc, while several vehicles are connected
+    await page.getByRole('menuitem', { name: 'Misc', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Stacked orbit here' }).click()
     const window = page.getByRole('dialog', { name: 'Stacked Orbit' })
     await expect(window.getByText(/^Center: -?\d+\.\d{6}, /)).toBeVisible()
     await expect(window.getByText('Tick the aircraft to stack.')).toBeVisible()

@@ -341,7 +341,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
     await page.keyboard.press('Escape')
     if (await poi.count()) await poi.getByRole('button', { name: 'Cancel' }).click()
     const [lat = 0, lng = 0] = (await page.locator('.fly-where button.pill').innerText()).match(/-?\d+\.\d+/g)!.map(Number)
-    await menu(mid.x, mid.y, 'POI', 'Insert Here')
+    await menu(mid.x, mid.y, 'POI', 'Insert here')
     expect(Math.abs((await there('Latitude')) - lat)).toBeLessThan(0.0003)
     expect(Math.abs((await there('Longitude')) - lng)).toBeLessThan(0.0003)
   }).toPass({ timeout: 45_000 })
@@ -418,7 +418,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
   await expect.poll(() => pixels(page, map, track)).toBeLessThan(long / 3)
 
   // points: changed, dragged, written, and read without doubles
-  await menu(mid.x + 120, mid.y + 120, 'POI', 'Insert Here')
+  await menu(mid.x + 120, mid.y + 120, 'POI', 'Insert here')
   await poi.getByRole('textbox', { name: 'Name' }).fill('Gate')
   await page.keyboard.press('Enter')
   // on its name: a waypoint's mark may lie over its disc
@@ -453,7 +453,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
   await expect(page.getByRole('img', { name: /^POI / })).toHaveCount(2)
   await both(page, 'plan-map')
   await page.getByRole('application', { name: 'Plan map' }).click({ button: 'right', position: { x: 300, y: 300 } })
-  await choose(page, 'POI', 'Clear All')
+  await choose(page, 'POI', 'Clear all')
   await page.getByRole('alertdialog').or(page.getByRole('dialog', { name: 'Clear All POIs' })).getByRole('button', { name: /^Delete/ }).click()
   await expect(page.getByRole('img', { name: /^POI / })).toHaveCount(0)
 })

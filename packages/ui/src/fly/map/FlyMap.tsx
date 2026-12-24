@@ -6,7 +6,6 @@ import type { CurrentState } from '@tpn/core/state/current-state.ts'
 import type { LatLngAlt } from '@tpn/core/state/geo.ts'
 import { Disc, Menu, type MenuEntry } from '../../components/index.ts'
 import { AreaSelect, MapView, PropagationLayer, GeoLayer, lineFeature, collection, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat } from '../../map/index.ts'
-import { navigate } from '../../shell/navigation.ts'
 import { desktop, fastRef, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
 import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
 import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
@@ -46,6 +45,9 @@ export function FlyMap() {
   const where = useSetting('Map2D_ShowPosition', true)[0]
   const [rotate, setRotate] = useSetting('CHK_maprotation', false)
   const several = useVehicleList().length > 1
+  const copter = useSelectedVehicle()?.firmware === 'ArduCopter2'
+  // TP's Dowding plugin adds its two where it is installed, which it is not in TP's own build: here while Dowding is enabled
+  const [dowding] = useSetting('Dowding_enabled', false)
   // TP turns the setting itself off with a second vehicle
   useEffect(() => { if (rotate && several) setRotate(false) }, [rotate, several, setRotate])
   return (
@@ -70,7 +72,7 @@ export function FlyMap() {
         <OrbitLayer />
         <PluginLayers />
         <DowdingLayer />
-        <PoiLayer first={{ label: 'Fly To Here', run: (p) => void flyToHere(p) }} />
+        <PoiLayer first={{ label: 'Go here', run: (p) => void flyToHere(p) }} />
         <AdsbLayer />
         <AisLayer />
         <VehicleLayer />
@@ -96,38 +98,46 @@ export function FlyMap() {
         </div>
       </MapView>
       </GimbalStage>
-      {menu && <Menu anchor={menu} entries={mapMenu(menu.at, doubleClick, overlap)} label="Map" onClose={() => setMenu(undefined)} />}
+      {menu && <Menu anchor={menu} entries={mapMenu(menu.at, overlap, several, copter, dowding)} label="Map" onClose={() => setMenu(undefined)} />}
       {settings && <MapSettings onClose={() => setSettings(false)} />}
     </>
   )
 }
 
-/** TP's menu by ArrangeMapMenu, in the mock's groups. */
-function mapMenu(at: LngLat, doubleClick: boolean, overlap: boolean): MenuEntry[] {
+/**
+ * TP's menu as FlightData.cs ArrangeMapMenu leaves it (at b96e9ae08), item for item and in its words: the fly-to items and the
+ * POIs, then the camera with the gimbal's video and Home, and Misc at the bottom for what is seldom wanted in flight. TP hides
+ * Flight planner there, and Takeoff, a copter's that it had for every vehicle. Two of Misc are ours, and there only where they
+ * are of use (F-69): Takeoff with a copter, and Stacked orbit here, which TP took out with its Swarm tab, while several vehicles
+ * are connected. What plugins add comes after, as in TP: Dowding's two while it is enabled, and those of plugins that were
+ * turned on. A fresh install has none, as TP's own build.
+ */
+function mapMenu(at: LngLat, overlap: boolean, several: boolean, copter: boolean, dowding: boolean): MenuEntry[] {
   return [
-    { label: 'Fly To Here', ...(doubleClick && { shortcut: 'Double-click' }), onSelect: () => void flyToHere(at) },
-    { label: 'Fly To Here Alt', onSelect: () => void flyToHereAlt() },
-    { label: 'Fly To Coords', onSelect: () => void flyToCoords() },
-    { label: 'Takeoff', onSelect: () => void takeoff() },
-    { label: 'Stacked Orbit Here', onSelect: () => stackedOrbitHere(at) },
+    { label: 'Go here', onSelect: () => void flyToHere(at) },
+    { label: 'Set altitude', onSelect: () => void flyToHereAlt() },
+    { label: 'Go to coords', onSelect: () => void flyToCoords() },
+    poiMenu(at),
     'divider',
-    { label: 'Camera/Gimbal', items: [
-      { label: 'Point Here', onSelect: () => void pointCameraHere(at) },
-      { label: 'Point At Coords', onSelect: () => void pointCameraAtCoords() },
-      { label: 'Trigger Now', onSelect: () => void triggerCamera() },
+    { label: 'Camera/gimbal', items: [
+      { label: 'Point here', onSelect: () => void pointCameraHere(at) },
+      { label: 'Point at coords', onSelect: () => void pointCameraAtCoords() },
+      { label: 'Trigger now', onSelect: () => void triggerCamera() },
+      { label: 'Show photo overlap', checked: overlap, onSelect: () => usePhotos.setState((s) => ({ overlap: !s.overlap })) },
       'divider',
       ...gimbalMenu(),
     ] },
     { label: 'Home', items: [
-      { label: 'Set Home Here', onSelect: () => void setHomeHere(at) },
-      { label: 'Set EKF Origin Here', onSelect: () => void setOriginHere(at) },
+      { label: 'Set EKF origin here', onSelect: () => void setOriginHere(at) },
+      { label: 'Set home here', onSelect: () => void setHomeHere(at) },
     ] },
     'divider',
-    poiMenu(at),
-    { label: 'Show Photo Overlap', checked: overlap, onSelect: () => usePhotos.setState((s) => ({ overlap: !s.overlap })) },
-    { label: 'Jump To Tag', onSelect: () => void jumpToTag() },
-    { label: 'Flight Planner', onSelect: () => navigate('plan') },
-    ...dowdingMenu(at),
+    { label: 'Misc', items: [
+      { label: 'Jump to tag', onSelect: () => void jumpToTag() },
+      ...(copter ? [{ label: 'Takeoff', onSelect: () => void takeoff() }] : []),
+      ...(several ? [{ label: 'Stacked orbit here', onSelect: () => stackedOrbitHere(at) }] : []),
+    ] },
+    ...(dowding ? dowdingMenu(at) : []),
     ...pluginMenu('mapMenu', at),
   ]
 }

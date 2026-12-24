@@ -22,7 +22,7 @@ export function GimbalPointer() {
   return at && <MapMarker at={{ lat: at.lat, lng: at.lng }}><div className="gdot" role="img" aria-label="Where the mouse points in the gimbal’s video" /></MapMarker>
 }
 export const gimbalMenu = (): MenuEntry[] => [
-  { label: 'Video Full Sized', onSelect: () => { placeGimbal('full') } },
-  { label: 'Video Mini', onSelect: () => { placeGimbal('mini') } },
-  { label: 'Video Pop Out', onSelect: popOutGimbal },
+  { label: 'Video full sized', onSelect: () => { placeGimbal('full') } },
+  { label: 'Video mini', onSelect: () => { placeGimbal('mini') } },
+  { label: 'Video pop out', onSelect: popOutGimbal },
 ]

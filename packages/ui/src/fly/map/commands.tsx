@@ -64,7 +64,7 @@ function AltDialog({ value, frame, unit, onAnswer }: { value: string; frame: num
   )
 }
 
-/** Fly To Here Alt. TP flyToHereAltToolStripMenuItem_Click: asks for it, and sends a vehicle already in Guided to it. */
+/** Set altitude. TP flyToHereAltToolStripMenuItem_Click: asks for it, and sends a vehicle already in Guided to it. */
 export async function flyToHereAlt(): Promise<GuidedAlt | undefined> {
   const v = await target()
   if (!v) return undefined
@@ -81,20 +81,20 @@ export async function flyToHereAlt(): Promise<GuidedAlt | undefined> {
   const next = { alt, frame: answer.frame, over: now.guided }
   chosen.set(v.key, next)
   if (alt !== 0 && readField<string>('mode', v.key) === 'Guided' && now.guided && (now.guided.lat !== 0 || now.guided.lng !== 0))
-    await run('Fly To Here Alt', () => link.call('vehicle.guided', { vehicle: v.key, lat: now.guided!.lat, lng: now.guided!.lng, alt, frame: answer.frame }))
+    await run('Set altitude', () => link.call('vehicle.guided', { vehicle: v.key, lat: now.guided!.lat, lng: now.guided!.lng, alt, frame: answer.frame }))
   return next
 }
 
-/** Fly To Here. TP goHereToolStripMenuItem_Click: asks for the altitude first if there is none yet. */
+/** Go here. TP goHereToolStripMenuItem_Click: asks for the altitude first if there is none yet. */
 export async function flyToHere(at: LngLat): Promise<void> {
   const v = await target()
   if (!v) return
   const to = guidedAlt(v) ?? (await flyToHereAlt())
   if (!to || to.alt === 0) return
-  await run('Fly To Here', () => link.call('vehicle.guided', { vehicle: v.key, lat: at.lat, lng: at.lng, alt: to.alt, frame: to.frame }))
+  await run('Go here', () => link.call('vehicle.guided', { vehicle: v.key, lat: at.lat, lng: at.lng, alt: to.alt, frame: to.frame }))
 }
 
-/** Fly To Coords: 'lat;long;alt' in the planner's unit, or 'lat;long' at the altitude of the last Fly To. */
+/** Go to coords: 'lat;long;alt' in the planner's unit, or 'lat;long' at the altitude of the last Fly To. */
 export async function flyToCoords(): Promise<void> {
   const v = await target()
   if (!v) return
@@ -108,7 +108,7 @@ export async function flyToCoords(): Promise<void> {
   const to = p.alt === undefined ? known ?? (await flyToHereAlt())
     : { alt: p.alt / readUnits().alt.multiplier, frame: known?.frame ?? readSetting('guided_alt_frame', REL as number) }
   if (!to || to.alt === 0) return
-  await run('Fly To Coords', () => link.call('vehicle.guided', { vehicle: v.key, lat: p.lat, lng: p.lng, alt: to.alt, frame: to.frame }))
+  await run('Go to coords', () => link.call('vehicle.guided', { vehicle: v.key, lat: p.lat, lng: p.lng, alt: to.alt, frame: to.frame }))
 }
 
 /** Takeoff: Guided, then MAV_CMD_NAV_TAKEOFF. TP takeOffToolStripMenuItem_Click, which takes meters whatever the unit. */
@@ -138,30 +138,30 @@ export async function goToWaypoint(seq: number): Promise<void> {
 const roi = (title: string, v: VehicleInfo, at: LngLat, alt: number, frame: number) =>
   run(title, () => link.call('vehicle.commandInt', { vehicle: v.key, command: MAV_CMD.DO_SET_ROI, frame, params: [0, 0, 0, 0], x: e7(at.lat), y: e7(at.lng), z: alt }))
 
-/** Point Here: asks the target's height above home. */
+/** Point here: asks the target's height above home. */
 export async function pointCameraHere(at: LngLat): Promise<void> {
   const v = await target()
   if (!v) return
   const { alt: unit } = readUnits()
-  const text = await prompt({ title: 'Enter Alt', label: `Enter Target Alt (Relative to home), ${unit.name}`, value: '0', action: 'Point Here', check: number })
-  if (text !== null) await roi('Point Here', v, at, Number(text) / unit.multiplier, REL)
+  const text = await prompt({ title: 'Enter Alt', label: `Enter Target Alt (Relative to home), ${unit.name}`, value: '0', action: 'Point here', check: number })
+  if (text !== null) await roi('Point here', v, at, Number(text) / unit.multiplier, REL)
 }
 /** Point At Coords: 'lat;long;alt(abs)', or 'lat;long' on the ground. */
 export async function pointCameraAtCoords(): Promise<void> {
   const v = await target()
   if (!v) return
   const text = await prompt({
-    title: 'Enter Coords', label: "Please enter the coords 'lat;long;alt(abs)' or 'lat;long'", action: 'Point At Coords',
+    title: 'Enter Coords', label: "Please enter the coords 'lat;long;alt(abs)' or 'lat;long'", action: 'Point at coords',
     check: (t) => (parseCoords(t) ? undefined : 'These are not coordinates'),
   })
   const p = text === null ? undefined : parseCoords(text)
   if (!p) return
   const alt = p.alt === undefined ? await groundAt(p) : p.alt / readUnits().alt.multiplier
-  if (alt !== undefined) await roi('Point At Coords', v, p, alt, MAV_FRAME.GLOBAL)
+  if (alt !== undefined) await roi('Point at coords', v, p, alt, MAV_FRAME.GLOBAL)
 }
 export async function triggerCamera(): Promise<void> {
   const v = await target()
-  if (v) await run('Trigger Now', () => link.call('vehicle.triggerCamera', { vehicle: v.key }))
+  if (v) await run('Trigger now', () => link.call('vehicle.triggerCamera', { vehicle: v.key }))
 }
 
 /** The ground's height in meters above sea level; says so where there is none. */
@@ -180,23 +180,23 @@ export async function setHomeHere(at: LngLat): Promise<void> {
   if (!v) return
   const alt = await groundAt(at)
   if (alt === undefined) return
-  if (!(await confirm({ title: 'Are you sure?', text: 'This will reset the onboard home position (effects RTL etc). Are you Sure?', action: 'Set Home Here', danger: true }))) return
-  const done = await run('Set Home Here', () =>
+  if (!(await confirm({ title: 'Are you sure?', text: 'This will reset the onboard home position (effects RTL etc). Are you Sure?', action: 'Set home here', danger: true }))) return
+  const done = await run('Set home here', () =>
     link.call('vehicle.commandInt', { vehicle: v.key, command: MAV_CMD.DO_SET_HOME, frame: MAV_FRAME.GLOBAL, params: [0, 0, 0, 0], x: e7(at.lat), y: e7(at.lng), z: alt }))
-  if (done) await run('Set Home Here', async () => { await link.call('vehicle.getHome', { vehicle: v.key }) })
+  if (done) await run('Set home here', async () => { await link.call('vehicle.getHome', { vehicle: v.key }) })
 }
-/** Set EKF Origin Here. Nothing answers it: the vehicle's messages say what came of it. */
+/** Set EKF origin here. Nothing answers it: the vehicle's messages say what came of it. */
 export async function setOriginHere(at: LngLat): Promise<void> {
   const v = await target()
   const alt = v && (await groundAt(at))
-  if (v && alt !== undefined) await run('Set EKF Origin Here', () => link.call('vehicle.setOrigin', { vehicle: v.key, lat: at.lat, lng: at.lng, alt }))
+  if (v && alt !== undefined) await run('Set EKF origin here', () => link.call('vehicle.setOrigin', { vehicle: v.key, lat: at.lat, lng: at.lng, alt }))
 }
 export async function jumpToTag(): Promise<void> {
   const v = await target()
   if (!v) return
   const text = await prompt({
-    title: 'Jump to Tag', label: 'Tag Id', action: 'Jump To Tag',
+    title: 'Jump to Tag', label: 'Tag Id', action: 'Jump to tag',
     check: (t) => (/^\s*\d+\s*$/.test(t) && Number(t) <= 65535 ? undefined : 'Invalid Tag. Must be a number from 0 to 65535'),
   })
-  if (text !== null) await run('Jump To Tag', () => link.call('vehicle.command', { vehicle: v.key, command: MAV_CMD.DO_JUMP_TAG, params: [Number(text)], requireAck: true }))
+  if (text !== null) await run('Jump to tag', () => link.call('vehicle.command', { vehicle: v.key, command: MAV_CMD.DO_JUMP_TAG, params: [Number(text)], requireAck: true }))
 }

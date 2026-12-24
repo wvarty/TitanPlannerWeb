@@ -237,13 +237,13 @@ test('each item of the map’s menu', async ({ started: { app, page, userData } 
 
   // points of interest: the rest is in fly-screen.spec
   const poi = page.getByRole('img', { name: 'POI Shed' }), points = join(userData, 'points.txt')
-  await menu('POI', 'Insert Here')
+  await menu('POI', 'Insert here')
   await answer(page, ['Name', 'Shed'])
   await expect(poi).toBeVisible()
   await files(app, [points], points)
   await menu('POI', 'Export')
   await expect(page.getByText('1 POI exported to points.txt')).toBeVisible()
-  await menu('POI', 'Clear All')
+  await menu('POI', 'Clear all')
   await page.getByRole('button', { name: /^Delete/ }).last().click()
   await expect(poi).toHaveCount(0)
   await menu('POI', 'Import')

@@ -48,10 +48,10 @@ async function editPoi(index: number, poi: Poi): Promise<void> {
 /** TP PoiMenu.Fill: for the menus of both maps. */
 export const poiMenu = (at: LngLat): MenuEntry => ({
   label: 'POI', items: [
-    { label: 'Insert Here', onSelect: () => void insertPoi(at) },
+    { label: 'Insert here', onSelect: () => void insertPoi(at) },
     { label: 'Import', onSelect: () => void importPois() },
     { label: 'Export', disabled: !hasPois(), onSelect: () => void exportPois() },
-    { label: 'Clear All', disabled: !hasPois(), onSelect: () => void clearPois() },
+    { label: 'Clear all', disabled: !hasPois(), onSelect: () => void clearPois() },
   ],
 })
 

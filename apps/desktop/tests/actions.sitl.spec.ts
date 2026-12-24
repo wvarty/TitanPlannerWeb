@@ -25,6 +25,8 @@ test('a copter is flown from the Actions tab, and its log is played afterwards',
   }).toPass({ timeout: 90_000 })
   const map = page.getByRole('application', { name: 'Map' })
   await map.click({ button: 'right', position: { x: 300, y: 200 } })
+  // a copter's, in Misc
+  await page.getByRole('menuitem', { name: 'Misc', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Takeoff', exact: true }).click()
   await page.getByRole('textbox', { name: /Takeoff Alt/ }).fill('15')
   await page.getByRole('button', { name: 'Takeoff', exact: true }).click()

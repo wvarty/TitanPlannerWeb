@@ -216,8 +216,8 @@ test('the gimbal’s video plays the camera’s stream and commands by key, mous
 
     const map = page.locator('.mapstage')
     await map.click({ button: 'right', position: { x: 300, y: 200 } })
-    await page.getByRole('menuitem', { name: 'Camera/Gimbal' }).click()
-    await page.getByRole('menuitem', { name: 'Video Full Sized' }).click()
+    await page.getByRole('menuitem', { name: 'Camera/gimbal' }).click()
+    await page.getByRole('menuitem', { name: 'Video full sized' }).click()
     const video = page.getByRole('application', { name: 'Gimbal video' })
     await expect(video.locator('canvas')).toHaveAttribute('data-shown', /\d/, { timeout: 15_000 })
     // opening it moved nothing

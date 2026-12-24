@@ -137,7 +137,7 @@ export default function StackedOrbit() {
   const left = sent ? sent.plan.slots.length - sent.done.size : 0
   return (
     <div className="col g12">
-      <div className={center ? 's12 t2' : 's12 yl b'}>{center ? `Center: ${at}` : 'Center: right-click the map and choose Stacked Orbit Here'}</div>
+      <div className={center ? 's12 t2' : 's12 yl b'}>{center ? `Center: ${at}` : 'Center: right-click the map, Misc, Stacked orbit here'}</div>
       <div className="fx g8" style={{ alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <Labeled label="Floor"><NumberField value={Number((floor * units.alt.multiplier).toFixed(1))} min={0} max={100_000} step={10} unit={units.alt.name} onCard width={110} disabled={busy} onChange={(v) => {
           setFloor(Number((v / units.alt.multiplier).toFixed(3)))

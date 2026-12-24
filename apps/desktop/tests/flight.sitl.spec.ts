@@ -16,6 +16,8 @@ test('a copter is armed, takes off, is sent across the map, comes back and lands
   const map = page.getByRole('application', { name: 'Map' })
   const box = (await map.boundingBox())!
   await map.click({ button: 'right', position: { x: box.width * 0.6, y: box.height * 0.6 } })
+  // a copter's, in Misc
+  await page.getByRole('menuitem', { name: 'Misc', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Takeoff', exact: true }).click()
   await page.getByRole('textbox', { name: /Takeoff Alt/ }).fill('20')
   await page.getByRole('button', { name: 'Takeoff', exact: true }).click()

@@ -31,7 +31,7 @@ test('each command of the list, and each of the map\'s menu', async ({ page, sit
     const menu = async (at: [number, number], ...names: string[]) => {
       const box = (await map.boundingBox())!
       await map.click({ button: 'right', position: { x: box.width * at[0], y: box.height * at[1] } })
-      for (const name of names) await page.getByRole('menuitem', { name, exact: name !== 'Fly To Here' }).first().click()
+      for (const name of names) await page.getByRole('menuitem', { name, exact: true }).first().click()
     }
     const type = async (text: string) => {
       const d = page.getByRole('dialog').or(page.getByRole('alertdialog')).last()
@@ -42,32 +42,32 @@ test('each command of the list, and each of the map\'s menu', async ({ page, sit
 
     await chooseMode(page, 'Guided')
     await arm(page)
-    await menu([0.5, 0.5], 'Takeoff')
+    await menu([0.5, 0.5], 'Misc', 'Takeoff')
     await type('20')
     await b.until('it is up', () => Number(b.state.alt) > 18, 60_000)
 
     await page.getByRole('button', { name: 'Follow', exact: true }).click()
-    await menu([0.5, 0.5], 'Fly To Coords')
+    await menu([0.5, 0.5], 'Go to coords')
     await type(`${home.lat + 0.0003};${home.lng};25`)
     await b.until('it is at the coordinates', () => distanceOf(here(), { lat: home.lat + 0.0003, lng: home.lng }) < 3 && Math.abs(Number(b.state.alt) - 25) < 1)
-    await menu([0.5, 0.5], 'Fly To Here Alt')
+    await menu([0.5, 0.5], 'Set altitude')
     await type('32')
     await b.until('it has the new height, in the same place', () => Math.abs(Number(b.state.alt) - 32) < 1 && distanceOf(here(), { lat: home.lat + 0.0003, lng: home.lng }) < 3)
     const was = here()
-    await menu([0.6, 0.45], 'Fly To Here')
+    await menu([0.6, 0.45], 'Go here')
     await b.until('it flew there', () => distanceOf(here(), was) > 3)
 
-    await menu([0.7, 0.5], 'Camera/Gimbal', 'Point Here')
+    await menu([0.7, 0.5], 'Camera/gimbal', 'Point here')
     await type('0')
     await b.until('the gimbal looks down at it', () => Number(b.state.ch10out) !== 0 && Number(b.state.ch10out) !== 1500)
     const tilt = Number(b.state.ch10out)
-    await menu([0.5, 0.5], 'Camera/Gimbal', 'Point At Coords')
+    await menu([0.5, 0.5], 'Camera/gimbal', 'Point at coords')
     await type(`${home.lat + 0.002};${home.lng};600`)
     await b.until('it looks elsewhere', () => Math.abs(Number(b.state.ch10out) - tilt) > 10)
     await b.client.call('inspector.watch', { vehicle: b.key, names: ['CAMERA_FEEDBACK'], hz: 10, watcher: 'test' })
     let pictures = 0
     b.client.on('watched', (m) => { if (m.name === 'CAMERA_FEEDBACK') pictures++ })
-    await menu([0.5, 0.5], 'Camera/Gimbal', 'Trigger Now')
+    await menu([0.5, 0.5], 'Camera/gimbal', 'Trigger now')
     await b.until('a picture was taken', () => pictures > 0, 10_000)
 
     // a mission from the other station: this one reads it on its own screen
@@ -76,15 +76,15 @@ test('each command of the list, and each of the map\'s menu', async ({ page, sit
     await page.getByRole('button', { name: 'Read', exact: true }).click()
     await page.waitForTimeout(3000)
     await go(page, 'FLY')
-    await menu([0.55, 0.5], 'Home', 'Set Home Here')
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Set Home Here' }).click()
+    await menu([0.55, 0.5], 'Home', 'Set home here')
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Set home here' }).click()
     await b.until('home moved', async () => distanceOf(await b.client.call('vehicle.getHome', { vehicle: b.key }), home) > 3)
-    await menu([0.55, 0.5], 'Home', 'Set EKF Origin Here')
+    await menu([0.55, 0.5], 'Home', 'Set EKF origin here')
 
     await page.getByRole('button', { name: 'Waypoint 5', exact: true }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Go to Waypoint' }).click()
     await b.until('it flies to it in Auto', () => b.state.mode === 'Auto' && b.state.wpno === 5)
-    await menu([0.5, 0.5], 'Jump To Tag')
+    await menu([0.5, 0.5], 'Misc', 'Jump to tag')
     await type('7')
     await b.until('it goes on from the tag', () => b.state.wpno === 4)
     await said(/tag/i)

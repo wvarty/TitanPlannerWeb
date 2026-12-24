@@ -153,8 +153,9 @@ describe('the plugins that come with the app', () => {
     }
     expect(calls.filter(([, m]) => !['getSetting', 'getParam'].includes(m))).toEqual([])
   })
-  it('on a fresh install those run that TP runs: all but those whose Init says false', () => {
-    expect(bundled.filter((b) => !b.optIn).map((b) => b.id)).toEqual(['watch-button', 'generator', 'hud-items', 'leds', 'mass', 'positions', 'shortcuts', 'fix-mission'])
+  it('on a fresh install those run that TP ships or has made its own; the ports of upstream\u2019s examples wait to be turned on', () => {
+    expect(bundled.filter((b) => !b.optIn).map((b) => b.id)).toEqual(['generator', 'hud-items', 'shortcuts'])
+    expect(bundled.filter((b) => b.optIn).map((b) => b.id)).toEqual(['watch-button', 'latency', 'leds', 'mass', 'positions', 'fix-mission'])
   })
   it('state goes only to those that read it', async () => {
     const posts: string[] = []

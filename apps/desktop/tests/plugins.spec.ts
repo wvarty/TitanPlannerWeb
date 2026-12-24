@@ -48,10 +48,10 @@ test('Plugins: folder, permissions, tab, action, page, HUD, off again', async ({
   page.on('console', (m) => said.push(m.text()))
   await page.keyboard.press('ControlOrMeta+p')
   await expect(page.getByRole('dialog', { name: 'Plugins' })).toBeVisible()
-  await expect(row(page, 'LED Control')).toContainText('Running')
-  // a fresh install, as TP's: what TP runs runs, the latency tracker (its Init says false) does not
-  for (const name of ['Button change', 'generator', 'HUD', 'LED Control', 'mass Control', 'Multiple positions', 'Shortcuts', 'Small stuff']) await expect(row(page, name)).toContainText('Running')
-  await expect(row(page, 'Latency Tracker')).toContainText('Off')
+  await expect(row(page, 'Shortcuts')).toContainText('Running')
+  // a fresh install, as TP's: what TP ships runs; the ports of upstream's examples, which it no longer ships, wait to be turned on
+  for (const name of ['generator', 'HUD', 'Shortcuts']) await expect(row(page, name)).toContainText('Running')
+  for (const name of ['Button change', 'LED Control', 'mass Control', 'Multiple positions', 'Small stuff', 'Latency Tracker']) await expect(row(page, name)).toContainText('Off')
   await expect(page.getByText('One plugin couldn’t be read')).toBeVisible()
   // nothing of someone else's runs before it was agreed to
   await expect(row(page, 'Orbit Helper')).toContainText('Off')

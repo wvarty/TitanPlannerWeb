@@ -3,7 +3,8 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { away, closedPort, expect, go, look, test } from './app.ts'
 
-test.use({ query: 'fake=1' })
+// its two items are in the map's menu while it is enabled
+test.use({ query: 'fake=1', settings: { Dowding_enabled: 'True' } })
 test('Dowding: from the FLY map menu, its window; a wrong login and Point At answer', async ({ started: { page } }) => {
   const map = page.locator('.map canvas').first()
   await map.click({ button: 'right', position: { x: 300, y: 220 } })
@@ -24,7 +25,8 @@ test('Dowding: from the FLY map menu, its window; a wrong login and Point At ans
   await win.getByRole('button', { name: 'Connect' }).first().click()
   await expect(win.getByRole('status').first()).toHaveText('Receiving contacts')
   await win.getByRole('button', { name: 'Close' }).first().click()
-  await page.getByRole('button', { name: 'Dowding SER1' }).click()
+  // it moves with the map, which follows the vehicle
+  await page.getByRole('button', { name: 'Dowding SER1' }).click({ force: true })
   await expect(page.getByText(/Tracking\s+Vendor: DJI\s+Model: Mavic 3\s+Serial: SER1/)).toBeVisible()
   await page.screenshot({ path: test.info().outputPath('dowding-map.png') })
   await map.click({ button: 'right', position: { x: 300, y: 220 } })

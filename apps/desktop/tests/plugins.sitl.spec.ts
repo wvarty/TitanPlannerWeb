@@ -7,6 +7,8 @@ import { connect, expect, test } from './sitl.ts'
 import { addLink } from './app.ts'
 
 test.setTimeout(300_000)
+// the ports of upstream's example plugins are off until they are turned on: this one was, with what it may do
+test.use({ settings: { PluginsAllowed: 'mass,vehicle.send' } })
 
 // what the mass plugin can send: MAV_CMD DO_SET_MODE 176, COMPONENT_ARM_DISARM 400, NAV_TAKEOFF 22; SET_MODE; a guided item
 const MASS = new Set([176, 400, 22])

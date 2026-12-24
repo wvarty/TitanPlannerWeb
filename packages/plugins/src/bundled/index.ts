@@ -14,11 +14,16 @@ export interface Bundled {
   id: string
   manifest: Manifest
   plugin: Plugin
-  /** off until someone turns it on: those whose Init says false in TP. Every other one TP runs on a fresh install (PluginLoader.cs 112, 224) */
+  /**
+   * Off until someone turns it on. TP runs what is in its plugins folder (PluginLoader.cs 112, 224), and no longer ships upstream's
+   * example plugins (MissionPlanner.csproj, Program.CleanupFiles: `164bd9793`): the ports of those are here to be turned on, as is
+   * the one whose Init says false. What TP ships, or has made its own, runs: the generator's panel, the Shortcuts, and HUD Items,
+   * which is in TP's HUD menu itself now (FlightData.cs AddHudItemsMenu).
+   */
   optIn: boolean
 }
 const of = (id: string, m: { manifest: Omit<Manifest, 'main'>; plugin: Plugin }, optIn = false): Bundled => ({ id, manifest: { ...m.manifest, main: 'index.js' }, plugin: m.plugin, optIn })
 export const bundled: readonly Bundled[] = [
-  of('watch-button', watchButton), of('generator', generator), of('hud-items', hudItems), of('latency', latency, true), of('leds', leds),
-  of('mass', mass), of('positions', positions), of('shortcuts', shortcuts), of('fix-mission', fixMission),
+  of('watch-button', watchButton, true), of('generator', generator), of('hud-items', hudItems), of('latency', latency, true), of('leds', leds, true),
+  of('mass', mass, true), of('positions', positions, true), of('shortcuts', shortcuts), of('fix-mission', fixMission, true),
 ]
