@@ -23,11 +23,16 @@ export default function Messages() {
   const row = (i: number) => list[list.length - 1 - i]
 
   const last = useRef({ vehicle, list })
+  // Where the list was put. A screen scaled by a half keeps a place only to its own dots, a third of a pixel off for a row of
+  // 27: counted from what the list says it has, each message that came would move the rest by that, a row in a hundred
+  const put = useRef<number>(undefined)
   useLayoutEffect(() => {
     const el = scroller.current
     if (el && last.current.list !== list) {
-      const top = last.current.vehicle === vehicle ? keepPlace(el.scrollTop, last.current.list, list) : 0
+      const from = put.current !== undefined && Math.abs(el.scrollTop - put.current) < 1 ? put.current : el.scrollTop
+      const top = last.current.vehicle === vehicle ? keepPlace(from, last.current.list, list) : 0
       if (top !== el.scrollTop) el.scrollTop = top
+      put.current = top
     }
     last.current = { vehicle, list }
   }, [vehicle, list])

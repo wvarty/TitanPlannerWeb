@@ -56,8 +56,7 @@ export function AdsbLayer() {
   useEffect(() => {
     const el = canvas.current!, ctx = el.getContext('2d')!
     let frame = 0, drawn = false
-    const loop = () => {
-      frame = requestAnimationFrame(loop)
+    const paint = () => {
       const { planes } = useTraffic.getState()
       if (!planes.length && !drawn) return
       const { clientWidth: w, clientHeight: h } = el, dpr = window.devicePixelRatio
@@ -87,8 +86,17 @@ export function AdsbLayer() {
         ctx.restore()
       }
     }
+    const loop = () => {
+      frame = requestAnimationFrame(loop)
+      paint()
+    }
     frame = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(frame)
+    // with the map as it is drawn, so that a drag does not leave them a frame behind the ground: as VehicleLayer
+    map.on('render', paint)
+    return () => {
+      cancelAnimationFrame(frame)
+      map.off('render', paint)
+    }
   }, [map])
 
   useEffect(() => {

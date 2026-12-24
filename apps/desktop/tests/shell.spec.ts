@@ -134,7 +134,7 @@ test.describe('the left bar with a vehicle there', () => {
     await panel.getByRole('button', { name: 'Close' }).click()
     await expect(panel).toHaveCount(0)
   })
-  test('the Connection panel closes with a press outside it, and not with one in what it opened', async ({ started: { app, page } }) => {
+  test('the Connection panel stays open while the page is used, until its own button is pressed', async ({ started: { app, page } }) => {
     const panel = page.getByRole('complementary', { name: 'Connection' }), chip = page.locator('.top .chip.conn')
     // the dot and the vehicle's name
     await expect(chip).toHaveText('Quadrotor')
@@ -154,14 +154,13 @@ test.describe('the left bar with a vehicle there', () => {
     await expect(panel.getByRole('region', { name: 'New UDP link' })).toBeVisible()
     await panel.getByRole('heading', { name: 'Connection' }).click()
     await expect(panel).toBeVisible()
-    // its own button closes it and opens it; then a press on the page closes it
-    await chip.click()
-    await expect(panel).toBeHidden()
-    await chip.click()
-    await expect(panel).toBeVisible()
+    // a press on the page leaves it where it is
     await page.mouse.click(300, 400)
+    await page.waitForTimeout(600)
+    await expect(panel).toBeVisible()
+    // its own button closes it and opens it, with what was added still there
+    await chip.click()
     await expect(panel).toBeHidden()
-    // what was added is there when it comes back
     await chip.click()
     await expect(panel.getByRole('region', { name: 'New UDP link' })).toBeVisible()
   })

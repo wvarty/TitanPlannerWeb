@@ -57,3 +57,9 @@ With all 511 fields changing at 5 Hz, the page took 33 to 51 ms of each second i
 | TP | What happens there | Here |
 |---|---|---|
 | `Controls/MessagesList.cs:206`, `:213`, `:321` | One row away from the newest still counts as following, so the list jumps back | Only the very end follows |
+
+## Bugs of ours fixed
+
+| What happened | Now | Proof |
+|---|---|---|
+| Messages, on a screen scaled by a half (150%): scrolled down, each message that came moved the rest by a third of a pixel, a row in a hundred. A row is 27 px, 40.5 of the screen's dots, and the place was counted on from what the list said it had, which is in whole dots | The place the list was put at is kept, and counted on from (`messages/index.tsx`) | `fly-screen.spec.ts` "Messages: ...", which fails without it on such a screen |

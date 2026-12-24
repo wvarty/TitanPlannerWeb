@@ -124,8 +124,7 @@ export function VehicleLayer() {
       ctx.arc(cx, cy, R, from, from + side * Math.min(Math.PI * 2, 100 / Math.abs(r)), side < 0)
       ctx.stroke()
     }
-    const loop = () => {
-      frame = requestAnimationFrame(loop)
+    const paint = () => {
       const { clientWidth: w, clientHeight: h } = el
       const c = map.getCenter()
       const now = [loaded, w, h, c.lng, c.lat, map.getZoom(), map.getBearing(), window.devicePixelRatio, ...vehicles.map((v) => {
@@ -146,8 +145,18 @@ export function VehicleLayer() {
       const mine = vehicles.find((v) => v.key === selected)
       if (mine) draw(mine)
     }
+    const loop = () => {
+      frame = requestAnimationFrame(loop)
+      paint()
+    }
     loop()
-    return () => { cancelAnimationFrame(frame) }
+    // The map takes a drag in its own turn of a frame, which comes after this one's: drawn again as the map is, the vehicle keeps
+    // its place on the ground and is not a frame behind it
+    map.on('render', paint)
+    return () => {
+      cancelAnimationFrame(frame)
+      map.off('render', paint)
+    }
   }, [map, vehicles, selected, heading, bearing, course, target, radius, others, length, own])
   return <canvas ref={canvas} className="canvas" style={{ zIndex: 2 }} aria-hidden="true" />
 }

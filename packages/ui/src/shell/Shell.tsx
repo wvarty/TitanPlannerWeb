@@ -76,17 +76,7 @@ function Side({ open, onClose }: { open: boolean; onClose(): void }) {
   const [there, setThere] = useState(open)
   if (open && !there) setThere(true)
   useSlide(box, open, () => setThere(false))
-  // A press anywhere else closes it, by the maintainer. Not one on its own button in the top bar, which closes it itself, nor one in
-  // what it opened: a menu, a list of choices, a window or a question.
-  const close = useRef(onClose)
-  useEffect(() => { close.current = onClose })
-  useEffect(() => {
-    if (!open) return
-    const press = (e: PointerEvent) => { if (!(e.target as Element).closest('.conn-panel, .conn, .pop, dialog, .toasts')) close.current() }
-    // on its way down: a part of the page that keeps a press to itself is outside all the same
-    window.addEventListener('pointerdown', press, true)
-    return () => { window.removeEventListener('pointerdown', press, true) }
-  }, [open])
+  // it stays over the page while that is used: its own button in the top bar and its Close take it away, by the maintainer
   return (open || there) && <div className="side"><ConnectionPanel ref={box} going={!open} onClose={onClose} /></div>
 }
 

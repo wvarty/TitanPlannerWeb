@@ -22,5 +22,9 @@ Sources read: `GCSViews/FlightData.cs`, `Controls/{DataMapOverlay,Map2DSettingsD
 - Points of interest are kept in the setting `poi.txt`, in the format of TP's file. Import and Export use that format.
 - A custom aircraft icon is kept in the settings, so it still shows when its file is gone.
 - With several vehicles each has its number under it. TP writes it on copters only.
+
+## Bugs of ours fixed
+
+- While the map was dragged the vehicle, and the traffic, could be a frame behind the ground. They were drawn in a frame loop of their own, whose turn comes before the map takes the drag. They are drawn again as the map is (`map/VehicleLayer.tsx`, `map/airspace/AdsbLayer.tsx`, on the map's `render`). Not proven by a test: a frame can't be told apart in the test window.
 - Missions are drawn in the mock's white where TP's default rules say yellow. A style of the person's own (`missionstyle`) is used as it is. With thousands of waypoints those in view are marked, and not all of them when they would cover each other.
 - The speed tape says GS when there is no airspeed. The vertical speed is in ft/min when altitudes are in feet. The flight mode is in the top bar, not on the HUD. New installs start at 16:9 (TP 4:3).
