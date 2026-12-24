@@ -73,6 +73,19 @@ export function pasteLayout(from: OsdScreen, to: OsdScreen, value: ValueOf): [na
 export interface Grid { readonly columns: number; readonly rows: number }
 export const ANALOG: Grid = { columns: 30, rows: 16 }
 export const DIGITAL: Grid = { columns: 60, rows: 22 }
+/** The text resolutions by their values, where the documentation doesn't list them. TP OsdScreenView.cs Resolutions */
+const RESOLUTIONS: Readonly<Record<number, Grid>> = { 0: ANALOG, 1: { columns: 50, rows: 18 }, 2: DIGITAL, 3: { columns: 53, rows: 20 } }
+/**
+ * The screen's own resolution, as its setting chooses it: 30 by 16 for analog video, finer for a digital link. `choices`: what
+ * the setting's values are called, "50x18", where that is documented. TP OsdScreenView.cs Grid.
+ */
+export function screenGrid(s: OsdScreen, value: ValueOf, choices: readonly { value: number; name: string }[] = []): Grid {
+  const setting = s.options.find((n) => n.endsWith('_TXT_RES'))
+  if (!setting) return ANALOG
+  const now = Math.trunc(value(setting) ?? 0)
+  const size = /(\d+)\s*[xX\u00D7]\s*(\d+)/.exec(choices.find((c) => c.value === now)?.name ?? '')
+  return size ? { columns: Number(size[1]), rows: Number(size[2]) } : RESOLUTIONS[now] ?? ANALOG
+}
 /** The lines drawn on them: what NTSC leaves of PAL's rows, and DJI's smaller screen. */
 export const NTSC_ROWS = 13
 export const DJI: Grid = { columns: 50, rows: 18 }

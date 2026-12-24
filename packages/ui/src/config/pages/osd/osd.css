@@ -1,18 +1,39 @@
-.osd-wrap{container:osd/inline-size;flex:none}
-.osd{display:grid;grid-template-columns:minmax(380px,470px) minmax(0,1fr);gap:12px;align-items:start}
+/* TP Controls/Osd/OsdScreens.cs and OsdScreenView.cs: a bar over the OSD's settings and its screens, as tabs. A screen has its
+   settings in a line over its preview, beside a search over the list of its items. It fills the page, and scrolls only where
+   the window is too low for it */
+.osd-page{flex:1 1 0;min-height:520px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.osd-tab{flex:1 1 0;min-height:0;min-width:0;display:flex}
+.osd-all{flex:1 1 0;min-width:0;max-width:980px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .osd-set{border:1px solid var(--p3);border-radius:6px;overflow:hidden}
-.osd-row{display:grid;grid-template-columns:minmax(0,1.05fr) 146px minmax(0,1fr);gap:16px;align-items:center;min-height:37px;padding:4px 12px;border-bottom:1px solid var(--sep)}
+.osd-row{display:grid;grid-template-columns:minmax(0,1.05fr) 160px minmax(0,1.9fr);gap:16px;align-items:center;min-height:37px;padding:4px 12px;border-bottom:1px solid var(--sep)}
 .osd-row:last-child{border-bottom:0}
 .osd-row.hd{min-height:30px;background:var(--p2)}
 .osd-row>.t2{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .osd-row.failed .fld{box-shadow:inset 0 0 0 1.5px var(--rd)}
-.osd-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:start}
+/* beside the screen there is room for the values alone: what each does is its name's tip */
+.osd-set.narrow .osd-row{grid-template-columns:minmax(0,1fr) 150px}
+.osd-set.narrow .osd-row>:nth-child(3){display:none}
+.osd-screen{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.osd-strip{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.osd-group{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.osd-stage{flex:1 1 0;min-height:120px;min-width:0;overflow:hidden}
+/* never wider than its side, also in the moment before that is measured again */
 .osd-view{display:block;max-width:100%;border-radius:6px;touch-action:none}
-.osd-items{border:1px solid var(--p3);border-radius:6px;max-height:640px;overflow:auto}
-.osd-item{display:flex;align-items:center;gap:10px;height:30px;padding:0 12px;border-bottom:1px solid var(--sep);font-weight:600}
-.osd-item.off{color:var(--t2);font-weight:400}
-.osd-item.on{border-radius:4px;border-color:transparent;background:var(--sel);color:var(--on-sel)}
-.osd-item.on .t2{color:inherit}
+.osd-hint{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.osd-view:focus-visible{outline-offset:-2px}
+.osd-side{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding-left:4px}
+.osd-side>.fld{flex:none}
+.osd-items{flex:1 1 0;min-height:120px;overflow:auto}
+.osd-item{display:grid;grid-template-columns:48px minmax(0,1fr) 78px;align-items:center;gap:8px;min-height:30px;padding:0 10px;border-bottom:1px solid var(--sep)}
+.osd-item.hd{position:sticky;top:0;z-index:1;min-height:28px}
+.osd-item.on{background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2)}
+/* an item's name, and what it shows after it, dim */
+.osd-what{display:flex;align-items:baseline;gap:14px;min-width:0}
+.osd-what>b{flex:none;font-weight:700}
+.osd-what>span{min-width:0;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osd-place{width:100%;height:24px;padding:0 8px;border-radius:var(--r-fld);background:var(--p3);font-weight:600;cursor:text}
+.osd-item.on .osd-place{background:color-mix(in srgb,var(--on-sel) 16%,transparent)}
+.osd-place:focus{box-shadow:inset 0 0 0 1.5px var(--cy)}
+.osd-more{flex:0 1 auto;max-height:40%;min-height:0;overflow:auto}
+.osd-none{padding:14px 12px}
 .osd-slots{display:grid;grid-template-columns:40px minmax(0,1.6fr) minmax(0,1.2fr) 90px 90px 90px;gap:6px;align-items:center;max-height:52vh;overflow:auto}
-@container osd (max-width:960px){.osd{grid-template-columns:minmax(0,1fr)}}
-@container osd (max-width:560px){.osd-layout{grid-template-columns:minmax(0,1fr)}}

@@ -27,7 +27,10 @@ export interface PreviewProps {
   grid: Grid
   digital: boolean
   names: boolean
-  small: boolean
+  /** pixels across */
+  width: number
+  /** the outline of the one picked: the theme's accent */
+  accent: string
   slots: ReadonlyMap<string, string>
   value(name: string): number | undefined
   selected: string | undefined
@@ -35,7 +38,7 @@ export interface PreviewProps {
   onMove(item: OsdItem, x: number, y: number): void
 }
 /** A screen as the vehicle draws it; an item is dragged to its place. TP OSDConfigurator Visualizer.cs, LayoutControl.cs. */
-export function Preview({ items, grid, digital, names, small, slots, value, selected, onSelect, onMove }: PreviewProps) {
+export function Preview({ items, grid, digital, names, width, accent, slots, value, selected, onSelect, onMove }: PreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [image, setImage] = useState<HTMLCanvasElement>()
   const drag = useRef<{ name: string; dx: number; dy: number }>(undefined)
@@ -79,7 +82,7 @@ export function Preview({ items, grid, digital, names, small, slots, value, sele
         g.drawImage(image, (code % 16) * (W + 1), (code >> 4) * (H + 1), W, H, (x + n) * W, (y + row) * H, W, H)
       }))
       if (item.name !== selected) continue
-      g.strokeStyle = '#33bbff'
+      g.strokeStyle = accent
       g.lineWidth = 2
       g.strokeRect(x * W - 2, y * H - 1, width * W + 4, lines.length * H + 2)
     }
@@ -91,8 +94,8 @@ export function Preview({ items, grid, digital, names, small, slots, value, sele
   const under = (at: { x: number; y: number }) => drawn.findLast((d) => at.x >= d.x && at.x < d.x + d.width && at.y >= d.y && at.y < d.y + d.lines.length)
   const now = items.find((i) => i.name === selected)
   return (
-    <canvas ref={canvas} className="osd-view" style={{ width: small ? 260 : '100%', aspectRatio: `${grid.columns * W}/${grid.rows * H}` }} tabIndex={0} role="application"
-      aria-label="The screen's layout. Pick an item in the list, then the arrow keys move it."
+    <canvas ref={canvas} className="osd-view" style={{ width, aspectRatio: `${grid.columns * W}/${grid.rows * H}` }} tabIndex={0} role="application"
+      aria-label="The screen's layout"
       onPointerDown={(e) => {
         const at = cell(e), hit = under(at)
         if (!hit || e.button !== 0) return

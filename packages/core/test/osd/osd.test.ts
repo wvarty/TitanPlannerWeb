@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ParamMeta } from '../../src/params/metadata.ts'
 import { captionOf } from '../../src/osd/captions.ts'
-import { ANALOG, DIGITAL, isDigital, onScreen, osdConfig, pasteLayout, screenInUse, slotOf } from '../../src/osd/config.ts'
+import { ANALOG, DIGITAL, isDigital, onScreen, osdConfig, pasteLayout, screenGrid, screenInUse, slotOf } from '../../src/osd/config.ts'
 import { describeOsd, osdStep, osdWithin, showsWhat, words } from '../../src/osd/describe.ts'
 
 const item = (screen: number, name: string, more: string[] = []) => ['EN', 'X', 'Y', ...more].map((s) => `OSD${screen}_${name}_${s}`)
@@ -40,6 +40,15 @@ describe('osdConfig, TP ConfigFactory', () => {
   it('keeps a dragged item on the screen', () => {
     expect(onScreen(-3, 99, ANALOG)).toEqual({ x: 0, y: 15 })
     expect(onScreen(59.2, 21, DIGITAL)).toEqual({ x: 59, y: 21 })
+  })
+  it('a screen is as fine as its setting says: by the name of its choice, else by its value, else analog', () => {
+    const screen = (...options: string[]) => ({ number: 1, name: 'Screen 1', options, items: [] })
+    const value = (v: number) => () => v
+    // TP OsdScreenView.cs Grid
+    expect(screenGrid(screen('OSD1_ENABLE'), value(3))).toBe(ANALOG)
+    expect([0, 1, 2, 3, 9].map((v) => screenGrid(screen('OSD1_TXT_RES'), value(v)))).toEqual([ANALOG, { columns: 50, rows: 18 }, DIGITAL, { columns: 53, rows: 20 }, ANALOG])
+    expect(screenGrid(screen('OSD1_TXT_RES'), value(1), [{ value: 1, name: '72 x 30' }])).toEqual({ columns: 72, rows: 30 })
+    expect(screenGrid(screen('OSD1_TXT_RES'), value(2), [{ value: 1, name: '50x18' }, { value: 2, name: 'HD' }])).toBe(DIGITAL)
   })
 })
 

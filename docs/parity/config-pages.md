@@ -46,15 +46,23 @@ Ateryx (`CV/ConfigAteryx.cs`, `CV/ConfigAteryxSensors.cs`): the rows are in tuni
 
 ## Onboard OSD (P-CFG-07, P-UP-25)
 
-| TP `CV/ConfigOSD.cs`, `ExtLibs/OSDConfigurator` | Ours `osd/` | Proof |
+`osd.spec` is `apps/desktop/tests/osd.spec.ts`, with a made-up plane.
+
+| TP `CV/ConfigOSD.cs`, `Controls/Osd/*`, `ExtLibs/OSDConfigurator` | Ours `osd/` | Proof |
 |---|---|---|
+| The page as TP's at `eb0ba7f0d` (P-DEV-11): a bar (Refresh, Write, Discard Changes, Write changes live; Screen 5 and 6 Parameters at the right) over tabs, Settings and one for each screen (`OsdScreens.cs`) | `Osd.tsx` | osd.spec; looked at |
+| A screen: its settings in a line over the preview (Use this screen, Channel, Resolution, Font for MSP DisplayPort, ESC where its items are shown, Save button, any others, Item names), beside a search over one list of its items with a bar between; a screen not in use has its settings alone (`OsdScreenView.cs`) | `Osd.tsx` Screen, Strip | osd.spec; looked at. Font, ESC, Save button and Resolution in the line: not seen, the made-up plane has none of them |
+| The list: shown or hidden by its tick or Space, the item's name with what it shows after it, its place typed as "23, 8"; searched by name and by what it shows; the picked item's other settings under it (`OsdItemTable.cs`) | `Osd.tsx` Place | osd.spec, but for the other settings |
+| The preview at the screen's own resolution, in the largest whole characters that fit, 2 by 3, with its line under it (`OsdScreenView.cs` Grid, LayOutScreen) | `core/osd/config.ts` screenGrid, `Osd.tsx` | osd.test "a screen is as fine as its setting says"; osd.spec |
 | Screens, items and settings found from the parameters | `core/osd/config.ts` | osd.test; sitl.spec |
-| The preview: TP's font, 30 by 16 or 60 by 22, the NTSC line and DJI's box | `Preview.tsx`, `captions.ts` | osd.test; looked at |
-| Dragging, with the place it was held by kept; arrow keys are ours | `Preview.tsx` | sitl.spec |
-| Copy Layout, Paste Layout, Hide All Items | `pasteLayout` | osd.test; not pressed in a test |
-| Write, Discard Changes, Refresh with their questions | `Osd.tsx` | sitl.spec (Write, Refresh); the questions not proven |
+| The preview: TP's font, the NTSC line and DJI's box, the picked item outlined in the theme's accent | `Preview.tsx`, `captions.ts` | osd.test; looked at |
+| Dragging, with the place it was held by kept; the arrow keys move the picked item once the preview was pressed | `Preview.tsx` | sitl.spec; osd.spec (the keys) |
+| Copy Layout, Paste Layout, Hide All Items | `pasteLayout` | osd.test; osd.spec (Copy, Hide All; Paste not pressed) |
+| Write, Discard Changes, Refresh with their questions; Write and Discard Changes only with something changed | `Osd.tsx` | sitl.spec (Write, Refresh); osd.spec (Discard Changes and its question) |
 | Write changes live (TP `43e057b72`): 400 ms after the last change, and on leaving; one the vehicle didn't take waits for Write | `Osd.tsx` | sitl.spec; leaving not proven |
 | Screens 5 and 6: which parameter each slot has (`Utilities/OsdTuningSlotProvider.cs`) | `core/host/osd.ts`, `Slots.tsx` | slots.test, with TP's OsdTuningSlotProviderTests; sitl.test (all 18 read, one set and read again); the window itself not proven |
+
+The bar between a screen and its list is kept as `split_osd_tables`; TP keeps the list's width as `OSD_TablesWidth`, which is not read here.
 
 "Write changes live" is **off** until it is ticked. It took the place of "Write changes when leaving the page", as in TP.
 
