@@ -3,16 +3,17 @@ import { createSocket } from 'node:dgram'
 import { afterEach, expect, it } from 'vitest'
 import type { VideoPacket, VideoStatus } from '@tpn/core/api/services-video.ts'
 import { Video } from '../../src/video/index.ts'
-import { playRtsp } from '../../src/video/rtsp.ts'
+import { DEAD, playRtsp } from '../../src/video/rtsp.ts'
 
 const SPS = 'Z0LAHtkAoD2wEQAAAwABAAADADwPFi5I', PPS = 'aMuMsg=='
 let server: Server | undefined, video: Video | undefined
 const sockets = new Set<Socket>()
 afterEach(async () => { await video?.close(); video = undefined; sockets.forEach((s) => s.destroy()); server?.close() })
 
-/** Streams one picture each 20 ms. `udp`: "yes" sends there, "silent" agrees and sends nothing, "no" refuses. */
-async function serve(o: { udp: 'yes' | 'silent' | 'no'; digest?: boolean }): Promise<{ url: string; said: string[]; drop(): void }> {
+/** Streams one picture each 20 ms. `udp`: "yes" sends there, "silent" agrees and sends nothing, "no" refuses. `mute`: it answers still, and sends no pictures. */
+async function serve(o: { udp: 'yes' | 'silent' | 'no'; digest?: boolean }): Promise<{ url: string; said: string[]; drop(): void; mute(on: boolean): void }> {
   const said: string[] = []
+  let muted = false
   server = createServer((s) => {
     sockets.add(s)
     let timer: NodeJS.Timeout | undefined, out: ((b: Buffer) => void) | undefined, seq = 0
@@ -32,14 +33,14 @@ async function serve(o: { udp: 'yes' | 'silent' | 'no'; digest?: boolean }): Pro
           reply('200 OK', ['Session: 7;timeout=60', `Transport: ${transport}`])
         } else if (method === 'PLAY') {
           reply('200 OK', ['Session: 7'])
-          timer = setInterval(() => { seq++; out?.(Buffer.from([0x80, 0xe0, seq >> 8, seq & 255, 0, 0, seq >> 8, seq & 255, 0, 0, 0, 1, 0x65, 0x88, 1, 2, 3, 4])) }, 20)
+          timer = setInterval(() => { if (muted) return; seq++; out?.(Buffer.from([0x80, 0xe0, seq >> 8, seq & 255, 0, 0, seq >> 8, seq & 255, 0, 0, 0, 1, 0x65, 0x88, 1, 2, 3, 4])) }, 20)
         } else reply('200 OK')
       }
     })
   })
   await new Promise<void>((r) => server!.listen(0, '127.0.0.1', r))
   const { port } = server.address() as { port: number }
-  return { url: `rtsp://${o.digest ? 'user:pass@' : ''}127.0.0.1:${port}/a`, said, drop: () => { sockets.forEach((s) => s.destroy()) } }
+  return { url: `rtsp://${o.digest ? 'user:pass@' : ''}127.0.0.1:${port}/a`, said, drop: () => { sockets.forEach((s) => s.destroy()) }, mute: (on) => { muted = on } }
 }
 const take = async (url: string, n = 3): Promise<VideoPacket[]> => {
   const got: VideoPacket[] = [], end = new AbortController()
@@ -70,14 +71,35 @@ it('answers a digest challenge', async () => {
 it('takes a stream up again that broke off, until it is stopped', async () => {
   const s = await serve({ udp: 'yes' }), states: VideoStatus[] = []
   video = new Video({ dataDir: '/none', logDir: '/none', fetch, emit: (_, x) => states.push(x) })
-  await video.start('hud', { kind: 'rtsp', url: s.url })
+  const { run } = await video.start('hud', { kind: 'rtsp', url: s.url })
   await expect.poll(() => states.at(-1)?.state).toBe('playing')
+  // a window shows the picture, and says its size once
+  await video.handlers['video.report']({ channel: 'hud', run, width: 640, height: 360 }, undefined as never)
   s.drop()
   await expect.poll(() => states.at(-1)).toMatchObject({ state: 'connecting', error: 'The server ended the stream' })
   await expect.poll(() => states.at(-1)?.state, { timeout: 6000 }).toBe('playing')
+  // the stream that came back is shown without the window saying the size again: it was never shown again with the size forgotten
+  expect(states.at(-1)).toMatchObject({ width: 640, height: 360, error: '', run })
   await video.stop('hud')
   expect(states.at(-1)?.state).toBe('off')
   const asked = s.said.length
   await new Promise((r) => setTimeout(r, 2500))
   expect(s.said.length - asked).toBeLessThan(2)
 }, 15_000)
+it('takes a stream up again that went silent while its server still answers', async () => {
+  const s = await serve({ udp: 'yes' }), states: VideoStatus[] = []
+  video = new Video({ dataDir: '/none', logDir: '/none', fetch, emit: (_, x) => states.push(x) })
+  await video.start('hud', { kind: 'rtsp', url: s.url })
+  await expect.poll(() => states.at(-1)?.state).toBe('playing')
+  const sessions = (): number => s.said.filter((m) => m === 'PLAY').length
+  expect(sessions()).toBe(1)
+  // the camera behind the server is switched off: the connection stays, and nothing comes
+  s.mute(true)
+  await expect.poll(() => states.at(-1)?.quiet ?? 0, { timeout: 6000 }).toBeGreaterThanOrEqual(3)
+  await expect.poll(() => states.at(-1), { timeout: DEAD + 3000 }).toMatchObject({ state: 'connecting', error: 'The stream stopped' })
+  // and on again: the next try has it
+  s.mute(false)
+  await expect.poll(() => states.at(-1)?.state, { timeout: 8000 }).toBe('playing')
+  expect(sessions()).toBeGreaterThan(1)
+  expect(states.at(-1)).toMatchObject({ quiet: 0, error: '' })
+}, 30_000)

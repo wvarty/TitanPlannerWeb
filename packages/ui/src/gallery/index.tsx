@@ -52,7 +52,7 @@ export default function Gallery() {
   return (
     <div className="gallery">
       <Show title="Button">
-        <Line><Button>Button</Button><Button variant="primary">Primary</Button><Button variant="accent">Accent</Button><Button variant="danger">Danger</Button><Button variant="danger-text">Danger text</Button><Button variant="ghost">Ghost</Button></Line>
+        <Line><Button>Button</Button><Button variant="primary">Primary</Button><Button variant="accent">Accent</Button><Button variant="danger">Danger</Button><Button variant="go">Go</Button><Button variant="danger-text">Danger text</Button><Button variant="ghost">Ghost</Button></Line>
         <Line><Button disabled>Disabled</Button><Button variant="primary" disabled>Primary</Button><Button busy>Busy</Button><Button icon="search">Icon</Button><Button count={3}>Write Params</Button></Line>
         <Line><Button size="small">Small</Button><Button size="small" variant="primary">Small</Button><Button size="large">Large</Button><LinkButton>Link</LinkButton></Line>
         <Line><IconButton icon="x" label="Close" /><IconButton icon="gear" label="Settings" filled /><IconButton icon="pin" label="Pin" pressed /><IconButton icon="more" label="More" disabled /></Line>

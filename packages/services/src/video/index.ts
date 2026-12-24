@@ -110,7 +110,9 @@ export class Video {
     c.abort = abort
     c.last = Date.now()
     const emit: Emit = (p) => { if (c.status.run === run) this.#packet(c, p) }
-    const failed = (why: string): void => { if (c.status.run === run) { this.#clear(c); this.#set(c, { state: 'connecting', width: 0, height: 0, error: why }) } }
+    // The size stays: it is the stream's until a window says another, and a window says a size once. Zeroed here, a stream that came
+    // back was never shown again
+    const failed = (why: string): void => { if (c.status.run === run) { this.#clear(c); this.#set(c, { state: 'connecting', error: why }) } }
     c.ended = this.#play(source, emit, abort.signal, failed, () => c.last > 0 && c.status.state === 'playing').then(() => 'The video stopped', plain).then((error) => {
       if (c.status.run !== run || abort.signal.aborted) return
       c.abort = null

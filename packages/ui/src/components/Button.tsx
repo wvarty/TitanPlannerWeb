@@ -8,9 +8,10 @@ type ButtonBase = Omit<ComponentProps<'button'>, 'type'>
 export interface ButtonProps extends ButtonBase {
   /**
    * `primary` is the surface's one main action; `accent` the blue fill; `danger` the red fill (Write Params, Stop);
-   * `danger-text` a quiet button with red text (Delete); `ghost` has no fill.
+   * `danger-text` a quiet button with red text (Delete); `ghost` has no fill; `go` the green fill of what starts something that
+   * `danger` then stops (TP's StartStopButton: Start and Stop, Record HUD and Stop Recording).
    */
-  variant?: 'default' | 'primary' | 'accent' | 'danger' | 'danger-text' | 'ghost'
+  variant?: 'default' | 'primary' | 'accent' | 'danger' | 'danger-text' | 'ghost' | 'go'
   size?: 'small' | 'normal' | 'large'
   icon?: IconName | undefined
   /** shows a spinner and takes no presses */
@@ -20,7 +21,7 @@ export interface ButtonProps extends ButtonBase {
   /** shown on hover */
   tip?: string | undefined
 }
-const variants = { default: '', primary: 'pri', accent: 'acc', danger: 'dn', 'danger-text': 'dt', ghost: 'gh' }
+const variants = { default: '', primary: 'pri', accent: 'acc', danger: 'dn', 'danger-text': 'dt', ghost: 'gh', go: 'go' }
 const sizes = { small: 'sm', normal: '', large: 'lg' }
 
 export function Button({ variant = 'default', size = 'normal', icon, busy, count, tip, className, children, disabled, 'aria-label': name, ...rest }: ButtonProps) {

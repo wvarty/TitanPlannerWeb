@@ -1,36 +1,37 @@
 import './video.css'
-import { useCallback, useEffect, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { autoVideoDefaults } from '@tpn/core/camera/auto.ts'
 import { addressSource, hereLinkUrl, nativeSource, pipelineSource, withScheme, type VideoSource } from '@tpn/core/camera/stream.ts'
-import type { VideoStatus } from '@tpn/core/api/services-video.ts'
-import { Button, Card, Checkbox, Dot, Field, MenuButton, Segmented, Select, showError, type MenuEntry } from '../../components/index.ts'
+import { Button, Card, Checkbox, cx, Field, MenuButton, Select, showError, type MenuEntry } from '../../components/index.ts'
 import { useNetwork } from '../../connection/auto-connect.ts'
+import { keysText } from '../../shell/shortcut-list.ts'
 import { desktop, readSetting, services, useSetting, writeSetting } from '../../stores/index.ts'
 import { show, snapshot, startRecording, stopRecording, useRecording } from '../../video/recording.ts'
 import { isShown, OVERLAY, startVideo, stopVideo, useVideo } from '../../video/store.ts'
 import { netColors } from '../../windows/checklist/colors.ts'
 import { useCaptureDevices } from './devices.ts'
+import { statusText } from './status.ts'
 
-// TP's names for them in video_source
+// TP's names for them in video_source, and in its Source list
 const kinds = [{ value: 'Camera', label: 'Capture device' }, { value: 'Rtsp', label: 'RTSP stream' }, { value: 'Mjpeg', label: 'MJPEG stream' }, { value: 'Pipeline', label: 'GStreamer pipeline' }] as const
 type Kind = (typeof kinds)[number]['value']
 const spaced = (name: string): string => name.replace(/([a-z])([A-Z])/g, '$1 $2')
+/** TP DefaultPipeline: what the Pipeline has until one is written */
+const DEFAULT_PIPELINE = 'videotestsrc ! video/x-raw, width=1280, height=720, framerate=30/1 ! videoconvert ! video/x-raw,format=BGRA ! appsink name=outsink'
 
-export function statusText(s: VideoStatus): { text: string; tone?: 'good' | 'caution' | 'bad' } {
-  if (s.state === 'off') return { text: 'No video started' }
-  if (s.state === 'error') return { text: s.error || 'The video stopped', tone: 'bad' }
-  if (!isShown(s)) return { text: s.error ? `${s.name} · ${s.error} · trying again` : `${s.name} · connecting…`, tone: 'caution' }
-  if (s.quiet) return { text: `${s.name} · no video for ${s.quiet} s`, tone: 'caution' }
-  return { text: `${s.name} · Playing, ${s.width} by ${s.height}`, tone: 'good' }
-}
+/** A row of a card: its name, what is set, and a button beside it where there is one. TP AddRow. */
+const Line = ({ name, children, more }: { name: string; children: ReactNode; more?: ReactNode }) => (
+  <><span className="t2 nw">{name}</span><div className={cx('fx g6', more === undefined && 'wide')} style={{ minWidth: 0 }}>{children}</div>{more}</>
+)
 
+/** TP Controls/FlightPlannerVideoOptions.cs: how the video is and its Start across the top, the source, and what the HUD does with it. */
 export default function Video() {
   const [saved, setKind] = useSetting('video_source', 'Rtsp')
   const kind = (kinds.some((k) => k.value === saved) ? saved : 'Rtsp') as Kind
   const status = useVideo((s) => s.hud)
   const [rtsp, setRtsp] = useSetting('rtsp_url', '')
   const [mjpeg, setMjpeg] = useSetting('mjpeg_url', '')
-  const [pipeline, setPipeline] = useSetting('gstreamer_url', '')
+  const [pipeline, setPipeline] = useSetting('gstreamer_url', DEFAULT_PIPELINE)
   const devices = useCaptureDevices(kind === 'Camera')
   const [busy, setBusy] = useState(false)
   const running = status.source !== null && status.state !== 'error'
@@ -66,36 +67,34 @@ export default function Video() {
     } catch (e) { void showError('The video didn’t start', e) } finally { setBusy(false) }
   }
   const onKey = (e: KeyboardEvent): void => { if (e.key === 'Enter' && !running) void start() }
-  const herelink = (): void => {
-    const url = hereLinkUrl(readSetting('herelinkip', ''))
-    setRtsp(url)
-    void start({ kind: 'rtsp', url }, 'HereLink')
-  }
+  const herelink = (): void => { setRtsp(hereLinkUrl(readSetting('herelinkip', ''))) }
   const { text, tone } = statusText(status)
 
   return (
     <div className="vtab">
-      <Segmented look="accent" label="Video source" options={kinds} value={kind} onChange={setKind} />
-      <Card title={kinds.find((k) => k.value === kind)!.label}>
-        {kind === 'Camera' && <Devices devices={devices} />}
-        {kind === 'Rtsp' && (
-          <div className="fx g6 wrap">
-            <Field onCard className="grow" aria-label="The stream’s URL" placeholder="rtsp://host:8554/stream" value={rtsp} onChange={setRtsp} onKeyDown={onKey} />
-            <Button size="small" onClick={herelink}>HereLink</Button>
-            <Others start={(url, s, name) => { setRtsp(url); void start(s, name) }} />
-          </div>
-        )}
-        {kind === 'Mjpeg' && <Field onCard aria-label="The stream’s URL" placeholder="http://host/stream, or https://host/live.m3u8" value={mjpeg} onChange={setMjpeg} onKeyDown={onKey} />}
-        {kind === 'Pipeline' && <Pipeline value={pipeline} onChange={setPipeline} onKey={onKey} />}
-        <div className="fx g8 wrap" style={{ minHeight: 30 }}>
-          {running
-            ? <Button size="small" variant="danger" onClick={() => void stopVideo('hud').catch((e: unknown) => void showError('The video didn’t stop', e))}>Stop</Button>
-            : <Button size="small" variant="primary" disabled={busy} onClick={() => void start()}>Start</Button>}
-          <span className="fx g6 s12 grow" role="status"><Dot tone={tone} /><span className="b vstate">{text}</span></span>
-          {isShown(status) && <Button size="small" onClick={() => void snapshot('hud')}>Save Picture</Button>}
+      <div className="vtop">
+        <div className="vstatus" role="status"><i className={cx('vdot', tone)} /><span className="vstate">{text}</span></div>
+        {running
+          ? <Button className="vgo" variant="danger" onClick={() => void stopVideo('hud').catch((e: unknown) => void showError('The video didn’t stop', e))}>Stop</Button>
+          : <Button className="vgo" variant="go" disabled={busy} onClick={() => void start()}>Start</Button>}
+      </div>
+      <Card title="Video Source">
+        <div className="vrows">
+          <Line name="Source"><Select onCard label="Source" options={kinds} value={kind} onChange={setKind} width="100%" /></Line>
+          {kind === 'Camera' && <Devices devices={devices} />}
+          {kind === 'Rtsp' && (
+            <Line name="URL" more={<span className="fx g6"><Button variant="accent" onClick={herelink}>HereLink</Button><Others start={(url, s, name) => { setRtsp(url); void start(s, name) }} /></span>}>
+              <Field onCard className="grow" aria-label="The stream’s URL" placeholder="rtsp://host:8554/stream" value={rtsp} onChange={setRtsp} onKeyDown={onKey} />
+            </Line>
+          )}
+          {kind === 'Mjpeg' && <Line name="URL"><Field onCard className="grow" aria-label="The stream’s URL" placeholder="http://host/stream, or https://host/live.m3u8" value={mjpeg} onChange={setMjpeg} onKeyDown={onKey} /></Line>}
+          {kind === 'Pipeline' && <Pipeline value={pipeline} onChange={setPipeline} onKey={onKey} />}
         </div>
       </Card>
-      <OnTheHud />
+      <div className="vpair">
+        <Display />
+        <Recording shown={isShown(status)} />
+      </div>
     </div>
   )
 }
@@ -116,7 +115,7 @@ function Others({ start }: { start: (url: string, s: VideoSource, name: string) 
       return { label: `${f.name} (${f.host})`, onSelect: () => { start(url, { kind: 'rtsp', url }, f.name) } }
     }),
   ]
-  return <MenuButton className="btn sm" entries={entries} label="Other streams">Others</MenuButton>
+  return <MenuButton className="btn" entries={entries} label="Other streams">Others</MenuButton>
 }
 
 function Pipeline({ value, onChange, onKey }: { value: string; onChange: (v: string) => void; onKey: (e: KeyboardEvent) => void }) {
@@ -128,10 +127,10 @@ function Pipeline({ value, onChange, onKey }: { value: string; onChange: (v: str
   useEffect(look, [look])
   return (
     <>
-      <Field onCard aria-label="GStreamer pipeline" placeholder="videotestsrc ! videoconvert ! video/x-raw,format=BGRA ! appsink name=outsink" value={value} onChange={onChange} onKeyDown={onKey} />
-      {gst && <p className="t3 s12 m0">GStreamer {gst.version}</p>}
+      <Line name="Pipeline"><Field onCard className="grow" aria-label="GStreamer pipeline" placeholder={DEFAULT_PIPELINE} value={value} onChange={onChange} onKeyDown={onKey} /></Line>
+      {gst && <p className="t3 s12 m0 wide">GStreamer {gst.version}</p>}
       {gst === null && (
-        <div className="fx g6 wrap s12">
+        <div className="fx g6 wrap s12 wide">
           <span className="t2 grow">GStreamer not installed (gstreamer.freedesktop.org)</span>
           <Button size="small" onClick={look}>Look Again</Button>
           <Field onCard className="grow" aria-label="Path of gst-launch-1.0" placeholder="Path of gst-launch-1.0, when it is somewhere else" value={program} onChange={setProgram} />
@@ -143,33 +142,49 @@ function Pipeline({ value, onChange, onKey }: { value: string; onChange: (v: str
 
 function Devices({ devices: d }: { devices: ReturnType<typeof useCaptureDevices> }) {
   return (
-    <div className="fx g6 wrap">
-      <Select onCard label="Capture device" options={d.list.map((x) => ({ value: x.id, label: x.label }))} value={d.chosen?.id ?? ''} onChange={d.choose} placeholder={d.text} disabled={!d.list.length} width="100%" />
-      <Select onCard label="Format" options={d.formats.map((f, i) => ({ value: String(i), label: `${f.width} x ${f.height}  ${f.fps.toFixed(2)} fps` }))} value={d.formats.length ? String(d.index) : ''} onChange={(v) => { d.chooseFormat(Number(v)) }}
-        placeholder={d.formatText} disabled={!d.formats.length} style={{ flex: 1 }} />
-      <Button size="small" onClick={d.refresh}>Refresh</Button>
-    </div>
+    <>
+      <Line name="Device" more={<Button variant="accent" onClick={d.refresh}>Refresh</Button>}>
+        <Select onCard label="Capture device" options={d.list.map((x) => ({ value: x.id, label: x.label }))} value={d.chosen?.id ?? ''} onChange={d.choose} placeholder={d.text} disabled={!d.list.length} width="100%" />
+      </Line>
+      <Line name="Format">
+        <Select onCard label="Format" options={d.formats.map((f, i) => ({ value: String(i), label: `${f.width} x ${f.height}  ${f.fps.toFixed(2)} fps` }))} value={d.formats.length ? String(d.index) : ''} onChange={(v) => { d.chooseFormat(Number(v)) }}
+          placeholder={d.formatText} disabled={!d.formats.length} width="100%" />
+      </Line>
+    </>
   )
 }
 
-function OnTheHud() {
+/** What the HUD draws over the video. */
+function Display() {
   const [marks, setMarks] = useSetting(OVERLAY, true)
   const [color, setColor] = useSetting('hudcolor', '')
-  const recording = useRecording()
   // TP's is LightGray until one is chosen
   const now = color || 'LightGray'
+  return (
+    <Card title="Display">
+      <Checkbox checked={marks} onChange={setMarks}>{`HUD Overlay (${keysText('Alt+H')})`}</Checkbox>
+      <div className="vrows">
+        <Line name="OSD Color"><i className="vswatch" style={{ background: now.toLowerCase() }} /><Select onCard label="OSD Color" options={netColors.map((c) => ({ value: c, label: spaced(c) }))} value={now} onChange={setColor} width="100%" /></Line>
+      </div>
+    </Card>
+  )
+}
+/** The HUD with its video, to the log folder. `shown`: there is a picture, which Save Picture (not TP's) keeps. */
+function Recording({ shown }: { shown: boolean }) {
+  const recording = useRecording()
   const folder = (): void => {
     if (recording.path) show(recording.path); else void desktop.call('app.info', {}).then(({ logDir }) => { show(logDir) }, console.error)
   }
   return (
-    <Card title="On the HUD">
-      <div className="kv"><span className="t2 grow">HUD overlay</span><span className="kbd">Alt H</span><Checkbox label="HUD overlay" checked={marks} onChange={setMarks} /></div>
-      <div className="kv"><span className="t2 grow">OSD color</span><i className="vswatch" style={{ background: now.toLowerCase() }} />
-        <Select onCard label="OSD color" options={netColors.map((c) => ({ value: c, label: spaced(c) }))} value={now} onChange={setColor} width={120} /></div>
-      <div className="kv" title={recording.state === 'on' ? 'Recording to the log folder' : 'Saves the HUD and its video to the log folder'}><span className="t2 grow">Record the HUD</span>
-        <Checkbox label="Record the HUD" checked={recording.state !== 'off'} disabled={recording.state === 'ending'} onChange={(on) => void (on ? startRecording() : stopRecording())} />
-        <Button size="small" onClick={folder}>Open Folder</Button></div>
-      {recording.state !== 'off' && <p className="t3 s12 m0" role="status">{recording.state === 'on' ? 'Recording to the log folder' : 'Finishing the recording…'}</p>}
+    <Card title="Recording">
+      <div className="fx g8 wrap">
+        {recording.state === 'off'
+          ? <Button className="vrec" variant="go" onClick={() => void startRecording()}>Record HUD</Button>
+          : <Button className="vrec" variant="danger" disabled={recording.state === 'ending'} onClick={() => void stopRecording()}>Stop Recording</Button>}
+        <Button variant="accent" onClick={folder}>Open Folder</Button>
+        {shown && <Button onClick={() => void snapshot('hud')}>Save Picture</Button>}
+      </div>
+      <p className="s12 m0" role="status">{recording.state === 'on' ? 'Recording to the log folder' : recording.state === 'ending' ? 'Finishing the recording…' : 'Saves the HUD and its video to the log folder'}</p>
     </Card>
   )
 }

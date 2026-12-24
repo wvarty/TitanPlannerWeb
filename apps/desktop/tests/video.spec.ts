@@ -22,6 +22,11 @@ const send = (size: string, ...out: string[]): ChildProcess => {
 }
 const h264 = ['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency', '-g', '30', '-pix_fmt', 'yuv420p']
 const canvas = () => page.locator('canvas[data-video="hud"]')
+/** TP's Source list on the Video tab */
+const source = async (name: string): Promise<void> => {
+  await page.getByRole('combobox', { name: 'Source', exact: true }).click()
+  await page.getByRole('option', { name, exact: true }).click()
+}
 /** the color at a place of the video's canvas, 0 to 1 */
 const colorAt = (x: number, y: number) => canvas().evaluate((el, [x, y]) => {
   const c = el as HTMLCanvasElement
@@ -42,12 +47,12 @@ test.afterEach(() => { senders.splice(0).forEach((s) => s.kill('SIGKILL')) })
 test('plays a UDP stream behind the HUD, with and without marks, records it and stops', async ({ started: { app, userData } }) => {
   const port = await freePort()
   const sender = send('1280x720', ...h264, '-f', 'rtp', `rtp://127.0.0.1:${port}`)
-  await page.getByRole('radio', { name: 'RTSP stream' }).click()
+  await source('RTSP stream')
   const status = page.locator('.vtab [role=status]').first()
   await expect(status).toHaveText('No video started')
   await page.getByLabel('The stream’s URL').fill(`udp://:${port}`)
   await page.getByRole('button', { name: 'Start', exact: true }).click()
-  await expect(status).toContainText('Playing, 1280 by 720', { timeout: 15_000 })
+  await expect(status).toContainText('1280 × 720', { timeout: 15_000 })
   await expect.poll(() => colorAt(0.25, 0.3)).toBe('red')
   expect(await colorAt(0.75, 0.3)).toBe('blue')
   await shot(page, 'video')
@@ -56,14 +61,14 @@ test('plays a UDP stream behind the HUD, with and without marks, records it and 
   const marks = page.locator('.hud canvas').first()
   await page.keyboard.press('Alt+h')
   await expect(marks).toHaveCSS('opacity', '0')
-  await page.getByRole('checkbox', { name: 'HUD overlay' }).check({ force: true })
+  await page.getByRole('checkbox', { name: /HUD Overlay/ }).check({ force: true })
   await expect(marks).not.toHaveCSS('opacity', '0')
 
   // a recording and a picture
-  await page.getByRole('checkbox', { name: 'Record the HUD' }).check({ force: true })
+  await page.getByRole('button', { name: 'Record HUD', exact: true }).click()
   await expect(page.getByText('Recording to the log folder')).toBeVisible()
   await page.waitForTimeout(3000)
-  await page.getByRole('checkbox', { name: 'Record the HUD' }).click({ force: true })
+  await page.getByRole('button', { name: 'Stop Recording', exact: true }).click()
   await expect(page.getByText('The HUD was recorded')).toBeVisible()
   await app.evaluate(({ shell }) => { shell.showItemInFolder = (path) => { (globalThis as { shown?: string }).shown = path } })
   await page.getByRole('button', { name: 'Open Folder' }).last().click()
@@ -88,14 +93,14 @@ test('plays a UDP stream behind the HUD, with and without marks, records it and 
 })
 
 test('says what is wrong with an address, and plays MJPEG', async ({ started: _ }) => {
-  await page.getByRole('radio', { name: 'MJPEG stream' }).click()
+  await source('MJPEG stream')
   const port = await freePort(), status = page.locator('.vtab [role=status]').first()
   await page.getByLabel('The stream’s URL').fill(`127.0.0.1:${port}/x`)
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(status).toContainText('refuses the connection')
   await expect(page.getByLabel('The stream’s URL')).toHaveValue(`http://127.0.0.1:${port}/x`)
   send('640x360', '-c:v', 'mjpeg', '-f', 'mpjpeg', '-listen', '1', '-content_type', 'multipart/x-mixed-replace;boundary=ffmpeg', `http://127.0.0.1:${port}/x`)
-  await expect(status).toContainText('Playing, 640 by 360', { timeout: 15_000 })
+  await expect(status).toContainText('640 × 360', { timeout: 15_000 })
   await expect.poll(() => colorAt(0.25, 0.3)).toBe('red')
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
   await expect(status).toHaveText('No video started')
@@ -110,7 +115,7 @@ test('says what is wrong with an address, and plays MJPEG', async ({ started: _ 
   await ask.getByRole('button', { name: 'Play' }).click()
   await expect(ask).toHaveCount(0)
   await page.getByRole('dialog', { name: 'Tools' }).getByRole('button', { name: 'Close' }).click()
-  await expect(status).toContainText('Playing, 640 by 480', { timeout: 15_000 })
+  await expect(status).toContainText('640 × 480', { timeout: 15_000 })
   await expect.poll(() => colorAt(0.25, 0.3)).toBe('red')
 })
 
@@ -131,10 +136,10 @@ for (const [name, ...encoder] of [['baseline', ...h264], ['high', '-c:v', 'libx2
       if (f.stdin.writableLength === 0) f.stdin.write(Buffer.from(picture))
     }, 1000 / 30)
     try {
-      await page.getByRole('radio', { name: 'RTSP stream' }).click()
+      await source('RTSP stream')
       await page.getByLabel('The stream’s URL').fill(`udp://:${port}`)
       await page.getByRole('button', { name: 'Start', exact: true }).click()
-      await expect(page.locator('.vtab [role=status]').first()).toContainText('1920 by 1080', { timeout: 15_000 })
+      await expect(page.locator('.vtab [role=status]').first()).toContainText('1920 × 1080', { timeout: 15_000 })
       await page.waitForTimeout(1000)
       const used = () => app.evaluate(({ app }) => app.getAppMetrics().map((m) => ({ name: m.name ?? m.type, seconds: m.cpu.cumulativeCPUUsage ?? 0 })))
       const before = await used(), from = Date.now()
@@ -279,18 +284,18 @@ test('the gimbal’s video plays the camera’s stream and commands by key, mous
 test('H.265 plays, and a pipeline runs in GStreamer', async ({ started: _ }) => {
   const port = await freePort(), status = page.locator('.vtab [role=status]').first()
   send('640x360', '-c:v', 'libx265', '-preset', 'ultrafast', '-tune', 'zerolatency', '-x265-params', 'keyint=30:log-level=none', '-pix_fmt', 'yuv420p', '-f', 'rtp', `rtp://127.0.0.1:${port}`)
-  await page.getByRole('radio', { name: 'RTSP stream' }).click()
+  await source('RTSP stream')
   await page.getByLabel('The stream’s URL').fill(`udp://:${port}`)
   await page.getByRole('button', { name: 'Start', exact: true }).click()
-  await expect(status).toContainText('Playing, 640 by 360', { timeout: 15_000 })
+  await expect(status).toContainText('640 × 360', { timeout: 15_000 })
   await expect.poll(() => colorAt(0.25, 0.3)).toBe('red')
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
-  await page.getByRole('radio', { name: 'GStreamer pipeline' }).click()
+  await source('GStreamer pipeline')
   await expect(page.getByText(/^GStreamer (\d|isn’t installed)/)).toBeVisible({ timeout: 20_000 })
   test.skip(await page.getByText('isn’t installed').isVisible(), 'GStreamer isn’t installed')
   await page.getByRole('textbox', { name: 'GStreamer pipeline' }).fill('videotestsrc is-live=true pattern=red ! video/x-raw,width=320,height=240 ! videoconvert ! video/x-raw,format=BGRA ! appsink name=outsink')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
-  await expect(status).toContainText('Playing, 320 by 240', { timeout: 15_000 })
+  await expect(status).toContainText('320 × 240', { timeout: 15_000 })
   await expect.poll(() => colorAt(0.25, 0.3)).toBe('red')
 })
 
@@ -321,11 +326,11 @@ test.describe('a capture device', () => {
   test.use({ args: ['--use-fake-device-for-media-stream'] })
   test('is listed with its formats, plays, and is remembered; light and narrow look right', async ({ started: _ }) => {
     const status = page.locator('.vtab [role=status]').first()
-    await page.getByRole('radio', { name: 'Capture device' }).click()
+    await source('Capture device')
     await expect(page.locator('.vtab')).toContainText(/fake_device_0/, { timeout: 15_000 })
     await expect(page.locator('.vtab')).toContainText(/\d+ x \d+ {1,2}\d+\.\d\d fps/)
     await page.getByRole('button', { name: 'Start', exact: true }).click()
-    await expect(status).toContainText(/fake_device_0.*Playing, \d+ by \d+/, { timeout: 15_000 })
+    await expect(status).toContainText(/fake_device_0.*\d+ × \d+/, { timeout: 15_000 })
     await expect.poll(async () => Number(await canvas().getAttribute('data-shown'))).toBeGreaterThan(20)
     await page.getByRole('button', { name: 'Use the light theme' }).click()
     await resize(page, 1000, 700)
@@ -334,7 +339,7 @@ test.describe('a capture device', () => {
     await expect(status).toHaveText('No video started')
     await page.reload()
     await page.getByRole('tab', { name: 'Video', exact: true }).click()
-    await expect(page.getByRole('radio', { name: 'Capture device' })).toBeChecked()
+    await expect(page.getByRole('combobox', { name: 'Source', exact: true })).toContainText('Capture device')
   })
 })
 
@@ -355,7 +360,7 @@ test.describe('with Recon’s HUD', () => {
     expect((await drawn()).all).toBeGreaterThan(0.99)
     const port = await freePort()
     send('1280x720', ...h264, '-f', 'rtp', `rtp://127.0.0.1:${port}`)
-    await page.getByRole('radio', { name: 'RTSP stream' }).click()
+    await source('RTSP stream')
     await page.getByLabel('The stream’s URL').fill(`udp://:${port}`)
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await expect.poll(() => colorAt(0.25, 0.3), { timeout: 15_000 }).toBe('red')

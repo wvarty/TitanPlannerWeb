@@ -2,6 +2,7 @@
 .btn.pri{background:var(--tk-button-primary);color:var(--tk-button-primaryText);box-shadow:none}
 .btn.acc{background:var(--cy);color:var(--on-cy);box-shadow:none}
 .btn.dn{background:var(--rd);color:var(--on);font-weight:var(--w7);box-shadow:none}
+.btn.go{background:var(--gn);color:var(--on);font-weight:var(--w7);box-shadow:none}
 .btn.gh{background:none;color:var(--cy);padding:0 6px;box-shadow:none}
 .btn.dt{color:var(--rd)}
 .btn.lg{height:38px;padding:0 16px;font-size:14px}

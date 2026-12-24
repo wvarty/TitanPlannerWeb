@@ -10,6 +10,12 @@ import { RtpReceiver } from './rtp.ts'
 const REPLY = 10_000
 /** How long UDP may stay silent before the stream is asked for over TCP. */
 const SILENT = 3000
+/**
+ * A stream that played and then sends nothing for this long has ended, though its server still answers: a camera switched off
+ * behind it, a sender that went away. The session is given up, and whoever plays it begins anew. Five seconds is what GStreamer's
+ * rtspsrc gives a silent stream by default (its `timeout`) before it tries another way.
+ */
+export const DEAD = 5000
 
 /** The Authorization header that answers a 401 (RFC 7616 with MD5 as RTSP servers use it, RFC 7617). */
 export function authorization(challenge: string, user: string, password: string, method: string, uri: string): string {
@@ -161,7 +167,7 @@ export async function playRtsp(url: string, emit: Emit, signal: AbortSignal): Pr
 async function session(address: string, transport: 'udp' | 'tcp', emit: Emit, signal: AbortSignal): Promise<boolean> {
   const own = new AbortController(), c = new Connection(address, AbortSignal.any([signal, own.signal]))
   const sockets: Udp[] = []
-  let receiver: RtpReceiver | null = null, alive: NodeJS.Timeout | undefined, silent: NodeJS.Timeout | undefined, playing = ''
+  let receiver: RtpReceiver | null = null, alive: NodeJS.Timeout | undefined, silent: NodeJS.Timeout | undefined, dead: NodeJS.Timeout | undefined, playing = '', heard = 0
   try {
     const options = await c.ask('OPTIONS', c.url)
     const described = ok(await c.ask('DESCRIBE', c.url, { Accept: 'application/sdp' }), 'DESCRIBE')
@@ -172,7 +178,7 @@ async function session(address: string, transport: 'udp' | 'tcp', emit: Emit, si
     let first: () => void = () => {}
     const begun = new Promise<boolean>((resolve) => { first = () => { resolve(true) } })
     receiver = new RtpReceiver(video.codec, emit, video.sets)
-    const take = (d: Uint8Array): void => { first(); receiver?.push(d) }
+    const take = (d: Uint8Array): void => { heard = Date.now(); first(); receiver?.push(d) }
     let ask = 'RTP/AVP/TCP;unicast;interleaved=0-1', channel = 0
     if (transport === 'udp') {
       sockets.push(...await pair(c.socket.remoteAddress ?? ''))
@@ -197,6 +203,7 @@ async function session(address: string, transport: 'udp' | 'tcp', emit: Emit, si
     alive = setInterval(() => { c.ask(keep, base).catch(() => {}) }, Math.max(5, timeout / 2) * 1000)
     const came = await Promise.race([begun, c.closed.then(() => true), new Promise<boolean>((resolve) => { silent = setTimeout(() => { resolve(false) }, transport === 'udp' ? SILENT : REPLY) })])
     if (!came) return false
+    dead = setInterval(() => { if (heard && Date.now() - heard > DEAD) c.socket.destroy(new Error('The stream stopped')) }, 500)
     const end = await c.closed
     if (signal.aborted) return true
     throw end
@@ -204,7 +211,7 @@ async function session(address: string, transport: 'udp' | 'tcp', emit: Emit, si
     if (signal.aborted) return true
     throw e
   } finally {
-    clearInterval(alive); clearTimeout(silent)
+    clearInterval(alive); clearTimeout(silent); clearInterval(dead)
     receiver?.close()
     for (const s of sockets) s.close()
     if (playing && !c.socket.destroyed && !signal.aborted) c.ask('TEARDOWN', playing).catch(() => {}).finally(() => { own.abort() })

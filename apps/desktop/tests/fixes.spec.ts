@@ -249,7 +249,8 @@ test.describe('a camera', () => {
   test.use({ query: 'fake=0', args: ['--use-fake-device-for-media-stream'] })
   test('P-FIX-39: one that another program holds says so, and the app goes on', async ({ started: { page } }) => {
     await page.getByRole('tab', { name: 'Video', exact: true }).click()
-    await page.getByRole('radio', { name: 'Capture device' }).click()
+    await page.getByRole('combobox', { name: 'Source', exact: true }).click()
+    await page.getByRole('option', { name: 'Capture device', exact: true }).click()
     await expect(page.locator('.vtab')).toContainText(/fake_device_0/, { timeout: 15_000 })
     await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Could not start video source', 'NotReadableError')) })
     await page.getByRole('button', { name: 'Start', exact: true }).click()

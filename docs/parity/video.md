@@ -29,6 +29,34 @@ Tests. **U** `packages/services/test/video`, `packages/core/test/camera`, `packa
 
 New here: HLS, MPEG-TS and bare H.264 by address (`udp://:5600` takes whatever comes), Save Picture.
 
+## The Video tab
+
+As `Controls/FlightPlannerVideoOptions.cs` lays it out and says it (`ui/src/fly/video/{index.tsx,status.ts,video.css}`):
+
+- Across the top, how the video is, with a dot in its state's color (gray, amber, green with a ring, red), and Start in green or
+  Stop in red (StatusIndicator, StartStopButton). Its words are TP's UpdateStatus and PlayingState: "No video started", why nothing
+  plays, "RTSP stream · connecting…", "· no video for 4 s", "· 1280 × 720". Ours beside them: "· <why> · trying again" while a
+  stream that broke off is taken up again. Only a stream with pictures coming is green.
+- **Video Source**: Source (TP's four, as `video_source` keeps them), then the chosen one's rows: Device with Refresh and Format,
+  URL with HereLink, URL, or Pipeline, which starts as TP's DefaultPipeline. HereLink writes the address and no more
+  (BtnHereLink_Click); Start plays it. Ours in the row: Others.
+- **Display** and **Recording** side by side where two of 350 px fit, else one under the other (LayoutBoxes): HUD Overlay with its
+  key and OSD Color; Record HUD in green or Stop Recording in red, Open Folder, and what it does under them. Ours: Save Picture,
+  while there is a picture.
+
+Unit: `packages/ui/test/video-status.test.ts`. The app's test of the tab (`video.spec.ts`) needs ffmpeg and was changed to these
+controls without being run where it was written.
+
+## Faults of this app's own, fixed
+
+- **A stream that broke off and came back was never shown again.** The services forgot the picture's size when a stream broke off,
+  a window says a size once, and the HUD shows the video only while the size is known: so after any reconnection the stream
+  played unseen, and the tab said "connecting…" for good. The size is kept now (`services/src/video/index.ts`), and a window says
+  it again after its picture was cleared (`ui/src/video/player.ts`). `rtsp.test.ts` "takes a stream up again that broke off ...".
+- **An RTSP stream that went silent while its server still answered was never taken up again**: only a closed connection began a
+  new session. After five seconds without a packet (rtspsrc's default `timeout`) the session is given up and begun anew, every
+  two seconds, until Stop (`services/src/video/rtsp.ts` DEAD). `rtsp.test.ts` "... that went silent while its server still answers".
+
 ## Bugs in TP fixed here
 - `GimbalVideoControl.cs`: the place of the mouse is computed with whole-number division, so that it is off beside bars.
 - `GimbalVideoControl.cs` HandleHeldKeys: keys held while the window loses focus turn the gimbal on; they are released.

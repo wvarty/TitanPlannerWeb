@@ -61,7 +61,10 @@ class Player {
       watching.abort()
       watching = new AbortController()
       packets.reset()
-      services.call('video.watch', { channel: this.#channel, watcher }, { signal: watching.signal, onProgress: (p) => { if (p.t === 'clear') { packets.reset(); this.#show(null) } else packets.push(p) } }).catch(() => {})
+      services.call('video.watch', { channel: this.#channel, watcher }, { signal: watching.signal, onProgress: (p) => {
+        // what was said of the picture before is said again of the next: the services forget it with the stream
+        if (p.t === 'clear') { packets.reset(); this.#said = ''; this.#show(null) } else packets.push(p)
+      } }).catch(() => {})
     })
     const follow = (s: VideoStatus): void => {
       if (s.run === run) return

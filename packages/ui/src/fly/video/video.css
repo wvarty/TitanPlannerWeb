@@ -1,3 +1,18 @@
-.vtab{display:flex;flex-direction:column;gap:6px;padding:8px;min-height:0;overflow:auto}
-.vtab .vstate{overflow-wrap:anywhere}
-.vswatch{width:18px;height:18px;border-radius:var(--r2);display:block;border:1px solid var(--sep)}
+/* TP FlightPlannerVideoOptions.cs: how the video is and its Start across the top, the source a card of its own, and Display and
+   Recording side by side where two fit (350 px each), one under the other where they don't */
+.vtab{display:flex;flex-direction:column;gap:8px;padding:8px;min-height:0;overflow:auto}
+.vtop{display:flex;gap:8px;flex:none}
+.vstatus{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:11px;padding:0 13px;border-radius:var(--r3);background:var(--p3)}
+.vstatus .vstate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the dot in its state's color, with a soft ring while the video plays */
+.vdot{width:11px;height:11px;border-radius:50%;background:var(--t3);flex:none}
+.vdot.good{background:var(--gn);box-shadow:0 0 0 4px color-mix(in srgb,var(--gn) 28%,transparent)}
+.vdot.caution{background:var(--ylf)}
+.vdot.bad{background:var(--rd)}
+.btn.vgo{width:150px;height:34px;font-size:14px;flex:none}
+.btn.vrec{min-width:170px}
+/* a row: its name, what is set taking the width left, and a button beside it */
+.vrows{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.vrows>.wide{grid-column:2 / -1}
+.vpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr));gap:8px;flex:none}
+.vswatch{width:18px;height:18px;border-radius:var(--r2);display:block;border:1px solid var(--sep);flex:none}
