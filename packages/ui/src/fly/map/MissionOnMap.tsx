@@ -5,7 +5,7 @@ import { missionOverlay } from '@tpn/core/mission/overlay.ts'
 import type { LatLngAlt } from '@tpn/core/state/geo.ts'
 import type { VehicleClass } from '@tpn/core/state/current-state.ts'
 import { cx } from '../../components/cx.ts'
-import { collection, FenceLayer, GeoLayer, lineFeature, FlownPart, MapMarker, MissionLayer, RallyLayer } from '../../map/index.ts'
+import { ActiveLine, collection, FenceLayer, GeoLayer, lineFeature, FlownPart, MapMarker, MissionLayer, RallyLayer } from '../../map/index.ts'
 import { legacyOverlay } from '../../map/legacy.ts'
 import { useField, useItems, useParam, useSelectedVehicle, useSetting, useUnits } from '../../stores/index.ts'
 import { goToWaypoint } from './commands.tsx'
@@ -55,11 +55,15 @@ export function MissionOnMap() {
   const here = useMemo(() => ({ lat, lng }), [lat, lng])
   const line = useMemo(() => collection(target && (lat !== 0 || lng !== 0) ? [lineFeature([{ lat, lng }, target])] : []), [target, lat, lng])
   const altitude = (i: MissionItem) => `Alt: ${(i.alt * units.alt.multiplier).toFixed(0)} ${units.alt.name}`
+  // Only in Auto is a waypoint being flown to (TP MissionProgress.cs, as the strip over the map): in another mode the vehicle still
+  // says a waypoint's number, and nothing here is drawn by it
+  const flying = mode.toLowerCase() === 'auto' && wpno > 0, current = flying ? wpno : 0
   return (
     <>
       <FenceLayer items={fenceItems} home={home} />
-      <MissionLayer overlay={overlay} plain={!now} current={wpno} {...(click && { onClick: (n: number) => { if (n > 0) void goToWaypoint(n) } })} />
-      <FlownPart overlay={overlay} current={wpno} at={here} />
+      <MissionLayer overlay={overlay} plain={!now} {...(flying && { current })} {...(click && { onClick: (n: number) => { if (n > 0) void goToWaypoint(n) } })} />
+      <FlownPart overlay={overlay} current={current} at={here} />
+      <ActiveLine overlay={overlay} current={current} at={here} />
       <RallyLayer items={rallyItems} altitude={altitude} />
       <GeoLayer id="guided" data={line} layers={guidedLayers} />
       {target && <MapMarker at={target} z={2}><div className="wpm active" role="img" aria-label="Guided target" data-tip={`Guided Mode\n${altitude(target)}`}>G</div></MapMarker>}

@@ -4,9 +4,8 @@ import type { VehicleClass } from '@tpn/core/state/current-state.ts'
 import { fencePolygons } from '@tpn/core/mission/editor.ts'
 import type { MissionItem } from '@tpn/core/mission/item.ts'
 import { DEFAULT_STYLE, LEGACY_STYLE, markerColor, markerStyle, readMissionStyle, segmentStyle, type InsertMarker, type MissionOverlay, type MissionStyle } from '@tpn/core/mission/overlay.ts'
-import { SEGMENT } from '@tpn/core/mission/segments.ts'
 import { useSetting } from '../stores/index.ts'
-import { pathTo } from './path.ts'
+import { goingTo, legTo, pathTo } from './path.ts'
 import { circlePoints, collection, GeoLayer, lineFeature, MapMarker, polygonFeature } from './layers.tsx'
 import { useMap, type LngLat } from './MapView.tsx'
 import { amount, css, slot, token, useAmount, useToken, useTokens } from '../theme/tokens.ts'
@@ -72,15 +71,29 @@ const flownLayers = [{ id: 'route-flown', type: 'line' as const, paint: { 'line-
 export function FlownPart({ overlay, current, at }: { overlay: MissionOverlay; current: number; at: LngLat }) {
   const other = useToken('map.route.flown') !== useToken('map.route.active'), width = Math.max(3, useAmount('map.route.width'))
   const data = useMemo(() => {
-    const leg = other && current > 0 && (at.lat !== 0 || at.lng !== 0) ? overlay.segments.find((s) => s.end !== undefined && s.end.index + 1 === current && !(s.flags & (SEGMENT.ALTERNATE | SEGMENT.FROM_BOOKMARK))) : undefined
+    const leg = other && current > 0 && (at.lat !== 0 || at.lng !== 0) ? legTo(overlay, current) : undefined
     return collection(leg ? [lineFeature(pathTo(leg.path, at), { width })] : [])
   }, [overlay.segments, current, at, other, width])
   return <GeoLayer id="route-flown" data={data} layers={flownLayers} before="route-arrow" />
 }
 
+const activeLayers = [{ id: 'route-active', type: 'line' as const, paint: { 'line-color': slot('map.route.active'), 'line-width': ['get', 'width'] as never, 'line-dasharray': [...dashes.Dash] } }]
+/**
+ * Where the vehicle is going: a dashed line from the vehicle itself to the waypoint it flies to. It is true wherever the vehicle is,
+ * on its leg or off it, and the mission's own lines stay as they are under it. `current`: 0 while no waypoint is being flown to.
+ */
+export function ActiveLine({ overlay, current, at }: { overlay: MissionOverlay; current: number; at: LngLat }) {
+  const width = Math.max(3, useAmount('map.route.width'))
+  const data = useMemo(() => {
+    const to = at.lat !== 0 || at.lng !== 0 ? goingTo(overlay, current) : undefined
+    return collection(to ? [lineFeature([at, to], { width })] : [])
+  }, [overlay, current, at, width])
+  return <GeoLayer id="route-active" data={data} layers={activeLayers} before="route-arrow" />
+}
+
 export interface MissionLayerProps {
   overlay: MissionOverlay
-  /** the waypoint being flown to: its leg is magenta and those before it are gray */
+  /** the waypoint being flown to, while one is: it is marked, and the legs before it are gray */
   current?: number
   selected?: ReadonlySet<number>
   onClick?: (number: number, e: MouseEvent) => void
@@ -119,12 +132,11 @@ export function MissionLayer({ overlay, current, selected, onClick, onDoubleClic
   const route = useMemo(() => {
     const lines = overlay.segments.map((s) => {
       const look = segmentStyle(s, style)
-      const active = current !== undefined && s.end !== undefined && s.end.index + 1 === current && !(s.flags & (SEGMENT.ALTERNATE | SEGMENT.FROM_BOOKMARK))
+      // the leg being flown keeps its own look: where the vehicle is going is ActiveLine's, from the vehicle itself
       const flown = current !== undefined && s.end !== undefined && s.end.index + 1 < current
-      return { active, f: lineFeature(s.path, { ...look, ...(active ? { color: token('map.route.active'), width: Math.max(3, look.width) } : flown && look.color === token('map.route.line') && { color: token('map.route.done') }) }) }
+      return lineFeature(s.path, { ...look, ...(flown && look.color === token('map.route.line') && { color: token('map.route.done') }) })
     })
-    // the one being flown on top
-    return collection(lines.sort((a, b) => Number(a.active) - Number(b.active)).map((l) => l.f))
+    return collection(lines)
   }, [overlay.segments, style, current])
   const circles = useMemo(() => collection(overlay.markers.flatMap((m) => {
     const color = markerStyle(m.command, style).circle

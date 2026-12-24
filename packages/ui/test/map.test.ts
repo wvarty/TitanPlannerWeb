@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { pathTo } from '../src/map/path.ts'
+import { missionOverlay } from '@tpn/core/mission/overlay.ts'
+import { goingTo, legTo, pathTo } from '../src/map/path.ts'
 import { addPoint } from '../src/map/track-math.ts'
 import { scaleBar } from '../src/map/scale.ts'
 import { toneFactors } from '../src/map3d/gl/shaders.ts'
@@ -33,4 +34,17 @@ test('the 3D map’s tone is MapLibre’s for the same numbers, and nothing for 
   const [saturation, contrast, brightness] = toneFactors(-0.55, 0.1, 0.8)
   expect([saturation, contrast, brightness].map((v) => +v.toFixed(3))).toEqual([0.55, 1.111, 0.8])
   expect(toneFactors(0.5, -0.2, 1).map((v) => +v.toFixed(3))).toEqual([-0.996, 0.8, 1])
+})
+
+test('where the vehicle is going: the end of the leg to the waypoint it flies to', () => {
+  const at = (lat: number, lng: number, command = 16) => ({ command, frame: 3, p1: 0, p2: 0, p3: 0, p4: 0, lat, lng, alt: 50 })
+  const units = { dist: { name: 'm', multiplier: 1 }, alt: { name: 'm', multiplier: 1 }, speed: { name: 'm/s', multiplier: 1 } }
+  // home, two waypoints, and a camera trigger, which has no place
+  const overlay = missionOverlay({ lat: 0, lng: 0, alt: 0 }, [at(0.01, 0), at(0.01, 0.01), at(0, 0, 206)], { vehicle: 'Copter', wpRadius: 2, loiterRadius: 0, units: units as never })
+  expect(goingTo(overlay, 1)).toEqual({ lat: 0.01, lng: 0 })
+  expect(goingTo(overlay, 2)).toEqual({ lat: 0.01, lng: 0.01 })
+  // it is the leg from the waypoint before, which the vehicle need not be on
+  expect(legTo(overlay, 2)?.path[0]).toMatchObject({ lat: 0.01, lng: 0 })
+  // none while no waypoint is flown to, nor for one that isn't there
+  expect([goingTo(overlay, 0), goingTo(overlay, 9)]).toEqual([undefined, undefined])
 })

@@ -77,7 +77,7 @@ Everything drawn on a map is in TP's colors (F-49). Where they are from, and whe
 | Autoland's box: green, amber when the approach is steep | `FlightPlanner.Autoland.cs` | `plan/autoland/AutolandLayer.tsx` |
 | The survey: yellow 4 px lines, the area red 2 px with red pins, each photo's ground in a color of its own | `Grid/GridUI.cs` | `plan/survey/SurveyMap.tsx` |
 
-Not TP's: its markers are pins that stand on their point; here they are discs on it, with the waypoint's number at every zoom. The one being flown to and its leg are magenta on the FLY map, which TP doesn't mark.
+Not TP's: its markers are pins that stand on their point; here they are discs on it, with the waypoint's number at every zoom. On the FLY map, in Auto, the waypoint being flown to is marked and a dashed magenta line goes to it from the vehicle itself, wherever the vehicle is; the mission's own lines stay as they are, and the legs before that waypoint's are gray. In any other mode nothing is drawn by the waypoint's number, which the vehicle still says. TP marks none of this (`map/MissionLayer.tsx` ActiveLine, `map/path.ts` goingTo; `packages/ui/test/map.test.ts`).
 
 Proof: looked at (PLAN with a mission, a fence and a polygon; the FLY map). Tests have the styles' rules: `packages/core/test/mission/flight.test.ts`.
 

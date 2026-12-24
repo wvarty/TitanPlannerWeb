@@ -1,4 +1,15 @@
+import type { MissionOverlay } from '@tpn/core/mission/overlay.ts'
+import { SEGMENT, type Segment } from '@tpn/core/mission/segments.ts'
 import type { LngLat } from './MapView.tsx'
+
+/** The leg to a waypoint, as the mission has it: not an alternate's, nor a bookmark's. */
+export const legTo = (overlay: Pick<MissionOverlay, 'segments'>, current: number): Segment | undefined => overlay.segments.find((s) => s.end !== undefined && s.end.index + 1 === current && !(s.flags & (SEGMENT.ALTERNATE | SEGMENT.FROM_BOOKMARK)))
+/** Where a vehicle that flies to waypoint `current` is going: the end of the leg to it, or the waypoint's own place. None for an item without one. */
+export function goingTo(overlay: Pick<MissionOverlay, 'segments' | 'markers'>, current: number): LngLat | undefined {
+  if (current <= 0) return undefined
+  const end = legTo(overlay, current)?.path.at(-1) ?? overlay.markers.find((m) => m.number === current)
+  return end && { lat: end.lat, lng: end.lng }
+}
 
 /** A path up to its point nearest to `at`. Flat about there, which a leg is short enough for. */
 export function pathTo(path: readonly LngLat[], at: LngLat): LngLat[] {
