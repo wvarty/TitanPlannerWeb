@@ -12,7 +12,7 @@ Tests: **P** `apps/desktop/tests/planner.spec.ts`, **S** `apps/desktop/tests/sit
 | Telemetry rates, their lists and defaults (`CMB_rate*`); -1 leaves the vehicle's own, 0 is off | `Planner.tsx`, `stores/host-config.ts` | P: presets and one rate; that the vehicle sends at them: not proven here |
 | Theme, HUD shape, full screen at the start, aircraft icon | `Planner.tsx` | P: theme; the others not proven |
 | GCS ID, auto param commit (only with the layout's flag), reset on USB connect, auto-connect over USB | `Planner.tsx`, `host-config.ts`, `connect.ts` | not proven from the page |
-| `Params_BG`, `param_background_others`, `loadwpsonconnect`, rally points and fence after a connect (MainV2.cs doConnect, VehicleParamLoader.cs) | `stores/after-connect.ts` | `after-connect.test.ts` |
+| `Params_BG`, `param_background_others`, `loadwpsonconnect` (on until turned off, F-63), rally points and fence after a connect (MainV2.cs doConnect, VehicleParamLoader.cs) | `stores/after-connect.ts` | `after-connect.test.ts` |
 | 2D map settings, track length; joystick once its window exists | `Planner.tsx`, `fly/map/MapSettings.tsx` | not proven from here |
 | Severity, No RC receiver, flight summary on disarm, vario | `planner/SpeechCard.tsx`, `speech/vario.ts` | `planner-page.test.ts`: the vario's tones |
 | Log folder, double-click and waypoint click, MAVLink debug | `Planner.tsx`, `linkhost/debug.ts` | not proven |

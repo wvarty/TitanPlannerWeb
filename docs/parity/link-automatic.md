@@ -9,7 +9,7 @@ Tests named below: `auto` is `packages/core/test/host/link-automatic.test.ts`; `
 | Heartbeat while connecting (one with each wait) | `MI` 1199 (getHeartBeatAsync) | `core/src/link/link.ts` 193, 200 | link (connect) |
 | Hello on connect: STATUSTEXT three ways (MAVLink 1, 2, 2 signed), a heartbeat, the version three ways (REQUEST_MESSAGE, REQUEST_AUTOPILOT_CAPABILITIES, AUTOPILOT_VERSION_REQUEST), DO_SEND_BANNER | `MI` 947-972, 6117 | `link.ts` 221-236 | auto, link |
 | Parameters on connect (MAVFTP, else by list), in the background or not, and the other vehicles' | `MainV2.cs` 2010-2031, `MI` 974 | `ui/src/stores/after-connect.ts` 26-60; P-CORE-05, 06 | P-CORE-05, 06 |
-| Mission on connect (setting `loadwpsonconnect`), rally and fence for the maps | `MainV2.cs` 2122, 2132 | `after-connect.ts` 34-44 | P-CORE-11 |
+| Mission on connect (setting `loadwpsonconnect`), rally and fence for the maps, by the link host's list of the vehicle's parameters | `MainV2.cs` doConnect, ReadRallyAndFence | `after-connect.ts` afterConnect | P-CORE-11; `after-connect.test.ts` |
 | Heartbeat each second, one per kind of link in use (1, 2, signed) | `MainV2.cs` 3359-3433 | `link.ts` 566-569, 596 | link (connect) |
 | Missing parameters polled, two a second, when disarmed and 60 s after connect | `MainV2.cs` 3382 | `link.ts` 576 | link |
 | Version asked every 20 s while the vehicle has given no capabilities and no version | `MainV2.cs` 3403 | `link.ts` 573 (the version check added) | auto |

@@ -131,8 +131,6 @@ function General() {
     <Card>
       <span className="cap">General</span>
       <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>
-      <Tick setting="DoubleClickFlyToHere" on>Double-click to go there</Tick>
-      <Tick setting="Map2D_ClickWaypointGoThere" on>Click on a waypoint to go there</Tick>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
       <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and CONFIG</Checkbox>
       <Checkbox checked={debug} onChange={(on) => useDebugMavlink.setState({ on })} tip="Until the planner is closed">Write every MAVLink message to the Console</Checkbox>
@@ -167,7 +165,7 @@ export default function Planner() {
           <Card>
             <span className="cap">Connection</span>
             <Tick setting="auto_connect_usb" on>Auto-connect over USB</Tick>
-            <Tick setting="loadwpsonconnect">Load waypoints on connect</Tick>
+            <Tick setting="loadwpsonconnect" on>Load waypoints on connect</Tick>
             <Tick setting="Params_BG">Get this aircraft's parameters in the background</Tick>
             <Tick setting="param_background_others" on>Get the other aircraft's parameters in the background</Tick>
             {display.displayParamCommitButton && <Tick setting="autoParamCommit" on>Save parameters to storage after a write</Tick>}

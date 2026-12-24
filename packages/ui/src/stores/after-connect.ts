@@ -1,6 +1,7 @@
 /** What a connect goes on with in the background, by the options of CONFIG's TitanPlanner page. TP MainV2.cs doConnect, VehicleParamLoader.cs. */
 import type { VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
 import { MAV_AUTOPILOT, MAV_COMPONENT, MAV_PROTOCOL_CAPABILITY, MAV_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
+import { distanceOf } from '@tpn/core/mission/geodesy.ts'
 import { showMessage } from '../components/dialogs.tsx'
 import { checkNewerFirmware } from './newer-firmware.tsx'
 import { link } from './clients.ts'
@@ -16,8 +17,15 @@ export function eligible(v: VehicleInfo, gcs: number): boolean {
     && (v.capabilities & MAV_PROTOCOL_CAPABILITY.FTP) !== 0
 }
 
-const total = (name: string, vehicle: VehicleKey) => Math.trunc(readParam(name, vehicle)?.value ?? 0)
 const open = (linkId: string) => useLinks.getState().links[linkId]?.state === 'open'
+
+/** TP MainV2.cs WarnOfDistantRallyPoints: the rally points are further apart than RALLY_LIMIT_KM allows, where that is set; 0 is no limit. */
+export function rallyWarning(points: readonly { lat: number; lng: number }[], limit: number): string | undefined {
+  if (!(limit > 0)) return undefined
+  let furthest = 0
+  for (const a of points) for (const b of points) furthest = Math.max(furthest, distanceOf(a, b) / 1000)
+  return furthest > limit ? `Warning rally points are located greater than RALLY_LIMIT_KM ${furthest.toFixed(2)} > ${limit}` : undefined
+}
 
 /** links whose connect has finished with the vehicle it selected, unless it was told to leave the parameters */
 const ready = new Set<string>()
@@ -34,11 +42,20 @@ export async function afterConnect(vehicle: VehicleInfo, getParams: boolean): Pr
     if (paramsInBackground()) await link.call('params.refresh', { vehicle: key }).catch((e: unknown) => console.warn('The parameters were not downloaded', e))
     ready.add(linkId)
   }
-  if (readSetting('loadwpsonconnect', false) && open(linkId))
+  // on until it is turned off, by the maintainer; TP starts with it off
+  if (readSetting('loadwpsonconnect', true) && open(linkId))
     await link.call('mission.read', { vehicle: key, type: 0 }).catch((e: unknown) => console.warn('The mission was not read', e))
-  // the rally points and the fence, for the maps, where the vehicle has any
-  if (total('RALLY_TOTAL', key) > 0 && open(linkId)) await link.call('mission.read', { vehicle: key, type: 2 }).catch((e: unknown) => console.warn('The rally points were not read', e))
-  if (total('FENCE_TOTAL', key) > 1 && readParam('FENCE_ACTION', key) && open(linkId)) {
+  // The rally points and the fence, for the maps, where the vehicle has any: TP MainV2.cs ReadRallyAndFence. Its parameters are
+  // asked of the link host: this window's own list of them comes a moment after the connect, and until then says that it has none
+  if (!open(linkId)) return
+  const has = new Map((await link.call('params.list', { vehicle: key }).catch(() => [])).map((p) => [p.name, p.value]))
+  const total = (name: string) => Math.trunc(has.get(name) ?? 0)
+  if (total('RALLY_TOTAL') > 0 && open(linkId)) {
+    const points = await link.call('mission.read', { vehicle: key, type: 2 }).catch((e: unknown) => void console.warn('The rally points were not read', e))
+    const warning = points && rallyWarning(points, has.get('RALLY_LIMIT_KM') ?? 0)
+    if (warning) void showMessage('Rally Points', warning)
+  }
+  if (total('FENCE_TOTAL') > 1 && has.has('FENCE_ACTION') && open(linkId)) {
     await link.call('mission.read', { vehicle: key, type: 1 }).catch((e: unknown) => {
       console.warn(e)
       if (open(linkId)) void showMessage('Error', 'Failed to get fence point')

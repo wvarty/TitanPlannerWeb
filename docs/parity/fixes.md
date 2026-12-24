@@ -27,7 +27,7 @@ How to run: `corepack pnpm exec vitest run --project unit <file>`, `--project si
 | P-FIX-19 | `apps/desktop/tests/fixes.spec.ts` P-FIX-19: the ADSB page has every setting of the receiver and of avoidance; `packages/core/test/setup/host.test.ts` saves a flight ID in a transponder and reads it back |
 | P-FIX-20 | `packages/core/test/state/handlers.test.ts` shows the latest reading, not one blended with those before |
 | P-FIX-21 | `apps/desktop/test/logging.test.ts` starts a new file every 10 MB and stays under 100 MB in all; a log over the limit goes and one within it stays; `packages/services/test/elevation.test.ts` looks in SRTM1, then in the SRTM3 folders, and unpacks the cell. GStreamer is not downloaded here |
-| P-FIX-22 | `packages/ui/test/after-connect.test.ts` the rally points and the fence are read one after the other, after the connect, where the vehicle has any: TP MainV2.cs doConnect |
+| P-FIX-22 | `packages/ui/test/after-connect.test.ts` the rally points and the fence are read one after the other, after the connect, where the vehicle has any: TP MainV2.cs ReadRallyAndFence; they are read by what the link host has of the vehicle: this window gets its parameters only a moment after the connect; rally points further apart than RALLY_LIMIT_KM are warned of |
 | P-FIX-23 | `packages/core/test/link/link.test.ts` home, the mission, the fence and the rally points are read at the same time, each its own; HomeIsNotARallyPointOfItsNumber, ACountIsItsOwnLists |
 | P-FIX-24 | `packages/core/test/link/link.test.ts` uses the INT messages with ArduPilot even before it has told its capabilities, and acknowledges nothing of its own upload |
 | P-FIX-25 | `packages/core/test/state/update.test.ts` counts the distance while armed and moving |

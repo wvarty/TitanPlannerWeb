@@ -45,7 +45,7 @@ TP files are in `GCSViews/` unless they name a folder.
 | P-PLAN-21 | Ctrl+O, S, Z, Y, Shift+Z, M, Shift+W, Shift+F, Shift+R, Delete, Escape | ProcessCmdKey | e2e 1, 3, 5 (Z, Delete, Escape); the others: not proven |
 | P-PLAN-22 | Load waypoints on connect, without the screen changing | `MainV2.cs` doConnect | `ui/src/stores/after-connect.ts`, another part's; the plan takes what it reads: e2e 6 |
 | P-CORE-11, P-FIX-23, 24, P-UP-11 | `_INT` messages, no acknowledgement of our own, reads at the same time | `MAVLinkInterface.cs` | link; sitl |
-| P-FIX-22 | The fence and rally points are read in the background | `MainV2.cs` | `after-connect.ts`; not proven here |
+| P-FIX-22 | The fence and rally points are read in the background after a connect, for the maps of FLY and PLAN, with TP's warning of rally points further apart than `RALLY_LIMIT_KM` | `MainV2.cs` ReadRallyAndFence, WarnOfDistantRallyPoints | `after-connect.ts`: `after-connect.test.ts`. A bug of ours fixed: whether the vehicle has any was asked of this window's list of its parameters, which comes a moment after the connect, so neither was ever read and the maps had no fence and no rally points. It is asked of the link host now. Not seen with a vehicle since |
 | P-FIX-30, 32 | The mission as ArduPilot flies it; ROIs aren't in the distances | WPOverlay2 | `packages/core/test/mission` |
 | P-FIX-35 | Guided altitude | `FlightData.cs` | the FLY map's, see [fly-map.md](fly-map.md) |
 | P-FIX-41 | Both maps stay where the other was left | `FlightPlanner.cs` | by `maplast_*`; not proven |
