@@ -2,7 +2,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { manifest, type Plugin } from '../src/api.ts'
 import { generatorPanel } from '../src/bundled/generator.ts'
-import { readList, writeList } from '../src/bundled/hud-items.ts'
 import { bundled } from '../src/bundled/index.ts'
 import { Latency } from '../src/bundled/latency.ts'
 import { rainbow } from '../src/bundled/leds.ts'
@@ -154,7 +153,7 @@ describe('the plugins that come with the app', () => {
     expect(calls.filter(([, m]) => !['getSetting', 'getParam'].includes(m))).toEqual([])
   })
   it('on a fresh install those run that TP ships or has made its own; the ports of upstream\u2019s examples wait to be turned on', () => {
-    expect(bundled.filter((b) => !b.optIn).map((b) => b.id)).toEqual(['generator', 'hud-items', 'shortcuts'])
+    expect(bundled.filter((b) => !b.optIn).map((b) => b.id)).toEqual(['generator', 'shortcuts'])
     expect(bundled.filter((b) => b.optIn).map((b) => b.id)).toEqual(['watch-button', 'latency', 'leds', 'mass', 'positions', 'fix-mission'])
   })
   it('state goes only to those that read it', async () => {
@@ -186,19 +185,6 @@ describe('the plugins that come with the app', () => {
     await choose('mapMenu', ['LED', 'Blue'])
     expect(calls[0]).toEqual(['leds', 'send', ['LED_CONTROL', { target_system: 1, target_component: 1, instance: 255, pattern: 0, custom_len: 3, custom_bytes: [0, 0, 255] }, undefined]])
     expect([rainbow(0), rainbow(0.25), rainbow(1)]).toEqual([[255, 0, 0], [128, 255, 0], [255, 0, 0]])
-  })
-  it('HUD Items hides what is unticked, in TP’s setting', async () => {
-    let kept: string | undefined = 'GPS;X-Track'
-    answers = { getSetting: () => kept, setSetting: (_: string, v: string) => { kept = v } }
-    manager.set([own('hud-items')], () => true)
-    await tick()
-    expect(added('hide')[0]!.value).toEqual(['gps'])
-    await choose('hudMenu', ['HUD Items', 'WP Distance'])
-    expect(kept).toBe('GPS;X-Track;WP+Distance')
-    await choose('hudMenu', ['HUD Items', 'GPS'])
-    expect(kept).toBe('X-Track;WP+Distance')
-    expect(readList('Roll%2fPitch;WP+Distance')).toEqual(['Roll/Pitch', 'WP Distance'])
-    expect(writeList([])).toBeNull()
   })
   it('positions: each message’s own degrees', () => {
     expect(sources['AHRS2']!.at({ lat: -353632610, lng: 1491652300 })).toEqual({ lat: -35.363261, lng: 149.16523 })

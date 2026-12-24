@@ -13,7 +13,7 @@ Ours: `packages/plugins`, `packages/ui/src/plugins`, `packages/core/src/host/plu
 | What | TP source | Proof |
 |---|---|---|
 | Init, Loaded, Loop at its rate, Exit; Init false | Plugin.cs, MainV2.cs | unit |
-| A fresh install runs what TP ships or has made its own: the generator's panel, the Shortcuts, HUD Items. TP loads all in its plugins folder unless `DisabledPlugins` names them (PluginLoader.cs 112, 224), and no longer ships upstream's example plugins (`164bd9793`: MissionPlanner.csproj, Program.CleanupFiles), so the ports of those wait to be turned on in Plugins, as the one whose Init says false | PluginLoader.cs, MissionPlanner.csproj | unit "on a fresh install ..."; e2e |
+| A fresh install runs what TP ships: the generator's panel and the Shortcuts. HUD Items, which TP has made its own, is in the HUD's menu itself (`fly-hud.md`). TP loads all in its plugins folder unless `DisabledPlugins` names them (PluginLoader.cs 112, 224), and no longer ships upstream's example plugins (`164bd9793`: MissionPlanner.csproj, Program.CleanupFiles), so the ports of those wait to be turned on in Plugins, as the one whose Init says false | PluginLoader.cs, MissionPlanner.csproj | unit "on a fresh install ..."; e2e |
 | None sends anything without a press in it: a minute of a flying vehicle's state and messages leaves every bundled plugin silent | | unit |
 | The state goes only to plugins that read `host.cs`, as TP's read it when they want it. Sent to every worker five times a second, it grew the window from 170 to 310 MB in 20 minutes | MainV2.cs | unit; e2e: five minutes with a flying made-up vehicle (`plugins-memory.spec.ts`). The window is not flat: MB each minute with every plugin 183, 367, 345, 355, 362, 387; with none 162, 340, 318, 318, 328, 350. After the second minute the plugins add about 10 MB of 42, so most of the growth is the window's own, not theirs. No 20-minute run since the change |
 | An error in a plugin leaves the others running | PluginLoader.cs | unit |
@@ -34,7 +34,8 @@ Ours: `packages/plugins`, `packages/ui/src/plugins`, `packages/core/src/host/plu
 | TP | Here | Proof |
 |---|---|---|
 | example-watchbutton, example2-menu, example14-mass, example15-leds, example20-multiplepositions | ported, off at first: TP no longer ships them | unit |
-| example9-hudonoff (TP's own HUD Items now, `FlightData.cs` AddHudItemsMenu), generator, Shortcuts | ported, running | unit; HUD Items also e2e |
+| generator, Shortcuts | ported, running | unit |
+| example9-hudonoff | not a plugin any more: TP's own HUD Items now (`FlightData.cs` AddHudItemsMenu), and so the HUD's here (`fly/hud/items.ts`), with its setting `HudItems` and that setting's names | `packages/ui/test/hud-items.test.ts`; e2e plugins.spec "HUD Items hides a part of the HUD" |
 | MissionPlanner.Stats | not ported. Its item in the map menu's Misc asks for a folder and does nothing with it, and its counters go to `stats.xml`, which nothing shows. Ours has no Stats in Misc | none |
 | ExtGuided (External Guided, in Misc) | not ported | none |
 | example5-latencytracker | ported, off at first: on the HUD, without the CSV file | unit: the calculation |

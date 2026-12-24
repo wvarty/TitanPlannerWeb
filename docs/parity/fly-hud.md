@@ -12,6 +12,8 @@ styles for a person to look at.
 | The grid on the ground: `TitanHud/HudPainter.cs` DrawGroundGrid | `hud/titan/` | H "the grid on the ground" |
 | What a vehicle's state gives it: targets, batteries, GPS, EKF, vibration, link, messages, the person's own items | `hud/data.ts`, `fly/hud/data.ts` | HD |
 | The right-click menu, in TP's order (`contextMenuStripHud`): HUD Style with Font Size for Titan, the items, the colors of the ground | `fly/hud/HudPane.tsx` | E; none for each entry |
+| HUD Items over User Items (`FlightData.cs` HudItemSwitches, ShowHudItems, AddHudItemsMenu): what the HUD draws, each ticked while shown, kept as the names of what is hidden in `HudItems`. TP's names in the menu (Altitude, Vibration) and the setting's own (Alt, Vibe). GPS with Legacy, and with Snipes, which has one too, and not with Titan. X-Track with Titan and Legacy (Snipes has its own switch). None with Recon, which leaves nothing out. TP's Battery 2 is not there: no HUD here draws a second battery | `fly/hud/items.ts` | `hud-items.test.ts`; e2e plugins.spec |
+| **Ours, F-75: the Titan HUD's wind is off until it is ticked** (`HUD_TitanWind`). TP has it on until unticked, as the other styles here still do, by `HudItems` | `fly/hud/items.ts` | `hud-items.test.ts` "the Titan HUD's wind ..." |
 | `HUD_Style`, `HUD_TitanTextSize` and the other settings under TP's keys | `fly/hud/HudPane.tsx` | H "starts as TP does ..." |
 | The EKF, vibration and pre-arm marks open their windows | `hud/Hud.tsx` | `fly-screen.spec.ts` "the HUD: its three styles, the marks that open their windows ..." |
 

@@ -49,8 +49,10 @@ test('Plugins: folder, permissions, tab, action, page, HUD, off again', async ({
   await page.keyboard.press('ControlOrMeta+p')
   await expect(page.getByRole('dialog', { name: 'Plugins' })).toBeVisible()
   await expect(row(page, 'Shortcuts')).toContainText('Running')
-  // a fresh install, as TP's: what TP ships runs; the ports of upstream's examples, which it no longer ships, wait to be turned on
-  for (const name of ['generator', 'HUD', 'Shortcuts']) await expect(row(page, name)).toContainText('Running')
+  // a fresh install, as TP's: what TP ships runs; the ports of upstream's examples, which it no longer ships, wait to be turned on.
+  // HUD Items is no plugin any more: it is in the HUD's menu itself, as in TP
+  for (const name of ['generator', 'Shortcuts']) await expect(row(page, name)).toContainText('Running')
+  await expect(row(page, 'HUD')).toHaveCount(0)
   for (const name of ['Button change', 'LED Control', 'mass Control', 'Multiple positions', 'Small stuff', 'Latency Tracker']) await expect(row(page, name)).toContainText('Off')
   await expect(page.getByText('One plugin couldn’t be read')).toBeVisible()
   // nothing of someone else's runs before it was agreed to
@@ -115,7 +117,7 @@ test('HUD Items hides a part of the HUD, and the app’s own plugins are in the 
   await expect(zones).toHaveCount(1)
   await hud.click({ button: 'right', position: { x: 150, y: 200 } })
   await page.getByRole('menuitem', { name: 'HUD Items' }).click()
-  await page.getByRole('menuitemcheckbox', { name: 'Vibe' }).click()
+  await page.getByRole('menuitemcheckbox', { name: 'Vibration' }).click()
   await expect(zones).toHaveCount(0)
   // light and narrow
   await (await rail(page)).getByRole('button', { name: 'Use the light theme' }).click()

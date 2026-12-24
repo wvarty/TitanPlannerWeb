@@ -13,6 +13,7 @@ import { pluginMenu, usePluginHud } from '../../plugins/parts.tsx'
 import { GpsDetails } from '../../shell/Gps.tsx'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { hudData, itemText } from './data.ts'
+import { hudItems, ITEMS, TITAN_WIND } from './items.ts'
 import { hudView, hudViews, isAltGround, MESH, STYLE, TEXT, textSizes, TRACK, type HudChoices } from './views.ts'
 
 const ITEM = 'hud1_useritem_'
@@ -58,6 +59,9 @@ export function useHud(clear = false) {
   const tokens = useTokens((s) => s.all)
   const [textName] = useSetting(TEXT, 'Medium')
   const [color] = useSetting('hudcolor', '')
+  const [hiddenItems] = useSetting(ITEMS, '')
+  const [titanWind] = useSetting(TITAN_WIND, false)
+  const parts = useMemo(() => hudItems(view, hiddenItems, titanWind), [view, hiddenItems, titanWind])
 
   // ARMED shows for 8 s from when this window saw it arm
   const armed = state['armed'] === true
@@ -79,14 +83,17 @@ export function useHud(clear = false) {
   const atTarget = !target.current
   const shown = useMemo(() => (lost || atTarget ? { ...data, lost, atTarget } : data), [data, lost, atTarget])
   const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, mesh, track, color }), [textName, brown, mesh, track, color])
-  const options = useMemo<HudOptions>(() => ({ ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...view.options(choices) }), [view, choices, clear, tokens])
-  return { data: shown, options, aspect, showCells, view, choices, themed: styleName === '' }
+  const options = useMemo<HudOptions>(() => {
+    const own = view.options(choices)
+    return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide]) }
+  }, [view, choices, clear, tokens, parts])
+  return { data: shown, options, aspect, showCells, view, choices, themed: styleName === '', itemsMenu: parts.menu }
 }
 
 /** The HUD of the selected vehicle with TP's right-click menu; a double click opens it in a window of its own. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
 export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: () => void; popOut?: boolean; overlay?: boolean }) {
   const video = useHudVideo() && !overlay
-  const { data, options, aspect, showCells, view, choices, themed } = useHud(overlay || video)
+  const { data, options, aspect, showCells, view, choices, themed, itemsMenu } = useHud(overlay || video)
   const [marks] = useSetting(OVERLAY, true)
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   const [picking, setPicking] = useState(false)
@@ -106,6 +113,7 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
     ] },
     ...(view.menu?.(choices) ?? []),
     { label: 'Aspect Ratio', items: aspects.map((a) => ({ label: a.label, checked: aspect === a.id, onSelect: () => setAspect(a.id) })) },
+    ...itemsMenu,
     { label: 'User Items', onSelect: () => setPicking(true) },
     ...(onSwap ? [{ label: 'Swap With Map', onSelect: onSwap }] : []),
     ...(view.oneGround ? [] : [{ label: 'Alt Ground Color', checked: choices.altGround, onSelect: () => writeSetting(ALT, !choices.altGround) }]),

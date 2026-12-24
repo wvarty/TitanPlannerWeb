@@ -6,7 +6,7 @@
 import type { ComponentType } from 'react'
 import type { MenuEntry } from '../../components/index.ts'
 import { Hud, type HudProps } from '../../hud/Hud.tsx'
-import type { HudOptions, HudTextSize } from '../../hud/index.ts'
+import type { HudOptions, HudPart, HudTextSize } from '../../hud/index.ts'
 import { hudColors, reconColors, snipesColors, type HudColors } from '../../hud/look.ts'
 import { writeSetting } from '../../stores/settings.ts'
 
@@ -24,6 +24,8 @@ export interface HudView {
   brown?: true
   /** its ground has one color, whatever TP's Alt Ground Color says */
   oneGround?: true
+  /** what of HUD Items it has no switch for (items.ts); 'all': it has no HUD Items, as it leaves nothing out */
+  without?: readonly HudPart[] | 'all'
   options(c: HudChoices): Partial<HudOptions>
   menu?(c: HudChoices): MenuEntry[]
 }
@@ -34,20 +36,22 @@ export const textSizes: { id: HudTextSize; label: string }[] = [{ id: 'large', l
 const meshItem = (c: HudChoices): MenuEntry => ({ label: '3D Ground Mesh', checked: c.mesh, onSelect: () => writeSetting(MESH, !c.mesh) })
 export const hudViews: readonly HudView[] = [
   {
-    id: 'titan', label: 'Titan', View: Hud,
+    // TP AddHudItemsMenu: GPS is there with the Legacy style only, as the Titan HUD has none (the main bar has the GPS)
+    id: 'titan', label: 'Titan', View: Hud, without: ['gps'],
     options: (c) => ({ style: 'titan', textSize: c.textSize, ...drawn(c.color, hudColors(c.altGround)) }),
     menu: (c) => [{ label: 'Font Size', items: textSizes.map((s) => ({ label: s.label, checked: c.textSize === s.id, onSelect: () => writeSetting(TEXT, s.label) })) }],
   },
   {
     // an instrument of its own colors
-    id: 'snipes', label: 'Snipes', View: Hud, brown: true,
+    // its cross-track error has the switch below
+    id: 'snipes', label: 'Snipes', View: Hud, brown: true, without: ['xtrack'],
     options: (c) => ({ style: 'snipes', ...drawn(c.color, snipesColors(c.altGround)), mesh: c.mesh, ...(!c.track && { hide: untracked }) }),
     menu: (c) => [
       meshItem(c),
       { label: 'Cross-Track and Turn Rate', checked: c.track, onSelect: () => writeSetting(TRACK, !c.track) },
     ],
   },
-  { id: 'recon', label: 'Recon', View: Hud, oneGround: true, options: (c) => ({ style: 'recon', ...drawn(c.color, reconColors()), mesh: c.mesh }), menu: (c) => [meshItem(c)] },
+  { id: 'recon', label: 'Recon', View: Hud, oneGround: true, without: 'all', options: (c) => ({ style: 'recon', ...drawn(c.color, reconColors()), mesh: c.mesh }), menu: (c) => [meshItem(c)] },
   { id: 'legacy', label: 'Legacy', View: Hud, options: (c) => ({ style: 'legacy', ...drawn(c.color, hudColors(c.altGround)) }) },
 ]
 /** Whether a view has the brown ground: the person's choice, and the view's own until there is one. */
