@@ -25,9 +25,9 @@ const pages: Record<Screen, ComponentType> = {
   fly: lazy(() => import('../fly/index.tsx')),
   plan: lazy(() => import('../plan/index.tsx')),
   setup: lazy(() => import('../setup/index.tsx')),
-  config: lazy(() => import('../config/index.tsx')),
   sitl: lazy(() => import('../sitl/index.tsx')),
   help: lazy(() => import('../help/index.tsx')),
+  settings: lazy(() => import('../settings/index.tsx')),
 }
 
 export function Shell() {
@@ -41,7 +41,8 @@ export function Shell() {
   const flying = useVehicles((s) => Object.keys(s.vehicles).length > 0)
   useShortcut('F2', 'Open the FLY screen', () => navigate('fly'))
   useShortcut('F3', 'Open the PLAN screen', () => navigate('plan'))
-  useShortcut('F4', 'Open the CONFIG screen', () => navigate('config'))
+  // TP's F4 is its CONFIG, which is in SETUP here
+  useShortcut('F4', 'Open the SETUP screen', () => navigate('setup'))
   useParamKeys()
   useMapKeys()
   useToolKeys()

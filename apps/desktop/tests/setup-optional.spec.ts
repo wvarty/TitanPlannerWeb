@@ -9,7 +9,7 @@ const open = async (page: Page, title: string) => {
 }
 const setup = async (page: Page) => {
   await go(page, 'SETUP')
-  const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional Hardware' })
+  const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional', exact: true })
   if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
 }
 const PAGES = ['CAN GPS Order', 'Joystick', 'Compass/Motor Calib', 'Range Finder', 'Airspeed', 'PX4Flow', 'Optical Flow', 'OSD', 'Camera Gimbal', 'Parachute', 'FFT Setup']

@@ -5,7 +5,7 @@ import { expect, go, shot, test } from './app.ts'
 test.use({ query: 'fake=3' })
 test('the OSD\'s settings and its screens are tabs; a screen has its settings in a line, its preview, and a list that is searched and typed in', async ({ started: { page } }) => {
   await go(page, 'CONFIG')
-  await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'Onboard OSD', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Onboard OSD', exact: true }).click()
   // TP's bar, from the left
   const bar = page.getByRole('button', { name: 'Refresh', exact: true }).locator('..')
   await expect(bar.getByRole('button')).toHaveText(['Refresh', 'Write', 'Discard Changes'])

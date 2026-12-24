@@ -35,10 +35,10 @@ export async function protect(on: boolean): Promise<void> {
   writeSetting('password_protect', on)
 }
 guardScreens(async (screen) => {
-  if (screen !== 'setup' && screen !== 'config') return true
+  if (screen !== 'setup' && screen !== 'settings') return true
   const password = await askPassword('Please enter your password')
   if (password === null) return false
   if ((await hashOf(password)) === readSetting('password', '')) return true
   await showMessage('Bad Password', 'Bad Password')
   return false
-}, (screen) => (screen === 'setup' || screen === 'config') && readSetting('password_protect', false))
+}, (screen) => (screen === 'setup' || screen === 'settings') && readSetting('password_protect', false))

@@ -9,7 +9,7 @@ import { connect, expect, test } from './sitl.ts'
 
 const setup = (page: Page) => go(page, 'SETUP')
 async function open(page: Page, title: string): Promise<Locator> {
-  const list = page.getByRole('navigation', { name: 'Setup pages' }), group = list.getByRole('button', { name: 'Optional Hardware' })
+  const list = page.getByRole('navigation', { name: 'Setup pages' }), group = list.getByRole('button', { name: 'Optional', exact: true })
   const entry = list.getByRole('button', { name: title, exact: true })
   if (!(await entry.isVisible())) await group.click()
   await entry.click()

@@ -1,4 +1,4 @@
-/** SETUP's Mandatory Hardware, in TP InitialSetup.cs' order and with its conditions. */
+/** SETUP's Hardware, TP's Mandatory Hardware, in TP InitialSetup.cs' order and with its conditions. */
 import { lazy } from '../../../components/lazy.ts'
 import type { Page, PageContext } from '../../../shell/PagedScreen.tsx'
 
@@ -9,7 +9,7 @@ const isCopter = (c: PageContext) => c.firmware === 'ArduCopter2'
 const isQuadplane = (c: PageContext) => isPlane(c) && value(c, 'Q_ENABLE') === 1
 const newFrame = (c: PageContext) => has(c, 'FRAME_CLASS', 'Q_FRAME_CLASS')
 const page = (id: string, title: string, order: number, View: Page['View'], shown?: Page['shown'], keywords?: string): Page =>
-  ({ id, title, order, View, section: 'Mandatory Hardware', needs: 'vehicle', ...(shown && { shown: (c) => !c.connected || c.params.size === 0 || shown(c) }), ...(keywords && { keywords }) })
+  ({ id, title, order, View, section: 'Hardware', needs: 'vehicle', ...(shown && { shown: (c) => !c.connected || c.params.size === 0 || shown(c) }), ...(keywords && { keywords }) })
 
 /** One that is only listed once the vehicle is known to need it. */
 const known = (id: string, title: string, order: number, View: Page['View'], shown: NonNullable<Page['shown']>, keywords?: string): Page => ({ ...page(id, title, order, View, shown, keywords), shown })

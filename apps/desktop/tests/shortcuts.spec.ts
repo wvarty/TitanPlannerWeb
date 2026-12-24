@@ -29,7 +29,7 @@ const press = async (page: Page, where: string, keys: string, as = keys) => {
 
 test('those that work everywhere', async ({ started: { page } }) => {
   const all = (keys: string) => press(page, 'Everywhere', keys)
-  for (const [keys, name] of [['F3', 'PLAN'], ['F4', 'CONFIG'], ['F2', 'FLY']] as const) {
+  for (const [keys, name] of [['F3', 'PLAN'], ['F4', 'SETUP'], ['F2', 'FLY']] as const) {
     await all(keys)
     await expect(page.getByRole('main', { name })).toBeVisible()
   }
@@ -135,7 +135,10 @@ test('those of PLAN', async ({ started: { app, page, userData } }) => {
   // what is drawn is left with what it has
   await map.getByRole('button', { name: 'Polygon', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Draw a Polygon' }).click()
-  for (const [x, y] of [[-40, -150], [60, -150], [60, -60]] as const) await click(x, y)
+  // once it is being drawn: a click before that is a waypoint
+  await expect(page.getByText('Click to place each corner')).toBeVisible()
+  // clear of the words over the map's middle, which say what to do
+  for (const [x, y] of [[-220, -110], [220, -110], [220, 30]] as const) await click(x, y)
   await key('Escape')
   await expect(page.getByRole('region', { name: 'Polygon' })).toBeVisible()
   await expect(rows).toHaveCount(7)

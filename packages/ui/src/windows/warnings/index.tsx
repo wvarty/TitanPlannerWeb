@@ -25,7 +25,7 @@ export default function WarningManager() {
       )}
       <ListFooter list={warningList} add="Add a warning" onAdd={() => save([...list, newWarning()])}>
         <span className="t3 s12">{countOf(warningList, list.length)}</span>
-        <Checkbox checked={speak} onChange={setSpeak} tip="Speech, as on CONFIG's Planner page. Without it they are only shown on the HUD">Speak them</Checkbox>
+        <Checkbox checked={speak} onChange={setSpeak} tip="Speech, as in SETTINGS. Without it they are only shown on the HUD">Speak them</Checkbox>
       </ListFooter>
     </>
   )

@@ -119,8 +119,8 @@ export default function Gallery() {
         <div className="fx" style={{ alignItems: 'start' }}>
           <Tree className="pn grow" label="Setup" selected={page} onSelect={setPage} nodes={[
             { id: 'firmware', label: 'Install Firmware' },
-            { id: 'mandatory', label: 'Mandatory Hardware', children: [{ id: 'frame', label: 'Frame Type' }, { id: 'accel', label: 'Accel Calibration', disabled: true }, { id: 'failsafe', label: 'FailSafe' }] },
-            { id: 'optional', label: 'Optional Hardware', children: [{ id: 'rtk', label: 'RTK/GPS Inject' }] },
+            { id: 'mandatory', label: 'Hardware', children: [{ id: 'frame', label: 'Frame Type' }, { id: 'accel', label: 'Accel Calibration', disabled: true }, { id: 'failsafe', label: 'FailSafe' }] },
+            { id: 'optional', label: 'Optional', children: [{ id: 'rtk', label: 'RTK/GPS Inject' }] },
           ]} />
           <Tree flat className="pn grow" label="Config" selected={page} onSelect={setPage} nodes={[{ id: 'fence', label: 'GeoFence' }, { id: 'failsafe', label: 'Basic Tuning' }, { id: 'full', label: 'Parameters', end: 1284 }]} />
         </div>

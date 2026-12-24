@@ -92,12 +92,13 @@ export function pluginTab(id: string): { id: string; label: string; View: Compon
   const c = added('tab').find((t) => tabId(t) === id)
   return c && { id, label: (c.value as { title: string }).title, View: viewOf(c) }
 }
-export function usePluginPages(screen: 'setup' | 'config', own: readonly Page[]): readonly Page[] {
+/** SETUP's pages with the plugins': those a plugin adds to TP's SETUP or to its CONFIG, which is in SETUP here. */
+export function usePluginPages(own: readonly Page[]): readonly Page[] {
   const pages = useAdded('page')
   return useMemo(() => [...own, ...pages.flatMap((c, i): Page[] => {
     const p = c.value as { screen: string; title: string; needs: 'vehicle' | 'link' | 'none' }
-    return p.screen === screen ? [{ id: `plugin_${c.plugin}_${c.key}`, title: p.title, section: 'Plugins', order: 10_000 + i, needs: p.needs, View: viewOf(c) }] : []
-  })], [screen, own, pages])
+    return p.screen === 'setup' || p.screen === 'config' ? [{ id: `plugin_${c.plugin}_${c.key}`, title: p.title, section: 'Plugins', order: 10_000 + i, needs: p.needs, View: viewOf(c) }] : []
+  })], [own, pages])
 }
 
 // ---- the map

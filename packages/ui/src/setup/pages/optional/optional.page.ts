@@ -1,8 +1,8 @@
-/** SETUP's Optional Hardware, in TP InitialSetup.cs' order and with its conditions. */
+/** SETUP's Optional, TP's Optional Hardware, in TP InitialSetup.cs' order and with its conditions. */
 import { lazy } from '../../../components/lazy.ts'
 import type { Page, PageContext } from '../../../shell/PagedScreen.tsx'
 
-const page = (id: string, title: string, order: number, View: Page['View'], more: Partial<Page> = {}): Page => ({ id, title, order, View, section: 'Optional Hardware', needs: 'vehicle', ...more })
+const page = (id: string, title: string, order: number, View: Page['View'], more: Partial<Page> = {}): Page => ({ id, title, order, View, section: 'Optional', needs: 'vehicle', ...more })
 const isTracker = (c: PageContext) => c.firmware === 'ArduTracker'
 
 export const pages: Page[] = [

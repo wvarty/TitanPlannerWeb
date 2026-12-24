@@ -4,7 +4,7 @@ import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import type { ParamMeta } from '@tpn/core/params/metadata.ts'
 import type { Param } from '@tpn/core/params/param.ts'
 import { Button, confirm, Field, Icon, LinkButton, Select } from '../components/index.ts'
-import { configPages } from '../config/index.tsx'
+import { CONFIG_SECTION } from '../config/index.ts'
 import { flyTabs, isDisplayed } from '../fly/tabs.tsx'
 import { openFlyTab } from '../fly/open-tab.ts'
 import { helpLinks } from '../help/links.ts'
@@ -46,12 +46,17 @@ interface Entry extends Found {
 }
 /** How many of a group show. */
 const MOST: Record<Entry['group'], number> = { 'Do': 5, 'Parameters': 6, 'Go to': 6, 'Tools': 4, 'Help': 3 }
-const screenNames = { fly: 'Flight data', plan: 'Mission, fence and rally points', setup: 'Install and set up the vehicle', config: 'Tuning, parameters and the planner', sitl: 'Simulation', help: 'Guides, updates and logs' }
+const screenNames = { fly: 'Flight data', plan: 'Mission, fence and rally points', setup: 'Install, set up and tune the vehicle', sitl: 'Simulation', help: 'Guides and logs', settings: 'The planner’s own settings' }
+/** what else finds a screen */
+const screenWords: Partial<Record<keyof typeof screenNames, string>> = {
+  fly: 'data', sitl: 'simulation simulator', setup: 'config tuning parameters',
+  settings: 'TitanPlanner planner preferences units theme language layout profile telemetry rates speech voice severity GCS ID password log folder keyboard shortcuts updates',
+}
 
-function pageEntry(screen: 'setup' | 'config', p: Page, usable: boolean): Entry {
+function pageEntry(p: Page, usable: boolean): Entry {
   return {
-    id: `${screen}/${p.id}`, group: 'Go to', kind: 'Page', icon: screen, title: p.title, detail: [screen.toUpperCase(), p.section].filter(Boolean).join(', '), words: p.keywords,
-    off: usable ? undefined : p.needs === 'no vehicle' ? 'Only while no vehicle is connected' : 'Needs a connected vehicle', run: () => navigate(screen, p.id),
+    id: `setup/${p.id}`, group: 'Go to', kind: 'Page', icon: p.section === CONFIG_SECTION ? 'config' : 'setup', title: p.title, detail: ['SETUP', p.section].filter(Boolean).join(', '), words: p.keywords,
+    off: usable ? undefined : p.needs === 'no vehicle' ? 'Only while no vehicle is connected' : 'Needs a connected vehicle', run: () => navigate('setup', p.id),
   }
 }
 /** Everything but the parameters, which are many and change. */
@@ -68,10 +73,10 @@ function useEntries(vehicle: VehicleInfo | undefined, modes: readonly { name: st
       list.push({ id: 'arm', group: 'Do', kind: 'Command', icon: 'bolt', title: armed ? 'Disarm' : 'Arm', detail: 'Asks first', words: 'motors safety', run: () => void askArm(vehicle, armed) })
     }
     if (!own) list.push({ id: 'theme', group: 'Do', kind: 'Command', icon: other === 'light' ? 'sun' : 'moon', title: `Use the ${other} theme`, detail: '', words: 'dark light appearance', run: () => writeSetting(modeKey, other) })
-    for (const s of screens) if (s !== 'sitl' || display.displaySimulation) list.push({ id: `screen/${s}`, group: 'Go to', kind: 'Screen', icon: s, title: s.toUpperCase(), detail: screenNames[s], words: s === 'fly' ? 'data' : s === 'sitl' ? 'simulation simulator' : '', run: () => navigate(s) })
+    for (const s of screens) if ((s !== 'sitl' || display.displaySimulation) && (s !== 'settings' || display.displayPlannerSettings)) list.push({ id: `screen/${s}`, group: 'Go to', kind: 'Screen', icon: s === 'settings' ? 'gear' : s, title: s.toUpperCase(), detail: screenNames[s], words: screenWords[s] ?? '', run: () => navigate(s) })
     for (const t of flyTabs) if (isDisplayed(t.id, display)) list.push({ id: `tab/${t.id}`, group: 'Go to', kind: 'Tab', icon: 'fly', title: t.label, detail: 'FLY tab', run: () => openFlyTab(t.id) })
-    for (const [screen, pages] of [['setup', setupPages], ['config', configPages]] as const) for (const p of pages) if (isShown(p, context, display)) list.push(pageEntry(screen, p, isUsable(p, context)))
-    if (display.displayPlannerSettings) for (const s of plannerSettings) list.push({ id: `setting/${s.name}`, group: 'Go to', kind: 'Setting', icon: 'gear', title: s.name, detail: 'CONFIG, TitanPlanner', words: s.words, run: () => navigate('config', 'planner') })
+    for (const p of setupPages) if (isShown(p, context, display)) list.push(pageEntry(p, isUsable(p, context)))
+    if (display.displayPlannerSettings) for (const s of plannerSettings) list.push({ id: `setting/${s.name}`, group: 'Go to', kind: 'Setting', icon: 'gear', title: s.name, detail: 'SETTINGS', words: s.words, run: () => navigate('settings') })
     for (const w of appWindows) list.push({ id: `window/${w.id}`, group: 'Tools', kind: w.tool?.group ?? 'Window', icon: 'tools', title: w.title, detail: w.tool?.text ?? '', words: w.keywords, off: w.needsVehicle && !context.connected ? 'Needs a connected vehicle' : undefined, run: () => (w.run ? void w.run() : showWindow(w.id)) })
     if (tools) list.push({ id: 'tools', group: 'Tools', kind: 'Window', icon: 'tools', title: 'Tools', detail: 'Every tool of the planner', run: tools })
     for (const l of helpLinks) list.push({ id: `help/${l.name}`, group: 'Help', kind: 'Opens in the browser', icon: 'ext', title: l.name, detail: l.about, words: l.words, run: () => openPage(l.url) })

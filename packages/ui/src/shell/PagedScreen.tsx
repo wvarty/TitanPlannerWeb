@@ -38,8 +38,8 @@ export interface Page {
   keywords?: string
 }
 
-/** TP's name of the setting: "MenuOpen_ConfigMandatory" */
-const keyOf = (section: string) => `MenuOpen_Config${section.replace(/ Hardware$/, '').replace(/ /g, '')}`
+/** TP's name of the setting: "MenuOpen_ConfigMandatory" for Hardware, which is its Mandatory Hardware, "MenuOpen_ConfigOptional" */
+const keyOf = (section: string) => `MenuOpen_Config${section === 'Hardware' ? 'Mandatory' : section.replace(/ Hardware$/, '').replace(/ /g, '')}`
 export function usePageContext(): PageContext {
   const vehicle = useSelectedVehicle()
   const connected = useLinks((s) => vehicle !== undefined && ['open', 'playback'].includes(s.links[vehicle.linkId]?.state ?? ''))

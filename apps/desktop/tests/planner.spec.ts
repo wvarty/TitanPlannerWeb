@@ -2,8 +2,7 @@ import type { Page } from '@playwright/test'
 import { expect, go, rail, resize, shot, test } from './app.ts'
 
 const open = async (page: Page) => {
-  await go(page, 'CONFIG')
-  await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'TitanPlanner', exact: true }).click()
+  await go(page, 'SETTINGS')
   await expect(page.getByRole('heading', { name: 'TitanPlanner', level: 1 })).toBeVisible()
 }
 const pick = async (page: Page, name: string, option: string) => {
@@ -76,7 +75,7 @@ test('the layout hides pages, and SETUP and CONFIG can be behind a password', as
   await expect(page.getByRole('heading', { name: 'Bad Password' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('main', { name: 'FLY' })).toBeVisible()
-  await go(page, 'CONFIG')
+  await go(page, 'SETTINGS')
   await page.getByLabel('Please enter your password').fill('fly')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'TitanPlanner', level: 1 })).toBeVisible()

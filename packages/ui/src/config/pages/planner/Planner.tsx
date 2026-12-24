@@ -132,7 +132,7 @@ function General() {
       <span className="cap">General</span>
       <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
-      <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and CONFIG</Checkbox>
+      <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and SETTINGS</Checkbox>
       <Checkbox checked={debug} onChange={(on) => useDebugMavlink.setState({ on })} tip="Until the planner is closed">Write every MAVLink message to the Console</Checkbox>
       <div><Button size="small" onClick={() => showWindow('all-settings')}>All Settings</Button></div>
     </Card>
@@ -156,7 +156,7 @@ export default function Planner() {
             <Choose name="Distance" setting="distunits" first="Meters" options={lengths} />
             <Choose name="Speed" setting="speedunits" first="meters_per_second" options={speeds} />
             <Choose name="Altitude" setting="altunits" first="Meters" options={lengths} />
-            <span className="t3 s12">The Config screens show raw values, not these units.</span>
+            <span className="t3 s12">Software pages show raw values, not these units.</span>
           </Card>
           <Appearance />
         </div>

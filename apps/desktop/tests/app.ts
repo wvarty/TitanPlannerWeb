@@ -104,13 +104,26 @@ export async function rail(page: Page): Promise<Locator> {
   await expect(bar).toBeVisible()
   return bar
 }
-/** Goes to a screen by it, and away from it: it lies over the page. */
-export async function go(page: Page, screen: string): Promise<void> {
-  await expect(async () => {
-    await (await rail(page)).getByRole('button', { name: screen, exact: true }).click({ timeout: 10_000 })
-  }).toPass({ timeout: 40_000 })
+/** Away from the rail, which lies over the page while a vehicle is there, until it has gone. */
+export async function away(page: Page): Promise<void> {
   await page.mouse.move(400, 3)
   if (await page.evaluate(() => innerWidth >= 900 && document.querySelector('.app.flying') !== null)) await expect(page.getByRole('navigation', { name: 'Screens' })).toBeHidden({ timeout: 15_000 })
+}
+/**
+ * Opens a screen by its button in the rail. 'CONFIG' is TP's: the section Software of SETUP, which it opens. 'SETTINGS' is the
+ * TitanPlanner page, which has the button at the rail's foot.
+ */
+export async function go(page: Page, screen: string): Promise<void> {
+  const config = screen === 'CONFIG'
+  await expect(async () => {
+    await (await rail(page)).getByRole('button', { name: config ? 'SETUP' : screen, exact: true }).click({ timeout: 10_000 })
+  }).toPass({ timeout: 40_000 })
+  await away(page)
+  if (!config) return
+  const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Software', exact: true })
+  await expect(section).toBeVisible()
+  if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
+  await expect(section).toHaveAttribute('aria-expanded', 'true')
 }
 /** A size of page whatever the screen is. */
 export async function resize(page: Page, width: number, height: number): Promise<void> {

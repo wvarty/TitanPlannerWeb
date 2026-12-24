@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { expect, go, test as base } from './app.ts'
+import { expect, go, rail, test as base } from './app.ts'
 
 /** A plugin of two files, one that hangs, and one whose plugin.json is wrong, in the folder before the app starts. */
 const test = base
@@ -92,7 +92,10 @@ test('Plugins: folder, permissions, tab, action, page, HUD, off again', async ({
   expect(said.some((t) => t.includes('no internet'))).toBe(true)
   expect(said.some((t) => t.includes('REACHED'))).toBe(false)
 
-  await go(page, 'CONFIG')
+  // a page a plugin adds to TP's CONFIG is in SETUP, under Plugins
+  await go(page, 'SETUP')
+  const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Plugins', exact: true })
+  if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
   await page.getByRole('button', { name: 'Orbit Settings' }).click()
   await expect(page.getByText('Settings of the orbit')).toBeVisible()
 
@@ -115,7 +118,7 @@ test('HUD Items hides a part of the HUD, and the app’s own plugins are in the 
   await page.getByRole('menuitemcheckbox', { name: 'Vibe' }).click()
   await expect(zones).toHaveCount(0)
   // light and narrow
-  await page.getByRole('button', { name: 'Use the light theme' }).click()
+  await (await rail(page)).getByRole('button', { name: 'Use the light theme' }).click()
   await page.setViewportSize({ width: 900, height: 640 })
   await page.keyboard.press('ControlOrMeta+p')
   await expect(row(page, 'LED Control')).toBeVisible()

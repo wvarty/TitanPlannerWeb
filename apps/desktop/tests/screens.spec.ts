@@ -114,11 +114,15 @@ for (const theme of ['dark', 'light'] as const) {
     }
     const pages = async (page: Page, screen: 'SETUP' | 'CONFIG', only?: string[]) => {
       await go(page, screen)
-      const list = page.getByRole('navigation', { name: screen === 'SETUP' ? 'Setup pages' : 'Config pages' })
-      await list.locator('button').first().waitFor()
-      for (const closed = list.locator('[aria-expanded=false]'); await closed.count();) await closed.first().click()
-      const titles = (await list.locator('button:not([aria-expanded])').allInnerTexts()).map((t) => t.trim())
-      expect(titles.length).toBeGreaterThan(5)
+      const all = page.getByRole('navigation', { name: 'Setup pages' })
+      await all.locator('button').first().waitFor()
+      for (const closed = all.locator('[aria-expanded=false]'); await closed.count();) await closed.first().click()
+      // TP's CONFIG is SETUP's section Software: its pages alone, and SETUP's are the rest
+      const config = all.locator('div.col').filter({ has: page.getByRole('button', { name: 'Software', exact: true }) })
+      const list = screen === 'CONFIG' ? config : all
+      const inConfig = (await config.locator('button:not([aria-expanded])').allInnerTexts()).map((t) => t.trim())
+      const titles = (await list.locator('button:not([aria-expanded])').allInnerTexts()).map((t) => t.trim()).filter((t) => screen === 'CONFIG' || !inConfig.includes(t))
+      expect(titles.length).toBeGreaterThan(screen === 'CONFIG' ? 3 : 5)
       for (const title of only ?? titles) {
         await list.getByRole('button', { name: title, exact: true }).click()
         await look(page, `${only ? 'plane-' : ''}${screen.toLowerCase()}-${title}`)
@@ -227,7 +231,7 @@ for (const theme of ['dark', 'light'] as const) {
         const errors = watch(page)
         for (const width of [1920, 1366, 1024, 800]) {
           await resize(page, width, { 1920: 1080, 1366: 768, 1024: 768, 800: 1100 }[width]!)
-          for (const s of ['FLY', 'PLAN', 'SETUP', 'CONFIG', 'SITL', 'HELP']) await go(page, s).then(() => look(page, `${width}-${s.toLowerCase()}`, 600))
+          for (const s of ['FLY', 'PLAN', 'SETUP', 'SITL', 'HELP', 'SETTINGS']) await go(page, s).then(() => look(page, `${width}-${s.toLowerCase()}`, 600))
         }
         await page.getByRole('button', { name: /^Connection:/ }).click()
         await look(page, '800-connection')
@@ -256,7 +260,7 @@ for (const theme of ['dark', 'light'] as const) {
     test('nothing connected', async ({ started: { page } }) => {
       const errors = watch(page)
       await resize(page, 1440, 900)
-      for (const s of ['FLY', 'PLAN', 'SETUP', 'CONFIG', 'SITL']) await go(page, s).then(() => look(page, `none-${s.toLowerCase()}`, 600))
+      for (const s of ['FLY', 'PLAN', 'SETUP', 'SITL', 'SETTINGS']) await go(page, s).then(() => look(page, `none-${s.toLowerCase()}`, 600))
       await page.getByRole('button', { name: /^Connection/ }).click()
       await look(page, 'none-connection')
       expect(errors).toEqual([])

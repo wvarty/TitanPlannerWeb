@@ -1,4 +1,4 @@
-/** Every keyboard shortcut with where it works, for CONFIG's TitanPlanner page, HELP and Search. A test keeps it as the code has them. */
+/** Every keyboard shortcut with where it works, for the TitanPlanner settings, HELP and Search. A test keeps it as the code has them. */
 import { mac } from './shortcuts.ts'
 
 export const shortcutList: readonly { where: string; keys: string; text: string }[] = [
@@ -6,7 +6,7 @@ export const shortcutList: readonly { where: string; keys: string; text: string 
   { where: 'Everywhere', keys: 'Ctrl+K', text: 'Search everything' },
   { where: 'Everywhere', keys: 'F2', text: 'Open the FLY screen' },
   { where: 'Everywhere', keys: 'F3', text: 'Open the PLAN screen' },
-  { where: 'Everywhere', keys: 'F4', text: 'Open the CONFIG screen' },
+  { where: 'Everywhere', keys: 'F4', text: 'Open the SETUP screen' },
   { where: 'Everywhere', keys: 'Ctrl+F', text: 'Open the Tools window' },
   { where: 'Everywhere', keys: 'Ctrl+G', text: 'Open the NMEA output' },
   { where: 'Everywhere', keys: 'Ctrl+L', text: 'Open the LRH Dashboard' },

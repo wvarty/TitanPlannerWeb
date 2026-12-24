@@ -2,13 +2,12 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { expect, shot, test } from './app.ts'
+import { expect, go, shot, test } from './app.ts'
 
 test.use({ query: 'fake=1' })
 test.setTimeout(120_000)
 const open = async (page: Page) => {
-  await page.keyboard.press('F4')
-  await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'TitanPlanner', exact: true }).click()
+  await go(page, 'SETTINGS')
   await expect(page.getByRole('heading', { name: 'TitanPlanner', level: 1 })).toBeVisible()
 }
 /** What each control says, by its name. */
@@ -17,10 +16,15 @@ const all = (page: Page) => page.locator('.planner').evaluate((root) => Object.f
   const { type, checked, value } = el as HTMLInputElement
   return [`${type === 'radio' ? 'radio ' : ''}${name.trim()}`, type === 'checkbox' || type === 'radio' ? checked : el.getAttribute('role') === 'combobox' && el.tagName !== 'INPUT' ? el.textContent : value]
 })))
-/** Not kept by intent, or with a test of its own: planner.spec (the profile, the layout and the password), languages. */
-const apart = [/^Profile in use$/, /^Layout$/, /^Language$/, /^Password protect/, /^Write every MAVLink message/, /^radio /, /^Voice$/, / file$/]
+/**
+ * Not kept by intent, or with a test of its own: planner.spec (the profile, the layout and the password), languages, and the
+ * themes (shell.spec, and the theme's own tests), of which one with its own colors takes Light or dark away.
+ */
+const apart = [/^Profile in use$/, /^Layout$/, /^Language$/, /^Theme$/, /^Password protect/, /^Write every MAVLink message/, /^radio /, /^Voice$/, / file$/]
 
 test('each setting is kept and takes effect', async ({ started, relaunch }) => {
+  // some forty settings, each a press or two in a window that is slow to answer while it is not shown
+  test.setTimeout(420_000)
   let { page } = started
   const logs = join(started.userData, 'my logs')
   await mkdir(logs)
@@ -56,8 +60,17 @@ test('each setting is kept and takes effect', async ({ started, relaunch }) => {
   await page.getByRole('button', { name: 'Browse' }).click()
   const left = await all(page)
   for (const [name, was] of Object.entries(before)) if (!apart.some((a) => a.test(name))) expect(left[name], name).not.toEqual(was)
-  expect(Object.keys(before).length).toBeGreaterThan(35)
+  expect(Object.keys(before).length).toBeGreaterThan(33)
   await shot(page, 'planner-all-changed')
+  // the two clicks on the map are among the 2D map's own settings, which this page opens
+  await page.getByRole('button', { name: '2D Map Settings' }).click()
+  const map = page.getByRole('dialog', { name: '2D Map Settings' })
+  for (const name of ['Double-click to go there', 'Click on a waypoint to go there']) {
+    await map.getByRole('checkbox', { name, exact: true }).click()
+    await expect(map.getByRole('checkbox', { name, exact: true })).not.toBeChecked()
+  }
+  await map.getByRole('button', { name: 'Close' }).first().click()
+  await expect(map).toHaveCount(0)
 
   await page.waitForTimeout(500)
   ;({ page } = await relaunch())

@@ -1,6 +1,6 @@
 import { copyFileSync, writeFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { expect, test } from './app.ts'
+import { away, expect, rail, test } from './app.ts'
 
 test.use({ query: 'fake=1' })
 /** What can be read on the screen now: texts with a word in them, not numbers and units. */
@@ -14,21 +14,30 @@ const texts = (page: Page) => page.evaluate(() => {
   return out
 })
 test('another language is shown at once, kept, and English again', async ({ started, relaunch }) => {
-  test.setTimeout(90_000)
+  // each screen twice, in a window that is slow to answer while it is not shown
+  test.setTimeout(300_000)
   const { page } = started
-  const screens = ['FLY', 'PLAN', 'SETUP', 'CONFIG']
-  const rail = page.getByRole('navigation').first().getByRole('button')
+  const screens = ['FLY', 'PLAN', 'SETUP']
+  // By their places: their names are in the language chosen. With a vehicle there the rail is called by the logo, and goes
+  // again once the mouse has left it
+  const press = async (which: number | string) => {
+    await expect(async () => {
+      const buttons = (await rail(page)).getByRole('button')
+      await (typeof which === 'number' ? buttons.nth(which) : buttons.filter({ hasText: which })).click({ timeout: 5000 })
+    }).toPass({ timeout: 40_000 })
+    await away(page)
+  }
   const visit = async () => {
     const all: string[][] = []
     for (const i of screens.keys()) {
-      await rail.nth(i).click()
+      await press(i)
       await page.waitForTimeout(700)
       all.push(await texts(page))
     }
     return all
   }
   const english = await visit()
-  await page.getByRole('button', { name: 'TitanPlanner', exact: true }).click()
+  await press('SETTINGS')
   await page.getByRole('combobox', { name: 'Language' }).click()
   await page.getByRole('option', { name: '한국어' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko-KR')

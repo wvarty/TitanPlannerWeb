@@ -9,12 +9,12 @@ import { openTheme } from '../stores/themes.ts'
 import { navigate } from './navigation.ts'
 
 type Opener = (path: string) => void | Promise<void>
-/** A parameter file that was opened with the app, until CONFIG's list takes it. */
+/** A parameter file that was opened with the app, until the Parameters page takes it. */
 export const useOpenedParams = create<{ file?: File | undefined }>(() => ({}))
 const params: Opener = async (path) => {
   const { name, data } = await desktop.call('file.read', { path })
   useOpenedParams.setState({ file: new File([new Uint8Array(data)], name) })
-  navigate('config', 'raw-params')
+  navigate('setup', 'raw-params')
 }
 const plan: Opener = async (path) => {
   const file = await desktop.call('file.read', { path })

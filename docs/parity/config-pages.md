@@ -4,6 +4,14 @@ Rows P-CFG-05, 06, 07, 08, P-FLY-13, P-FIX-01, 02, 03, P-UP-03, P-UP-25. Titan P
 
 Tests: `tuning.test` is `packages/core/test/tuning/tuning.test.ts`, `osd.test` and `slots.test` are in `packages/core/test/osd`, `ftp.test` is `packages/outputs/test/ftp.test.ts`, `files.test` is `packages/ui/test/config/files.test.ts`. `sitl.test` is `apps/desktop/test/config-pages.sitl.test.ts` (ArduCopter, ArduPlane, and ArduPlane with Q_ENABLE, through the real link host), `sitl.spec` is `apps/desktop/tests/config-pages.sitl.spec.ts` (the real app on the simulator).
 
+## Where they are
+
+TP has them on its CONFIG tab. By the maintainer (F-66) they are the section **Software** of SETUP, between Hardware (TP's Mandatory
+Hardware) and Optional (its Optional Hardware), in TP's order, and CONFIG is no screen of its own; TP's Planner page is the screen SETTINGS, with a gear at the foot of the rail.
+`packages/ui/src/config/index.ts` gives the pages their section and their places, `setup/index.tsx` lists them, `settings/index.tsx`
+is the planner's page. Proof: `apps/desktop/tests/shell.spec.ts` "the rail goes to each screen", `screens.spec.ts` "every page of
+CONFIG", and every test that opens one of the pages.
+
 ## Which pages, in what order
 
 | TP | Ours | Proof |

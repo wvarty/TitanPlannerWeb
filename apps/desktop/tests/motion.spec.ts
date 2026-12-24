@@ -72,7 +72,7 @@ test('a page arrives and the mark goes with it; one that comes back with its scr
 test('a section folds, and what was in it goes', async ({ started: { page } }) => {
   await resize(page, 1440, 900)
   await go(page, 'SETUP')
-  const list = page.getByRole('navigation', { name: 'Setup pages' }), section = list.getByRole('button', { name: 'Optional Hardware' }), row = list.getByRole('button', { name: 'Joystick', exact: true })
+  const list = page.getByRole('navigation', { name: 'Setup pages' }), section = list.getByRole('button', { name: 'Optional', exact: true }), row = list.getByRole('button', { name: 'Joystick', exact: true })
   await expect(row).toHaveCount(0)
   await section.click()
   await expect(row).toBeVisible()
@@ -82,7 +82,7 @@ test('a section folds, and what was in it goes', async ({ started: { page } }) =
   await section.click()
   await expect.poll(() => moving(page)).toEqual([])
   await page.evaluate(() => {
-    const b = [...document.querySelectorAll<HTMLElement>('.paged .tr.h')].find((e) => e.textContent === 'Optional Hardware')!
+    const b = [...document.querySelectorAll<HTMLElement>('.paged .tr.h')].find((e) => e.textContent === 'Optional')!
     b.click()
     return new Promise((done) => setTimeout(() => { b.click(); setTimeout(done, 400) }, 60))
   })

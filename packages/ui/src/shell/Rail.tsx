@@ -8,7 +8,7 @@ import { modeKey } from '../stores/themes.ts'
 import { cx } from '../components/cx.ts'
 import { useT } from '../components/text.ts'
 import { useShellActions } from './actions.ts'
-import { navigate, screens, useNavigation } from './navigation.ts'
+import { listed, navigate, useNavigation } from './navigation.ts'
 
 /**
  * The logo, and the screens under it. With a vehicle there the page has their room (`floats`): they come in over it while the mouse
@@ -35,7 +35,7 @@ export function Rail({ floats }: { floats: boolean }) {
   useGlide(box, ':scope>[aria-current]', [{ of: '::before' }])
   const now = useNavigation((s) => s.screen)
   const tools = useShellActions((s) => s.tools)
-  const { displaySimulation } = useDisplay()
+  const { displaySimulation, displayPlannerSettings } = useDisplay()
   const { light, own } = useLook(), other = light ? 'dark' : 'light'
   return (
     <div
@@ -48,12 +48,14 @@ export function Rail({ floats }: { floats: boolean }) {
         : <span className="mark"><Icon name="td-mark" size={22} label="Titan Dynamics" /></span>}
       {floats && <i className="edge" />}
     <nav className={cx('rail', over && 'over')} ref={box} aria-label="Screens">
-      {screens.filter((s) => s !== 'sitl' || displaySimulation).map((s) => (
+      {listed.filter((s) => s !== 'sitl' || displaySimulation).map((s) => (
         <button key={s} type="button" className="rl" aria-current={s === now ? 'page' : undefined} onClick={() => navigate(s)}><Icon name={s satisfies IconName} size={20} />{t(s.toUpperCase())}</button>
       ))}
       <span className="grow" />
-      {!own && <button type="button" className="rl sm" aria-label={`Use the ${other} theme`} onClick={() => writeSetting(modeKey, other)}><Icon name={other === 'light' ? 'sun' : 'moon'} size={19} />{other.toUpperCase()}</button>}
       <button type="button" className="rl sm" disabled={!tools} onClick={tools}><Icon name="tools" size={19} />TOOLS</button>
+      {!own && <button type="button" className="rl sm" aria-label={`Use the ${other} theme`} onClick={() => writeSetting(modeKey, other)}><Icon name={other === 'light' ? 'sun' : 'moon'} size={19} />{other.toUpperCase()}</button>}
+      {/* the planner's own settings, under the theme's button: TP's CONFIG > Planner */}
+      {displayPlannerSettings && <button type="button" className="rl sm" aria-current={now === 'settings' ? 'page' : undefined} onClick={() => navigate('settings')}><Icon name="gear" size={19} />{t('SETTINGS')}</button>}
     </nav>
     </div>
   )

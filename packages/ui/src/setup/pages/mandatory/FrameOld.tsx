@@ -21,8 +21,8 @@ export default function FrameOld() {
       <About>How many motors there are, where they are and how they are numbered. Restart the flight controller after changing it.</About>
       <div className="tiles">{frames.map((f) => <Tile key={f.value} f={f} quad={[0, 1, 2, 3].includes(f.value) && frameClass !== 1 && f.value > 1 ? 1 : frameClass} on={now !== undefined && Math.round(now) === f.value} />)}</div>
       <Card title="Default settings">
-        <About>ArduPilot keeps parameter files of complete vehicles. Download the one of yours, then load it in CONFIG's Parameters, which shows what differs before anything is written.</About>
-        <div className="fx g10 wrap"><LinkTo href="https://github.com/ArduPilot/ardupilot/tree/master/Tools/Frame_params">Parameter files</LinkTo><Button onClick={() => navigate('config', 'raw-params')}>Parameters</Button></div>
+        <About>ArduPilot keeps parameter files of complete vehicles. Download the one of yours, then load it in Parameters, which shows what differs before anything is written.</About>
+        <div className="fx g10 wrap"><LinkTo href="https://github.com/ArduPilot/ardupilot/tree/master/Tools/Frame_params">Parameter files</LinkTo><Button onClick={() => navigate('setup', 'raw-params')}>Parameters</Button></div>
       </Card>
     </SetupPage>
   )

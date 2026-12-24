@@ -79,7 +79,7 @@ test.describe('three vehicles', () => {
     })
   }
   test('Finish ends the compass/motor calibration of the vehicle it runs on', async ({ started: { page } }) => {
-    const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional Hardware' })
+    const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional', exact: true })
     if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
     const view = await open(page, 'Compass/Motor Calib')
     await view.getByRole('button', { name: 'Start' }).click()
@@ -97,7 +97,7 @@ test.describe('a Wi-Fi module on one of three vehicles', () => {
     await go(page, 'SETUP')
     await page.getByRole('button', { name: /^Connection:/ }).click()
     await card(2)
-    const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional Hardware' })
+    const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional', exact: true })
     if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
     await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: /^ESP8266/ }).click()
     await expect(page.getByText('No module has answered')).toBeVisible()
@@ -148,7 +148,10 @@ for (const [craft, query] of [['a quad', 'fake=1'], ['a plane', 'fake=3']] as co
       await go(page, 'PLAN')
       await page.waitForTimeout(500)
       await go(page, 'CONFIG')
-      const pages = page.getByRole('navigation', { name: 'Config pages' }).getByRole('button')
+      // every page of SETUP, with Config's among them: its sections are opened first
+      const list = page.getByRole('navigation', { name: 'Setup pages' })
+      for (const closed = list.locator('[aria-expanded=false]'); await closed.count();) await closed.first().click()
+      const pages = list.locator('button:not([aria-expanded])')
       await expect(pages.first()).toBeVisible()
       const count = await pages.count()
       expect(count).toBeGreaterThan(3)
@@ -319,7 +322,7 @@ test.describe('feet on a quad', () => {
   test.use({ query: 'fake=1&params=all', settings: { distunits: 'Feet', altunits: 'Feet', speedunits: 'knots' } })
   test('on the fence page: limits and the altitude to return at', SMOKE, async ({ started: { page } }) => {
     await go(page, 'CONFIG')
-    await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'GeoFence' }).click()
+    await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'GeoFence' }).click()
     const value = async (label: string, name: string, shown: string, kept: number) => {
       const f = page.getByRole('spinbutton', { name: label })
       if (!(await f.isVisible())) return

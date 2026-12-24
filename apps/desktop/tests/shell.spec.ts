@@ -47,7 +47,8 @@ test.describe('content policy', () => {
 
 test('the rail goes to each screen, and its keys do', async ({ started: { page } }) => {
   const rail = page.getByRole('navigation', { name: 'Screens' })
-  for (const name of ['PLAN', 'SETUP', 'CONFIG', 'SITL', 'HELP', 'FLY']) {
+  // SETTINGS, the planner's own, is the button at its foot
+  for (const name of ['PLAN', 'SETUP', 'SITL', 'HELP', 'SETTINGS', 'FLY']) {
     await rail.getByRole('button', { name, exact: true }).click()
     await expect(page.getByRole('main', { name })).toBeVisible()
     await expect(rail.locator('[aria-current=page]')).toHaveText(name)
@@ -371,14 +372,20 @@ test.describe('with a vehicle', () => {
 
 test.describe('the top bar', () => {
   test.use({ query: 'fake=1', settings: { ModeSelectorPinned: 'Stabilize,Loiter,RTL' } })
-  test('the pinned modes stay where they are when the mode changes', async ({ started: { page } }) => {
+  test('the pinned modes stay beside the mode button, which is as wide as its mode, and in their order', async ({ started: { page } }) => {
     const pins = page.getByRole('group', { name: 'Pinned modes' }), mode = page.getByRole('button', { name: /^Flight mode: / })
     await expect(pins).toBeVisible()
-    const was = (await pins.boundingBox())!.x
+    // by the maintainer the button is as wide as its mode's name (F-55), so what follows it moves with a change of mode, by that alone
+    const gap = async () => {
+      const [m, p] = [(await mode.boundingBox())!, (await pins.boundingBox())!]
+      return Math.round((p.x - (m.x + m.width)) * 10) / 10
+    }
+    const was = await gap(), order = await pins.getByRole('button').allInnerTexts()
     for (const name of ['RTL', 'Stabilize', 'Loiter']) {
       await pins.getByRole('button', { name }).click()
       await expect(mode).toHaveAccessibleName(`Flight mode: ${name}`)
-      expect((await pins.boundingBox())!.x).toBe(was)
+      await expect.poll(gap).toBe(was)
+      expect(await pins.getByRole('button').allInnerTexts()).toEqual(order)
     }
     await shot(page, 'top-bar-steady')
   })

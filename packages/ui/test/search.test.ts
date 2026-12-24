@@ -6,7 +6,7 @@ import { find, score } from '../src/search/find.ts'
 
 const all = [
   { title: 'RTL_ALTITUDE', detail: 'RTL altitude', words: 'Target altitude above home for RTL mode.' }, { title: 'Set mode RTL', detail: '', words: 'RTL' },
-  { title: 'FailSafe', detail: 'SETUP, Mandatory Hardware', words: 'battery RTL land throttle' }, { title: 'WP_LOITER_RAD', detail: 'Waypoint Loiter Radius', words: 'Defines the distance' }, { title: 'Startle', detail: '', words: '' },
+  { title: 'FailSafe', detail: 'SETUP, Hardware', words: 'battery RTL land throttle' }, { title: 'WP_LOITER_RAD', detail: 'Waypoint Loiter Radius', words: 'Defines the distance' }, { title: 'Startle', detail: '', words: '' },
 ]
 const names = (q: string) => find(all, q).map((e) => e.title)
 it('puts the name that begins with it first, then those that hold it, then those also known by it', () => {
