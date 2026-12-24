@@ -1,10 +1,10 @@
 import { amount, token } from '../../theme/tokens.ts'
 import { byName, type HudData, type HudOptions } from '../data.ts'
-import { grid, type Zone } from '../look.ts'
+import type { Zone } from '../look.ts'
 import { distance } from '../snipes/geometry.ts'
 import { titanFrame } from '../titan/frame.ts'
 import { itemLabel, time } from '../titan/rules.ts'
-import { BANK, RUNG, SCALE, TAPE, bankAt, elevationY, geometry, gpsRow, headingBug, headingTicks, health, linkTone, rungs, scaleBug, scaleTicks, stepOf, three, turned, type ReconGeometry, type Tone } from './geometry.ts'
+import { BANK, RUNG, SCALE, TAPE, bankAt, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, linkTone, rungs, scaleBug, scaleTicks, stepOf, three, turned, type ReconGeometry, type Tone } from './geometry.ts'
 
 export { project } from './geometry.ts'
 
@@ -54,7 +54,7 @@ class Painter {
     this.target = o.target
     this.#lost = lost ? token('hud.lost') : undefined
   }
-  tone(t: Tone): string { return t === 'plain' ? this.color : tones[t]() }
+  tone(t: Tone, plain = this.color): string { return t === 'plain' ? plain : tones[t]() }
   /** Returns its width. */
   text(s: string, x: number, y: number, { size, weight = 600, color = this.color, align = 'left' }: TextOptions): number {
     const { ctx } = this
@@ -120,10 +120,18 @@ function ground({ ctx, g, color }: Painter, d: HudData, { sky, ground: earth, me
   fill(-reach * 2, y, -g.H / 2, [sky[1], sky[0]])
   fill(y, reach * 2, g.H / 2, earth)
   if (mesh !== false) {
-    // the grid is laid by degrees, and put under the horizon where the picture has it
-    const ppd = g.F * rad
-    ctx.translate(0, y - d.pitch * ppd)
-    grid(ctx, { H: g.H, ppd }, color, d.around ? { ...d, ...d.around } : d, amount('hud.recon.grid') / 0.3)
+    const steps = 32, paths: Path2D[] = []
+    for (const l of groundLines(g, d.around ? { ...d, ...d.around } : d)) {
+      const path = (paths[Math.ceil(l.strength * steps)] ??= new Path2D())
+      path.moveTo(l.x1, l.y1)
+      path.lineTo(l.x2, l.y2)
+    }
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1
+    paths.forEach((path, i) => {
+      ctx.globalAlpha = amount('hud.recon.grid') * (i / steps)
+      ctx.stroke(path)
+    })
   }
   ctx.restore()
 }
@@ -161,7 +169,7 @@ function heading(p: Painter, d: HudData) {
   const { cx } = p.g, { y } = TAPE, ticks = headingTicks(d.heading)
   if (d.connected) p.lines(ticks.map((t) => [[cx + t.x, y], [cx + t.x, y - (t.ten ? 8 : 5)]]))
   if (d.connected) for (const t of ticks) if (t.text) p.text(t.text, cx + t.x, 20, { size: 12, align: 'center' })
-  p.text(three(d.heading), cx, 29, { size: 24, align: 'center' })
+  p.text(three(d.heading), cx, 29, { size: 24, align: 'center', color: d.connected ? p.target : p.color })
   if (!d.connected) return
   const x = cx + headingBug(d.targetHeading, d.heading)
   p.shape([[x - 5, 43], [x, 36], [x + 5, 43]], p.target, 1.5)
@@ -194,6 +202,7 @@ const altitude = (p: Painter, d: HudData) => {
   side(p, 1, d, { caption: `ALT ${d.altUnit}`, value: d.alt, text: zero(d.alt.toFixed(0)), tone: 'plain', under: `VS ${vs.startsWith('-') ? '' : '+'}${vs}`, underTone: 'plain', target: d.targetAlt })
 }
 
+/** The top row, the link, the heading and the battery, is in the accent while nothing is wrong with it. */
 function corners(p: Painter, d: HudData, o: HudOptions): Zone[] {
   const { W, H } = p.g, zones: Zone[] = []
   const row = (text: string, right: boolean, y: number, color = p.color, id?: Zone['id']) => {
@@ -202,7 +211,7 @@ function corners(p: Painter, d: HudData, o: HudOptions): Zone[] {
   }
   let y = 29
   const next = () => (y += ROW) - ROW
-  if (!o.hide.has('link')) row(`LINK ${Math.round(d.linkQuality)}%`, false, next(), p.tone(linkTone(d.linkQuality)))
+  if (!o.hide.has('link')) row(`LINK ${Math.round(d.linkQuality)}%`, false, next(), p.tone(linkTone(d.linkQuality), p.target))
   if (!o.hide.has('gps')) { const gps = gpsRow(d.gps, d.satellites); row(gps.text, false, next(), p.tone(gps.tone), 'gps1') }
   const unwell = health(d)
   for (const id of ['ekf', 'vibe'] as const) {
@@ -214,11 +223,11 @@ function corners(p: Painter, d: HudData, o: HudOptions): Zone[] {
   }
   const [battery] = d.batteries
   if (battery && !o.hide.has('battery')) {
-    const color = p.tone(d.batteryLevel === 'critical' ? 'warning' : d.batteryLevel === 'low' ? 'caution' : 'plain')
+    const tone: Tone = d.batteryLevel === 'critical' ? 'warning' : d.batteryLevel === 'low' ? 'caution' : 'plain'
     y = 29
-    row(battery.cells ? `${(battery.voltage / battery.cells).toFixed(2)} V/cell` : `${battery.voltage.toFixed(1)} V`, true, next(), color)
+    row(battery.cells ? `${(battery.voltage / battery.cells).toFixed(2)} V/cell` : `${battery.voltage.toFixed(1)} V`, true, next(), p.tone(tone, p.target))
     // what is not measured is sent as -1
-    if (battery.remaining >= 0) row(`${battery.remaining.toFixed(0)}%`, true, next(), color)
+    if (battery.remaining >= 0) row(`${battery.remaining.toFixed(0)}%`, true, next(), p.tone(tone))
   }
 
   const foot = [H - 14, H - 14 - ROW] as const

@@ -49,6 +49,65 @@ export function project(g: ReconGeometry, to: { bearing: number; elevation: numb
   return x === undefined || y === undefined ? undefined : turned(g, x, y, roll)
 }
 
+/** the lines of the ground's grid are gone where they would be nearer to each other than `from` px, and whole from `to` on */
+const APART = { from: 3, to: 10 }
+/** no nearer to the horizon than this is anything drawn, in px */
+const NEAREST = 1
+export interface GroundLine { x1: number; y1: number; x2: number; y2: number; /** 0 to 1 */ strength: number }
+/**
+ * The grid on the ground as a camera sees it, up to the horizon, before the roll and y down from the center. Its squares are some
+ * half of the height wide. Of the lines far away only every second, fourth, eighth ... is left, each fading before it would run
+ * into the next, and all fade out toward the horizon. Each line is in pieces of one strength.
+ */
+export function groundLines(g: Pick<ReconGeometry, 'W' | 'H' | 'F'>, d: { pitch: number; heading: number; north: number; east: number; height: number }): GroundLine[] {
+  if (!(Math.abs(d.north) <= 1e9 && Math.abs(d.east) <= 1e9 && Math.abs(d.pitch) < BEHIND)) return []
+  const height = Math.max(3, Math.min(50_000, d.height || 0))
+  const cos = Math.cos(d.pitch * rad), tan = Math.tan(d.pitch * rad), ahead = Math.cos(d.heading * rad), aside = Math.sin(d.heading * rad)
+  // `t`: how far under the horizon, from 0 there; `reach`: from the center to a corner
+  const reach = Math.hypot(g.W, g.H) / 2, most = reach * cos - g.F * Math.sin(d.pitch * rad)
+  if (most <= NEAREST) return []
+  const y = (t: number) => t / cos + g.F * tan
+  const level = Math.log2(height * 0.8), finest = 2 ** Math.floor(level)
+  const levels = Math.ceil(Math.log2((height * g.F * APART.to) / (finest * NEAREST ** 2)))
+  const bands = Array.from({ length: 33 }, (_, i) => NEAREST + (most - NEAREST) * (i / 32) ** 2)
+  const out: GroundLine[] = []
+  // a line is where `along * the way ahead + across * the way to the right` is `at`: on the picture, slope * t - across * x = along * F / cos
+  for (const [along, across, position] of [[aside, ahead, d.east], [ahead, -aside, d.north]] as const) {
+    const end = (along * g.F) / cos
+    for (let k = 0; k <= levels; k++) {
+      const spacing = finest * 2 ** k
+      const far = height * ((spacing * most) / (height * APART.from) + Math.abs(along * tan))
+      for (let n = Math.ceil((position - far) / spacing); n * spacing <= position + far; n++) {
+        // the others are drawn with a wider spacing
+        if (k < levels && n % 2 === 0) continue
+        const slope = (n * spacing - position) / height - along * tan
+        // px to the next one, for each px under the horizon
+        const apart = spacing / (height * Math.hypot(slope, across))
+        const strength = (t: number) => Math.max(0, Math.min(1, (t * apart - APART.from) / (APART.to - APART.from))) * Math.min(1, t / (0.4 * g.H)) ** 0.7 * (k === 0 ? 1 - (level - Math.floor(level)) : 1)
+        let [from, to] = [Math.max(NEAREST, APART.from / apart), most]
+        if (Math.abs(across) < 1e-6) {
+          const t = end / slope
+          if (t > from && t < to) out.push({ x1: -reach, y1: y(t), x2: reach, y2: y(t), strength: strength(t) })
+          continue
+        }
+        const x = (t: number) => (slope * t - end) / across
+        if (Math.abs(slope) > 1e-9) {
+          const a = (end - across * reach) / slope, b = (end + across * reach) / slope
+          from = Math.max(from, Math.min(a, b))
+          to = Math.min(to, Math.max(a, b))
+        } else if (Math.abs(x(0)) > reach) continue
+        for (let i = 1; i < bands.length && from < to; i++) {
+          if (bands[i]! <= from) continue
+          const next = Math.min(to, bands[i]!)
+          out.push({ x1: x(from), y1: y(from), x2: x(next), y2: y(next), strength: strength((from + next) / 2) })
+          from = next
+        }
+      }
+    }
+  }
+  return out
+}
+
 /** from the center to a line's inner and outer end */
 export const RUNG = { from: 62, to: 104, end: 6 }
 export interface Rung { deg: number; side: 1 | -1; y: number }

@@ -29,7 +29,7 @@ import { areas } from './gl/atlas.ts'
 import { Gl, OVERLAY_NEAR, type ModelDraw } from './gl/scene.ts'
 import { keys, readMap3D, cameraMode, type CameraMode } from './settings.ts'
 import { MapSources, modelUrl } from './sources.ts'
-import { rgbOf, token, useTokens, type TokenName } from '../theme/tokens.ts'
+import { amount, rgbOf, token, useTokens, type TokenName } from '../theme/tokens.ts'
 import { readColor } from '@tpn/core/theme/color.ts'
 
 const RAD = Math.PI / 180
@@ -113,7 +113,10 @@ export class Engine {
     this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none'
     this.#ring = this.#settings.color
     this.#gl = new Gl(this.canvas, this.#ring, () => this.wake())
+    const tone = () => this.#gl.tone(amount('map.imagery.saturation'), amount('map.imagery.contrast'), amount('map.imagery.brightness'))
+    tone()
     this.#off.push(useTokens.subscribe(() => {
+      tone()
       this.#gl.atlas.paint()
       this.wake()
     }))

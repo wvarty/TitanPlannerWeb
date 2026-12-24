@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { pathTo } from '../src/map/path.ts'
 import { addPoint } from '../src/map/track-math.ts'
 import { scaleBar } from '../src/map/scale.ts'
+import { toneFactors } from '../src/map3d/gl/shaders.ts'
 
 test('the track skips no-fix and repeated positions and keeps the latest', () => {
   expect(addPoint([], { lat: 0, lng: 0 }, 5)).toBeUndefined()
@@ -25,4 +26,11 @@ test('a leg up to where the vehicle is along it', () => {
   expect(pathTo(path, { lng: 1.2, lat: 0.4 })).toEqual([path[0], path[1], { lng: 1, lat: 0.4 }])
   expect(pathTo(path, { lng: -1, lat: 0 })).toEqual([path[0], path[0]])
   expect(pathTo([], { lng: 0, lat: 0 })).toEqual([])
+})
+
+test('the 3D map’s tone is MapLibre’s for the same numbers, and nothing for none', () => {
+  expect(toneFactors(0, 0, 1).map((v) => v + 0)).toEqual([0, 1, 1])
+  const [saturation, contrast, brightness] = toneFactors(-0.55, 0.1, 0.8)
+  expect([saturation, contrast, brightness].map((v) => +v.toFixed(3))).toEqual([0.55, 1.111, 0.8])
+  expect(toneFactors(0.5, -0.2, 1).map((v) => +v.toFixed(3))).toEqual([-0.996, 0.8, 1])
 })

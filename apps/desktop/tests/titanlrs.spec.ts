@@ -81,7 +81,7 @@ test('a TitanLRS TX and RX are shown with their link, and chosen from it for the
     await page.keyboard.press('Enter')
     await page.keyboard.type('1')
     await page.keyboard.press('Enter')
-    await list.getByRole('button', { name: 'Write Params' }).click()
+    await list.getByRole('button', { name: 'Write' }).click()
     await expect.poll(() => sets, { timeout: 15_000 }).toEqual([{ compid: 241, name: 'TX_ANT_MODE', value: 1 }])
     expect(app).toBeDefined()
 
@@ -94,7 +94,7 @@ test('a TitanLRS TX and RX are shown with their link, and chosen from it for the
     await page.keyboard.press('Enter')
     await page.keyboard.type('50')
     await page.keyboard.press('Enter')
-    await list.getByRole('button', { name: 'Write Params' }).click()
+    await list.getByRole('button', { name: 'Write' }).click()
     const ask = page.getByRole('alertdialog', { name: 'Write Params' })
     await expect(ask).toContainText("Fixed wing on this link is armed. Writing the TitanLRS TX's parameters can drop the link.")
     await ask.getByRole('button', { name: 'Cancel' }).click()

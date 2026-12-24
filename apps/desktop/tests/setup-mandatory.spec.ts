@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, go, resize, shot, SMOKE, test } from './app.ts'
+import { away, expect, go, look, resize, shot, SMOKE, test } from './app.ts'
 
 const open = async (page: Page, title: string) => {
   await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: title, exact: true }).click()
@@ -156,7 +156,8 @@ test.describe('what the pages do', () => {
       expect(over, title).toBeLessThanOrEqual(1)
       if (process.env['TPN_SHOTS']) await shot(page, `narrow-${title}`)
     }
-    await page.getByRole('button', { name: 'Use the light theme' }).click()
+    await look(page, 'light')
+    await away(page)
     await open(page, 'FailSafe')
     await shot(page, 'setup-failsafe-narrow-light')
   })

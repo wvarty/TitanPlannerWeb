@@ -10,7 +10,7 @@ export type Mode = Side | 'system'
 const os = typeof window === 'undefined' ? undefined : window.matchMedia('(prefers-color-scheme: dark)')
 
 /** What a theme says besides its tokens. Nothing but its settings page needs to know which one it is. */
-export const useLook = create<{ light: boolean; panels: Panels; tile: TileLayout; map: MapLook; hud: string }>(() => ({ light: false, panels: standard.panels, tile: standard.tile, map: standard.map, hud: standard.hud }))
+export const useLook = create<{ light: boolean; panels: Panels; tile: TileLayout; map: MapLook; hud: string; resetColors: Theme['resetColors'][Side] }>(() => ({ light: false, panels: standard.panels, tile: standard.tile, map: standard.map, hud: standard.hud, resetColors: standard.resetColors.dark }))
 
 let now: { theme: Theme; mode: Mode } = { theme: standard, mode: 'dark' }
 let sheets: [CSSStyleSheet, CSSStyleSheet] | undefined
@@ -38,7 +38,7 @@ function show({ theme, mode }: typeof now): void {
   void root.offsetWidth
   root.classList.remove('recolor')
   useTokens.setState({ all: light ? theme.light : theme.dark })
-  useLook.setState({ light, panels: theme.panels, tile: theme.tile, map: theme.map, hud: theme.hud })
+  useLook.setState({ light, panels: theme.panels, tile: theme.tile, map: theme.map, hud: theme.hud, resetColors: theme.resetColors[light ? 'light' : 'dark'] })
 }
 os?.addEventListener('change', () => { if (now.mode === 'system') show(now) })
 

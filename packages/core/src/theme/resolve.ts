@@ -1,5 +1,5 @@
 /** Puts a theme together from its file and those it extends: every token's value, for dark and for light. */
-import { contrast, blend, parseColor, withAlpha, type Rgb } from './color.ts'
+import { contrast, blend, hex, parseColor, readColor, withAlpha, type Rgb } from './color.ts'
 import { readTheme, ThemeError, type Condition, type MapLook, type Panels, type ThemeFile, type ThemeSource, type TileLayout, type TokenTree } from './format.ts'
 
 export type Side = 'dark' | 'light'
@@ -10,6 +10,8 @@ export interface Theme extends Readonly<Record<Side, Tokens>> {
   readonly name: string
   readonly panels: Panels
   readonly tile: TileLayout
+  /** what the dashboard's Reset gives its tiles, by their values, on each side */
+  readonly resetColors: Readonly<Record<Side, Readonly<Record<string, string>>>>
   readonly map: MapLook
   readonly hud: string
   /** what it extends comes first */
@@ -78,6 +80,15 @@ function check(tokens: Tokens, base: Tokens, at: string, side: Side): void {
   }
 }
 
+/** The colors for Reset, a token's in place of its name. */
+function resetColors(raw: Readonly<Record<string, string>>, tokens: Tokens, at: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(raw).map(([value, color]) => {
+    const name = /^\{([\w.]+)\}$/.exec(color)?.[1], got = name === undefined ? color : String(tokens[name] ?? ''), rgb = readColor(got) ?? parseColor(got)?.rgb
+    if (!rgb && color !== '') throw new ThemeError(`${at}dashboard.resetColors.${value} must be a color, a color's token or "", and is ${JSON.stringify(color)}`)
+    return [value, rgb ? hex(rgb) : '']
+  }))
+}
+
 const TILE: TileLayout = { align: 'start', unit: 'number', range: 'bar', numbers: 'alike', level: 'tile', columns: 0, trend: 'behind' }
 const MAP: MapLook = { vehicle: 'picture' }
 
@@ -99,10 +110,12 @@ export function resolveTheme(id: string, sources: ReadonlyMap<string, ThemeSourc
     if (id !== BASE) check(tokens, all(chain.slice(0, 1)), at, s)
     return tokens
   }
-  const panels: Panels = {}
+  const panels: Panels = {}, dark = side('dark'), light = side('light')
+  const colors = Object.assign({}, ...chain.map((c) => c.file.dashboard?.resetColors)) as Record<string, string>
   for (const c of chain) Object.assign(panels, c.file.panels)
   return {
-    id, name: file.name, dark: side('dark'), light: side('light'), panels,
+    id, name: file.name, dark, light, panels,
+    resetColors: { dark: resetColors(colors, dark, at), light: resetColors(colors, light, at) },
     tile: Object.assign({ ...TILE }, ...chain.map((c) => c.file.tile)) as TileLayout,
     map: Object.assign({ ...MAP }, ...chain.map((c) => c.file.map)) as MapLook,
     hud: chain.findLast((c) => c.file.hud)?.file.hud?.view ?? 'titan', css: chain.map((c) => c.source.css ?? '').filter(Boolean).join('\n'),

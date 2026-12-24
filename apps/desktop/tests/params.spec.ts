@@ -60,8 +60,8 @@ test('search, groups, filters, favorites and editing in the table', async ({ sta
   await expect(box).toHaveAttribute('aria-invalid', 'true')
   await box.fill('5*1000')
   await page.keyboard.press('Enter')
-  const write = list.getByRole('button', { name: /^Write Params/ })
-  await expect(write).toHaveText('Write Params1')
+  const write = list.getByRole('button', { name: /^Write/ })
+  await expect(write).toHaveText('Write1')
   const detail = list.getByRole('complementary', { name: 'BATT_CAPACITY' })
   await detail.getByRole('button', { name: 'Back to 5200' }).click()
   await expect(write).toBeDisabled()
@@ -82,7 +82,7 @@ test('search, groups, filters, favorites and editing in the table', async ({ sta
   await row('BATT_LOW_TIMER').getByRole('textbox').fill('121')
   await page.keyboard.press('Enter')
   await ask.getByRole('button', { name: 'Yes' }).click()
-  await expect(write).toHaveText('Write Params1')
+  await expect(write).toHaveText('Write1')
 
   // options by name, bits by tick
   await search.fill('BATT_MONITOR')
@@ -95,7 +95,7 @@ test('search, groups, filters, favorites and editing in the table', async ({ sta
   await row('ACRO_OPTIONS').getByText('ACRO_OPTIONS').click()
   await list.getByRole('complementary').getByRole('checkbox').nth(1).click()
   await expect(row('ACRO_OPTIONS').getByRole('button', { name: 'ACRO_OPTIONS value 2' })).toBeVisible()
-  await expect(write).toHaveText('Write Params3')
+  await expect(write).toHaveText('Write3')
 
   // the filters, then the write
   await search.fill('')
@@ -132,7 +132,7 @@ test('a file dropped on the list is loaded', async ({ started: { page, userData 
     return d
   })
   await list.dispatchEvent('drop', { dataTransfer: data })
-  await expect(list.getByRole('button', { name: /^Write Params/ })).toHaveText('Write Params2')
+  await expect(list.getByRole('button', { name: /^Write/ })).toHaveText('Write2')
 })
 
 test('the Params tab of FLY has the same list, its groups folded', async ({ started: { page } }) => {
@@ -143,8 +143,8 @@ test('the Params tab of FLY has the same list, its groups folded', async ({ star
   await page.keyboard.press('Escape')
   await list.getByRole('textbox', { name: 'BATT_CAPACITY' }).fill('4800')
   await page.keyboard.press('Enter')
-  const write = list.getByRole('button', { name: /^Write Params/ })
-  await expect(write).toHaveText('Write Params1')
+  const write = list.getByRole('button', { name: /^Write/ })
+  await expect(write).toHaveText('Write1')
   await shot(page, 'params-tab')
   await write.click()
   await expect(write).toBeDisabled()

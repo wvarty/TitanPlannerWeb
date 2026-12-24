@@ -109,6 +109,13 @@ export async function away(page: Page): Promise<void> {
   await page.mouse.move(400, 3)
   if (await page.evaluate(() => innerWidth >= 900 && document.querySelector('.app[data-reveal="hover"]') !== null)) await expect(page.getByRole('navigation', { name: 'Screens' })).toBeHidden({ timeout: 15_000 })
 }
+/** Light or dark, by the rail's button. The rail can leave while the last change still spreads: it is called again then. */
+export async function look(page: Page, name: 'light' | 'dark'): Promise<void> {
+  await expect(async () => {
+    await (await rail(page)).getByRole('button', { name: `Use the ${name} theme` }).click({ timeout: 2000 })
+  }).toPass({ timeout: 20_000 })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', name)
+}
 /**
  * Opens a screen by its button in the rail. 'CONFIG' is TP's: the section Software of SETUP, which it opens. 'SETTINGS' is the
  * TitanPlanner page, which has the button at the rail's foot.

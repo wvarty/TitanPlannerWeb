@@ -254,7 +254,7 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
           </>}
           {!tight && <Button size="small" disabled={!online} onClick={refresh}>Refresh</Button>}
           {roomy && changes > 0 && <IconButton icon="undo" label="Discard Changes" onClick={discard} />}
-          <Button size="small" variant="danger" disabled={!online || changes === 0} busy={t.writing} count={changes > 0 && !t.writing ? changes : undefined} onClick={write}>{t.writing ? 'Writing...' : 'Write Params'}</Button>
+          <Button size="small" variant="danger" disabled={!online || changes === 0} busy={t.writing} count={changes > 0 && !t.writing ? changes : undefined} onClick={write}>{t.writing ? 'Writing...' : 'Write'}</Button>
           {more.length > 0 && <MenuButton className="ib" label="More" placement="below-end" entries={more}><Icon name="more" /></MenuButton>}
           {roomy && <>
             <span className="rule" />

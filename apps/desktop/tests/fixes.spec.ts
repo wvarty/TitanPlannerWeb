@@ -72,7 +72,8 @@ test.describe('with a vehicle', () => {
     await tile.click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Edit Tile...' }).click()
     const edit = page.getByRole('dialog', { name: 'Dashboard Tile' })
-    await edit.getByRole('checkbox', { name: 'Bar' }).click()
+    await edit.getByRole('combobox', { name: 'Range', exact: true }).click()
+    await page.getByRole('option', { name: 'Bar', exact: true }).click()
     // while its window is open still
     await expect(tile.locator('.bar')).toBeVisible()
     await edit.getByRole('button', { name: 'Done' }).click()

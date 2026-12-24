@@ -37,6 +37,11 @@ export const tileSchema = z.strictObject({
   /** the last minute's line: behind the number and as wide as the tile, or a small one at the number's right, on its baseline */
   trend: z.enum(['behind', 'beside']).optional(),
 })
+/**
+ * What the dashboard's Reset gives its tiles: a color by the tile's value, `default` for those not named, "" for the text's. It is a color, or a token's
+ * "{accent.color}". A tile that is there keeps its own: no theme changes one.
+ */
+export const dashboardSchema = z.strictObject({ resetColors: z.record(z.string().min(1).max(64), z.string().max(100)).optional() })
 /** What is drawn on the maps in another way, and not only in other colors. */
 export const mapSchema = z.strictObject({
   /** its frame's picture, or an arrow in the colors of `map.vehicle.arrow`. A picture of the person's own goes before both */
@@ -56,6 +61,7 @@ export const themeSchema = z.strictObject({
   light: tree.optional(),
   panels: panelsSchema.optional(),
   tile: tileSchema.optional(),
+  dashboard: dashboardSchema.optional(),
   map: mapSchema.optional(),
   hud: z.strictObject({ view: z.string().min(1).max(40) }).optional(),
 })

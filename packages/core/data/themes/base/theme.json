@@ -101,9 +101,7 @@
       "trendDot": 1,
       "trendTinted": 0.75,
       "offline": 0,
-      "contrast": 3,
-      "tint": 1,
-      "target": "auto"
+      "contrast": 3
     },
     "progress": {
       "flown": "#FF5FDC",

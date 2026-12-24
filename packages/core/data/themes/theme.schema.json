@@ -186,6 +186,24 @@
       },
       "additionalProperties": false
     },
+    "dashboard": {
+      "type": "object",
+      "properties": {
+        "resetColors": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "map": {
       "type": "object",
       "properties": {
@@ -803,20 +821,6 @@
                 "number"
               ],
               "default": 3
-            },
-            "tint": {
-              "type": [
-                "string",
-                "number"
-              ],
-              "default": 1
-            },
-            "target": {
-              "type": [
-                "string",
-                "number"
-              ],
-              "default": "auto"
             }
           }
         },

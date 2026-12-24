@@ -21,7 +21,7 @@ TP's dashboard as of `eb0ba7f0d` (P-DEV-01, F-40), in place of the Quick tab's r
 | Dim without data | `Tile.tsx` | E |
 | A tile dragged to another's place, those between moving up; Esc puts it back | `index.tsx`, `tiles.ts` moveTile | C "are added, removed and moved"; D "a tile that is dragged"; E, but none for Esc |
 | Menu: Edit Tile..., Remove Tile, Add Tile..., Undock, Reset; locked, Undock alone | `index.tsx` | E; none for a locked one |
-| Dashboard Tile: value, label, units, decimals, color, trend, bar and its range, alert and its levels; each change shows at once, and Cancel puts the tile back | `EditTile.tsx` | E |
+| Dashboard Tile: value, label, units, decimals, color, trend, bar and its range, alert and its levels; each change shows at once, and Cancel puts the tile back. A tile's color is the same in every theme; Reset takes the theme's colors for it | `EditTile.tsx`, `index.tsx` | C, E; `themes.spec.ts` |
 | Add Tile: a list that is searched; the tile comes after the one pressed, in a color no tile has | `ValueList.tsx`, `tiles.ts` colorFor | C "one added takes a color"; E |
 | `lockQuickView` of the display configuration | `index.tsx` | None |
 

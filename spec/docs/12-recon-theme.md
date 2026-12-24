@@ -32,7 +32,8 @@ The theme's id is `recon` and its name "Recon". Renaming is the folder, `name`, 
 2. **Green is for what is live, what is commanded, and what acts.** Armed. The link that is up (the dot beside the vehicle's name).
    The screen that is open. The leg being flown, the waypoint it goes to, and that waypoint's figure wherever it is shown. Where the
    autopilot steers (the HUD's bugs). Writing to the vehicle. A tick, a switch that is on, a link, a unit that can be changed, the main button of a form.
-3. **Healthy is not a color.** What is fine is white: `RTK 18`, `LINK 100%`, a battery that is full. Amber (`#FFB224`) is a
+3. **Healthy is not a color**, but for the HUD's top row (the link, the heading, the battery's voltage), which is signal while nothing is
+   wrong with it. What is fine is white: `RTK 18`, `LINK 100%`, a battery that is full. Amber (`#FFB224`) is a
    caution and red (`#FF453A`) a warning, and they appear only then.
 4. **What is chosen is gray.** A selected row, the open segment of a segmented control, the open screen's ground in the rail: a
    step of gray, never the green.
@@ -108,7 +109,7 @@ As the mock, and the part of it to keep exactly: plates on black with 2 px betwe
 `tile`: `align: start`, `unit: label`, `range: bar`, `numbers: alike`, `level: number`, `columns: 0`. `dashboard`: gap 2 px, no
 padding, no corners, no edge, `trend` 0.45, `trendArea` 0, `trendDot` 0.
 
-- A tile's own color is not used (E2): every figure is white. Past a caution or warning level the figure alone takes amber or red.
+- After the dashboard's Reset every figure is white but the distance to the waypoint, in signal (E2). Colors the tiles had before stay. Past a caution or warning level the figure alone takes amber or red.
 - **The highlighter accents**: the units' dropdowns, and the figure of a tile about the active waypoint (Distance to WP in the
   mock, E7). Nothing else in a tile is signal.
 - The engine writes a unit in brackets where there is no other to choose, and sizes the label by the tile. Both stay.
@@ -173,12 +174,12 @@ strip's and the zoom's styles: E4, E5 and E8 to E10 are as much a part of this b
 | # | Token (base's value) | Recon | Where |
 |---|---|---|---|
 | E1 | `status.armed` (`{status.warning}`), `text.onArmed` (`{text.onStatus}`), `status.disarmed` (`{status.warning}`), `status.connected` (`{status.good}`); in `dark` and `light` | `{accent.color}`, `{accent.text}`, `{text.tertiary}`, `{accent.color}` | `shell/Shell.css`: `.top .armed`, its `:hover`, and `.top .disarmed` have `var(--rd)` and `var(--on)`. The Armed tag in the Connection panel (`Tag tone="bad"`). The dot in the vehicle's chip (`shell/TopBar.tsx`, `<Dot tone="good">`) and the links' dots in the Connection panel. Add `['text.onArmed', 'status.armed', 3]` and `['status.disarmed', 'surface.window', 3]` to `LEGIBLE` in `core/src/theme/resolve.ts` |
-| E2 | `dashboard.tint` (`1`) | `0` | `fly/dashboard/look.ts`, `lookOf`: at 0 the tile's own color is not read, so the figure is the text's color, the trend plain and the bar `accent.bar`. Levels and the Warning Manager's marks color a tile as before |
+| E2 | `dashboard.resetColors` (none) | `default` `""`, `wp_dist` `{accent.color}` | what the dashboard's Reset writes into its tiles. A theme never changes a tile's color as it is drawn: the person's stays in every theme |
 | E3 | `font.figures` (`{font.body}`) | `'Barlow Semi Condensed', 'Barlow', sans-serif` | the tile's figure (`.dash .num`); `widthOf` in `fly/dashboard/arrange.ts` for `'number'`, which measures in the body's face today; the Recon HUD |
 | E4 | **The desaturated map.** `map.imagery.saturation` (`0`), `map.imagery.contrast` (`0`), `map.imagery.brightness` (`1`) | `-0.55`, `0.1`, `0.8`, in dark and in light | `map/MapView.tsx`, `providerStyle`: the raster layers' paint has only `raster-fade-duration`. These are MapLibre's `raster-saturation`, `raster-contrast` and `raster-brightness-max` on every imagery layer of every provider, set again with `setPaintProperty` when the theme changes, so that the map is not loaded anew. It is done on the tiles' own layer and not by a layer or a filter over the map: the route, the fences and the marks are drawn in the same canvas and must keep their colors. Every map of the app that `providerStyle` makes has it (FLY, PLAN, the windows' maps). The 3D map is not toned in this build. The pictures were made with these values |
 | E5 | `map.waypoint.radius` (`50%`) | `2px` | **The waypoints' shape.** `map/MapView.css`, `.wpm`; the number on a waypoint's card, `.wp-card .num` in `plan/plan.css` (10 px today); the terrain profile's marks |
 | E6 | `map.route.done` (`{map.route.line}`) | `{palette.mist}` | the legs before the active waypoint, on FLY's map |
-| E7 | `dashboard.target` (`auto`) | `{accent.color}` | `lookOf`: the figure of a tile whose field is about the active target (`wp_dist`, `wpno`, `target_bearing`). `auto` is as today |
+| E7 | dropped | | the active target's color is in E2's `wp_dist` |
 | E8 | **The vehicle's picture.** In the theme's file, beside `tile` and `hud`: `"map": { "vehicle": "picture" }`, or `"arrow"`. Tokens `map.vehicle.arrow` (`#FFFFFF`), `map.vehicle.arrowEdge` (`#000000`), `map.vehicle.arrowSize` (`40`) | `"vehicle": "arrow"` | `core/src/theme/format.ts` (the schema, as `tileSchema`), `resolve.ts` and `useLook` in `theme/theme.ts` (as `tile` and `hud` are carried); `map/VehicleLayer.tsx` and `map/vehicle-markers.ts`, which draw a frame's PNG today: with `arrow` they draw the path of "The map" in the tokens' colors, for every frame, turned as the picture is. The person's own picture comes first. The 3D map's vehicle is not changed |
 | E9 | **The mission strip's parts.** `data-part="mission-strip"` on `.fly-progress`, `mission-line` on its `.line`, `mission-mark` on each `b` with `data-state="done"`, `"next"` or `"ahead"`, `mission-vehicle` on its `em` | rules in `theme.css` | `fly/fly.css` and the component that draws `.fly-progress`. Add the names to the list in `docs/themes.md`. Its marks' corners are E5's |
 | E10 | **The zoom's parts.** `data-part="map-zoom"` on `.map .zoom`, `map-zoom-knob` on its knob (`.rail i`); the rail's line as wide as `map.zoom.line` (`4px`) | rules in `theme.css`; `2px` | `map/MapView.css`, which has a corner of 18 px and a round knob written in |
@@ -229,7 +230,8 @@ Add `['hud.recon.warning', 'hud.recon.groundTop', 3]` to `LEGIBLE`.
 1. **The video**, where the HUD has one (`video/HudBackground.tsx`). Unlike the other views, Recon keeps its horizon and ladder
    over video: they are marks, and only the fills are left out.
 2. **The plain picture**, `recon-hud-plain.png`: sky and ground from the tokens, each a gradient from the horizon outward, and on
-   the ground the grid of `grid()` in `hud/look.ts`, in `text` at `grid`.
+   the ground a grid of its own, `groundLines()` in `hud/recon/geometry.ts`, in `text` at `grid`: as a camera sees it, up to the horizon,
+   where it fades out.
 
 The mock's picture is neither: it is the 3D map's terrain and imagery seen from the vehicle, in gray, as a sensor shows it. That is
 a later piece of work (`map3d/engine.ts` can draw from a vehicle's place and attitude). Build the HUD so that a picture can be put

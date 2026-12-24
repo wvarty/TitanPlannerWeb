@@ -139,7 +139,7 @@ describe('the trend', () => {
 
 describe('a tile’s colors', () => {
   const of = (c: string): Rgb => readColor(c)!
-  const theme: Theme = { card: of('#2B2C2D'), ink: of('#FFFFFF'), accent: of('#FF911B'), caution: of('#FFD426'), warning: of('#FF4B3E'), label: 'auto', unit: 'auto', edge: 0.12, hover: 0.3, trend: 0.34, tinted: 0.75, area: 1, dot: true, offline: 0, contrast: 3, tint: 1, target: 'auto' }
+  const theme: Theme = { card: of('#2B2C2D'), ink: of('#FFFFFF'), accent: of('#FF911B'), caution: of('#FFD426'), warning: of('#FF4B3E'), label: 'auto', unit: 'auto', edge: 0.12, hover: 0.3, trend: 0.34, tinted: 0.75, area: 1, dot: true, offline: 0, contrast: 3 }
   const look = (o: Partial<Parameters<typeof lookOf>[1]> = {}) => lookOf(theme, { color: '', mark: undefined, level: 'normal', live: true, ...o })
   it('are the theme’s, with no data dimmed', () => {
     expect(look()).toMatchObject({ back: '#2B2C2D', ink: '#FFFFFF', number: '#FFFFFF', alert: undefined, edge: hex(blend(theme.card, theme.ink, 0.12)), bar: '#FF911B' })
@@ -172,15 +172,6 @@ describe('a tile’s colors', () => {
     const marked = lookOf(t, { ...plain, mark: 'yellow' })
     expect([marked.quiet, marked.unit]).not.toContain('#3CC8FF')
     expect(brightness(of(marked.unit))).toBeLessThan(128)
-  })
-  it('by the theme, no tile has its own color, and a number about the waypoint has the theme’s for that', () => {
-    const t = { ...theme, tint: 0, target: '#C8F031' }, plain = { color: 'Blue', mark: undefined, level: 'normal', live: true, only: true } as const
-    expect(lookOf(t, plain)).toMatchObject({ number: '#FFFFFF', bar: '#FF911B' })
-    expect(lookOf(t, { ...plain, targeted: true })).toMatchObject({ number: '#C8F031', bar: '#FF911B', trend: lookOf(t, plain).trend })
-    // a level and a warning go before it
-    expect(lookOf(t, { ...plain, targeted: true, level: 'caution' }).number).toBe('#FFD426')
-    expect(lookOf(t, { ...plain, targeted: true, mark: 'yellow' }).number).not.toBe('#C8F031')
-    expect(lookOf(theme, { ...plain, targeted: true })).toEqual(lookOf(theme, plain))
   })
   it('a warning of the Warning Manager is the ground, with black or white on it', () => {
     const [yellow, red] = [look({ mark: 'yellow', color: 'Blue' }), look({ mark: 'red' })]

@@ -42,15 +42,15 @@ test('a parameter is changed in the table, written, and read back from the vehic
   test.setTimeout(240_000)
   await connect(page, sitl)
   const list = await openList(page)
-  const write = list.getByRole('button', { name: /^Write Params/ })
+  const write = list.getByRole('button', { name: /^Write/ })
   await expect(write).toBeDisabled()
   const row = await setValue(page, list, 'WP_RADIUS_M', '3.5').catch(() => setValue(page, list, 'WPNAV_RADIUS', '350'))
   const name = (await row.locator('.id').textContent())!
   const value = name === 'WP_RADIUS_M' ? '3.5' : '350'
-  await expect(write).toHaveText('Write Params1')
+  await expect(write).toHaveText('Write1')
   await write.click()
   await expect(write).toBeDisabled({ timeout: 20_000 })
-  await expect(write).toHaveText('Write Params')
+  await expect(write).toHaveText('Write')
   await expect(page.getByText(`${name} = ${value}`)).toBeVisible()
   await refresh(page, list)
   await expect(row.getByRole('button', { name: `${name} value ${value}` })).toBeVisible()
@@ -98,8 +98,8 @@ test('files: saved, compared, loaded with their three questions, and written', a
   await expect(compare.getByText('2 ticked')).toBeVisible()
   await compare.getByRole('checkbox', { name: 'Use BATT_LOW_VOLT' }).click()
   await compare.getByRole('button', { name: 'Continue' }).click()
-  const write = list.getByRole('button', { name: /^Write Params/ })
-  await expect(write).toHaveText('Write Params1')
+  const write = list.getByRole('button', { name: /^Write/ })
+  await expect(write).toHaveText('Write1')
 
   // a plain change, the level trim, a value out of range, an enable that is hidden until it is set, and no parameter at all
   await writeFile(file, 'BATT_LOW_MAH,500\nAHRS_TRIM_X,0.05\nBATT_LOW_TIMER,500\nATC_RAT_RLL_P,0.6\nOSD2_ENABLE,1\nNOT_A_PARAM,3\n')
@@ -132,7 +132,7 @@ test('Reset puts every parameter back to its default, and only after its questio
   await connect(page, sitl)
   let list = await openList(page)
   await setValue(page, list, 'BATT_CAPACITY', '4200')
-  await list.getByRole('button', { name: /^Write Params/ }).click()
+  await list.getByRole('button', { name: /^Write/ }).click()
   await expect(page.getByText('BATT_CAPACITY = 4200')).toBeVisible({ timeout: 20_000 })
   await list.getByRole('button', { name: 'Reset', exact: true }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click()

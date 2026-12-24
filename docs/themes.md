@@ -51,6 +51,7 @@ at once, and the app follows its files as they are saved. One with a mistake in 
 | `dark`, `light` | for one side, over `tokens`. A theme has both, in itself or from a theme it extends other than `base` |
 | `panels` | `nav`: `mode` and `reveal`; `connection`: `mode`; each with `when` |
 | `tile` | `align`: `start`, `center`; `unit`: beside the `number` or the `label`; `range`: a tile's `bar`, or `none`; `numbers`: `alike` in all tiles, or each as large as it `fit`s; `level`: past a level the whole `tile` has its color, or the `number` alone; `columns`: the most in a row, 0 for as many as fit best; `trend`: the last minute's line `behind` the number, or a small one `beside` it. Which tiles there are is the person's, the same in every theme |
+| `dashboard` | `resetColors`: the colors the dashboard's Reset gives its tiles, by the tile's value (`wp_dist`), `default` for the rest: a color, a color's token, or `""` for the text's. Without it, the ones the dashboard starts with. No theme changes the color of a tile that is there |
 | `map` | `vehicle`: its frame's `picture`, or an `arrow` (`map.vehicle.arrow`, `arrowEdge`, `arrowSize`). A picture the person chose goes before both. The 2D maps |
 | `hud` | `view`: `titan`, `snipes`, `recon`, `legacy` |
 | `hidden` | not in the list: only for others to extend |
@@ -60,12 +61,11 @@ their values. A value can be another token, `"{accent.color}"`, or its color at 
 theme's own: put any color there under a name of yours. What refers to a token you change changes with it, so `accent.color` alone goes a long way.
 
 **Some that do more than color.** `font.figures`: the dashboard's numbers and Recon's HUD. The fonts there are: Open Sans, Barlow and Barlow
-Semi Condensed. `map.imagery`: the maps' pictures toned down (`saturation` and `contrast` -1 to 1, `brightness` 0 to 1), and nothing that is drawn
-on them. `map.waypoint.radius`: the corners of waypoints, wherever one is shown. `map.route.done` and `map.route.flown`: the legs before the active one, and
-what is behind the vehicle of that one. `dashboard.tint` 0: no tile has its own color; `dashboard.target`: the color of a number about the active
-waypoint, or `auto`; `dashboard.numberMax`: the largest a number gets.
+Semi Condensed. `map.imagery`: the pictures of the 2D maps and of the 3D map's ground toned down (`saturation` and `contrast` -1 to 1, `brightness` 0 to 1), and nothing that is drawn
+on them. `map.sky3d`: the 3D map's sky, half way to white, and the haze over what is far. `map.waypoint.radius`: the corners of waypoints, wherever one is shown. `map.route.done` and `map.route.flown`: the legs before the active one, and
+what is behind the vehicle of that one. `dashboard.numberMax`: the largest a number gets.
 
-**Panels.** `mode` is `push`, where the page makes room, or `overlay`, where the panel lies over it. `reveal` is `always`, or `hover`: hidden
+**Panels.** The person's Auto-hide left panel in SETTINGS goes before `nav` until another theme is chosen. `mode` is `push`, where the page makes room, or `overlay`, where the panel lies over it. `reveal` is `always`, or `hover`: hidden
 until the mouse or the keyboard asks for it. `when` has other values for while something is so: `connected`, `armed`, `narrow` (a window under
 1200 px). Where several are so, the later in that order wins. A window under 900 px has the screens along its foot whatever the theme says.
 

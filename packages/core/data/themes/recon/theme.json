@@ -94,9 +94,7 @@
       "unitWeight": 500,
       "trend": 0.45,
       "trendArea": 0,
-      "trendDot": 0,
-      "tint": 0,
-      "target": "{accent.color}"
+      "trendDot": 0
     },
     "progress": {
       "flown": "{palette.signal}"
@@ -181,6 +179,11 @@
         "border": "#FFFFFF"
       },
       "poi": "#FFFFFF",
+      "sky3d": {
+        "top": "#32436B",
+        "horizon": "#5E789A",
+        "blank": "#AEBBCC"
+      },
       "scene": {
         "route": "#FFFFFF",
         "target": "{palette.signal}",
@@ -312,7 +315,12 @@
       "reveal": "always"
     },
     "connection": {
-      "mode": "overlay"
+      "mode": "push",
+      "when": {
+        "narrow": {
+          "mode": "overlay"
+        }
+      }
     }
   },
   "tile": {
@@ -323,6 +331,12 @@
     "level": "number",
     "columns": 0,
     "trend": "beside"
+  },
+  "dashboard": {
+    "resetColors": {
+      "default": "",
+      "wp_dist": "{accent.color}"
+    }
   },
   "map": {
     "vehicle": "arrow"

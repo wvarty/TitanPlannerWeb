@@ -27,7 +27,7 @@ Tests, by the short names used below:
 | A .param or .parm file dropped on the list | Load; TP has no drop here | fake |
 | Save | same, TP's file format | sitl |
 | Compare: the differences, a tick each, into the table | `CompareDialog.tsx` | sitl |
-| Write Params, Ctrl+S: changed ones only, enables first, failures kept as changed, read-back values told, unlisted ones by name, reboot notice | same; one window with everything at the end, only when there is something to say | sitl, host, unit, fake (Ctrl+S, the reboot notice in flight); Cancel halfway: core unit only |
+| Write Params, Ctrl+S: changed ones only, enables first, failures kept as changed, read-back values told, unlisted ones by name, reboot notice | same, on a button that says Write; one window with everything at the end, only when there is something to say | sitl, host, unit, fake (Ctrl+S, the reboot notice in flight); Cancel halfway: core unit only |
 | List got again when the number of parameters changed, not in flight | same (`params.counts`) | host, sitl |
 | Refresh, asking first in flight | same; also asks when changes would be lost | sitl (disarmed), the question in flight: not proven |
 | Reset to default and reboot | same, its question first | sitl |

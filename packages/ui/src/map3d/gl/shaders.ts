@@ -20,7 +20,7 @@ void main() {
 /**
  * A picture that fades into the horizon's color with distance. A tile that stands in for finer ones fades out where its
  * texels are many pixels wide, to the grid under it: texelAngle is their size over a pixel's angle, so the pixels one
- * covers times the distance, or 0 for a tile that is as fine as it gets.
+ * covers times the distance, or 0 for a tile that is as fine as it gets. The picture has the theme's tone: `toneFactors`.
  */
 export const terrainFragment = `${head}
 uniform sampler2D map;
@@ -28,14 +28,22 @@ uniform vec2 fog;
 uniform vec3 fogColor;
 uniform float texelAngle;
 uniform float fadeFrom;
+uniform vec3 tone;
 in vec2 vUv;
 in float vDistance;
 out vec4 color;
 void main() {
   float solid = 1.0 - smoothstep(fadeFrom, fadeFrom * 2.5, texelAngle / max(vDistance, 0.01));
   if (solid < 0.01) discard;
-  color = vec4(mix(texture(map, vUv).rgb, fogColor, smoothstep(fog.x, fog.y, vDistance)), solid);
+  vec3 ground = texture(map, vUv).rgb;
+  ground += (dot(ground, vec3(1.0 / 3.0)) - ground) * tone.x;
+  ground = clamp(((ground - 0.5) * tone.y + 0.5) * tone.z, 0.0, 1.0);
+  color = vec4(mix(ground, fogColor, smoothstep(fog.x, fog.y, vDistance)), solid);
 }`
+
+/** `map.imagery` for the terrain's shader, which does with it what MapLibre's raster layers do, so that the 2D and the 3D map look alike. */
+export const toneFactors = (saturation: number, contrast: number, brightness: number): [saturation: number, contrast: number, brightness: number] =>
+  [saturation > 0 ? 1 - 1 / (1.001 - saturation) : -saturation, contrast > 0 ? 1 / (1 - contrast) : 1 + contrast, brightness]
 
 /** A horizontal sheet around the camera: the floor under terrain that is still loading, and the clouds. */
 export const sheetVertex = `${head}

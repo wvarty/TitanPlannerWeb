@@ -28,7 +28,7 @@ test('a lost link shows as lost, and its vehicle’s link quality falls to 0', S
     await addLink(page, 'TCP', `127.0.0.1:${port}`)
     const card = page.locator('.vcard')
     await expect(card).toContainText('100%', { timeout: 15_000 })
-    await expect(chip.locator('.dot')).toHaveClass(/\bgn\b/)
+    await expect(chip.locator('.dot')).toHaveClass(/\bup\b/)
     const height = page.locator('.tile').filter({ hasText: 'Altitude' })
     await expect(height).toContainText('42')
 
@@ -44,7 +44,6 @@ test('a lost link shows as lost, and its vehicle’s link quality falls to 0', S
     // falling: below what it was within 2 s, and 0 once 10 s have passed
     await expect(card).not.toContainText('Link100%', { timeout: 3_000 })
     await expect(card).toContainText('Link0%', { timeout: 15_000 })
-    await expect(chip).toContainText('0%')
     // the last of what came is kept, dimmed, as TP's (QuickView.IsConnected, HUD connected)
     await expect(height).toContainText('42')
     await expect(height).toHaveClass(/\bdim\b/)

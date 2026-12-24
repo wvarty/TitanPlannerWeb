@@ -1,7 +1,7 @@
 /** TP's own tests of its dashboard, MissionPlannerTests/Utilities/DashboardTests.cs, and what this planner's dashboard before it kept. */
 import { describe, expect, it } from 'vitest'
 import {
-  barPart, colorFor, COLORS, defaults, fromOld, insertTile, levelOf, loadTiles, moveTile, readableOn, readTiles, removeTile, SETTING, tileOf, writeTiles, type DashboardTile,
+  barPart, colorFor, COLORS, defaults, fromOld, insertTile, levelOf, loadTiles, moveTile, readableOn, readTiles, removeTile, resetTiles, SETTING, tileOf, writeTiles, type DashboardTile,
 } from '../../src/dashboard/tiles.ts'
 import { clockText, defaultUnit, findUnit, fromBase, NONE, numberText, plannerUnits, toBase, type PlannerUnits, type Quantity } from '../../src/dashboard/units.ts'
 import { allValues, baseOf, baseOfShown, CUSTOM, decimalsIn, fieldOf, hasUnits, isMeasure, symbolIn, unitFor, valueOf, valueText } from '../../src/dashboard/values.ts'
@@ -130,6 +130,12 @@ describe('tiles', () => {
     expect(writeTiles(defaults)).not.toContain('Gauge')
     const tiles = [tileOf('verticalspeed', { gauge: true, barFrom: -10, barTo: 10 })]
     expect(readTiles(writeTiles(tiles))).toEqual(tiles)
+  })
+  it('Reset gives them the colors asked for, and else those they start with', () => {
+    expect(resetTiles({})).toEqual(defaults)
+    const tiles = resetTiles({ default: '', wp_dist: '#C8F031' })
+    expect(tiles.map((t) => ({ ...t, color: '' }))).toEqual(defaults.map((t) => ({ ...t, color: '' })))
+    expect(tiles.filter((t) => t.color).map((t) => [t.value, t.color])).toEqual([['wp_dist', '#C8F031']])
   })
   it('are read as TP writes them', () => {
     const text = '[{"Value":"current","Label":"","Unit":"","Decimals":-1,"Color":"#FF8080","Bar":true,"BarFrom":0.0,"BarTo":60.0,"Trend":true,"Alert":"Above","Caution":"NaN","Warning":40.0}]'

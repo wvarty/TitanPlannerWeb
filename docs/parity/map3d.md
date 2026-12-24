@@ -24,6 +24,7 @@ Tests: **U** `packages/core/test/map3d/{terrain,scene}.test.ts` (TP's Map3DTerra
 | P-3D-06 | Waypoints at their frame's height, legs that follow the ground, fading, yellow dots | `Overlays/MissionOverlay.cs` | U, L |
 | P-3D-07 | ADS-B, hidden by terrain, facts under the mouse | `Overlays/AdsbOverlay.cs` | U; E with one made-up aircraft. One behind a hill: not looked at |
 | P-3D-08 | Three cloud layers, haze, sky | `Rendering/` | U (clouds), L |
+| | Not TP's: the ground's pictures in the theme's `map.imagery` tone, as the 2D maps' | | U `packages/ui/test/map.test.ts`; E "in the Recon theme" |
 | P-3D-09, P-VID-26 | HUD Overlay, Alt+H | `Map3D.cs` | E, L |
 | P-3D-09 | Settings under TP's keys, Reset, Camera Dist and Height off in FPV | `Map3DSettingsDialog.cs` | E |
 | P-3D-09 | Smooth Movement | `Scene/` | U |

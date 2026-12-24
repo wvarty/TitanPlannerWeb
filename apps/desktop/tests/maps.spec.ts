@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, resize, shot, test } from './app.ts'
+import { away, expect, look, resize, shot, test } from './app.ts'
 
 /** A 256 pixel tile of one color with a darker edge. */
 function tile(r: number, g: number, b: number): Buffer {
@@ -148,7 +148,8 @@ test('an area is picked with Alt, downloaded, exported, deleted and imported aga
 
   // what it looks like in the other theme and on a small window
   await cache.getByRole('button', { name: 'Close' }).click()
-  await page.getByRole('button', { name: 'Use the light theme' }).click()
+  await look(page, 'light')
+  await away(page)
   await resize(page, 900, 640)
   await openTool(page, 'Offline Maps')
   await expect(win.getByRole('row', { name: /Paddock/ })).toBeVisible()
@@ -283,7 +284,7 @@ test.describe('terrain', () => {
   })
 })
 
-/** Pixels of the picked area's outline (#4FC3F7) in a strip of the page. */
+/** Pixels of the picked area's outline (#0000FF) in a strip of the page. */
 const outline = async (page: Page, clip: { x: number; y: number; width: number; height: number }) => {
   const png = (await page.screenshot({ clip })).toString('base64')
   return page.evaluate(async (data) => {
@@ -297,7 +298,7 @@ const outline = async (page: Page, clip: { x: number; y: number; width: number; 
     g.drawImage(img, 0, 0)
     const px = g.getImageData(0, 0, c.width, c.height).data
     let n = 0
-    for (let i = 0; i < px.length; i += 4) if (Math.abs(px[i]! - 0x4f) < 48 && Math.abs(px[i + 1]! - 0xc3) < 48 && Math.abs(px[i + 2]! - 0xf7) < 48) n++
+    for (let i = 0; i < px.length; i += 4) if (px[i]! < 48 && px[i + 1]! < 48 && px[i + 2]! > 207) n++
     return n
   }, png)
 }

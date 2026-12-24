@@ -1,6 +1,6 @@
 import './dashboard.css'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
-import { colorFor, defaults, insertTile, loadTiles, moveTile, removeTile, replaceTile, SETTING, tileOf, writeTiles, type DashboardTile } from '@tpn/core/dashboard/tiles.ts'
+import { colorFor, insertTile, loadTiles, moveTile, removeTile, replaceTile, resetTiles, SETTING, tileOf, writeTiles, type DashboardTile } from '@tpn/core/dashboard/tiles.ts'
 import { plannerUnits } from '@tpn/core/dashboard/units.ts'
 import { Menu, type Anchor, type MenuEntry } from '../../components/index.ts'
 import { desktop, useLinks, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
@@ -154,7 +154,7 @@ export default function Dashboard() {
       locked ? [] : [{ label: 'Add Tile...', onSelect: () => setAdding(at >= 0 ? { at: at + 1, anchor: cellOn(at) } : { at: tiles.length, anchor: point }) }],
       [
         ...(undocked ? [] : [{ label: 'Undock', onSelect: () => void desktop.call('window.popOut', { view: 'fly:tabQuick', title: 'Dashboard', width: 300, height: 450 }).catch(console.error) }]),
-        ...(locked ? [] : [{ label: 'Reset', onSelect: () => save(defaults) }]),
+        ...(locked ? [] : [{ label: 'Reset', onSelect: () => save(resetTiles(useLook.getState().resetColors)) }]),
       ],
     ]
     return parts.filter((p) => p.length > 0).flatMap((p, i): MenuEntry[] => (i ? ['divider', ...p] : p))

@@ -15,8 +15,6 @@ import { Trend } from './Trend.tsx'
 import { leastSpan } from './trend-line.ts'
 
 const BAR = 4
-/** the values that are of the waypoint being flown to */
-const ABOUT_TARGET: ReadonlySet<string> = new Set(['wp_dist', 'wpno', 'target_bearing'])
 interface Props {
   at: number; tile: DashboardTile; left: number; top: number; width: number; height: number; sizes: Sizes; theme: Theme; layout: TileLayout; planner: PlannerUnits
   customNames: ReadonlyMap<string, string>; live: boolean; locked: boolean; lifted: boolean
@@ -36,7 +34,7 @@ export const Tile = memo(function Tile({ at, tile, left, top, width, height, siz
   const text = !value || field === undefined ? NONE : value.text ? (typeof raw === 'string' && raw) || NONE : valueText(value, reading, unit, tile.decimals >= 0 ? tile.decimals : decimalsIn(value, unit))
   const symbol = value ? symbolIn(value, unit) : '', label = tile.label || (value?.label ?? tile.value)
   const level = live && measure ? levelOf(tile, reading) : 'normal', marked = live ? mark : undefined
-  const look = useMemo(() => lookOf(theme, { color: tile.color, mark: marked, level, live, only: layout.level === 'number', targeted: ABOUT_TARGET.has(tile.value) }), [theme, tile.color, marked, level, live, layout.level, tile.value])
+  const look = useMemo(() => lookOf(theme, { color: tile.color, mark: marked, level, live, only: layout.level === 'number' }), [theme, tile.color, marked, level, live, layout.level])
 
   const part = measure ? barPart(tile, reading) : -1, arc = measure && tile.gauge, bar = tile.bar && !arc && layout.range === 'bar' ? part : -1
   // from zero where its ends are either side of it, as for a climb rate

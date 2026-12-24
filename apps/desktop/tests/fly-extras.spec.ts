@@ -1,5 +1,5 @@
 /** PreFlight, Live Data, Multi Plot, Gauges, Transponder, the Warning Manager and the flight summary, of a made-up quad. */
-import { expect, go, resize, shot, test } from './app.ts'
+import { away, expect, go, look, resize, shot, test } from './app.ts'
 import type { Page } from '@playwright/test'
 
 test.use({ query: 'fake=1&flown=1' })
@@ -157,7 +157,8 @@ test('the summary comes after a flight, until it is told not to', async ({ start
 })
 
 test('in a narrow window, and in light', async ({ started: { page } }) => {
-  await page.getByRole('button', { name: 'Use the light theme' }).click()
+  await look(page, 'light')
+  await away(page)
   for (const [name, file] of [['PreFlight', 'preflight-light'], ['Live Data', 'livedata-light'], ['Gauges', 'gauges-light'], ['Transponder', 'transponder-light']] as const) {
     await tab(page, name)
     await page.waitForTimeout(400)

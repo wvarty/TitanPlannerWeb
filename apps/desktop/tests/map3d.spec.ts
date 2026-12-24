@@ -212,6 +212,19 @@ test.describe('in a window of its own', () => {
   })
 })
 
+test.describe('in the Recon theme', () => {
+  test.use({ query: 'fake=3&view=window:map3d', look: { ui_theme_id: 'recon', map3d_camera_dist: '90', map3d_camera_height: '35', map3d_camera_angle: '100', map3d_stats_for_nerds: 'False' } })
+  test('the ground is toned down as the 2D maps are, and what is drawn over it is not', async ({ map: { page } }) => {
+    const canvas = page.getByRole('group', { name: '3D Map', exact: true }).locator('canvas').first()
+    // the light squares of the made tiles, as the theme's tone leaves them; and as they are
+    await expect.poll(() => pixels(page, canvas, [80, 95, 70], 8), { timeout: 30_000 }).toBeGreaterThan(5000)
+    expect(await pixels(page, canvas, [100, 138, 76], 8)).toBeLessThan(200)
+    // the next waypoint's leg
+    expect(await pixels(page, canvas, [200, 240, 49], 24)).toBeGreaterThan(20)
+    await shot(page, 'map3d-recon')
+  })
+})
+
 /** Counts what is drawn in the 3D map's canvas, also while it is hidden */
 const countDraws = (page: Page) => page.evaluate(() => {
   const w = window as unknown as { draws: number }

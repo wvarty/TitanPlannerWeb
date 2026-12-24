@@ -1,7 +1,7 @@
 /** Recon's HUD (src/hud/recon): where its marks go, against spec/reference/recon-theme/recon-hud.svg, and what they say. */
 import { describe, expect, test } from 'vitest'
 import { hudView } from '../src/fly/hud/views.ts'
-import { bankAt, bearingX, elevationY, geometry, gpsRow, headingBug, headingTicks, health, linkTone, project, rungs, scaleBug, scaleTicks, stepOf, three } from '../src/hud/recon/geometry.ts'
+import { bankAt, bearingX, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, linkTone, project, rungs, scaleBug, scaleTicks, stepOf, three } from '../src/hud/recon/geometry.ts'
 
 const g = geometry(650, 366)
 /** the drawing's */
@@ -39,6 +39,30 @@ describe('what is of the world is where a camera has it', () => {
     expect(rungs(g, mock).map((r) => [r.deg, r.side])).toEqual([[-10, -1], [-10, 1]])
     // level, ten degrees are 117.5 from the middle: the lower ones are under the ladder's foot, and 0 is the horizon's
     expect(rungs(g, { roll: 0, pitch: 0 }).map((r) => r.deg)).toEqual([10, 10])
+  })
+})
+describe('the grid on the ground', () => {
+  const at = { pitch: -9, heading: 122, north: 310, east: -45, height: 164 }
+  test('goes up to the horizon at any height and heading, and fades out there', () => {
+    for (const height of [0, 20, 164, 5000]) for (const heading of [0, 45, 122, 270]) for (const pitch of [-20, 0, 9]) {
+      const horizon = elevationY(g, 0, pitch)!, lines = groundLines(g, { ...at, height, heading, pitch })
+      const under = lines.map((l) => Math.min(l.y1, l.y2) - horizon)
+      expect(Math.min(...under)).toBeGreaterThan(0)
+      expect(Math.min(...under), `${height} m, ${heading}, ${pitch}`).toBeLessThan(6)
+      expect(Math.max(...lines.filter((_, i) => under[i]! < 6).map((l) => l.strength))).toBeLessThan(0.25)
+      expect(Math.max(...lines.map((l) => l.strength))).toBeLessThanOrEqual(1)
+      expect(lines.length).toBeLessThan(6000)
+    }
+  })
+  test('lies where a camera has it', () => {
+    // north, above a line that runs that way: straight down the middle, and the lines across are at whole squares ahead
+    const lines = groundLines(g, { pitch: 0, heading: 0, north: 0, east: 0, height: 100 })
+    expect(lines.some((l) => Math.abs(l.x1) < 1e-6 && Math.abs(l.x2) < 1e-6)).toBe(true)
+    // squares of 64 m
+    expect(lines.some((l) => l.y1 === l.y2 && Math.abs(l.y1 - elevationY(g, -Math.atan2(100, 512) * 180 / Math.PI, 0)!) < 1e-6)).toBe(true)
+  })
+  test('there is none without a place, or looking straight up', () => {
+    expect([groundLines(g, { ...at, north: NaN }), groundLines(g, { ...at, pitch: 85 }), groundLines(g, { ...at, pitch: 60 })]).toEqual([[], [], []])
   })
 })
 describe('the tape and the scales', () => {

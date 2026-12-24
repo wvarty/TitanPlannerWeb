@@ -139,7 +139,7 @@ test('the HUD: its three styles, the marks that open their windows, its menu and
   // TP's two styles, and Snipes between them
   await open()
   await page.getByRole('menuitem', { name: 'HUD Style', exact: true }).click()
-  await expect(page.getByRole('menu').last().getByRole('menuitemcheckbox')).toHaveText(['From Theme', 'Titan', 'Snipes', 'Legacy'])
+  await expect(page.getByRole('menu').last().getByRole('menuitemcheckbox')).toHaveText(['From Theme', 'Titan', 'Snipes', 'Recon', 'Legacy'])
   await expect(page.getByRole('menuitemcheckbox', { name: 'Titan', exact: true })).toBeChecked()
   await page.getByRole('menuitemcheckbox', { name: 'Snipes', exact: true }).click()
   await expect.poll(style).toBe('Snipes')

@@ -55,6 +55,8 @@ export const defaults: readonly DashboardTile[] = [
   tileOf('rxrssi', { color: 'Aqua', bar: true, alert: 'Below', caution: 30, warning: 15 }), tileOf('battery_voltage', { color: '#FFFF80', trend: true }),
   tileOf('current', { color: '#FF8080' }), tileOf('watts', { color: '#FF8080' }), tileOf('battery_usedmah', { color: 'Violet' }), tileOf('battery_whperkm', { color: 'CornflowerBlue' }),
 ]
+/** What Reset gives: the ones it starts with, in the colors a theme has for that, by their values, `default` for the rest. From then on they are the person's. */
+export const resetTiles = (colors: Readonly<Record<string, string>>): DashboardTile[] => defaults.map((t) => ({ ...t, color: colors[t.value] ?? colors['default'] ?? t.color }))
 /** For a tile added: the value's color in the tiles it starts with, else the one of COLORS the fewest tiles have. */
 export function colorFor(value: string, tiles: readonly DashboardTile[]): string {
   const own = defaults.find((t) => t.value === value)

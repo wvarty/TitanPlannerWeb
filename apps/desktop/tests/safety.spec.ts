@@ -21,7 +21,8 @@ const disarm = async (page: Page) => {
 }
 
 test.describe('three vehicles', () => {
-  test.use({ query: 'fake=3&quads=1&params=all' })
+  // the page makes room for the Connection panel, which stays open
+  test.use({ query: 'fake=3&quads=1&params=all', settings: { ui_theme_id: 'snipes' } })
   const active = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.vcard')].findIndex((c) => c.textContent?.includes('Active')))
   /** As a script or another window would: the question that is open keeps the mouse from it. */
   const choose = async (page: Page, nth: number) => {

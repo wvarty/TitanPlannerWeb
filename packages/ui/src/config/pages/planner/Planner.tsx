@@ -13,6 +13,7 @@ import { layoutNames, parseLayout, presets, useLayout, writeLayout, type LayoutN
 import { useDebugMavlink } from '../../../stores/host-config.ts'
 import { desktop, useSetting, writeSetting } from '../../../stores/index.ts'
 import { chooseTheme, chosenTheme, modeKey, openThemesFolder, themeKey, useThemes } from '../../../stores/themes.ts'
+import { useAutoHide } from '../../../theme/panels.ts'
 import { appWindows } from '../../../windows/registry.ts'
 import { showWindow } from '../../../windows/WindowHost.tsx'
 import { loadProfile, resetSettings, saveProfile } from './profiles.ts'
@@ -118,6 +119,7 @@ function Appearance() {
 }
 
 function General() {
+  const [autoHide, setAutoHide] = useAutoHide()
   const info = useAppInfo()
   const [folder, setFolder] = useSetting('logdirectory', '')
   const [protectedNow] = useSetting('password_protect', false)
@@ -131,6 +133,7 @@ function General() {
     <Card>
       <span className="cap">General</span>
       <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>
+      <Checkbox checked={autoHide} onChange={setAutoHide} tip="While a vehicle is connected. A press on the logo shows it. Choosing a theme sets it to the theme's.">Auto-hide left panel</Checkbox>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
       <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and SETTINGS</Checkbox>
       <Checkbox checked={debug} onChange={(on) => useDebugMavlink.setState({ on })} tip="Until the planner is closed">Write every MAVLink message to the Console</Checkbox>

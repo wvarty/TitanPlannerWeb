@@ -1,7 +1,7 @@
 /** TP's Dowding and Terrain Maker plugins, built in where TP's users find them: the FLY and PLAN maps' menus. */
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { closedPort, expect, go, test } from './app.ts'
+import { away, closedPort, expect, go, look, test } from './app.ts'
 
 test.use({ query: 'fake=1' })
 test('Dowding: from the FLY map menu, its window; a wrong login and Point At answer', async ({ started: { page } }) => {
@@ -30,7 +30,8 @@ test('Dowding: from the FLY map menu, its window; a wrong login and Point At ans
   await map.click({ button: 'right', position: { x: 300, y: 220 } })
   await page.getByRole('menuitem', { name: 'Dowding', exact: true }).click()
   await expect(win.getByRole('combobox', { name: 'Follow' })).toContainText('DJI Mavic 3 SER1')
-  await page.getByRole('button', { name: 'Use the light theme' }).click()
+  await look(page, 'light')
+  await away(page)
   await page.setViewportSize({ width: 900, height: 640 })
   await expect(win).toHaveCSS('opacity', '1')
   await page.waitForTimeout(300)

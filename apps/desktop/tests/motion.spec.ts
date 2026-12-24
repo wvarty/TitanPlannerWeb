@@ -1,6 +1,6 @@
 /** How the interface moves (packages/ui/src/theme/motion.ts): nothing waits for a movement, nothing is left behind, and none of it with reduced motion. */
 import type { Page } from '@playwright/test'
-import { expect, go, rail, resize, test } from './app.ts'
+import { expect, go, look, resize, test } from './app.ts'
 
 test.use({ query: 'fake=1' })
 /** what moves and ends by itself, as "class::pseudo" */
@@ -17,39 +17,42 @@ const after = (page: Page, press: string) => page.evaluate((s) => {
   })))))
 }, press)
 
-test('what is closed is gone at once, and its picture after it', async ({ started: { page } }) => {
-  await resize(page, 1440, 900)
-  await page.locator('.conn').click()
-  const panel = page.getByRole('complementary', { name: 'Connection' })
-  await page.getByRole('button', { name: 'Connection Options…' }).click()
-  const options = page.getByRole('dialog', { name: 'Connection Options' })
-  await options.getByRole('checkbox', { name: /Listen only/ }).waitFor()
-  const left = await page.evaluate(() => {
-    const dialog = document.querySelector<HTMLElement>('dialog[open]')!
-    const box = dialog.getBoundingClientRect(), was = dialog.offsetWidth
-    dialog.querySelector<HTMLElement>('[aria-label=Close]')!.click()
-    return new Promise<object>((done) => setTimeout(() => {
-      const picture = document.querySelector<HTMLElement>('.leaving')
-      const under = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-      done({ dialogs: document.querySelectorAll('dialog').length, picture: picture?.offsetWidth, was, names: picture?.querySelectorAll('[id], [name]').length, hidden: picture?.ariaHidden, inTheWay: !!under?.closest('.leaving') })
-    }))
-  })
-  expect(left).toEqual({ dialogs: 0, picture: 660, was: 660, names: 0, hidden: 'true', inTheWay: false })
-  await expect(options).toHaveCount(0)
-  await expect(page.locator('.leaving')).toHaveCount(0)
+test.describe('where the page makes room for the Connection panel', () => {
+  test.use({ settings: { ui_theme_id: 'snipes' } })
+  test('what is closed is gone at once, and its picture after it', async ({ started: { page } }) => {
+    await resize(page, 1440, 900)
+    await page.locator('.conn').click()
+    const panel = page.getByRole('complementary', { name: 'Connection' })
+    await page.getByRole('button', { name: 'Connection Options…' }).click()
+    const options = page.getByRole('dialog', { name: 'Connection Options' })
+    await options.getByRole('checkbox', { name: /Listen only/ }).waitFor()
+    const left = await page.evaluate(() => {
+      const dialog = document.querySelector<HTMLElement>('dialog[open]')!
+      const box = dialog.getBoundingClientRect(), was = dialog.offsetWidth
+      dialog.querySelector<HTMLElement>('[aria-label=Close]')!.click()
+      return new Promise<object>((done) => setTimeout(() => {
+        const picture = document.querySelector<HTMLElement>('.leaving')
+        const under = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        done({ dialogs: document.querySelectorAll('dialog').length, picture: picture?.offsetWidth, was, names: picture?.querySelectorAll('[id], [name]').length, hidden: picture?.ariaHidden, inTheWay: !!under?.closest('.leaving') })
+      }))
+    })
+    expect(left).toEqual({ dialogs: 0, picture: 660, was: 660, names: 0, hidden: 'true', inTheWay: false })
+    await expect(options).toHaveCount(0)
+    await expect(page.locator('.leaving')).toHaveCount(0)
 
-  // the page has the panel's room back before its picture is out of sight
-  await panel.getByRole('button', { name: 'Close' }).click()
-  await expect(panel).toHaveCount(0)
-  // opened and closed faster than either movement
-  for (let i = 0; i < 7; i++) await page.evaluate(() => document.querySelector<HTMLElement>('.conn')!.click())
-  await expect(panel).toBeVisible()
-  await expect(page.locator('.leaving')).toHaveCount(0)
-  await expect.poll(() => moving(page)).toEqual([])
-  const edge = await panel.boundingBox()
-  expect(Math.round(edge!.x + edge!.width)).toBe(1434)
-  // and the page ends where it starts
-  expect(await page.evaluate(() => Math.round(document.querySelector('.conn-panel')!.getBoundingClientRect().left - document.querySelector('.screen')!.getBoundingClientRect().right))).toBe(0)
+    // the page has the panel's room back before its picture is out of sight
+    await panel.getByRole('button', { name: 'Close' }).click()
+    await expect(panel).toHaveCount(0)
+    // opened and closed faster than either movement
+    for (let i = 0; i < 7; i++) await page.evaluate(() => document.querySelector<HTMLElement>('.conn')!.click())
+    await expect(panel).toBeVisible()
+    await expect(page.locator('.leaving')).toHaveCount(0)
+    await expect.poll(() => moving(page)).toEqual([])
+    const edge = await panel.boundingBox()
+    expect(Math.round(edge!.x + edge!.width)).toBe(1434)
+    // and the page ends where it starts
+    expect(await page.evaluate(() => Math.round(document.querySelector('.conn-panel')!.getBoundingClientRect().left - document.querySelector('.screen')!.getBoundingClientRect().right))).toBe(0)
+  })
 })
 
 test('a page arrives and the mark goes with it; one that comes back with its screen is simply there', async ({ started: { page } }) => {
@@ -107,12 +110,11 @@ test('a press at the very edge of a button counts, though the button gives', asy
 test('the theme changes whether or not it can be shown', async ({ started: { page } }) => {
   await resize(page, 1440, 900)
   const html = page.locator('html')
-  await rail(page)
-  await page.getByRole('button', { name: 'Use the light theme' }).click()
+  await look(page, 'light')
   await expect(html).toHaveAttribute('data-theme', 'light')
   // again before the first has spread
-  await page.getByRole('button', { name: 'Use the dark theme' }).click()
-  await page.getByRole('button', { name: 'Use the light theme' }).click()
+  await look(page, 'dark')
+  await look(page, 'light')
   await expect(html).toHaveAttribute('data-theme', 'light')
   await expect.poll(() => moving(page)).toEqual([])
 })

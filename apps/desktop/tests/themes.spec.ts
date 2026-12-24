@@ -100,6 +100,10 @@ test.describe('Recon', () => {
     await page.keyboard.press('Escape')
     await connection(page).click()
     await expect(page.locator('.vcard .tag.armed')).toHaveCSS('background-color', accent)
+    // the page makes room for the panel
+    const map = page.getByRole('application', { name: 'Map', exact: true }), panel = page.getByRole('complementary', { name: 'Connection' })
+    await expect.poll(async () => { const m = (await map.boundingBox())!, p = (await panel.boundingBox())!; return m.x + m.width <= p.x }).toBe(true)
+    await shot(page, 'theme-recon-connection')
   })
 })
 test.describe('one of files', () => {
@@ -164,6 +168,74 @@ test.describe('a theme that is chosen', () => {
     await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'HUD Style' }).hover()
     await expect(page.getByRole('menuitemcheckbox', { name: 'Snipes', exact: true })).toHaveAttribute('aria-checked', 'true')
+  })
+})
+test.describe('Auto-hide left panel', () => {
+  test.use({ settings: { ui_theme_id: 'recon' } })
+  test('is off where the theme keeps the panel, hides it when ticked, and is the theme’s again with the next theme', async ({ started: { page, userData } }) => {
+    const kept = async () => (JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>)['auto_hide_left_panel']
+    const bar = page.getByRole('navigation', { name: 'Screens' }), box = page.getByRole('checkbox', { name: 'Auto-hide left panel' })
+    const theme = async (name: string) => {
+      await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
+      await page.getByRole('option', { name, exact: true }).click()
+    }
+    await resize(page, 1440, 900)
+    await go(page, 'SETTINGS')
+    await expect(box).not.toBeChecked()
+    await expect(bar).toBeVisible()
+    await box.click()
+    await expect(box).toBeChecked()
+    await page.mouse.move(700, 4)
+    await expect(bar).toBeHidden({ timeout: 15_000 })
+    await expect.poll(kept).toBe('True')
+    await shot(page, 'auto-hide')
+    await theme('Snipes')
+    await expect(box).not.toBeChecked()
+    await expect(bar).toBeVisible()
+    await expect.poll(kept).toBeUndefined()
+    // Titan Dynamics hides it by itself, until it is told not to
+    await theme('Titan Dynamics')
+    await expect(box).toBeChecked()
+    await box.click()
+    await expect(bar).toBeVisible()
+    await expect.poll(kept).toBe('False')
+  })
+})
+test.describe('a dashboard tile’s color', () => {
+  const kept = [{ Value: 'alt', Color: '#FF80FF' }, { Value: 'wp_dist', Color: 'Orange' }, { Value: 'DistToHome', Color: 'LimeGreen' }]
+  test.use({ settings: { ui_theme_id: 'recon', Dashboard_Tiles: JSON.stringify(kept) } })
+  test('is the same in every theme; Reset alone takes the theme’s, which then stay', async ({ started: { page, userData } }) => {
+    const tiles = page.getByRole('main', { name: 'FLY' }).locator('.dash>.tile')
+    const colors = () => tiles.locator('.value').evaluateAll((all) => all.map((e) => getComputedStyle(e).color))
+    const saved = async () => (JSON.parse((JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>)['Dashboard_Tiles']!) as { Value: string; Color: string }[])
+    const theme = async (name: string) => {
+      await go(page, 'SETTINGS')
+      await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
+      await page.getByRole('option', { name, exact: true }).click()
+      await go(page, 'FLY')
+    }
+    await resize(page, 1440, 900)
+    const picked = ['rgb(255, 128, 255)', 'rgb(255, 165, 0)', 'rgb(50, 205, 50)']
+    await expect.poll(colors).toEqual(picked)
+    await shot(page, 'tiles-picked')
+    for (const name of ['Snipes', 'Titan Dynamics', 'Recon']) {
+      await theme(name)
+      await expect.poll(colors, name).toEqual(picked)
+    }
+    const reset = async () => {
+      await tiles.first().click({ button: 'right' })
+      await page.getByRole('menuitem', { name: 'Reset' }).click()
+      await expect(tiles).toHaveCount(15)
+    }
+    await reset()
+    await expect.poll(async () => (await saved()).filter((t) => t.Color).map((t) => [t.Value, t.Color])).toEqual([['wp_dist', '#C8F031']])
+    await shot(page, 'tiles-reset')
+    const written = JSON.stringify(await saved())
+    await theme('Snipes')
+    await expect.poll(async () => (await colors())[7]).toBe('rgb(200, 240, 49)')
+    expect(JSON.stringify(await saved())).toBe(written)
+    await reset()
+    await expect.poll(async () => (await saved()).find((t) => t.Value === 'alt')?.Color).toBe('#0080C0')
   })
 })
 test.describe('the HUD', () => {

@@ -77,7 +77,7 @@ export class Gl implements TerrainGpu<ImageBitmap> {
   readonly beacons: Quads
   readonly #camera = new Camera()
   readonly #tiles = new Map<TerrainTile, Mesh>()
-  readonly #ground = material(S.terrainVertex, S.terrainFragment, { map: null, fog: new Vector2(), fogColor: new Vector3(), texelAngle: 0, fadeFrom: FADE_FROM_PIXELS })
+  readonly #ground = material(S.terrainVertex, S.terrainFragment, { map: null, fog: new Vector2(), fogColor: new Vector3(), texelAngle: 0, fadeFrom: FADE_FROM_PIXELS, tone: new Vector3(0, 1, 1) })
   readonly #sky = material(S.skyVertex, S.skyFragment, { right: new Vector3(), up: new Vector3(), forward: new Vector3(), top: new Vector3(), horizon: new Vector3() }, { depthTest: false, depthWrite: false })
   readonly #grid = material(S.sheetVertex, S.gridFragment, { halfSize: 1, z: 0, origin: new Vector2(), fade: new Vector2(), horizon: new Vector3() }, { depthTest: false, depthWrite: false })
   readonly #cloud = material(S.sheetVertex, S.cloudFragment, {
@@ -141,6 +141,11 @@ export class Gl implements TerrainGpu<ImageBitmap> {
     this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(width, height, false)
     ;(this.#line.uniforms['viewport']!.value as Vector2).set(width * ratio, height * ratio)
+  }
+
+  /** The theme's tone for the pictures on the ground, and for nothing else. */
+  tone(saturation: number, contrast: number, brightness: number): void {
+    ;(this.#ground.uniforms['tone']!.value as Vector3).set(...S.toneFactors(saturation, contrast, brightness))
   }
 
   upload(tile: TerrainTile, mesh: TileMesh, image: ImageBitmap | undefined): number {

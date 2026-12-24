@@ -24,9 +24,10 @@ describe('the themes that come with the app', () => {
   it('Titan Dynamics and Snipes have nothing of what only Recon changes', () => {
     const [td, snipes, recon] = ['td', 'snipes', 'recon'].map((id) => resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))) as [ReturnType<typeof resolve>, ReturnType<typeof resolve>, ReturnType<typeof resolve>]
     for (const t of [td, snipes]) {
+      expect(t.resetColors).toEqual({ dark: {}, light: {} })
       expect([t.map.vehicle, t.tile.trend]).toEqual(['picture', 'behind'])
       for (const side of [t.dark, t.light]) {
-        expect(['map.imagery.saturation', 'map.imagery.contrast', 'map.imagery.brightness', 'map.waypoint.radius', 'map.zoom.line', 'dashboard.tint', 'dashboard.target', 'dashboard.numberMax'].map((k) => side[k])).toEqual([0, 0, 1, '50%', '4px', 1, 'auto', '160px'])
+        expect(['map.imagery.saturation', 'map.imagery.contrast', 'map.imagery.brightness', 'map.waypoint.radius', 'map.zoom.line', 'dashboard.numberMax'].map((k) => side[k])).toEqual([0, 0, 1, '50%', '4px', '160px'])
         for (const [k, same] of [['status.armed', 'status.warning'], ['text.onArmed', 'text.onStatus'], ['status.disarmed', 'status.warning'], ['status.connected', 'status.good'], ['font.figures', 'font.body'], ['map.route.done', 'map.route.line'], ['map.route.flown', 'map.route.active']] as const) expect(side[k], k).toBe(side[same])
       }
     }
@@ -54,6 +55,11 @@ describe('a theme from a file', () => {
   it('a color can be had at an opacity', () => {
     const t = resolve(theme('mine', { tokens: { palette: { a: '#102030' }, map: { track: '{palette.a / 40%}' } } }))
     expect(parseColor(String(t.dark['map.track']))).toEqual({ rgb: [16, 32, 48], alpha: 0.4 })
+  })
+  it('has colors for the dashboard’s Reset, a token’s as it is on each side', () => {
+    const of = (resetColors: Record<string, string>) => resolve(theme('mine', { extends: 'td', dark: { accent: { color: '#33CCAA', text: '#000000' } }, light: { accent: { color: '#125FB3' } }, dashboard: { resetColors } })).resetColors
+    expect(of({ default: '', alt: 'Orange', wp_dist: '{accent.color}' })).toEqual({ dark: { default: '', alt: '#FFA500', wp_dist: '#33CCAA' }, light: { default: '', alt: '#FFA500', wp_dist: '#125FB3' } })
+    for (const wrong of ['nothing', '{accent.none}', '{nav.width}']) expect(() => of({ alt: wrong })).toThrow('dashboard.resetColors.alt must be a color')
   })
   it('extends the base where it says nothing', () => {
     expect(resolve(theme('mine', {})).dark['map.track']).toBe(resolveTheme('base', new Map(builtin.map((s) => [s.id, s]))).dark['map.track'])
