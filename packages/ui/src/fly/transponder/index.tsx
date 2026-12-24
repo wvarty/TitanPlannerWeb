@@ -113,7 +113,7 @@ function Panel({ vehicle }: { vehicle: string }) {
         <span className="h3">Faults</span>
         <div className="fx g6 wrap">{faults.map(([name, on]) => <span key={name} className={cx('xpdr-fault', coming && on && 'on')}>{name}</span>)}</div>
       </section>
-      {coming && !faults.some(([, on]) => on) && <span className="t2 s12">No faults. A fault lights its name.</span>}
+      {coming && !faults.some(([, on]) => on) && <span className="t2 s12">No faults</span>}
     </div>
   )
 }

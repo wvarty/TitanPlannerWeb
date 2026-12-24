@@ -4,18 +4,18 @@ import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { SURVEY_DEFAULTS } from '../../../packages/core/src/mission/survey-mission.ts'
 import { writeSurvey } from '../../../packages/core/src/mission/survey-file.ts'
-import { expect, test, SMOKE } from './app.ts'
+import { expect, go, SMOKE, test } from './app.ts'
 
 const home = { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '100', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' }
 const held = process.platform === 'darwin' ? 'Meta' : 'Control'
-const rows = (page: Page) => page.getByRole('grid', { name: 'Waypoints' }).locator('.plan-row')
+const rows = (page: Page) => page.locator('.wp-list').locator('.wp-card')
 const faked = (page: Page) => page.evaluate(() => (globalThis as unknown as { fakeCalls: string[] }).fakeCalls.slice())
 async function setup(page: Page, title: string) {
   await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: title, exact: true }).click()
   return page.getByRole('region', { name: title, exact: true })
 }
 async function plan(page: Page) {
-  await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+  await go(page, 'PLAN')
   const map = page.getByRole('application', { name: 'Plan map' })
   await expect(map.locator('.maplibregl-canvas')).toBeVisible()
   await expect(page.getByRole('radio', { name: /^Mission/ })).toBeVisible()
@@ -33,7 +33,7 @@ test.describe('with a vehicle', () => {
   test.use({ query: 'fake=1', settings: home })
 
   test('P-FIX-02: a number keeps its step when its page opens again, and goes back to what the vehicle has', async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     const divider = async () => (await setup(page, 'Battery Monitor')).getByRole('spinbutton', { name: 'Voltage divider (Calced)' })
     await (await divider()).press('ArrowUp')
     await expect(await divider()).toHaveValue('18.282')
@@ -50,7 +50,7 @@ test.describe('with a vehicle', () => {
   })
 
   test('P-FIX-38: the RCx_OPTION lists of Flight Modes are there when it opens', async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     const list = (await setup(page, 'Flight Modes')).getByRole('combobox', { name: 'RC7_OPTION' })
     await expect(list).toContainText('Camera Trigger')
     await list.click()
@@ -70,10 +70,12 @@ test.describe('with a vehicle', () => {
   test('P-FIX-40: a dashboard item changes at once by its menu, and the panel stays in its tab', async ({ started: { page } }) => {
     const tile = page.locator('.dash .tile').first()
     await tile.click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Show as Gauge' }).click()
-    await expect(tile.locator('svg').first()).toBeVisible()
-    await tile.click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Show as Number' }).click()
+    await page.getByRole('menuitem', { name: 'Edit Tile...' }).click()
+    const edit = page.getByRole('dialog', { name: 'Dashboard Tile' })
+    await edit.getByRole('checkbox', { name: 'Bar' }).click()
+    // while its window is open still
+    await expect(tile.locator('.bar')).toBeVisible()
+    await edit.getByRole('button', { name: 'Done' }).click()
     await expect(tile.locator('.value .num')).toBeVisible()
     const out = await page.locator('.dash').evaluate((d) => {
       const p = d.parentElement!.getBoundingClientRect(), b = d.getBoundingClientRect()
@@ -103,7 +105,7 @@ test.describe('in feet', () => {
 test.describe('with a vehicle that has every parameter', () => {
   test.use({ query: 'fake=1&params=all', settings: home })
   test('P-FIX-19: the ADSB page has every setting of the receiver and of avoidance', async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     const view = await setup(page, 'ADSB')
     const type = view.getByRole('combobox', { name: 'ADSB_TYPE' })
     await type.click()
@@ -158,7 +160,7 @@ test.describe('with none', () => {
       await page.mouse.move(b.x, b.y, { steps: 4 })
       await page.mouse.up()
       await page.keyboard.up(held)
-      await expect(page.locator('.plan-row.picked')).toHaveCount(0)
+      await expect(page.locator('.wp-card.picked')).toHaveCount(0)
       await expect(rows(page)).toHaveCount(before)
     }
     expect(problems).toEqual([])
@@ -222,7 +224,7 @@ test.describe('with none', () => {
     await page.mouse.up()
     const { click } = await plan(page)
     await click(0, 0)
-    const lng = Number(await page.getByRole('grid', { name: 'Waypoints' }).getByRole('textbox', { name: 'Long of 1' }).inputValue())
+    const lng = Number(await page.locator('.wp-list').getByRole('textbox', { name: 'Long of 1' }).inputValue())
     // 200 pixels of zoom 16
     expect(lng - 153.3301).toBeCloseTo(200 * 360 / (256 * 2 ** 16), 3)
     await expect.poll(async () => Number((JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>)['maplast_lng'])).toBeCloseTo(lng, 4)
@@ -251,7 +253,7 @@ test.describe('a camera', () => {
     await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Could not start video source', 'NotReadableError')) })
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await expect(page.getByText(/Another program uses it/).first()).toBeVisible()
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     await expect(page.getByRole('navigation', { name: 'Setup pages' })).toBeVisible()
   })
 })

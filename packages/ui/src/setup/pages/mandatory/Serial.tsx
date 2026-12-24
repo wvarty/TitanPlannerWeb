@@ -1,11 +1,11 @@
 /** TP ConfigSerial.cs and its Layout. */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import rules from '../../../../../core/data/SerialOptionRules.json'
 import { applyRule, crowded, mavlinkPorts, parseUarts, portsOf, speedText, type SerialRules } from '@tpn/core/setup/serial.ts'
 import { ParamBits, ParamControl, ParamSelect, useMeta } from '../../../params/index.ts'
-import { Button, Popover } from '../../../components/index.ts'
+import { Button, Card, cx, Popover } from '../../../components/index.ts'
 import { link, useParams, useSelectedKey } from '../../../stores/index.ts'
-import { About, RebootCard, Said, SetupPage, Table, Tr, writeAll } from './parts.tsx'
+import { About, RebootCard, Said, Setting, SetupPage, writeAll } from './parts.tsx'
 
 export default function Serial() {
   const key = useSelectedKey() ?? '', params = useParams(), meta = useMeta(), ports = portsOf(params.keys())
@@ -33,18 +33,25 @@ export default function Serial() {
   const count = mavlinkPorts(params, ports), touched = () => setChanged(true)
   return (
     <SetupPage title="Serial Ports">
-      {ports.length === 0 ? <About>This vehicle has no serial ports to set up.</About> : <Table label="Serial ports" columns="minmax(130px,1fr) 130px minmax(190px,2fr) 130px minmax(120px,1fr)" least={720} heads={['Port', 'Speed', 'Protocol', 'RTS/CTS', 'Options']}>
+      {ports.length === 0 ? <About>No serial ports</About> : <div className="cards" style={{ '--least': '300px' } as CSSProperties}>
         {ports.map((n) => {
           const p = `SERIAL${n}`, options = `${p}_OPTIONS`, value = Math.round(params.get(options)?.value ?? 0), bits = meta(options)?.bitmask
-          return <Tr key={n} label={p} off={params.get(`${p}_PROTOCOL`)?.value === -1} cells={[<span key="n"><b>{p}</b> <span className="t2">{nameOf(n)}</span></span>, <ParamSelect key="b" name={`${p}_BAUD`} label={`Speed of ${p}`} width={120} options={choices(n, 'BAUD')} onWritten={touched} />,
-            <ParamSelect key="p" name={`${p}_PROTOCOL`} label={`Protocol of ${p}`} width={220} options={choices(n, 'PROTOCOL')} onWritten={(v) => void protocol(n, v)} />, params.has(`BRD_SER${n}_RTSCTS`) ? <ParamSelect key="r" name={`BRD_SER${n}_RTSCTS`} label={`RTS/CTS of ${p}`} width={120} onWritten={touched} /> : '',
-            !params.has(options) ? '' : bits ? <Button size="small" aria-label={`Options of ${p}`} onClick={(e) => setOpen(open?.port === n ? undefined : { port: n, at: e.currentTarget.getBoundingClientRect() })}>{value === 0 ? 'None' : `${bits.all.filter((b) => (value & (2 ** b.value)) !== 0).length} set`}</Button> : <ParamControl name={options} label={`Options of ${p}`} onWritten={touched} />]} />
+          return (
+            <Card key={n} aria-label={p} className={cx('port', params.get(`${p}_PROTOCOL`)?.value === -1 && 'off')} title={<>{p}{nameOf(n) && <small>{nameOf(n)}</small>}</>}>
+              <Setting name="Protocol"><ParamSelect name={`${p}_PROTOCOL`} label={`Protocol of ${p}`} width={190} options={choices(n, 'PROTOCOL')} onWritten={(v) => void protocol(n, v)} /></Setting>
+              <Setting name="Speed"><ParamSelect name={`${p}_BAUD`} label={`Speed of ${p}`} width={190} options={choices(n, 'BAUD')} onWritten={touched} /></Setting>
+              {params.has(`BRD_SER${n}_RTSCTS`) && <Setting name="RTS/CTS"><ParamSelect name={`BRD_SER${n}_RTSCTS`} label={`RTS/CTS of ${p}`} width={190} onWritten={touched} /></Setting>}
+              {params.has(options) && <Setting name="Options">{bits
+                ? <Button size="small" aria-label={`Options of ${p}`} onClick={(e) => setOpen(open?.port === n ? undefined : { port: n, at: e.currentTarget.getBoundingClientRect() })}>{value === 0 ? 'None' : `${bits.all.filter((b) => (value & (2 ** b.value)) !== 0).length} set`}</Button>
+                : <ParamControl name={options} label={`Options of ${p}`} onWritten={touched} />}</Setting>}
+            </Card>
+          )
         })}
-      </Table>}
+      </div>}
       {open && <Popover anchor={open.at} label={`Options of SERIAL${open.port}`} onClose={() => setOpen(undefined)}><div style={{ padding: 12, maxHeight: 380, overflow: 'auto' }}><ParamBits name={`SERIAL${open.port}_OPTIONS`} onWritten={touched} /></div></Popover>}
       {said && <Said tone="good">{said}</Said>}
-      {ports.length > 0 && <Said tone={crowded(count) ? 'caution' : undefined}>{crowded(count) ?? `${count} of ${ports.length} ports are set to MAVLink.`}</Said>}
-      {changed && <RebootCard title="Reboot to use it" before={() => setChanged(false)}>A port&apos;s protocol and speed are taken as the flight controller starts.</RebootCard>}
+      {ports.length > 0 && <Said tone={crowded(count) ? 'caution' : undefined}>{crowded(count) ?? `${count} of ${ports.length} ports on MAVLink`}</Said>}
+      {changed && <RebootCard title="Reboot to use it" before={() => setChanged(false)}>Protocol and speed apply after a reboot.</RebootCard>}
     </SetupPage>
   )
 }

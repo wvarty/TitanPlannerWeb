@@ -3,7 +3,7 @@ import { copyFile, mkdir, readdir, readFile, utimes, writeFile } from 'node:fs/p
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { sshServer } from '../../../packages/services/test/ssh-server.ts'
-import { call, expect, resize, shot, test, SMOKE } from './app.ts'
+import { call, expect, go, resize, shot, SMOKE, test } from './app.ts'
 
 const FLIGHT = join(import.meta.dirname, '../../../testdata/logs/copter-flight.bin')
 export async function choose(app: ElectronApplication, path: string): Promise<void> {
@@ -12,7 +12,7 @@ export async function choose(app: ElectronApplication, path: string): Promise<vo
   }, path)
 }
 async function openTool(page: Page, name: string) {
-  await page.getByRole('button', { name: 'TOOLS', exact: true }).click()
+  await go(page, 'TOOLS')
   const tools = page.getByRole('dialog', { name: 'Tools' })
   await tools.locator('.row, .kv, .tool, [role=listitem]').filter({ hasText: name }).first().getByRole('button').click()
   await tools.getByRole('button', { name: 'Close' }).click()
@@ -309,7 +309,7 @@ test('Re-sort All Logs puts a log in the folder of its vehicle, once it is said 
   // what changed in the last minute may still be being written, and is left alone
   await utimes(join(logDir, 'loose.bin'), new Date('2026-01-01'), new Date('2026-01-01'))
   const ask = async () => {
-    await page.getByRole('button', { name: 'TOOLS', exact: true }).click()
+    await go(page, 'TOOLS')
     await page.getByRole('dialog', { name: 'Tools' }).locator('.row, .kv, .tool, [role=listitem]').filter({ hasText: 'Re-sort All Logs' }).first().getByRole('button').click()
     return page.getByRole('alertdialog', { name: 'Re-sort All Logs' })
   }

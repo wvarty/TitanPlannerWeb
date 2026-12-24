@@ -57,6 +57,30 @@ TP files are in `GCSViews/` unless they name a folder.
 
 Map Tool also has Rotate Map, Prefetch (what is on the screen, or an area dragged over with Alt), Prefetch WP Path, KML Overlay (also on the FLY map where asked for) and Reverse WPs; the Map button has the UTM grid and Inject Custom Map; Offline Maps opens that window. Of these only the grid's lines have a test (unit "draws the UTM grid").
 
+## On the map
+
+Everything drawn on a map is in TP's colors (F-49). Where they are from, and where they are here (`packages/ui/src/`):
+
+| What | TP | Here |
+|---|---|---|
+| The mission's lines and markers: yellow 3 px with an arrow, dashed for jumps and takeoff, red for unknown commands, orange from a bookmark, light sky blue for the return path, `#B4FF00` for the landing sequence; a marker's circle white at a quarter | `ExtLibs/Utilities/Mission/MissionStyle.cs` CreateDefault | core `mission/overlay.ts` DEFAULT_STYLE, `map/MissionLayer.tsx` |
+| The older look (`UseWPOverlay2` off): yellow 4 px, the legs to and from home dashed 2 px; circles white, light blue for a loiter, green for a spline | `ExtLibs/Maps/WPOverlay.cs` | `overlay.ts` LEGACY_STYLE |
+| A marker's fill | the pictures of `ExtLibs/GMap.NET.Drawing/Resources` (green `#00E13C`, red `#FC6355`, orange `#FF9900`, ...) | `overlay.ts` markerColor |
+| The waypoint picked: red behind it | `GMapMarkerWP.cs` | `map/MapView.css` .wpm.picked |
+| Fence: an inclusion pink, an exclusion red 2 px with a red fill (80 of 255), circles dashed, an inclusion's blue; the circle round home blue, the vehicle's own red | `WPOverlay.cs`, `FlightPlanner.cs` FenceCirclePen | `MissionLayer.tsx` FenceLayer, `plan/PlanLayers.tsx` |
+| A fence's and a polygon's corners: a dot in the theme's accent with a white ring; a polygon in the accent, 2 px, 3 px selected; the one drawn filled at 50 of 255 | `Controls/GMapMarkerCorner.cs`, `FlightPlanner.Polygons.cs`, `FlightPlanner.PolygonDrawing.cs` | `plan/plan.css` .wpm.corner, `PlanLayers.tsx` |
+| A rally point: a purple disc (`#9C27B0`) with a white R | `GMapMarkerRallyPt.cs` | `MapView.css` .wpm.rally |
+| A POI: a disc in its color, the accent without one | `GMapMarkerPOI.cs` | `map/poi/PoiLayer.tsx` |
+| The box that picks waypoints, and a marked area: blue 2 px, royal blue fill at 33 of 255 | GMap.NET `GMapControl.cs` SelectionPen | `plan.css` .plan-box, `PlanLayers.tsx`, `map/AreaSelect.tsx` |
+| Measure Distance: green 5 px between red pins | `FlightPlanner.cs` ContextMeasure_Click | `plan/map-tools.tsx` |
+| The UTM grid in the theme's background | `FlightPlanner.cs` MainMap_Paint | `PlanLayers.tsx` Grid |
+| Autoland's box: green, amber when the approach is steep | `FlightPlanner.Autoland.cs` | `plan/autoland/AutolandLayer.tsx` |
+| The survey: yellow 4 px lines, the area red 2 px with red pins, each photo's ground in a color of its own | `Grid/GridUI.cs` | `plan/survey/SurveyMap.tsx` |
+
+Not TP's: its markers are pins that stand on their point; here they are discs on it, with the waypoint's number at every zoom. The one being flown to and its leg are magenta on the FLY map, which TP doesn't mark.
+
+Proof: looked at (PLAN with a mission, a fence and a polygon; the FLY map). Tests have the styles' rules: `packages/core/test/mission/flight.test.ts`.
+
 ## Bugs in TP fixed here
 
 | TP | What ours does |

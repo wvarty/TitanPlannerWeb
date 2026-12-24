@@ -1,7 +1,7 @@
 /** Plans drawn on the PLAN screen, written, and flown in AUTO. */
 import type { Page } from '@playwright/test'
 import { arm, chooseMode, connect, expect, test } from './sitl.ts'
-import { shot } from './app.ts'
+import { go, shot } from './app.ts'
 
 test.setTimeout(420_000)
 // an armed copter that stays on the ground disarms after 10 s of its time, 2 s of ours
@@ -11,7 +11,7 @@ const height = async (page: Page) => Number(/^(-?\d+(\.\d+)?) m above home$/.exe
 const flown = async (page: Page) => Number(await page.getByRole('progressbar', { name: 'Mission progress' }).getAttribute('aria-valuenow'))
 /** Opens PLAN over home, and gives what clicks and picks from its menu at an offset from the middle. */
 async function openPlan(page: Page) {
-  await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+  await go(page, 'PLAN')
   await expect(page.getByText(/ASL$/).first()).toBeVisible({ timeout: 90_000 })
   await page.getByRole('button', { name: 'Zoom to' }).click()
   await page.getByRole('menuitem', { name: 'Zoom to Home' }).click()
@@ -30,7 +30,7 @@ async function openPlan(page: Page) {
     write: async () => {
       await page.getByRole('button', { name: 'Write', exact: true }).click()
       await expect(page.getByText('The mission was written')).toBeVisible({ timeout: 60_000 })
-      await page.getByRole('button', { name: 'FLY', exact: true }).click()
+      await go(page, 'FLY')
     },
   }
 }
@@ -44,7 +44,7 @@ test('a copter takes off, flies a drawn mission and comes home by itself', async
   await page.keyboard.press('Enter')
   for (const [x, y] of [[-70, -50], [60, -60], [80, 30]] as const) await plan.click(x, y)
   await plan.insert('RTL')
-  await expect(page.locator('.plan-row')).toHaveCount(5)
+  await expect(page.locator('.wp-card')).toHaveCount(5)
   await shot(page, 'mission-plan')
   await plan.write()
 
@@ -80,7 +80,7 @@ test.describe('plane', () => {
     }
     for (const [x, y] of [[-250, -130], [250, -130], [250, 60]] as const) await plan.click(x, y)
     await plan.insert('Loiter', 'Forever')
-    await expect(page.locator('.plan-row')).toHaveCount(5)
+    await expect(page.locator('.wp-card')).toHaveCount(5)
     await plan.write()
 
     await arm(page)

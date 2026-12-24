@@ -1,6 +1,5 @@
 import './inspector.css'
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { formatG } from '@tpn/core/mission/dotnet.ts'
 import { Button, cx, Icon, LinkButton, MenuButton, NumberField, showError, toast, useContextMenu } from '../../components/index.ts'
 import { desktop, useSetting } from '../../stores/index.ts'
 import { fieldDef, fieldKeyName, fieldKeyTitle, fieldValues, type FieldKey } from './fields.ts'
@@ -8,7 +7,7 @@ import {
   clockText, csvName, csvOf, DEFAULT_POINTS, graphUnits, keptPoints, makeGraph, MAX_POINTS, MIN_POINTS, roomFor, smoothChoice, smoothChoices, STATS_ROWS, timeTicks, type Sample,
 } from './graph.ts'
 import { Plot, type PlotLine } from './Plot.tsx'
-import { holdRange } from './series-analysis.ts'
+import { graphNumber, holdRange } from './series-analysis.ts'
 import { readings, watch } from './watch.ts'
 
 const REDRAW = 100
@@ -109,7 +108,7 @@ export function FieldGraph({ k, onPopOut }: { k: FieldKey; onPopOut?: () => void
       <div className="col grow plot-box" tabIndex={0} role="group" aria-label={`Graph of ${fieldKeyTitle(k)}. Its menu resets the view and saves the data.`} onContextMenu={menu.onContextMenu}>
         <Plot
           label={`${name}, the last ${graph.x.length} readings`} lines={lines} data={data} x={x} y={y} onZoom={setZoom}
-          xText={clockText} yText={(v) => formatG(v, 7)} xTicks={(a, b) => timeTicks(a, b, -new Date().getTimezoneOffset() * 60)}
+          xText={clockText} yText={graphNumber} xTicks={(a, b) => timeTicks(a, b, -new Date().getTimezoneOffset() * 60)}
         />
       </div>
       {menu.menu}

@@ -11,7 +11,7 @@ const PPS = ['Airspeed (m/s),Range (km),Endurance (h),Total Drag (N),Efficiency 
   ...POWERS.map((w, i) => [10 + i * 2, (200 / w) * (10 + i * 2) * 3.6, 200 / w, 3, w / (10 + i * 2) / 3.6, w].join(',') + (i === 0 ? ',,3.9,9,16,13x8,2820' : ''))].join('\n')
 
 const openTools = async (page: Page) => {
-  await page.getByRole('button', { name: 'FLY' }).first().waitFor()
+  await page.getByRole('main', { name: 'FLY' }).waitFor()
   await page.keyboard.press('ControlOrMeta+f')
   const tools = page.getByRole('dialog', { name: 'Tools' })
   await expect(tools.getByRole('textbox', { name: 'Search tools' })).toBeFocused()
@@ -86,7 +86,7 @@ test.describe('one quad', () => {
   })
 
   test('the LRH Dashboard is live, and shows a PPS export', async ({ started: { app, page } }) => {
-    await page.getByRole('button', { name: 'FLY' }).first().waitFor()
+    await page.getByRole('main', { name: 'FLY' }).waitFor()
     await page.keyboard.press('ControlOrMeta+l')
     const lrh = page.getByRole('dialog', { name: 'LRH Dashboard' })
     await expect(lrh.locator('[data-stat="Battery"]')).toHaveText(/\d+%/)

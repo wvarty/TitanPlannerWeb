@@ -33,6 +33,7 @@ Other ways to a vehicle (TCP, UDP, Bluetooth) stay open.
 
 - The `AutoConnect` list has an editor in Connection Options. In TP it is edited in `config.xml`.
 - Entries of the `Video` format are skipped here; the video part reads them from the same list.
+- A new network link has a field for its port, and one for its host where it has one (F-56). TP asks for each in a box of its own.
 - The links are watched in the link host. The main window is told, and connects, so that its progress and its errors are shown.
 
 ## Bugs in TP fixed here
@@ -41,6 +42,7 @@ Other ways to a vehicle (TCP, UDP, Bluetooth) stay open.
 |---|---|---|
 | `AutoConnect.cs`, about line 322 | The TCP video entry casts its client to the wrong type | Video entries go to the video part |
 | `AutoConnect.cs` | A UDP entry keeps its socket after what it heard was ignored, so the port can't be opened by hand | The port is lent: a link that wants it gets it. C "... lets a link opened by hand have the port" |
+| `AutoConnect.cs` ProcessEntry | A UDP port is listened on once. After its link is closed, nothing connects there by itself until TP is started again: a simulator that is stopped and started isn't found | Listened on again once the port is free. A link is made for a sender that wasn't there as the link was closed, or for one of those after 5 s of silence, so a link closed by hand stays closed while its vehicle goes on sending. C "listens again once its link is closed ..." |
 | `AutoConnect.cs` | TCP samples stay open | Closed. C "... leaves no connection open" |
 | `CommsSerialScan.cs` | Cancel doesn't stop the scan, which runs to its timeout | It stops at once, and every port is closed. C "ends when nothing is found, and at once when it is canceled" |
 | `CommsBLE.cs` | Nothing is said when Bluetooth is off; a radio can be listed twice; one buffer is shared by all reads | An error; listed once; a copy for each read |

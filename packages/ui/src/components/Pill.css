@@ -1,5 +1,5 @@
 .pill{background:var(--glass);border-radius:6px;display:flex;align-items:center;color:var(--t1);height:36px;padding:0 12px;gap:8px;box-shadow:var(--line-glass)}
-.disc{width:36px;height:36px;border-radius:6px;background:var(--glass-disc);display:flex;align-items:center;justify-content:center;color:var(--t1);flex:none;box-shadow:var(--line-glass)}
+.disc{width:36px;height:36px;border-radius:6px;background:var(--glass);display:flex;align-items:center;justify-content:center;color:var(--t1);flex:none;box-shadow:var(--line-glass)}
 .disc:hover{background:var(--p3)}
 .disc[aria-pressed="true"]{background:var(--t1);color:var(--on)}
 .chip{height:28px;padding:0 10px;border-radius:4px;background:var(--p1);display:flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap;flex:none;box-shadow:var(--line)}

@@ -4,7 +4,7 @@ import { expect, test } from './app.ts'
 /** Five minutes of a flying made-up vehicle: with every plugin TP runs, and with none, to tell theirs from the rest. TPN_LONG=1 runs it. */
 test.use({ query: 'fake=1' })
 async function minutes({ app, page }: Started): Promise<number[]> {
-  await page.getByRole('button', { name: 'FLY' }).first().waitFor()
+  await page.getByRole('main', { name: 'FLY' }).waitFor()
   // the renderer's own memory, which its workers are part of
   const mb = async () => Math.round((await app.evaluate(({ app: a }) => a.getAppMetrics().filter((m) => m.type === 'Tab').reduce((s, m) => s + m.memory.workingSetSize, 0))) / 1024)
   const samples: number[] = []

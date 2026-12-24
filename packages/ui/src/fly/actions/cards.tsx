@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
 import { Button, Card, confirm, NumberField, prompt, Select, showMessage, type ButtonProps } from '../../components/index.ts'
@@ -8,7 +8,7 @@ import { useModes } from '../../shell/modes.ts'
 import { link, readField, useField, useItems, useParams, useSetting, useUnits } from '../../stores/index.ts'
 import { pressAction } from '../../plugins/parts.tsx'
 import { useAdded } from '../../plugins/store.ts'
-import { actionLabel, actions, LOITER_RADIUS, MAX_SPEED, mountModes, radiusParam, speedRefused, startRadius, startSpeed, waypointChoices } from './actions.ts'
+import { actionLabel, actions, LOITER_RADIUS, MAX_SPEED, mountModes, radiusParam, speedLimits, speedRefused, startRadius, startSpeed, waypointChoices } from './actions.ts'
 import { ALT_AMSL } from './alt-amsl.ts'
 import { sendText } from './host.ts'
 import { showWindow } from '../../windows/WindowHost.tsx'
@@ -129,15 +129,25 @@ export function Changes({ v, circles }: For & { circles: boolean }) {
   const [alt, setAlt] = useState<{ unit: string; value: number }>()
   const [radius, setRadius] = useState<{ unit: string; value: number }>()
   const of = (typed: { unit: string; value: number } | undefined, unit: string) => (typed?.unit === unit ? typed.value : undefined)
-  const speedNow = of(speed, units.speed.name) ?? round(startSpeed(v?.firmware ?? '', param) * units.speed.multiplier, 1)
+  // a plane's own limits, to the tenths inside them: it refuses one just outside
+  const limits = speedLimits(v?.firmware ?? '', param)
+  const least = limits ? Math.ceil(limits.min * units.speed.multiplier * 10 - 1e-4) / 10 : 0
+  const most = limits ? Math.floor(limits.max * units.speed.multiplier * 10 + 1e-4) / 10 : round(MAX_SPEED * units.speed.multiplier, 1)
+  const speedNow = of(speed, units.speed.name) ?? Math.max(least, Math.min(most, round(startSpeed(v?.firmware ?? '', param) * units.speed.multiplier, 1)))
   const altNow = of(alt, units.alt.name) ?? 100
-  const kept = startRadius(param)
+  const kept = startRadius(param), vehicle = v?.key, name = radiusParam(param)
+  // as the vehicle has it now, asked each time the tab shows; without an answer what was heard last stays. TP FlightData.cs ReadLoiterRadius
+  useEffect(() => {
+    if (!circles || vehicle === undefined || name === undefined) return
+    link.call('params.read', { vehicle, name }).catch(() => undefined)
+    return () => setRadius(undefined)
+  }, [circles, vehicle, name])
   const radiusNow = of(radius, units.dist.name) ?? round((kept ?? LOITER_RADIUS) * units.dist.multiplier, 0)
   return (
     <Card title="Speed and Altitude">
       <Change
         name="Set Speed" tip="Fly at this speed, until the mission or another mode changes it" v={v} value={speedNow} onValue={(value) => setSpeed({ unit: units.speed.name, value })}
-        unit={units.speed.name} min={0} max={round(MAX_SPEED * units.speed.multiplier, 1)} decimals={1}
+        unit={units.speed.name} min={least} max={most} decimals={1}
         run={async () => v && report('Set Speed', () => commandLong(v.key, MAV_CMD.DO_CHANGE_SPEED, [0, speedNow / units.speed.multiplier, 0, 0, 0, 0, 0]),
           () => speedRefused(v.firmware, readField<string>('mode', v.key) ?? '', param, units.speed))}
       />
@@ -149,7 +159,7 @@ export function Changes({ v, circles }: For & { circles: boolean }) {
         <Change
           name="Set Loiter Radius" tip="How wide it circles, which it keeps from now on. Below zero is counterclockwise." v={v} value={radiusNow} onValue={(value) => setRadius({ unit: units.dist.name, value })}
           unit={units.dist.name} min={-10000} max={10000} step={10} decimals={0}
-          run={async () => v && setParam('Set Loiter Radius', v, radiusParam(param) ?? 'WP_LOITER_RAD', Math.trunc(radiusNow) / units.dist.multiplier)}
+          run={async () => v && setParam('Set Loiter Radius', v, name ?? 'WP_LOITER_RAD', Math.trunc(radiusNow) / units.dist.multiplier)}
         />
       )}
     </Card>

@@ -43,6 +43,6 @@ export function whatHappens(p: ParamValues, lost: 'battery' | 'radio' | 'ground'
     }
   }
   if (chosen.some((a) => /RTL/i.test(a)) && p.get('RTL_AUTOLAND')?.value === 0) warnings.push('RTL does not land by itself: RTL_AUTOLAND is 0.')
-  if (p.has('FS_OPTIONS') && p.get('FS_OPTIONS')!.value !== 0) warnings.push('FS_OPTIONS makes exceptions: see it in the Full Parameter List.')
+  if (p.has('FS_OPTIONS') && p.get('FS_OPTIONS')!.value !== 0) warnings.push('FS_OPTIONS makes exceptions: see it in Parameters.')
   return { title, moments, warnings }
 }

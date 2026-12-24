@@ -126,19 +126,19 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
         <div className="over">
           <div className="plan-top">
             <Pill className="plan-tools">
-              <Tool icon="folder" label="Load File" onClick={show('Load File', loadEntries)} />
-              <Tool icon="save" label="Save File" onClick={() => void savePlan()} />
+              <Tool icon="folder" label="Load File" look="pri" onClick={show('Load File', loadEntries)} />
+              <Tool icon="save" label="Save File" look="pri" onClick={() => void savePlan()} />
               <Tool icon="search" label="Find Location" onClick={() => void findLocation()} />
               <Tool icon="layers" label="Offline Maps" onClick={offlineMaps} />
-              <i className="sepv" />
+            </Pill>
+            <Pill className="plan-tools">
               <IconButton icon="undo" label="Undo" disabled={!editor.canUndo} onClick={() => editor.undo()} />
               <IconButton icon="redo" label="Redo" disabled={!editor.canRedo} onClick={() => editor.redo()} />
             </Pill>
             <span className="grow" />
             <Pill className="plan-tools">
-              <Tool icon="dl" label="Read" worded disabled={!vehicle} onClick={() => void readPlan()} />
-              <Tool icon="ul" label="Write" main worded disabled={!vehicle} onClick={() => void writePlan()} />
-              <i className="sepv" />
+              <Tool icon="dl" label="Read" look="pri" worded disabled={!vehicle} onClick={() => void readPlan()} />
+              <Tool icon="ul" label="Write" look="write" worded disabled={!vehicle} onClick={() => void writePlan()} />
               <Method onClick={show('How to write', methodEntries)} />
             </Pill>
           </div>
@@ -190,9 +190,10 @@ function Method({ onClick }: { onClick(e: MouseEvent<HTMLElement>): void }) {
   useSetting('plan_write_fast', false)
   return <button type="button" className="fx g4 s12 b t2 method" aria-haspopup="menu" aria-label="How to write" onClick={onClick}>{transferMethod(type)}<Icon name="down" size={12} /></button>
 }
-function Tool({ icon, label, main, worded, disabled, onClick }: { icon: IconName; label: string; main?: boolean; /** keeps its word where there is little room */ worded?: boolean; disabled?: boolean; onClick(e: MouseEvent<HTMLElement>): void }) {
+/** `look`: TP's own buttons there (FlightPlanner.MapOverlay.cs AddPlanButtons): the files and Read in the accent, Write in red. */
+function Tool({ icon, label, look, worded, disabled, onClick }: { icon: IconName; label: string; look?: 'pri' | 'write'; /** keeps its word where there is little room */ worded?: boolean; disabled?: boolean; onClick(e: MouseEvent<HTMLElement>): void }) {
   const t = useT()
-  return <button type="button" className={`tool${main ? ' main' : ''}`} aria-label={t(label)} data-tip={t(label)} disabled={disabled} onClick={onClick}><Icon name={icon} size={15} /><span className={worded ? 'kept' : ''}>{t(label)}</span></button>
+  return <button type="button" className={`ptool${look ? ` ${look}` : ''}`} aria-label={t(label)} data-tip={t(label)} disabled={disabled} onClick={onClick}><Icon name={icon} size={15} /><span className={worded ? 'kept' : ''}>{t(label)}</span></button>
 }
 /** The round buttons of the other parts: Fixed Wing Autoland. */
 function Parts() {

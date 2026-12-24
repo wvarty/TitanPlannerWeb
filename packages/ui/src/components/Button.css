@@ -1,6 +1,6 @@
-.btn{height:30px;padding:0 12px;border-radius:5px;background:var(--p3);color:var(--t1);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none;box-shadow:var(--line)}
-.btn.pri{background:var(--t1);color:var(--on);box-shadow:none}
-.btn.acc{background:var(--cy);color:var(--on);box-shadow:none}
+.btn{height:30px;padding:0 12px;border-radius:var(--r-fld);background:var(--p3);color:var(--t1);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none;box-shadow:var(--line)}
+.btn.pri{background:var(--cy);color:var(--on-cy);box-shadow:none}
+.btn.acc{background:var(--cy);color:var(--on-cy);box-shadow:none}
 .btn.dn{background:var(--rd);color:var(--on);font-weight:700;box-shadow:none}
 .btn.gh{background:none;color:var(--cy);padding:0 6px;box-shadow:none}
 .btn.dt{color:var(--rd)}

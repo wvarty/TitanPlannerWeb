@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElectronApplication, Locator, Page } from '@playwright/test'
-import { shot } from './app.ts'
+import { go, shot } from './app.ts'
 import { connect, expect, test } from './sitl.ts'
 
 /** The next file the app asks for, as the system's own window would answer. */
@@ -10,8 +10,8 @@ const answerDialogs = (app: ElectronApplication, path: string) => app.evaluate((
   dialog.showSaveDialog = () => Promise.resolve({ canceled: false, filePath: file })
 }, path)
 async function openList(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
-  await page.getByRole('button', { name: 'Full Parameter List' }).click()
+  await go(page, 'CONFIG')
+  await page.getByRole('button', { name: 'Parameters', exact: true }).click()
   const list = page.locator('.param-list:not(.embedded)')
   await expect(list.getByRole('grid', { name: 'Parameters' })).toBeVisible()
   return list
@@ -61,7 +61,7 @@ test('a parameter is changed in the table, written, and read back from the vehic
   const told = page.getByRole('alertdialog').or(page.getByRole('dialog')).filter({ hasText: 'it stores each parameter as it is written' })
   await expect(told).toBeVisible({ timeout: 10_000 })
   await told.getByRole('button', { name: 'OK' }).click()
-  await page.getByRole('button', { name: 'FLY', exact: true }).click()
+  await go(page, 'FLY')
   await page.getByRole('tab', { name: 'Actions', exact: true }).click()
   await page.getByRole('tabpanel', { name: 'Actions' }).getByRole('button', { name: 'Reboot', exact: true }).click()
   await page.getByRole('alertdialog', { name: 'Reboot' }).getByRole('button', { name: 'Reboot' }).click()

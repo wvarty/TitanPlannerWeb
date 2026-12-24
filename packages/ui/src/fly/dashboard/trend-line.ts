@@ -8,24 +8,23 @@ export function addToTrend(points: TrendPoint[], value: number, at: number): voi
   const first = points.findIndex((p) => p.at >= at - TREND_MS)
   points.splice(0, first < 0 ? points.length : first)
 }
-/**
- * As an SVG polyline's points in 100 by 100, now at the right; '' for less than two. A change of a few of the last figures shown
- * isn't drawn from the top to the bottom: the least span is ten of them.
- */
-export function trendPoints(points: readonly TrendPoint[], now: number, decimals: number): string {
-  if (points.length < 2) return ''
+/** kept off the very edges, for the line's width and the dot */
+const EDGE = 3
+/** Its points in the room, now at the right; none for less than two. A change of less than `least` isn't drawn from the top to the bottom. */
+export function trendPoints(points: readonly TrendPoint[], now: number, room: { width: number; height: number }, least: number): [number, number][] {
+  if (points.length < 2 || room.width < 8 || room.height < 6) return []
   let low = Infinity, high = -Infinity
   for (const { value } of points) {
     low = Math.min(low, value)
     high = Math.max(high, value)
   }
-  const least = 10 ** (1 - decimals)
   if (high - low < least) {
     const middle = (low + high) / 2
     low = middle - least / 2
     high = middle + least / 2
   }
-  return points.map((p) => `${(100 - ((now - p.at) / TREND_MS) * 100).toFixed(2)},${(96 - ((p.value - low) / (high - low)) * 92).toFixed(2)}`).join(' ')
+  const wide = room.width - EDGE * 2, tall = room.height - EDGE * 2
+  return points.map((p) => [room.width - EDGE - ((now - p.at) / TREND_MS) * wide, EDGE + tall - ((p.value - low) / (high - low)) * tall])
 }
-/** The figures after the point of a format: "0.00" has two. */
-export const decimalsOf = (format: string): number => /\.([0#]+)/.exec(format)?.[1]?.length ?? 0
+/** Ten of the last figure shown, in the base unit. */
+export const leastSpan = (decimals: number, perBase = 1): number => Math.max(1e-9, 10 ** (1 - decimals) / (perBase || 1))

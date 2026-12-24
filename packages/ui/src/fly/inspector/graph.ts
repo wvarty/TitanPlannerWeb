@@ -1,6 +1,5 @@
-import { formatG } from '@tpn/core/mission/dotnet.ts'
 import { dateText } from './fields.ts'
-import { derivative, linearFit, movingAverage, summarize } from './series-analysis.ts'
+import { derivative, graphNumber, LEAST_STEP, linearFit, movingAverage, onLeastSteps, summarize } from './series-analysis.ts'
 
 /** A reading: when it came, in ms since 1970, and the field's numbers then. */
 export interface Sample { time: number; values: readonly number[] }
@@ -25,7 +24,6 @@ export interface GraphLine {
 export interface Graph { x: number[]; lines: GraphLine[]; min: number; max: number }
 
 const gaps = (y: readonly number[]): Column => y.map((v) => (Number.isFinite(v) ? v : null))
-const g5 = (v: number) => formatG(v, 5)
 export const lineName = (name: string, line: number, lines: number): string => (lines > 1 ? `${name}[${line}]` : name)
 
 /** What is drawn of the readings, with time in seconds since 1970. TP MAVLinkFieldGraph.Redraw. */
@@ -49,9 +47,9 @@ export function makeGraph(name: string, samples: readonly Sample[], tools: Graph
       name: lineName(name, j, count), raw: gaps(y), smooth: tools.window > 1 ? gaps(movingAverage(y, tools.window)) : undefined,
       fit: fit && t.map((s, i) => (i < first || i > last ? null : fit.intercept + fit.slope * s)),
       stats: sum.count === 0 ? [] : [
-        { name: 'Last', value: g5(sum.last) }, { name: 'Lowest', value: g5(sum.min) }, { name: 'Highest', value: g5(sum.max) },
-        { name: 'Mean', value: g5(sum.mean) }, { name: 'Std dev', value: g5(sum.stdDev) },
-        ...(fit ? [{ name: 'Slope', value: `${fit.slope >= 0 ? '+' : ''}${g5(fit.slope)}/s` }] : []),
+        { name: 'Last', value: graphNumber(sum.last) }, { name: 'Lowest', value: graphNumber(sum.min) }, { name: 'Highest', value: graphNumber(sum.max) },
+        { name: 'Mean', value: graphNumber(sum.mean) }, { name: 'Std dev', value: graphNumber(sum.stdDev) },
+        ...(fit ? [{ name: 'Slope', value: `${graphNumber(fit.slope).startsWith('-') ? '' : '+'}${graphNumber(fit.slope)}/s` }] : []),
       ],
     }
   })
@@ -63,7 +61,8 @@ export const graphUnits = (units: string, rate: boolean): string => (rate ? (uni
 export function roomFor(min: number, max: number): [number, number] {
   if (!(min <= max)) return [0, 1]
   const spare = max > min ? (max - min) * 0.05 : Math.max(Math.abs(max) * 0.1, 0.1)
-  return [min - spare, max + spare]
+  // no wider than a few of the axis's finest steps: out to them, so that there are labels at all
+  return max - min + 2 * spare < 5 * LEAST_STEP ? onLeastSteps(min - spare, max + spare) : [min - spare, max + spare]
 }
 
 const timeSteps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200]

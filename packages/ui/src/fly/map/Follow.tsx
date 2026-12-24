@@ -31,6 +31,25 @@ export function Follow({ vehicle, on, onDragged }: { vehicle: VehicleKey | undef
     })
     return () => { cancelAnimationFrame(frame) }
   }, [map, vehicle, on])
+  // The vehicle is in the middle and stays there as the map is zoomed: the wheel and two fingers zoom about the middle while it
+  // is followed, and about the pointer otherwise. By the maintainer; TP's zoom is always about the pointer (F-60).
+  useEffect(() => {
+    if (!on || vehicle === undefined) return
+    const about = (middle: boolean) => {
+      const options = middle ? { around: 'center' as const } : undefined
+      // MapLibre's enable() leaves the wheel's as it is while it is enabled
+      if (map.scrollZoom.isEnabled()) {
+        map.scrollZoom.disable()
+        map.scrollZoom.enable(options)
+      }
+      map.touchZoomRotate.enable(options)
+    }
+    about(true)
+    return () => {
+      // the map is gone when the screen is
+      try { about(false) } catch { /* gone */ }
+    }
+  }, [map, vehicle, on])
   return null
 }
 

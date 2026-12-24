@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, resize, shot, test, SMOKE } from './app.ts'
+import { expect, go, resize, shot, SMOKE, test } from './app.ts'
 
 const open = async (page: Page) => {
   await page.keyboard.press('ControlOrMeta+k')
@@ -46,13 +46,14 @@ test('a parameter is changed right in Search, by Enter and not by typing', SMOKE
   await expect(page.getByText('Parameter written')).toBeVisible()
 })
 })
-test('HELP shows the build, the shortcuts, the console and the licenses', async ({ started: { page, app } }) => {
-  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'HELP', exact: true }).click()
+test('HELP shows the build, the console and the licenses', async ({ started: { page, app } }) => {
+  await go(page, 'HELP')
   const help = page.getByRole('main', { name: 'HELP' })
   await expect(help.getByRole('heading', { name: 'Help' })).toBeVisible()
   const version = await app.evaluate(({ app: a }) => a.getVersion())
   await expect(help.getByText(version, { exact: true }).first()).toBeVisible()
-  await expect(help.getByText('Search everything')).toBeVisible()
+  // updates are in CONFIG, and the keys in Search
+  await expect(help.getByRole('button', { name: 'Check for Updates' })).toHaveCount(0)
   await shot(page, 'help')
   await help.getByRole('button', { name: 'Show the Console' }).click()
   const log = page.getByRole('log', { name: 'Console' })

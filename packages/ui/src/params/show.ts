@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { navigate } from '../shell/navigation.ts'
 
 export const useWanted = create<{ name: string | undefined; search?: string | undefined }>(() => ({ name: undefined }))
-/** Opens the Full Parameter List at a parameter. */
+/** Opens CONFIG's Parameters at a parameter. */
 export function showParam(name: string): void {
   useWanted.setState({ name })
   navigate('config', 'raw-params')

@@ -1,5 +1,5 @@
 /** TP ConfigAccelerometerCalibration.cs. */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
 import { positions, type AccelEnd, type AccelStep } from '@tpn/core/setup/accel-cal.ts'
 import { Button, Card, cx, showError } from '../../../components/index.ts'
@@ -13,6 +13,8 @@ import back from '../../../../assets/setup/acc_upside_down.png?url'
 import { About, Said, SetupPage, useArmed } from './parts.tsx'
 
 const pictures = [flat, left, right, down, up, back]
+/** The part of each with something in it, from the top, right, bottom and left in hundredths: without the room round them they fill their tiles. TP ContentOf */
+const content = ['36.5 9 44.5 10.5', '2 22 2.3 23', '3.5 31.5 4 23', '13.5 12 12 13', '15 11.5 12.7 14.5', '44.5 9 36.7 10'].map((c) => `inset(${c.split(' ').map((n) => `${n}%`).join(' ')})`)
 type Told = { ok: boolean; text: string }
 export default function Accel() {
   const key = useSelectedKey() ?? '', armed = useArmed()
@@ -48,7 +50,7 @@ export default function Accel() {
       <div className="two">
         <Card title="Calibrate Accel">
           {!step ? <>
-            <About>Takes a reading in six positions, one after another: level, on either side, nose down, nose up and on its back. Every flight controller needs it once.</About>
+            <About>Six positions, one after another.</About>
             <div><Button variant="primary" disabled={!idle} onClick={() => void start()}>Calibrate Accel</Button></div>
             {armed && <Said tone="caution">The vehicle is armed. Disarm it to calibrate.</Said>}
             {end && <Said tone={end.ok ? 'good' : 'bad'}>{end.text}</Said>}
@@ -62,11 +64,11 @@ export default function Accel() {
               <div className="fx g8"><Button variant="primary" disabled={!step.ready} onClick={() => void link.call('accel.confirm', { vehicle: key }).catch((e: unknown) => showError('Accel Calibration', e))}>Click when Done</Button><Button onClick={() => run.current?.abort()}>Cancel</Button></div>
             </div>
           </div>}
-          <div className="fx g6 wrap">{positions.map((p, i) => <div key={p.pos} className={cx('pose', p.pos === pos && 'now')}><img src={pictures[i]} alt="" /><span>{p.short}</span><small className={p.pos < pos || end?.ok ? 'gn' : 't3'}>{p.pos < pos || end?.ok ? 'Done' : p.pos === pos ? 'Now' : '\u00a0'}</small></div>)}</div>
+          <div className="poses">{positions.map((p, i) => <div key={p.pos} className={cx('pose', p.pos === pos && 'now')} aria-current={p.pos === pos || undefined}><img src={pictures[i]} alt="" style={{ objectViewBox: content[i] } as CSSProperties} /><span>{p.short}</span></div>)}</div>
         </Card>
         <div className="col g12">
-          {side('level', 'Calibrate Level', 'Sets what the vehicle takes as level. Do it once the flight controller is fixed in place, or when the vehicle drifts or leans: put it in the attitude it flies level in first.', 'Calibrate Level')}
-          {side('simple', 'Simple Accel Cal', 'For a vehicle too large to turn on its sides. It is calibrated in its level position only, which is less exact than the full calibration.', 'Simple Accel Cal')}
+          {side('level', 'Calibrate Level', 'Takes how the vehicle is now as level.', 'Calibrate Level')}
+          {side('simple', 'Simple Accel Cal', 'For large vehicles: the level position only.', 'Simple Accel Cal')}
         </div>
       </div>
     </SetupPage>

@@ -230,7 +230,7 @@ TP_CHANGES "3D Map (Map3D)" is the specification.
 | P-3D-02 | Imagery through the shared tile cache; offline from `.mappack` | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | E offline | 7 |<!--s--> done | map3d.spec |
 | P-3D-03 | Elevation always arrives; tiles re-meshed | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | U | 7 |<!--s--> done | core/test/map3d |
 | P-3D-04 | Vehicle models per MAV type; tailsitter attitude; other vehicles | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | V; S | 7 |<!--s--> in progress: V, S missing | core/test/map3d; plane and quad looked at |
-| P-3D-05 | Chase, FPV (Alt+F) and orbital cameras; camera saved on close | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | E | 7 |<!--s--> done | map3d.spec |
+| P-3D-05 | Chase and FPV (Alt+F) cameras; camera saved on close | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | E | 7 |<!--s--> done | map3d.spec |
 | P-3D-06 | Trail, heading and nav-bearing lines, waypoints at frame height, marker fade | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | V; S | 7 |<!--s--> in progress: V missing | map3d.sitl.spec; looked at |
 | P-3D-07 | ADS-B with correct depth | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | V | 7 |<!--s--> in progress: V missing | map3d.spec |
 | P-3D-08 | Clouds, haze, sky gradient | `Controls/Map3D/Map3D.cs` | `Fly3D` | `ui/map3d` | V | 7 |<!--s--> in progress: V missing | looked at |
@@ -327,7 +327,7 @@ One row per page. Mock and source per page in `06-screens.md`, section 3. Rule f
 | P-CFG-01 | Full Parameter List: table, groups, search, in-place edit, enumerations, bitmasks | `GCSViews/ConfigurationView/ConfigRawParams.cs` | `Params` | `ui/config` | S; E | 4 |<!--s--> done | params.sitl.spec, params.spec |
 | P-CFG-02 | Write Params, Refresh, Load, Save, Compare, Reset to Default, Commit | `GCSViews/ConfigurationView/ConfigRawParams.cs`, `Controls/paramcompare.cs` | `Params`, `WinCompare` | `ui/config` | S | 4 |<!--s--> done | params.sitl.spec: Commit, and the value there after a reboot |
 | P-CFG-03 | Load-file dialog with calibration, out-of-range and missing tables | `ExtLibs/Utilities/ParamFile.cs` | `WinCompare` | `ui/config` | U: ported `ParamFileLoadTests` | 4 |<!--s--> done | core/test/params/files, params.sitl.spec |
-| P-CFG-04 | Standard and Advanced Params | `GCSViews/ConfigurationView/ConfigFriendlyParams.cs` | `CfgStdParams` | `ui/config` | S | 4 |<!--s--> done | params.spec, params.sitl.test |
+| P-CFG-04 | Standard and Advanced Params | `GCSViews/ConfigurationView/ConfigFriendlyParams.cs` | `CfgStdParams` | `ui/config` | S | 4 |<!--s--> left out: F-11 | by the maintainer; TP hides them |
 | P-CFG-05 | Basic and Extended Tuning for Plane, Copter, Rover; rover and RC9/RC10 fixes | `GCSViews/ConfigurationView/ConfigArduplane.cs`, `GCSViews/ConfigurationView/ConfigArducopter.cs`, `GCSViews/ConfigurationView/ConfigArdurover.cs` | `Tuning`, `CfgCopterBasic`, `CfgCopterExt` | `ui/config` | S | 4 |<!--s--> done | config-pages.sitl.test on copter, plane, quadplane and rover: each row written and read back |
 | P-CFG-06 | GeoFence | `GCSViews/ConfigurationView/ConfigAC_Fence.cs` | `CfgFence` | `ui/config` | S | 4 |<!--s--> done | config-pages.sitl.test, config-pages.sitl.spec |
 | P-CFG-07 | Onboard OSD: settings table, screens with drag layout | `GCSViews/ConfigurationView/ConfigOSD.cs` | `CfgOsd` | `ui/config` | S | 4 |<!--s--> done | config-pages.sitl.spec |

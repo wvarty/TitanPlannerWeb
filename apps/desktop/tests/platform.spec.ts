@@ -1,6 +1,6 @@
 /** What the app may and may not do on the computer, and the websites it shows. */
 import { createServer, type Server } from 'node:http'
-import { expect, openSetup, shot, test, SMOKE } from './app.ts'
+import { expect, go, openSetup, shot, SMOKE, test } from './app.ts'
 
 let site: Server
 let url = ''
@@ -142,7 +142,8 @@ test.describe('updates', () => {
   test.afterAll(() => void host.close())
 
   test('without an address it says so', async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'HELP', exact: true }).click()
+    await go(page, 'CONFIG')
+    await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'TitanPlanner', exact: true }).click()
     await page.getByRole('button', { name: 'Check for Updates' }).click()
     await expect(page.getByRole('alertdialog')).toContainText('This build has no address to get updates from')
   })
@@ -154,7 +155,8 @@ test.describe('updates', () => {
     await writeFile(file, JSON.stringify({ ...(JSON.parse(await readFile(file, 'utf8')) as object), update_url: address }))
     const { app, page } = await relaunch()
     await app.evaluate(({ shell }) => { shell.showItemInFolder = () => undefined })
-    await page.getByRole('button', { name: 'HELP', exact: true }).click()
+    await go(page, 'CONFIG')
+    await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'TitanPlanner', exact: true }).click()
     await page.getByRole('button', { name: 'Check for Updates' }).click()
     await expect(page.getByText('Titan Planner 99.0.0 is available')).toBeVisible()
     await expect(page.getByRole('listitem').filter({ hasText: /^(Newer|Older)$/ })).toHaveText(['Newer', 'Older'])

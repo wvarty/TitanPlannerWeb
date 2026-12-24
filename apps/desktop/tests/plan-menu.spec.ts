@@ -2,9 +2,9 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElectronApplication, Locator, Page } from '@playwright/test'
-import { expect, shot, test } from './app.ts'
+import { expect, go, shot, test } from './app.ts'
 
-const home = { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '12', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' }
+const home = { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '12', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16', plan_cards_open: 'True' }
 test.use({ query: 'fake=1', settings: home })
 test.setTimeout(90_000)
 
@@ -12,12 +12,12 @@ const files = (app: ElectronApplication, open: string[], save = '') => app.evalu
   dialog.showOpenDialog = () => Promise.resolve({ canceled: o.open.length === 0, filePaths: o.open })
   dialog.showSaveDialog = () => Promise.resolve({ canceled: !o.save, filePath: o.save })
 }, { open, save })
-const rows = (page: Page) => page.getByRole('grid', { name: 'Waypoints' }).locator('.plan-row')
+const rows = (page: Page) => page.locator('.wp-list').locator('.wp-card')
 const command = (page: Page, n: number) => page.getByRole('combobox', { name: `Command of ${n}`, exact: true })
-const cell = (page: Page, name: string | RegExp) => page.getByRole('grid', { name: 'Waypoints' }).getByRole('textbox', { name })
+const cell = (page: Page, name: string | RegExp) => page.locator('.wp-list').getByRole('textbox', { name })
 const sent = (page: Page) => page.evaluate(() => (globalThis as unknown as { fakeSent: [string, Record<string, unknown>][] }).fakeSent)
 async function open(page: Page) {
-  await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+  await go(page, 'PLAN')
   const map = page.getByRole('application', { name: 'Plan map' })
   await expect(map.locator('.maplibregl-canvas')).toBeVisible()
   await expect(rows(page)).toHaveCount(7)
@@ -110,7 +110,7 @@ test('each item of the map’s menu', async ({ started: { app, page, userData } 
   await menu('Insert', 'Loiter', 'Time')
   await answer(page, '25')
   await added('LOITER_TIME')
-  await expect(cell(page, new RegExp(`^.+ of ${n}$`)).first()).toHaveValue('25')
+  await expect(page.locator('.wp-card[aria-current] [data-cell$=":p1"]')).toHaveValue('25')
   await menu('Insert', 'Loiter', 'Circles')
   await answer(page, '4')
   await added('LOITER_TURNS')

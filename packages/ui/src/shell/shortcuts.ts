@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 export interface Shortcut { keys: string; description: string }
 const active = new Map<symbol, Shortcut & { run(): void }>()
 export const mac = typeof navigator !== 'undefined' && navigator.platform.startsWith('Mac')
+export const windows = typeof navigator !== 'undefined' && navigator.platform.startsWith('Win')
 /** What is registered now, for HELP and the Planner page. */
 export const shortcuts = (): Shortcut[] => [...active.values()].map(({ keys, description }) => ({ keys, description }))
 

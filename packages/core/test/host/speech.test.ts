@@ -159,6 +159,20 @@ describe('the call-outs', () => {
     expect(heard[0]!.key).toBe('altitude') // only the newest waits its turn
   })
 
+  it('low altitude above home, also while the height above sea level is shown', () => {
+    const o = start()('a')
+    void configure({ speechenable: true, speechaltenabled: true, speechalt: 'low', speechaltheight: 10 })
+    const at = (alt: number) => () => {
+      armed(o, true)
+      o.say('GLOBAL_POSITION_INT', { lat: -353630000, lon: 1491650000, relative_alt: alt * 1000, alt: 600_000 + alt * 1000 })
+      o.vehicle().state.altoffsethome = -600
+    }
+    fly(3000, at(20))
+    expect(heard).toEqual([])
+    fly(3000, at(6))
+    expect(new Set(texts())).toEqual(new Set(['low']))
+  })
+
   it('low speed every 10 seconds while armed, air before ground', () => {
     const o = start()('a')
     void configure({ speechenable: true, speechlowspeedenabled: true, speechlowairspeedtrigger: 12, speechlowgroundspeedtrigger: 5, speechlowairspeed: 'air {asp}', speechlowgroundspeed: 'ground {gsp}' })

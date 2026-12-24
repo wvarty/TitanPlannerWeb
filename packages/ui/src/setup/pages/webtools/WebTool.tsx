@@ -47,8 +47,8 @@ function WebToolPage({ tool, title, unreachable, first }: { tool: WebTool; title
   const choose = (id: string | null) => void desktop.call('webview.choose', { tool, id }).catch(console.error)
   const reload = () => void desktop.call('webview.reload', { tool }).catch(console.error)
   return (
-    <div className="pn col grow" style={{ minHeight: 0 }}>
-      <div className="fx g8" style={{ height: 44, padding: '0 12px', flex: 'none' }}>
+    <div className="col grow" style={{ minHeight: 0 }}>
+      <div className="fx g8" style={{ height: 44, flex: 'none' }}>
         <h2 className="h2">{title}</h2>
         <span className="s12 t2 el grow">{url.replace(/^https?:\/\//, '')}</span>
         <Button size="small" onClick={reload}>Reload</Button>
@@ -64,7 +64,7 @@ function WebToolPage({ tool, title, unreachable, first }: { tool: WebTool; title
       </div>
       {devices && (
         <Dialog title={`${title} asks for a device`} width={420} onClose={() => choose(null)}>
-          {devices.devices.length === 0 && <p role="status">None is plugged in. It appears here as you plug it in.</p>}
+          {devices.devices.length === 0 && <p role="status">No devices</p>}
           {devices.devices.map((d) => <Button key={d.id} onClick={() => choose(d.id)}>{d.name}</Button>)}
         </Dialog>
       )}

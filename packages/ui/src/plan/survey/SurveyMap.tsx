@@ -25,6 +25,9 @@ interface Props {
 }
 const point = (p: LngLat, n: number): GeoJSON.Feature => ({ type: 'Feature', properties: { n }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })
 
+/** Each photo's ground in a color of its own. TP GridUI.cs. */
+const footprintColor = (a: number): string => `rgb(${250 - ((a * 5) % 240)},${250 - ((a * 3) % 240)},${250 - ((a * 9) % 240)})`
+
 function Fit({ area }: { area: readonly LatLng[] }) {
   const map = useMap()
   const [first] = useState(area)
@@ -43,7 +46,7 @@ function Layers({ area, closed, onArea, paths, waypoints, photos, footprints, sh
   const lines = useMemo(() => collection(shown.lines ? paths.filter((p) => p.length > 1).map((p) => lineFeature(p)) : []), [paths, shown.lines])
   const dots = useMemo(() => collection(shown.waypoints ? waypoints.map(point) : []), [waypoints, shown.waypoints])
   const taken = useMemo(() => collection(photos.map(point)), [photos])
-  const ground = useMemo(() => collection(footprints.map((f) => polygonFeature(f))), [footprints])
+  const ground = useMemo(() => collection(footprints.map((f, a) => polygonFeature(f, { color: footprintColor(a) }))), [footprints])
   const start = paths[0]?.[0]
   const end = paths.at(-1)?.at(-1)
   // TP says how long the line under the pointer is
@@ -61,19 +64,19 @@ function Layers({ area, closed, onArea, paths, waypoints, photos, footprints, sh
   }, [map, pointer, paths, shown.lines])
   return (
     <>
-      <GeoLayer id="survey-ground" data={ground} layers={[{ id: 'survey-ground-f', type: 'fill', paint: { 'fill-color': '#3CC8FF', 'fill-opacity': 0.06 } }, { id: 'survey-ground-l', type: 'line', paint: { 'line-color': '#3CC8FF', 'line-width': 1, 'line-opacity': 0.7 } }]} />
-      <GeoLayer id="survey-area" data={boundary} layers={[{ id: 'survey-area-l', type: 'line', paint: { 'line-color': '#FF911B', 'line-width': 2.5 } }]} />
-      <GeoLayer id="survey-lines" data={lines} layers={[{ id: 'survey-lines-b', type: 'line', paint: { 'line-color': '#000', 'line-width': 4, 'line-opacity': 0.5 } }, { id: 'survey-lines-l', type: 'line', paint: { 'line-color': '#fff', 'line-width': 2 } }]} />
-      <GeoLayer id="survey-photos" data={taken} layers={[{ id: 'survey-photos-c', type: 'circle', paint: { 'circle-radius': 2.5, 'circle-color': '#3CC8FF' } }]} />
-      <GeoLayer id="survey-dots" data={dots} layers={[{ id: 'survey-dots-c', type: 'circle', paint: { 'circle-radius': 3.5, 'circle-color': '#fff', 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } }]} />
+      <GeoLayer id="survey-ground" data={ground} layers={[{ id: 'survey-ground-l', type: 'line', paint: { 'line-color': ['get', 'color'], 'line-width': 1 } }]} />
+      <GeoLayer id="survey-area" data={boundary} layers={[{ id: 'survey-area-l', type: 'line', paint: { 'line-color': '#FF0000', 'line-width': 2 } }]} />
+      <GeoLayer id="survey-lines" data={lines} layers={[{ id: 'survey-lines-l', type: 'line', paint: { 'line-color': '#FFFF00', 'line-width': 4 } }]} />
+      <GeoLayer id="survey-photos" data={taken} layers={[{ id: 'survey-photos-c', type: 'circle', paint: { 'circle-radius': 2.5, 'circle-color': '#00E13C' } }]} />
+      <GeoLayer id="survey-dots" data={dots} layers={[{ id: 'survey-dots-c', type: 'circle', paint: { 'circle-radius': 3.5, 'circle-color': '#00E13C', 'circle-stroke-color': '#000', 'circle-stroke-width': 1 } }]} />
       {shown.boundary && outline.map((p, i) => (
         <MapMarker key={i} at={p} draggable z={3} onDrag={(at) => { setDrag(area.map((c, j) => (j === i ? { lat: at.lat, lng: at.lng } : c))) }} onDrop={(at) => {
           setDrag(undefined)
           onArea(area.map((c, j) => (j === i ? { lat: at.lat, lng: at.lng } : c)))
         }}><span className="survey-corner" data-tip={`Corner ${i + 1}`} /></MapMarker>
       ))}
-      {shown.lines && start && <MapMarker at={start} z={4}><span className="survey-end" data-tip="Start" style={{ background: '#32D65C' }} /></MapMarker>}
-      {shown.lines && end && <MapMarker at={end} z={4}><span className="survey-end" data-tip="End" style={{ background: '#FF4B3E' }} /></MapMarker>}
+      {shown.lines && start && <MapMarker at={start} z={4}><span className="survey-end" data-tip="Start" style={{ background: '#00E13C' }} /></MapMarker>}
+      {shown.lines && end && <MapMarker at={end} z={4}><span className="survey-end" data-tip="End" style={{ background: '#FC6355' }} /></MapMarker>}
       {hover !== undefined && <div className="survey-note">Line: {distanceText(hover, feet)}</div>}
       <ZoomRail />
     </>

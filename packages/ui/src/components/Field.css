@@ -1,4 +1,4 @@
-.fld{height:30px;border-radius:5px;background:var(--p2);padding:0 10px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--t1);box-shadow:var(--line);min-width:0}
+.fld{height:30px;border-radius:var(--r-fld);background:var(--p2);padding:0 10px;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--t1);box-shadow:var(--line);min-width:0}
 .fld.d,:where(.win,.card) .fld{background:var(--p3)}
 .fld.sm{height:26px;font-size:12px}
 .fld.num{font-weight:600}

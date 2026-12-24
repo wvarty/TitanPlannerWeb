@@ -114,7 +114,7 @@ Read `ExtLibs/Controls/HUD.cs` for every drawn element and the condition under w
 
 ### 3D map
 
-**Mock:** `Fly3D`. **TP source:** `Controls/Map3D/` (40 files). TP_CHANGES "3D Map (Map3D)" is the specification: terrain streaming rules, camera modes (chase, FPV with Alt+F, orbital), vehicle models per MAV type including tailsitter attitude, trail, waypoints at their frame's height, ADS-B with correct depth, clouds, haze, sky, HUD overlay, Smooth Movement, settings dialog with persistence, Stats For Nerds, idle rendering, stopping cleanly on disconnect.
+**Mock:** `Fly3D`. **TP source:** `Controls/Map3D/` (40 files). TP_CHANGES "3D Map (Map3D)" is the specification: terrain streaming rules, camera modes (chase, FPV with Alt+F), vehicle models per MAV type including tailsitter attitude, trail, waypoints at their frame's height, ADS-B with correct depth, clouds, haze, sky, HUD overlay, Smooth Movement, settings dialog with persistence, Stats For Nerds, idle rendering, stopping cleanly on disconnect.
 
 ### Flight summary
 
@@ -210,14 +210,13 @@ A guided check for fixed wing and VTOL. **Sticks** (`SetupSurfaces`): for each s
 | Page | Mock | TP source |
 |---|---|---|
 | Basic Tuning, Extended Tuning (per vehicle) | `Tuning`, `CfgCopterBasic`, `CfgCopterExt` | `ConfigArduplane.cs`, `ConfigArducopter.cs`, `ConfigArdurover.cs`, `ConfigSimplePids.cs`, `ConfigAteryx.cs`, `ConfigAteryxSensors.cs`, `TuningLayout.cs` |
-| Standard Params, Advanced Params | `CfgStdParams` | `ConfigFriendlyParams.cs`, `ConfigFriendlyParamsAdv.cs` |
 | GeoFence | `CfgFence` | `ConfigAC_Fence.cs` |
 | Onboard OSD | `CfgOsd` | `ConfigOSD.cs`, `Controls/Osd/` |
 | MAVFtp | `CfgFtp` | `Controls/MavFTPUI.cs` (find in the file index), `ExtLibs/ArduPilot/Mavlink/MAVFtp.cs` |
-| Full Parameter List | `Params`, `WinCompare` | `ConfigRawParams.cs` |
+| Parameters | `Params`, `WinCompare` | `ConfigRawParams.cs` |
 | TitanPlanner (planner settings) | `Planner` | `ConfigPlanner.cs`, `ConfigPlannerAdv.cs` |
 
-### Full Parameter List
+### Parameters
 
 - One bar over the groups and the table. Groups (prefix tree) at the left, hidden or shown by the menu button.
 - Columns: name, value (edited in place with the parameter's step, range and unit; drop-down for enumerations; tick list for bitmasks), units, what the value stands for, description, default. Changed-not-written values are marked.
@@ -255,7 +254,7 @@ The screen is its map (a click sets home) beside tiles for the vehicles to start
 | LRH Dashboard | `WinLrh` | `Controls/LRHDashboard.cs`, `Controls/PPS/` | Ctrl+L, Tools |
 | EKF Status, Vibration, Link Stats | `WinStatus` | `Controls/EKFStatus.cs`, `Controls/Vibration.cs`, `Controls/ConnectionStats.cs` | HUD labels, connection panel |
 | Multi Plot | `WinMultiPlot` | `Controls/MultiPlot.cs`, `Controls/MultiPlotPicker.cs`, `Utilities/MultiPlotGraph.cs` | Live Data tools |
-| Compare Parameters | `WinCompare` | `Controls/paramcompare.cs` | Full Parameter List |
+| Compare Parameters | `WinCompare` | `Controls/paramcompare.cs` | Parameters |
 | Warning Manager, checklist editor | `WinChecks` | `ExtLibs/Utilities/Warnings/`, `Controls/PreFlight/` | Tools, PreFlight |
 | Offline Maps | `WinOffline` | see PLAN | PLAN |
 | Survey (Grid) | `WinSurvey` | `Grid/` | PLAN |

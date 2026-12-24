@@ -78,6 +78,29 @@ export function holdRange(heldMin: number, heldMax: number, min: number, max: nu
   return span < 0.5 * (heldMax - heldMin) ? [min, max] : [heldMin, heldMax]
 }
 
+/** The most decimals a graph shows a value with, and the finest step of its value axis, whose labels then have no more. */
+export const DECIMALS = 3
+export const LEAST_STEP = 0.001
+const STEPS_PER_UNIT = 1000
+/**
+ * A value axis taken out to the multiples of LEAST_STEP either side, and a step either side of one that both ends come to:
+ * readings that differ by a rounding error only, a battery's 12.6 and 12.600000000000001, are in the middle of two steps.
+ */
+export function onLeastSteps(min: number, max: number): [min: number, max: number] {
+  // a hair off a whole step counts as on it: 12.6 is 12599.999999999998 thousandths
+  const low = Math.floor(min * STEPS_PER_UNIT + 1e-6), high = Math.ceil(max * STEPS_PER_UNIT - 1e-6)
+  return high <= low ? [(low - 1) / STEPS_PER_UNIT, (low + 1) / STEPS_PER_UNIT] : [low / STEPS_PER_UNIT, high / STEPS_PER_UNIT]
+}
+/** A value as a graph shows it, without trailing zeros, and 0 for one that rounds to it, not -0. */
+export function graphNumber(value: number): string {
+  // no decimals are kept of one that large
+  if (!(Math.abs(value) < 1e12)) return String(value)
+  const shown = (Math.sign(value) * Math.round(Math.abs(value) * STEPS_PER_UNIT)) / STEPS_PER_UNIT
+  return String(shown === 0 ? 0 : shown)
+}
+/** What the value axis may step by: a quarter of a unit has two decimals, of a hundredth four. */
+export const valueSteps: number[] = [0.001, 0.002, 0.005, ...Array.from({ length: 22 }, (_, i) => [1, 2, 2.5, 5].map((n) => Number(`${n}e${i - 2}`))).flat()]
+
 /** The standard deviation is the sample one, n - 1. */
 export function summarize(y: Series): Summary {
   const s: Summary = { count: 0, last: NaN, min: NaN, max: NaN, mean: NaN, stdDev: 0 }

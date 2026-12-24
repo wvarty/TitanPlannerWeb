@@ -1,29 +1,40 @@
 import './status.css'
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useState, type ReactNode } from 'react'
 import type { LinkInfo } from '@tpn/core/api/link.ts'
-import { Button, Card, Checkbox, EmptyState, showError } from '../components/index.ts'
-import { useLinkList, useLinks, useSelectedVehicle } from '../stores/index.ts'
+import { Card, Checkbox, EmptyState, showError } from '../components/index.ts'
+import { link as rpc, useLinkList, useLinks, useSelectedVehicle } from '../stores/index.ts'
 import { Plot, type PlotLine } from '../fly/inspector/Plot.tsx'
 import { longestGap, protocolOf, setProtocol, type Protocol } from './host.ts'
 import { byteCount, LinkCounter, SHOWN, shownSeconds } from './link-stats.ts'
 import { showWindow } from './WindowHost.tsx'
 
 export const showLinkStats = (): void => showWindow('linkstats')
-const lines: PlotLine[] = [{ label: 'From the vehicle', color: '--ti' }, { label: 'To the vehicle', color: '--cy' }]
+/** TP ConnectionStats.cs: what was received in the theme's accent, and what was sent in its text's color; the readings as their lines. */
+const lines: PlotLine[] = [{ label: 'Download', color: '--cy', width: 2 }, { label: 'Upload', color: '--t1', width: 2 }]
 const NONE = '–'
+/** TP ConnectionStats.cs: five times a second */
+const EVERY_MS = 200
 
-const Big = ({ value, name }: { value: string; name: string }) => <div className="col" style={{ gap: 1 }}><span className="n nw stat-big">{value}</span><span className="cap">{name}</span></div>
-const Line = ({ name, children }: { name: string; children: React.ReactNode }) => <div className="kv"><span className="t2 grow">{name}</span><span className="n s14">{children}</span></div>
+/** A reading with its name before it. */
+const Cell = ({ name, children }: { name: string; children: ReactNode }) => <div className="cell"><span className="k">{name}</span><span className="v">{children}</span></div>
+/** .NET's "0.##" */
+const plain = (v: number): string => String(Number(v.toFixed(2)))
+/** What TP's graphs say of each line after its name, of the points in view. ZedGraph Line.cs */
+export function inView(values: readonly number[]): string {
+  if (!values.length) return ''
+  return ` (Min: ${plain(Math.min(...values))} Max: ${plain(Math.max(...values))} Mean: ${plain(values.reduce((sum, v) => sum + v, 0) / values.length)})`
+}
 
 /** What goes over the selected vehicle's link. TP ConnectionStats.cs. */
 export default function LinkStats() {
   const vehicle = useSelectedVehicle()
   const links = useLinkList()
   const link = links.find((l) => l.id === vehicle?.linkId) ?? links[0]
-  if (!link) return <EmptyState icon="plug" title="Not connected">Connect to a vehicle to see this.</EmptyState>
+  if (!link) return <EmptyState icon="plug" title="Not connected" />
   return <Stats key={link.id} link={link} />
 }
 
+/** TP BuildPage: Download and Upload as cards side by side, 3 to 2, each reading in a row with a line under it, over the graph. */
 function Stats({ link }: { link: LinkInfo }) {
   const [counter] = useState(() => new LinkCounter())
   const [, redraw] = useReducer((n: number) => n + 1, 0)
@@ -37,9 +48,9 @@ function Stats({ link }: { link: LinkInfo }) {
       redraw()
     }
     take(useLinks.getState().links[link.id])
-    return useLinks.subscribe((s, before) => {
-      if (s.links[link.id] !== before.links[link.id]) take(s.links[link.id])
-    })
+    // the links' own news comes once a second
+    const timer = setInterval(() => void rpc.call('link.list', {}).then((all) => take(all.find((l) => l.id === link.id)), () => undefined), EVERY_MS)
+    return () => clearInterval(timer)
   }, [counter, link.id])
 
   const s = counter.stats
@@ -47,44 +58,32 @@ function Stats({ link }: { link: LinkInfo }) {
   const change = (c: Partial<Protocol>) => void setProtocol(link, c).catch((e: unknown) => showError('Link Stats', e))
   const { t, in: rx, out: tx } = counter.graph
   const from = Math.max(0, end - SHOWN)
-  const top = Math.max(100, ...rx.filter((_, i) => t[i]! >= from), ...tx.filter((_, i) => t[i]! >= from)) * 1.1
+  const shown = [rx, tx].map((list) => list.filter((_, i) => t[i]! >= from))
+  const top = Math.max(100, ...shown.flat()) * 1.1
+  const rate = (v: number | undefined) => (v === undefined ? NONE : byteCount(v))
   return (
-    <div className="col g12 status-page link-stats">
-      <div className="fx g6" style={{ alignItems: 'stretch' }}>
-        <Card title="From the vehicle" style={{ flex: '4 1 0' }}>
-          <div className="fx g20">
-            <Big name="a second" value={s.inPerSecond === undefined ? NONE : byteCount(s.inPerSecond)} />
-            <Big name="quality" value={s.quality === undefined ? NONE : `${(s.quality * 100).toFixed(0).padStart(2, '0')}%`} />
-            <Big name="packets/s" value={s.packetsPerSecond?.toFixed(0) ?? NONE} />
-          </div>
-          <Line name="Received">{byteCount(s.received)}</Line>
-          <Line name="Packets">{s.packets}</Line>
-          <Line name="Lost packets">{s.lost}</Line>
-          <Line name="Longest gap between packets">{longestGap(link).toFixed(0)} ms</Line>
+    <div className="col status-page link-stats">
+      <div className="pair">
+        <Card title="Download" className="down">
+          <div className="line"><Cell name="Bytes">{byteCount(s.received)}</Cell><Cell name="Bytes/s">{rate(s.inPerSecond)}</Cell></div>
+          <div className="line"><Cell name="Packets">{s.packets}</Cell><Cell name="Packets/s">{s.packetsPerSecond?.toFixed(0) ?? NONE}</Cell></div>
+          <div className="line"><Cell name="Pkts Lost">{s.lost}</Cell><Cell name="Quality">{s.quality === undefined ? NONE : `${(s.quality * 100).toFixed(0).padStart(2, '0')}%`}</Cell></div>
+          <div className="line"><Cell name="Max time between packets (ms)">{longestGap(link).toFixed(0)}</Cell></div>
         </Card>
-        <Card title="To the vehicle" style={{ flex: '3 1 0' }}>
-          <div className="fx g20"><Big name="a second" value={s.outPerSecond === undefined ? NONE : byteCount(s.outPerSecond)} /></div>
-          <Line name="Sent">{byteCount(s.sent)}</Line>
-          <Line name="MAVLink 2"><Checkbox label="MAVLink 2" checked={protocol.mavlink2} onChange={(mavlink2) => change({ mavlink2 })} /></Line>
-          <Line name="Signing"><Checkbox label="Signing" checked={protocol.signing} onChange={(signing) => change({ signing })} /></Line>
-          <Line name="Counts and graph">
-            <Button size="small" onClick={() => {
-              counter.reset()
-              setEnd(SHOWN)
-              redraw()
-            }}>
-              Start over
-            </Button>
-          </Line>
+        <Card title="Upload">
+          <div className="line"><Cell name="Total Bytes">{byteCount(s.sent)}</Cell></div>
+          <div className="line"><Cell name="Bytes/s">{rate(s.outPerSecond)}</Cell></div>
+          <div className="line"><Cell name="MAVLink 2"><Checkbox label="MAVLink 2" checked={protocol.mavlink2} onChange={(mavlink2) => change({ mavlink2 })} /></Cell></div>
+          <div className="line"><Cell name="Signing"><Checkbox label="Signing" checked={protocol.signing} onChange={(signing) => change({ signing })} /></Cell></div>
         </Card>
       </div>
-      <div className="fx g16">
-        <span className="h3 grow">Bytes a second</span>
-        {lines.map((l) => <span key={l.label} className="fx g6 s11"><i className="plot-key" style={{ background: l.color.startsWith('--') ? `var(${l.color})` : l.color }} />{l.label}</span>)}
-      </div>
-      <div className="plot-frame">
-        <Plot label="Bytes a second from and to the vehicle" lines={lines} data={[[...t], [...rx], [...tx]]} x={[from, Math.max(SHOWN, end)]} y={[0, top]} xText={(x) => `${x.toFixed(0)} s`} yText={(y) => y.toFixed(0)} />
-      </div>
+      <Card className="graph">
+        {/* no titles: its legend says what it is, one line under the other */}
+        <div className="legend">{lines.map((l, i) => <span key={l.label} className="fx g6"><i className="plot-key" style={{ background: `var(${l.color})` }} />{l.label}{inView(shown[i]!)}</span>)}</div>
+        <div className="room">
+          <Plot label="Bytes a second, Download and Upload" lines={lines} data={[[...t], [...rx], [...tx]]} x={[from, Math.max(SHOWN, end)]} y={[0, top]} xText={(x) => `${x.toFixed(0)} s`} yText={(y) => y.toFixed(0)} />
+        </div>
+      </Card>
     </div>
   )
 }

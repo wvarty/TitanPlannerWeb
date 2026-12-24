@@ -132,7 +132,7 @@ function Pipeline({ value, onChange, onKey }: { value: string; onChange: (v: str
       {gst && <p className="t3 s12 m0">GStreamer {gst.version}</p>}
       {gst === null && (
         <div className="fx g6 wrap s12">
-          <span className="t2 grow">GStreamer isn’t installed. Pipelines that only receive a stream play without it; others need it from gstreamer.freedesktop.org.</span>
+          <span className="t2 grow">GStreamer not installed (gstreamer.freedesktop.org)</span>
           <Button size="small" onClick={look}>Look Again</Button>
           <Field onCard className="grow" aria-label="Path of gst-launch-1.0" placeholder="Path of gst-launch-1.0, when it is somewhere else" value={program} onChange={setProgram} />
         </div>

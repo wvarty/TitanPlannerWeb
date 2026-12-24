@@ -18,7 +18,7 @@
 .gt [role=row]{display:grid;grid-template-columns:var(--cols);gap:0 12px;align-items:center;min-height:38px;padding:3px 12px;border-bottom:1px solid var(--sep);min-width:var(--least,0)}
 .gt [role=row]:last-child{border-bottom:0}
 .gt .th{min-height:30px;background:var(--p2);color:var(--t3);font-size:11px;font-weight:600}
-.gt .now{background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2);--gn:var(--sel-gn);--cy:var(--sel-cy);--yl:var(--sel-yl)}
+.gt .now{border-radius:var(--r-fit);border-color:transparent;background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2);--gn:var(--sel-gn);--cy:var(--sel-cy);--yl:var(--sel-yl)}
 .gt .off{color:var(--t3)}
 .gt [role=cell]{min-width:0;display:flex;align-items:center;gap:6px}
 .pb{position:relative;height:6px;border-radius:3px;background:var(--p3);flex:1 1 60px;min-width:60px}
@@ -33,6 +33,8 @@
 .pick .art svg{height:78px;max-width:100%}
 .pick small{color:var(--t2);font-size:11.5px}
 .steps{display:flex;gap:6px}
+.port .ct>small{margin-left:8px;font-size:12px;font-weight:500;color:var(--t2)}
+.port.off .ct{color:var(--t3)}
 .steps>i{height:4px;border-radius:2px;flex:1;background:var(--p3)}
 .steps>i.on{background:var(--cy)}
 .stick{width:100%;max-width:180px;aspect-ratio:1;background:var(--p1);border-radius:6px;box-shadow:var(--line-card)}
@@ -40,9 +42,14 @@
 .sp .foot{position:sticky;bottom:-16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;background:var(--p2);border-radius:6px;box-shadow:var(--line-card);z-index:2}
 .moment{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;padding:4px 0}
 .moment>b{background:var(--p3);border-radius:4px;text-align:center;font-size:12px;padding:3px 4px}
-.pose{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:6px 2px;border-radius:6px;background:var(--p1);flex:1 1 76px}
-.pose.now{background:var(--sel);color:var(--on-sel);--t1:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2);--gn:var(--sel-gn);--cy:var(--sel-cy);--yl:var(--sel-yl)}
-.pose img{height:52px}
+/* three by two, each picture as large as its tile: TP ConfigAccelerometerCalibration.Layout.cs PositionGrid */
+.poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+/* TP ConfigAccelerometerCalibration.Layout.cs PositionGrid: the one the vehicle asks for lit, the rest gray and faint, as they all are while none is asked for */
+.pose{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;padding:18px;border-radius:6px;background:color-mix(in srgb,var(--p2),var(--t1) 4%);color:color-mix(in srgb,var(--p2),var(--t1) 45%);min-width:0}
+.pose img{width:100%;height:150px;object-fit:contain;filter:grayscale(1);opacity:.3}
+.pose.now{background:color-mix(in srgb,var(--p2),var(--cy) 14%);box-shadow:inset 0 0 0 2px var(--cy);color:var(--t1);font-weight:700}
+.pose.now img{filter:none;opacity:1}
+@container (max-width:560px){.poses{gap:6px}.pose{padding:10px}.pose img{height:96px}}
 
 .sp .card .fld{background:var(--p3)}
 

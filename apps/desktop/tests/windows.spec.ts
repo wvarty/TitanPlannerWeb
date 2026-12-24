@@ -13,11 +13,11 @@ const inView = async (page: Page, w: Locator) => {
   expect(box.y + Math.min(box.height, 120)).toBeLessThanOrEqual(size.height)
 }
 
-test('Link Stats, moved to a corner and the app made smaller, comes back into view when asked for again', async ({ started: { app, page } }) => {
-  await page.locator('.top .chip.conn').click()
-  const button = page.locator('.conn-panel').getByRole('button', { name: 'Link Stats' })
+test('EKF Status, moved to a corner and the app made smaller, comes back into view when asked for again', async ({ started: { app, page } }) => {
+  // one that opens in the page: Link Stats has a window of its own
+  const button = page.getByRole('button', { name: 'EKF Status' })
   await button.click()
-  const w = page.getByRole('dialog', { name: 'Link Stats' })
+  const w = page.getByRole('dialog', { name: 'EKF Status' })
   await expect(w).toBeVisible()
   // to the bottom right, as far as it goes
   const title = (await w.locator('.wt h2').boundingBox())!
@@ -33,11 +33,10 @@ test('Link Stats, moved to a corner and the app made smaller, comes back into vi
   })
   await expect.poll(() => page.evaluate(() => innerWidth)).toBeLessThan(size.width)
   // still on the screen, its title within reach
-  const title2 = (await w.locator('.wt').boundingBox())!
   const now = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
-  // within a pixel or two: the window's place is kept to the pixel, its box is not
-  expect(title2.x + 80).toBeLessThanOrEqual(now.width + 2)
-  expect(title2.y + 40).toBeLessThanOrEqual(now.height + 2)
+  // within a pixel or two: the window's place is kept to the pixel, its box is not. It is put right as the page hears of its new size
+  await expect.poll(async () => (await w.locator('.wt').boundingBox())!.x + 80).toBeLessThanOrEqual(now.width + 2)
+  await expect.poll(async () => (await w.locator('.wt').boundingBox())!.y + 40).toBeLessThanOrEqual(now.height + 2)
   // asked for again: the whole window in view
   await button.click()
   await inView(page, w)
@@ -45,10 +44,10 @@ test('Link Stats, moved to a corner and the app made smaller, comes back into vi
 })
 
 test('a window that is open but was closed underneath is shown again when asked for', async ({ started: { page } }) => {
-  await page.locator('.top .chip.conn').click()
-  const button = page.locator('.conn-panel').getByRole('button', { name: 'Link Stats' })
+  // one that opens in the page: Link Stats has a window of its own
+  const button = page.getByRole('button', { name: 'EKF Status' })
   await button.click()
-  const w = page.getByRole('dialog', { name: 'Link Stats' })
+  const w = page.getByRole('dialog', { name: 'EKF Status' })
   await expect(w).toBeVisible()
   // closed by the browser without its close event reaching the app
   await w.evaluate((d: HTMLDialogElement) => {

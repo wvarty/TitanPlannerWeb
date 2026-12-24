@@ -2,6 +2,7 @@ import 'uplot/dist/uPlot.min.css'
 import './Plot.css'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import uPlot from 'uplot'
+import { valueSteps } from './series-analysis.ts'
 
 export interface PlotLine {
   label: string
@@ -58,7 +59,7 @@ export function Plot(props: PlotProps) {
         axes: tall ? [
           { ...axis, size: 24, gap: 6, values: (_u, ticks) => ticks.map((t) => now.current.xText(t, false)), ...(now.current.xTicks ? { splits: (_u: uPlot, _i: number, from: number, to: number) => now.current.xTicks!(from, to) } : {}) },
           {
-            ...axis, gap: 6, values: (_u, ticks) => ticks.map((t) => now.current.yText(t)),
+            ...axis, gap: 6, incrs: valueSteps, values: (_u, ticks) => ticks.map((t) => now.current.yText(t)),
             size: (u, values) => {
               u.ctx.font = `500 ${11 * devicePixelRatio}px ${getComputedStyle(el).fontFamily}`
               return Math.ceil(Math.max(0, ...(values ?? []).map((v) => u.ctx.measureText(v).width)) / devicePixelRatio) + 12
@@ -91,7 +92,7 @@ export function Plot(props: PlotProps) {
     sizes.observe(el)
     // a canvas doesn't follow the theme by itself
     const theme = new MutationObserver(() => plot.current?.redraw())
-    theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+    theme.observe(document.documentElement, { attributeFilter: ['data-theme', 'style'] })
     return () => {
       sizes.disconnect()
       theme.disconnect()

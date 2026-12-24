@@ -15,6 +15,7 @@ Sources read: `GCSViews/FlightData.cs`, `Controls/{DataMapOverlay,Map2DSettingsD
 
 ## Differences from TP
 
+- While the map follows the vehicle, the wheel and two fingers zoom about the middle, where the vehicle is; once it was dragged, or with Follow off, about the pointer as in TP (F-60). `fly-screen.spec.ts` "zooming keeps the vehicle in the middle while it is followed".
 - Map settings apply as they are changed; TP applies them as the window closes.
 - Both "Takeoff" and "Flight Planner" are in the map's menu (F-02). The legend's boxes turn off the line beside them (F-03). The distance-to-home balloon has its unit and waits for a home (F-04).
 - The takeoff altitude is in meters, as in TP, and the box says so. Fly To Coords checks its coordinates. The EKF origin can be set over the sea (TP refuses where it has no ground height).

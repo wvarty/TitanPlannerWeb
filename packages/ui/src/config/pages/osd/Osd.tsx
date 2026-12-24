@@ -181,7 +181,7 @@ function Osd({ vehicle }: { vehicle: string }) {
             <Settings label={`${screen.name} settings`} names={screen.options} waiting={w} />
             {screenInUse(screen, w.value) && screen.items.length > 0
               ? <Layout key={screen.number} screen={screen} waiting={w} slots={slotNames} copied={copied} onCopy={() => setCopied(screen)} />
-              : <p className="t2">Its items are here once it is in use. Tick Use this screen, then press Write and Refresh.</p>}
+              : <p className="t2">Screen not in use</p>}
           </> : <p className="t2">Its screens are here once its type is set and the vehicle has restarted.</p>}
         </div>
       </div></div>

@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, go, rail, resize, shot, test } from './app.ts'
 
 const open = async (page: Page) => {
-  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'CONFIG', exact: true }).click()
+  await go(page, 'CONFIG')
   await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'TitanPlanner', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'TitanPlanner', level: 1 })).toBeVisible()
 }
@@ -55,9 +55,9 @@ test('the layout hides pages, and SETUP and CONFIG can be behind a password', as
   await pick(page, 'Layout', 'Custom')
   const editor = page.getByRole('dialog', { name: 'Custom Layout' })
   await editor.getByRole('checkbox', { name: 'Simulation', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'SITL', exact: true })).toHaveCount(0)
+  await expect((await rail(page)).getByRole('button', { name: 'SITL', exact: true })).toHaveCount(0)
   await editor.getByRole('button', { name: 'As Advanced' }).click()
-  await expect(page.getByRole('button', { name: 'SITL', exact: true })).toBeVisible()
+  await expect((await rail(page)).getByRole('button', { name: 'SITL', exact: true })).toBeVisible()
   await shot(page, 'planner-layout')
   await page.keyboard.press('Escape')
 
@@ -69,15 +69,14 @@ test('the layout hides pages, and SETUP and CONFIG can be behind a password', as
   await page.getByLabel('Please enter a password').fill('fly')
   await page.keyboard.press('Enter')
   await expect(tick).toBeChecked()
-  const rail = page.getByRole('navigation', { name: 'Screens' })
-  await rail.getByRole('button', { name: 'FLY', exact: true }).click()
-  await rail.getByRole('button', { name: 'SETUP', exact: true }).click()
+  await go(page, 'FLY')
+  await go(page, 'SETUP')
   await page.getByLabel('Please enter your password').fill('wrong')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Bad Password' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('main', { name: 'FLY' })).toBeVisible()
-  await rail.getByRole('button', { name: 'CONFIG', exact: true }).click()
+  await go(page, 'CONFIG')
   await page.getByLabel('Please enter your password').fill('fly')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'TitanPlanner', level: 1 })).toBeVisible()

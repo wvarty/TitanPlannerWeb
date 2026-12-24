@@ -31,6 +31,8 @@ jobs:
     env:
       # where the packaged app looks for its updates: this repository's releases
       TPN_UPDATE_URL: ${{ github.server_url }}/${{ github.repository }}/releases
+      # what the build is for, which the app's window title reads
+      TPN_CHANNEL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release' || 'development' }}
     steps:
       - uses: actions/checkout@v5
         with:

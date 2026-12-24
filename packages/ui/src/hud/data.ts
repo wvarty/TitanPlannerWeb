@@ -1,3 +1,6 @@
+import type { HudColors } from '@tpn/core/theme/index.ts'
+import { theme } from './look.ts'
+
 /** What the HUD shows, already in the units the user chose. */
 export interface HudData {
   connected: boolean
@@ -21,19 +24,18 @@ export interface HudData {
   accelAir: number
   lowAirspeed: boolean
   lowGroundspeed: boolean
-  /** the lowest safe airspeed, when the vehicle's parameters say */
-  minSpeed?: number | undefined
   alt: number
   targetAlt: number
   /** home's altitude above sea level; 0 until home is set */
   homeAlt: number
-  /** the vehicle's place from a fixed point on the ground, home once it is set, and its height, in meters: for the grid on the ground */
+  /** the vehicle's place from home, NaN until that is set, and its height, in meters: for the grid on the ground */
   north: number
   east: number
   height: number
-  verticalSpeed: number
-  /** the same in m/s, for the bar beside the tape */
+  /** m/s */
   climb: number
+  /** the speed's unit in 1 m/s: TP shows the climb in it too */
+  speedPerMeter: number
   speedUnit: string
   altUnit: string
   distUnit: string
@@ -42,6 +44,10 @@ export interface HudData {
   wpDist: number
   /** bearing to the waypoint */
   targetBearing: number
+  /** how near its target the vehicle counts as there, in meters */
+  wpRadius: number
+  /** it is about there: Titan leaves the target and its ETA out (titan/rules.ts targetShown) */
+  atTarget: boolean
   windDir: number
   windSpeed: number
   xtrackError: number
@@ -56,36 +62,50 @@ export interface HudData {
   ekf: number
   vibe: [number, number, number]
   load: number
+  /** %, 0 once packets stop coming */
+  linkQuality: number
   prearmOk: boolean
   safety: boolean
   failsafe: boolean
   message: string
   /** MAV_SEVERITY of the message */
   severity: number
-  items: { label: string; value: string }[]
+  /** the user's own readouts; `name` is the field's */
+  items: { label: string; value: string; name?: string }[]
 }
 
+/** The user's readouts in TP's order, by their fields' names. */
+export const byName = (items: HudData['items']): HudData['items'] => items.toSorted((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'en'))
+
+/** TP HudStyle: Titan is the fighter-style one (titan/), Legacy the one before it (legacy/) */
+export type HudStyle = 'titan' | 'legacy'
+/** TP HudTextSize: how large Titan's text is */
+export type HudTextSize = 'large' | 'medium' | 'small'
+
 export interface HudOptions {
+  style: HudStyle
+  textSize: HudTextSize
   /** what is behind the symbols: the horizon, or nothing (video or the 3D map shows through) */
   background: 'horizon' | 'none'
-  /** OSD color */
+  /** of the marks and texts, and of where the autopilot is going */
   color: string
-  ground: 'brown' | 'green'
-  /** the grid on the ground */
-  mesh: boolean
+  target: string
+  /** each from its top to its bottom */
+  sky: HudColors['sky']
+  ground: HudColors['ground']
   hide: ReadonlySet<HudPart>
-  /** other words in the places of EKF and VIBE: a plugin's */
+  /** other words in the places of the EKF and the vibration: a plugin's */
   icons?: Partial<Record<'ekf' | 'vibe', { text: string; color: string }>> | undefined
 }
 export type HudPart = 'heading' | 'speed' | 'altitude' | 'attitude' | 'xtrack' | 'link' | 'aoa' | 'battery' | 'gps' | 'vibe' | 'ekf' | 'prearm' | 'wp' | 'wind'
 
-export const defaultHudOptions: HudOptions = { background: 'horizon', color: '#fff', ground: 'brown', mesh: true, hide: new Set() }
+export const defaultHudOptions: HudOptions = { style: 'titan', textSize: 'medium', background: 'horizon', color: theme.text, target: theme.target, sky: theme.sky, ground: theme.ground, hide: new Set() }
 
 /** Nothing connected. */
 export const emptyHud: HudData = {
   connected: false, armed: false, roll: 0, pitch: 0, heading: 0, groundcourse: 0, targetHeading: 0, azToMav: 0, distToHome: 0,
   airspeed: 0, groundspeed: 0, targetSpeed: 0, accelAir: 0, lowAirspeed: false, lowGroundspeed: false, alt: 0, targetAlt: 0, homeAlt: 0,
-  north: 0, east: 0, height: 0, verticalSpeed: 0, climb: 0, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, windDir: 0, windSpeed: 0,
+  north: NaN, east: NaN, height: 0, climb: 0, speedPerMeter: 1, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, wpRadius: 0, atTarget: false, windDir: 0, windSpeed: 0,
   xtrackError: 0, turnRate: 0, aoa: 0, ssa: 0, critAoa: 25, batteries: [], batteryLevel: 'ok', gps: 0, gps2: 0, ekf: 0, vibe: [0, 0, 0],
-  load: 0, prearmOk: false, safety: false, failsafe: false, message: '', severity: 6, items: [],
+  load: 0, linkQuality: 0, prearmOk: false, safety: false, failsafe: false, message: '', severity: 6, items: [],
 }

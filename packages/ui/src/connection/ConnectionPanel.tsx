@@ -1,6 +1,6 @@
 import { showWindow } from '../windows/WindowHost.tsx'
 import './ConnectionPanel.css'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import type { LinkInfo, SerialPortInfo, TransportSpec, VehicleInfo } from '@tpn/core/api/link.ts'
 import { Button, IconButton, LinkButton } from '../components/Button.tsx'
 import { Card } from '../components/Card.tsx'
@@ -13,7 +13,7 @@ import { Combobox } from '../components/Select.tsx'
 import { Tag } from '../components/Tag.tsx'
 import { useFlip } from '../theme/motion.ts'
 import { Icon } from '../theme/Icon.tsx'
-import { desktop, link } from '../stores/clients.ts'
+import { link } from '../stores/clients.ts'
 import { baudKey, connect, connectAuto, disconnect, leave, linkQuality, reopen, useConnectOptions, useConnects, type Connecting } from '../stores/connect.ts'
 import { readSetting, useSetting } from '../stores/settings.ts'
 import { refreshParams } from '../params/actions.ts'
@@ -27,7 +27,8 @@ import { bauds, isBluetooth, isFlightController, portName, qualityTone, rate } f
 
 const open = (transport: TransportSpec, label: string) => void connect(transport, label, useConnectOptions.getState())
 
-export function ConnectionPanel({ onClose }: { onClose(): void }) {
+/** `going`: on its way out, and only to be looked at. */
+export function ConnectionPanel({ ref, going, onClose }: { ref?: Ref<HTMLElement>; going?: boolean; onClose(): void }) {
   const list = useRef<HTMLDivElement>(null)
   useFlip(list)
   // read here, so that the list moves as one is added
@@ -58,23 +59,22 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
   const footer = (
     <div className="feet">
       <LinkButton onClick={() => setDialog('options')}>Connection Options…</LinkButton>
-      <span className="grow" />
-      <LinkButton onClick={() => void openTlog()}>Open a Tlog</LinkButton>
     </div>
   )
   return (
-    <aside className="pn conn-panel" aria-label="Connection">
+    <aside className="pn conn-panel" aria-label="Connection" ref={ref} inert={going} aria-hidden={going || undefined}>
       <div className="fx" style={{ height: 28, flex: 'none' }}>
         <h2 className="h2 grow">Connection</h2>
-        <span className="s12 t2 el">{current ? `Commands go to ${vehicleName(current)}` : any ? 'No vehicle chosen' : 'Nothing connected'}</span>
+        {!current && <span className="s12 t2 el">{any ? 'No vehicle chosen' : 'Nothing connected'}</span>}
         <IconButton icon="x" label="Close" onClick={onClose} style={{ width: 24, height: 24, marginLeft: 6 }} />
       </div>
       <div className="list" ref={list}>
         {any && <>
-          <Section title="Vehicles">{swarm && <LinkButton className="s12" onClick={swarm}>Swarm</LinkButton>}</Section>
+          {/* a swarm is of more than one */}
+          <Section title="Vehicles">{swarm && vehicles.length > 1 && <LinkButton className="s12" onClick={swarm}>Swarm</LinkButton>}</Section>
           {vehicles.map((v) => <VehicleCard key={v.key} vehicle={v} active={v === current} onSwitch={() => choose(v)} />)}
-          {vehicles.length === 0 && <span className="s12 t2">No vehicle has been heard yet.</span>}
-          <Section title="Links"><LinkButton className="s12" onClick={() => showWindow('linkstats')} data-tip="TP's Link Stats window: rates, quality, the graph, MAVLink 2 and signing">Link Stats</LinkButton></Section>
+          {vehicles.length === 0 && <span className="s12 t2">No vehicles</span>}
+          <Section title="Links"><LinkButton className="s12" onClick={() => showWindow('linkstats')} data-tip="Rates, quality and signing">Link Stats</LinkButton></Section>
           {links.map((l) => (
             <LinkCard key={l.id} link={l} connecting={connects.find((c) => c.linkId === l.id)} port={ports.find((p) => p.path === l.label)}>
               {all.filter((v) => v.radio && v.linkId === l.id).sort((a, b) => b.compid - a.compid).map((r) => <LinkPart key={r.key} part={r} active={r.key === key} onSwitch={() => choose(r)} />)}
@@ -91,13 +91,13 @@ export function ConnectionPanel({ onClose }: { onClose(): void }) {
         ))}
         <Section title="Available endpoints:">{free.length > 0 && <LinkButton className="s12" data-tip="Listen on every serial port for a vehicle" disabled={connects.length > 0} onClick={() => void connectAuto()}>AUTO</LinkButton>}</Section>
         {free.map((p, i) => <SerialCard key={p.path} port={p} main={!any && i === 0 && isFlightController(p)} />)}
-        {free.length === 0 && <span className="s12 t2" role="status">{error ?? (ports.length ? 'Every serial port is in use.' : 'No serial ports. They appear here as they are plugged in.')}</span>}
+        {free.length === 0 && <span className="s12 t2" role="status">{error ?? (ports.length ? 'All serial ports in use' : 'No serial ports')}</span>}
         <UsbRadios ports={ports} />
         <AddedLinks list={added} />
         {!any && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
         <Announced />
         {(!options.getParams || options.readOnly) && (
-          <span className="s12 yl">{[!options.getParams && 'Connects without getting the parameters.', options.readOnly && 'Connects to listen only: nothing is sent.'].filter(Boolean).join(' ')}</span>
+          <span className="s12 yl">{[!options.getParams && 'Parameters not read', options.readOnly && 'Listen only'].filter(Boolean).join(', ')}</span>
         )}
       </div>
       {footer}
@@ -264,15 +264,6 @@ function UsbRadios({ ports }: { ports: SerialPortInfo[] }) {
       <Button size="small" aria-label={`Connect to ${r.label}`} onClick={() => open({ kind: 'winusb', ...r }, r.label)}>Connect</Button>
     </Card>
   ))
-}
-
-async function openTlog(): Promise<void> {
-  try {
-    const file = await desktop.call('file.choosePath', { title: 'Open a Tlog', filters: [{ name: 'Telemetry logs', extensions: ['tlog'] }], directory: false })
-    if (file !== null) await link.call('playback.open', { file })
-  } catch (e) {
-    await showError('Could not open the log', e)
-  }
 }
 
 function OptionsDialog({ onClose }: { onClose(): void }) {

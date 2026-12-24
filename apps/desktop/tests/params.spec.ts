@@ -1,14 +1,14 @@
 /** The parameter pages with a made-up quad that has every parameter ArduPilot documents, some 3000. Against ArduPilot: params.sitl.spec.ts. */
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { expect, resize, shot, test, SMOKE } from './app.ts'
+import { expect, go, resize, shot, test } from './app.ts'
 import type { Page } from '@playwright/test'
 
 test.use({ query: 'fake=1&params=all' })
-async function open(page: Page, title = 'Full Parameter List') {
-  await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
-  await page.getByRole('button', { name: title }).click()
-  const list = page.locator(title === 'Full Parameter List' ? '.param-list:not(.embedded)' : '.friendly')
+async function open(page: Page) {
+  await go(page, 'CONFIG')
+  await page.getByRole('button', { name: 'Parameters', exact: true }).click()
+  const list = page.locator('.param-list:not(.embedded)')
   await expect(list.getByRole('grid', { name: 'Parameters' })).toBeVisible()
   return list
 }
@@ -150,18 +150,4 @@ test('the Params tab of FLY has the same list, its groups folded', async ({ star
   await expect(write).toBeDisabled()
   await resize(page, 1000, 700)
   await expect(write).toBeInViewport({ ratio: 1 })
-})
-
-test('Standard and Advanced Params write as they are changed, and Undo puts it back', SMOKE, async ({ started: { page } }) => {
-  const list = await open(page, 'Standard Params')
-  await list.getByRole('textbox', { name: 'Search parameters' }).fill('capacity of mah full')
-  const value = list.getByLabel('BATT_CAPACITY', { exact: true })
-  await value.fill('6000')
-  await value.press('Enter')
-  await expect(list.getByRole('status')).toHaveText('Battery capacity written, 5200 to 6000')
-  await shot(page, 'params-standard')
-  await list.getByRole('button', { name: 'Undo BATT_CAPACITY' }).click()
-  await expect(value).toHaveValue('5200')
-  await list.getByRole('radio', { name: 'Advanced' }).click()
-  await expect(page.getByRole('heading', { name: 'Advanced Params' })).toBeVisible()
 })

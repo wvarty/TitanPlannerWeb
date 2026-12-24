@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { defaultHudOptions, type HudData, type HudOptions } from './data.ts'
-import { drawHud, type Zone } from './draw.ts'
+import { drawHud } from './draw.ts'
+import { onIcon } from './legacy/icons.ts'
+import type { Zone } from './look.ts'
+import { flashes, isOpen } from './titan/frame.ts'
+import { BLINK_MS } from './titan/rules.ts'
 
-const names: Record<Zone['id'], string> = { ekf: 'EKF Status', vibe: 'Vibration', gps1: 'GPS 1', gps2: 'GPS 2', prearm: 'Prearm Status' }
+const names: Record<Zone['id'], string> = { ekf: 'EKF Status', vibe: 'Vibration', prearm: 'Prearm Status' }
 
 export interface HudProps {
   data: HudData
   options?: HudOptions
-  /** EKF, VIBE, GPS or the pre-arm text was pressed */
-  /** `at`: the mark that was pressed */
-  onZone?: (id: Zone['id'], at: Element) => void
+  /** the EKF's mark, the vibration's or the pre-arm text was pressed */
+  onZone?: (id: Zone['id']) => void
   onContextMenu?: (e: MouseEvent) => void
   onDoubleClick?: () => void
   /** the marks are off, over a video; the menu still opens here */
@@ -56,8 +59,9 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
       draw()
     })
     sizes.observe(el)
-    void document.fonts.ready.then(() => redraw.current?.())
+    const icons = onIcon(() => redraw.current?.())
     return () => {
+      icons()
       sizes.disconnect()
       cancelAnimationFrame(frame)
     }
@@ -77,11 +81,24 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
     return () => { clearTimeout(timer) }
   }, [data.armed, data.armedAt])
 
+  // a warning goes on flashing though nothing comes any more, which is what it warns of
+  const flashing = flashes(data, options)
+  useEffect(() => {
+    if (!flashing) return
+    let timer = 0
+    const next = () => {
+      redraw.current?.()
+      timer = window.setTimeout(next, BLINK_MS - (Date.now() % BLINK_MS) + 1)
+    }
+    next()
+    return () => { clearTimeout(timer) }
+  }, [flashing])
+
   return (
     <div className="hud" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick}>
-      <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : data.connected ? 1 : 0.45 }} />
+      <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : 1 }} />
       {onZone && !hidden && zones.map((z) => (
-        <button key={z.id} type="button" aria-label={names[z.id]} data-tip={names[z.id]} onClick={(e) => { onZone(z.id, e.currentTarget) }} onDoubleClick={(e) => { e.stopPropagation() }}
+        <button key={z.id} type="button" aria-label={names[z.id]} data-tip={names[z.id]} onClick={() => { onZone(z.id) }} onDoubleClick={(e) => { e.stopPropagation() }}
           style={{ position: 'absolute', left: z.x, top: z.y, width: z.w, height: z.h, background: 'none', border: 0, padding: 0, cursor: 'pointer' }} />
       ))}
     </div>
@@ -89,7 +106,7 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
 }
 
 function describe(d: HudData): string {
-  if (!d.connected) return 'Head-up display: not connected'
+  if (!isOpen(d)) return 'Head-up display: not connected'
   const n = (v: number) => v.toFixed(0)
   return `Head-up display: ${d.armed ? 'armed' : 'disarmed'}, airspeed ${n(d.airspeed)} ${d.speedUnit}, altitude ${n(d.alt)} ${d.altUnit}, heading ${n(d.heading)} degrees`
 }

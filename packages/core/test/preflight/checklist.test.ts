@@ -8,10 +8,10 @@ const values = (state: Record<string, unknown>, params: Record<string, number> =
 const make = (c: Partial<Check>): Check => ({ ...newCheck(), ...c })
 
 describe('checklist.xml', () => {
-  it('reads TP’s default list, which ours is but for a misspelled name and a unit', () => {
+  it('reads TP’s default list, which ours is but for a unit', () => {
     const list = parseChecklist(file)
     expect(list).toHaveLength(12)
-    expect(list.map((c) => (c.description === 'Veryify GPS' ? { ...c, description: 'Verify GPS' } : c.name === 'alt' ? { ...c, text: '{value} < {trigger}' } : c))).toEqual(defaultChecklist)
+    expect(list.map((c) => (c.name === 'alt' ? { ...c, text: '{value} < {trigger}' } : c))).toEqual(defaultChecklist)
   })
   it('writes the same file', () => {
     expect(formatChecklist(parseChecklist(file)).replaceAll('\r\n', '\n').trim()).toBe(file.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n').trim())

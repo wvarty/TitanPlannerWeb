@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium, type Page } from '@playwright/test'
-import { expect, resize, test } from './app.ts'
+import { expect, go, rail, resize, test } from './app.ts'
 
 const out = join(import.meta.dirname, '..', 'test-results', 'screens')
 const mocks = join(import.meta.dirname, '..', '..', '..', 'spec', 'design', 'mocks', 'png')
@@ -34,7 +34,7 @@ const faults = (): string[] => {
   const floats = [...document.querySelectorAll('.map .over .pill, .map .over .disc, .map .over .card, .map .credit, .map .fly-wind, .map .scale')].filter((e) => shown(e) && !e.parentElement!.closest('.pill, .card') && !e.closest('.maplibregl-marker')).map((e) => ({ e, r: e.getBoundingClientRect() }))
   for (const [i, a] of floats.entries()) for (const b of floats.slice(i + 1)) if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) found.add(`${name(a.e)} lies on ${name(b.e)}`)
   for (const b of document.querySelectorAll('button')) if (shown(b) && !b.textContent.trim() && !b.closest('[data-tip]') && !b.getAttribute('aria-label') && !b.getAttribute('aria-labelledby')) found.add(`${name(b)} has no name`)
-  for (const b of document.querySelectorAll('button')) if (shown(b) && b.querySelector('svg') && !b.textContent.trim() && !b.closest('[data-tip]') && !b.matches('[role=combobox], [aria-haspopup=listbox]')) found.add(`${name(b)} has no tooltip`)
+  for (const b of document.querySelectorAll('button')) if (shown(b) && b.querySelector('svg') && !b.textContent.trim() && !b.closest('[data-tip]') && !b.matches('[role=combobox], [aria-haspopup=listbox], .mark')) found.add(`${name(b)} has no tooltip`)
   // the top bar and the strips: each thing beside the next, inside its strip. What the pinned modes have no room for wraps out of sight
   for (const strip of document.querySelectorAll('.top, .tabs, .seg, .pins')) {
     if (!shown(strip)) continue
@@ -112,7 +112,6 @@ for (const theme of ['dark', 'light'] as const) {
       page.on('pageerror', (e) => errors.push(String(e)))
       return errors
     }
-    const go = (page: Page, screen: string) => page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: screen, exact: true }).click()
     const pages = async (page: Page, screen: 'SETUP' | 'CONFIG', only?: string[]) => {
       await go(page, screen)
       const list = page.getByRole('navigation', { name: screen === 'SETUP' ? 'Setup pages' : 'Config pages' })
@@ -178,7 +177,7 @@ for (const theme of ['dark', 'light'] as const) {
         await resize(page, 1440, 900)
         const tools = page.getByRole('dialog', { name: 'Tools', exact: true })
         const open = async () => { if (!(await tools.isVisible())) await page.keyboard.press('ControlOrMeta+f').then(() => tools.waitFor()) }
-        await page.getByRole('navigation', { name: 'Screens' }).waitFor()
+        await rail(page)
         await open()
         await look(page, 'tools')
         const names = (await tools.locator('.tool button').evaluateAll((all) => all.map((b) => b.getAttribute('aria-label') ?? ''))).filter((n) => n.startsWith('Open: '))

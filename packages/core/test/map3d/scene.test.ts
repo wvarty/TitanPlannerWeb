@@ -1,7 +1,7 @@
 /** TP MissionPlannerTests/Controls: Map3DTerrainTests.cs from VehicleTrackerTests on, TailsitterFrameTests.cs, VehiclePositionTests.cs; and what TP has no tests for. */
 import { describe, expect, it } from 'vitest'
 import { between, expectedFrame, fromEuler, pitchedUp, SETTLE_MS, TailsitterFrame, toEuler, type Expect } from '../../src/map3d/attitude.ts'
-import { chase, dragged, firstPerson, forwardOf, lookFrom, MapFollower, orbit, viewMatrix, zoomed } from '../../src/map3d/camera.ts'
+import { chase, dragged, firstPerson, forwardOf, lookFrom, MapFollower, viewMatrix, zoomed } from '../../src/map3d/camera.ts'
 import { CLOUD_LAYERS, CLOUD_SEED, CLOUD_TEXTURE, cloudBase, cloudCover, cloudCoverages, cloudTexture, DEFAULT_DENSITY, MAX_DENSITY } from '../../src/map3d/clouds.ts'
 import { WorldFrame } from '../../src/map3d/frame.ts'
 import { GroundPatches } from '../../src/map3d/ground.ts'
@@ -11,7 +11,7 @@ import { flatNormals, modelFor, packModel, parseStl, unpackModel } from '../../s
 import { FRESH_MS, HIGH_LATENCY_FRESH_MS, positionKnown } from '../../src/map3d/place.ts'
 import { FrameStats } from '../../src/map3d/stats.ts'
 import { VehicleTracker, type Fix } from '../../src/map3d/tracker.ts'
-import { facingCircle, sceneTraffic, trafficColor, trafficLines } from '../../src/map3d/traffic.ts'
+import { facingCircle, sceneTraffic, trafficColor } from '../../src/map3d/traffic.ts'
 import { directionLine, Trail, turnArc } from '../../src/map3d/trail.ts'
 import { MAV_CMD, MAV_FRAME, MAV_TYPE } from '../../src/mavlink/generated/enums.ts'
 import { distanceOf, newpos } from '../../src/mission/geodesy.ts'
@@ -371,11 +371,9 @@ describe('the trail', () => {
 
 describe('cameras', () => {
   const v = { x: 10, y: 20, z: 100, roll: 30, pitch: 0, yaw: 90 }
-  it('chase is behind the heading, orbit on a fixed side', () => {
+  it('chase is behind the heading', () => {
     const c = chase(v, 10, 2, 0)
     expect([c.eye.x, c.eye.y, c.eye.z].map((n) => +n.toFixed(6))).toEqual([0, 20, 102])
-    const o = orbit(v, 10, 2, 0)
-    expect([o.eye.x, o.eye.y].map((n) => +n.toFixed(6))).toEqual([10, 10])
   })
   it('first person looks along the nose, rolls with it and stays out of the ground', () => {
     const c = firstPerson(v, 150)
@@ -430,11 +428,6 @@ describe('aircraft', () => {
       expect(Math.hypot(...d)).toBeCloseTo(10, 6)
       expect(d[0] * 100 + d[1] * 50 + d[2] * 20).toBeCloseTo(0, 4)
     }
-  })
-  it('the tooltip says what TP\'s does', () => {
-    const u = { alt: 1, altUnit: 'm', dist: 1, distUnit: 'm', speed: 1, speedUnit: 'm/s' }
-    expect(trafficLines(plane({ threat: 2 }), 1234, 1700, u)).toEqual(['ICAO: ABC123', 'Callsign: TEST1', 'Type\\Category: B738 Large', 'Squawk: 1200', 'Altitude: 2000 m', 'Speed: 100 m/s', 'Heading: 90°',
-      'Distance: 1.2 km', 'Alt Delta: +300 m', 'Collision risk: Danger'])
   })
 })
 

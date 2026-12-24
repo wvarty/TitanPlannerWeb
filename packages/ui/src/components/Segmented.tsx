@@ -10,8 +10,8 @@ export interface SegmentedProps<T> {
   options: readonly Choice<T>[]
   onChange?: ((value: T) => void) | undefined
   label: string
-  /** `bar` on the ground, `panel` on a panel, `card` across a card */
-  look?: 'bar' | 'panel' | 'card'
+  /** `bar` on the ground, `panel` on a panel, `card` across a card, `accent` for what a page is about: its choice in the accent */
+  look?: 'bar' | 'panel' | 'card' | 'accent'
   style?: CSSProperties
 }
 /** One of a few, all in sight. Arrows move, as in a group of radio buttons. */
@@ -30,7 +30,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
     e.currentTarget.querySelectorAll<HTMLElement>('.sg')[options.indexOf(next)]?.focus()
   }
   return (
-    <div ref={box} className={cx('seg', look === 'panel' && 'small', look === 'card' && 'wide')} role="radiogroup" aria-label={t(label)} onKeyDown={keys} style={style}>
+    <div ref={box} className={cx('seg', look === 'panel' && 'small', look === 'card' && 'wide', look === 'accent' && 'acc')} role="radiogroup" aria-label={t(label)} onKeyDown={keys} style={style}>
       {options.map((o) => (
         <button
           key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} disabled={o.disabled} data-tip={t(o.tip)}

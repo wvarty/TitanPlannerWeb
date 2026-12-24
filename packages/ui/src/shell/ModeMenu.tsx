@@ -33,17 +33,17 @@ export function ModeMenu({ anchor, modes, configured, current, pins, onPick, onC
         ref={mode === at ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
       >
         <span className={cx('txt', mode === current && 'bb')}>{mode}</span>
-        {!own && (
-          <button type="button" tabIndex={-1} className="quiet" aria-label={`Star ${mode}`} data-tip="Keep near the top" aria-pressed={pins.favorites.includes(mode)} onClick={(e) => {
-            e.stopPropagation()
-            pins.toggleFavorite(mode)
-          }}><Icon name="star" size={13} /></button>
-        )}
         {!(own && pins.pinAll) && (
-          <button type="button" tabIndex={-1} className={own ? undefined : 'quiet'} aria-label={`Pin ${mode}`} data-tip="Pin to the top bar" aria-pressed={pins.pinned.includes(mode)} onClick={(e) => {
+          <button type="button" tabIndex={-1} aria-label={`Pin ${mode}`} data-tip="Pin to the top bar" aria-pressed={pins.pinned.includes(mode)} onClick={(e) => {
             e.stopPropagation()
             pins.togglePin(mode)
-          }}><Icon name="pin" size={13} /></button>
+          }}><Icon name="diamond" stroke={1.95} /></button>
+        )}
+        {!own && (
+          <button type="button" tabIndex={-1} aria-label={`Star ${mode}`} data-tip="Keep near the top" aria-pressed={pins.favorites.includes(mode)} onClick={(e) => {
+            e.stopPropagation()
+            pins.toggleFavorite(mode)
+          }}><Icon name="star" stroke={1.95} /></button>
         )}
       </div>
     )
@@ -61,18 +61,17 @@ export function ModeMenu({ anchor, modes, configured, current, pins, onPick, onC
           e.preventDefault()
         }}
       />
+      {configured.length > 0 && first.length > 0 && <>
+        <div className="cap mh">Configured modes</div>
+        <button type="button" className="mi" role="checkbox" aria-checked={pins.pinAll} onClick={() => pins.setPinAll(!pins.pinAll)}><Tick on={pins.pinAll} /><span className="txt">Pin All</span></button>
+      </>}
       <div role="listbox" id={id} aria-label="Flight modes">
-        {first.length > 0 && <div className="cap mh">Configured modes</div>}
         {first.map(line)}
         {first.length > 0 && rest.length > 0 && <div className="ms" />}
-        {rest.length > 0 && <div className="cap mh">All modes</div>}
+        {rest.length > 0 && <div className="cap mh">Flight modes</div>}
         {rest.map(line)}
         {all.length === 0 && <div className="mh t3">No such mode</div>}
       </div>
-      {configured.length > 0 && <>
-        <div className="ms" />
-        <button type="button" className="mi cy" role="checkbox" aria-checked={pins.pinAll} onClick={() => pins.setPinAll(!pins.pinAll)}><span className="txt">Pin All</span><Tick on={pins.pinAll} /></button>
-      </>}
     </Popover>
   )
 }

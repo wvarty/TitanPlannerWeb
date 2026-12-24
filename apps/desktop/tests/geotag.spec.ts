@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { readPhoto } from '../../../packages/core/src/geotag/exif.ts'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, go, resize, shot, test } from './app.ts'
 
 const LAT = -35.36
 const log = [
@@ -23,7 +23,7 @@ test('photos are matched with a log, looked at and tagged', async ({ started: { 
     dialog.showOpenDialog = ((_w: unknown, o: Electron.OpenDialogOptions) => Promise.resolve({ canceled: false, filePaths: [o.properties?.includes('openDirectory') ? f : `${f}/flight.log`] })) as never
   }, folder)
 
-  await page.getByRole('button', { name: 'TOOLS', exact: true }).click()
+  await go(page, 'TOOLS')
   await page.getByRole('listitem').filter({ hasText: 'Geotag Photos' }).or(page.locator('.row, .kv, .tool').filter({ hasText: 'Geotag Photos' })).first().getByRole('button').click()
   const window = page.getByRole('dialog', { name: 'Geotag Photos' })
   const output = window.getByRole('log', { name: 'Output' })

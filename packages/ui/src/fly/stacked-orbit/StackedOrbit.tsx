@@ -78,7 +78,7 @@ export default function StackedOrbit() {
 
   const where = (key: VehicleKey) => {
     const f = fastRef(key).current
-    return f && (f.lat !== 0 || f.lng !== 0) ? { amsl: f.altasl, home: f.altasl - f.alt } : { amsl: NaN, home: NaN }
+    return f && (f.lat !== 0 || f.lng !== 0) ? { amsl: f.altasl, home: f.altasl - f.alt - (readField('altoffsethome', key) ?? 0) } : { amsl: NaN, home: NaN }
   }
   const nowIn = (key: VehicleKey): number => {
     const { amsl, home } = where(key)

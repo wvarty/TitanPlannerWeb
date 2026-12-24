@@ -30,6 +30,8 @@ export function showWindow(id: string): void {
   const w = appWindows.find((a) => a.id === id)
   if (!w) throw new Error(`There is no window ${id}`)
   if (w.run) void w.run()
+  // asked for again, its window comes to the front (main's popOut)
+  else if (w.own && w.popOut) popOutWindow(w)
   else showNode(id, (at) => <Shown w={w} at={at} />)
 }
 const Shown = ({ w, at }: { w: AppWindow; at: { x: number; y: number } }) => (

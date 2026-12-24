@@ -80,7 +80,7 @@ function TelemetryLogs() {
   }
   const status = locked ? "Telemetry logs can't be played while the vehicle is connected and armed."
     : opening ? 'Opening…'
-      : openName ? `Open: ${openName}` : state === 'loading' ? 'Looking through the log folder…' : count ? 'Double-click a log to play it.' : undefined
+      : openName ? `Open: ${openName}` : state === 'loading' ? 'Looking through the log folder…' : count ? 'Double-click to play' : undefined
   return (
     <div className="col grow g6" onKeyDown={keys}>
       <div className="fx g6">
@@ -94,7 +94,7 @@ function TelemetryLogs() {
       <div className="tb">
         <div className="hd cap"><span className="grow">{`Log (${count})`}</span><span className="sys">System</span><span className="len">Length</span><span className="sz">Size</span></div>
         {state === 'failed' ? <EmptyState icon="warn" title="The log folder could not be read" actions={<Button size="small" onClick={scan}>Try again</Button>} />
-          : count === 0 && state === 'done' ? <EmptyState icon="folder" title="No logs">There are no telemetry logs in the log folder yet.</EmptyState>
+          : count === 0 && state === 'done' ? <EmptyState icon="folder" title="No logs" />
             : <List lines={lines} picked={picked} open={info ? relativeTo(root, info.file) : undefined} onPick={setPicked} onPlay={(l) => void play(paths.get(l.relativePath)!)}
               isFolded={(g) => folds.get(g.key) ?? g.aside} onFold={(g, folded) => setFolds(new Map(folds).set(g.key, folded))} />}
       </div>

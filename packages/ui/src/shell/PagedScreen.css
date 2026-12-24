@@ -1,7 +1,8 @@
 .paged>.tree{width:216px;flex:none}
-.paged>.tree.flat{width:184px}
+.paged>.tree.plain{width:184px}
 .paged .tree .tr[aria-current]{padding-left:22px}
 .paged .tr.dis:hover{color:var(--t2)}
-.pageview{display:flex;flex-direction:column}
+/* the page stands on the window's own ground: only what is in it has cards */
+.pageview{--under:var(--k);display:flex;flex-direction:column;position:relative;overflow:hidden;min-width:0;min-height:0}
 .pageview>.scroll{flex:1 1 0;min-height:0;overflow:auto;padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
 @container screen (max-width:900px){.paged>.tree{width:184px}}

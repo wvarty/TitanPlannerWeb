@@ -10,7 +10,7 @@ Tests, by the short names used below:
 - **fake**: `apps/desktop/tests/params.spec.ts`, the built app with a made-up quad of some 3000 parameters
 - **sitl**: `apps/desktop/tests/params.sitl.spec.ts`, the built app against ArduCopter SITL
 
-## Full Parameter List and the Params tab (ConfigRawParams.cs)
+## Parameters and the Params tab (ConfigRawParams.cs)
 
 | Behavior in TP | Ours | Proof |
 |---|---|---|
@@ -38,18 +38,6 @@ Tests, by the short names used below:
 
 The detail beside the table (number, steps, slider, facts, Back to, Use default) is the design's; TP shows these in tooltips and cells. It goes when the window is narrow. The design's "Also on", caution and history are sample content and aren't there.
 
-## Standard and Advanced Params (ConfigFriendlyParams.cs, ConfigFriendlyParamsAdv.cs)
-
-| Behavior in TP | Ours | Proof |
-|---|---|---|
-| Lists those with a display name of the page's level; Advanced also those without a level | `friendly.ts` | unit |
-| Groups by the name's first part in plain words, Favorites first, those alone under Other settings | same, 130 names from TP | unit |
-| Every word found in title, name, description or group | same | unit, fake |
-| Written as it is changed, Undo back to what it was as the page opened | same; the last write is also told at the top | fake |
-| Range beside the number, in the warning color outside it; "Takes effect after a restart." | same | unit |
-| Read-only ones can't be changed | same | not proven |
-| Ctrl+S writes the one still being typed | same | not proven |
-
 ## Descriptions (ParameterMetaDataRepositoryAPMpdef.cs)
 
 | Behavior in TP | Ours | Proof |
@@ -71,5 +59,5 @@ The XML is read outside the interface; what the interface gets is ready-made, ab
 
 ## Not ported, or different
 
-- Titan Planner's layouts never show Standard and Advanced Params (`displayStandardParams` and `displayAdvancedParams` are forced off), while the design and P-CFG-04 have them. Ours are shown. To be decided.
+- Standard and Advanced Params, which Titan Planner's layouts always hide (`displayStandardParams`, `displayAdvancedParams`), aren't here (F-11).
 - Presets from GitHub: Titan Planner removed them, so they aren't here.

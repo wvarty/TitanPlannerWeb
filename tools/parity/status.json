@@ -796,8 +796,8 @@
 "core/test/params/files, params.sitl.spec"
 ],
 "P-CFG-04": [
-"done",
-"params.spec, params.sitl.test"
+"left out: F-11",
+"by the maintainer; TP hides them"
 ],
 "P-CFG-05": [
 "done",

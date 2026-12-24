@@ -18,13 +18,13 @@ import { armOrDisarm, setMode } from '../shell/commands.ts'
 import { useModes } from '../shell/modes.ts'
 import { navigate, screens } from '../shell/navigation.ts'
 import { isShown, isUsable, usePageContext, type Page } from '../shell/PagedScreen.tsx'
-import { themeKey } from '../shell/Rail.tsx'
 import { keysText, shortcutList } from '../shell/shortcut-list.ts'
 import { useDisplay } from '../stores/display.ts'
-import { readSetting, writeSetting } from '../stores/index.ts'
+import { writeSetting } from '../stores/index.ts'
 import { useField, useParams, useSelectedVehicle } from '../stores/vehicles.ts'
 import { useLeave } from '../theme/motion.ts'
-import { resolved } from '../theme/theme.ts'
+import { modeKey } from '../stores/themes.ts'
+import { useLook } from '../theme/theme.ts'
 import type { IconName } from '../theme/Icon.tsx'
 import { appWindows } from '../windows/registry.ts'
 import { showWindow } from '../windows/WindowHost.tsx'
@@ -61,13 +61,13 @@ function useEntries(vehicle: VehicleInfo | undefined, modes: readonly { name: st
   const tools = useShellActions((s) => s.tools)
   const armed = useField<boolean>('armed', false, vehicle?.key)
   return useMemo(() => {
-    const other = resolved(readSetting(themeKey, 'dark') as 'dark' | 'light' | 'system') === 'dark' ? 'light' : 'dark'
+    const { light, own } = useLook.getState(), other = light ? 'dark' : 'light'
     const list: Entry[] = []
     if (vehicle && context.connected) {
       for (const m of modes) list.push({ id: `mode/${m.name}`, group: 'Do', kind: 'Flight mode', icon: 'rtl', title: `Set mode ${m.name}`, detail: '', words: m.name, about: `Asks the vehicle to change to ${m.name}, at once.`, run: () => void setMode(vehicle.key, m.name) })
       list.push({ id: 'arm', group: 'Do', kind: 'Command', icon: 'bolt', title: armed ? 'Disarm' : 'Arm', detail: 'Asks first', words: 'motors safety', run: () => void askArm(vehicle, armed) })
     }
-    list.push({ id: 'theme', group: 'Do', kind: 'Command', icon: other === 'light' ? 'sun' : 'moon', title: `Use the ${other} theme`, detail: '', words: 'dark light appearance', run: () => writeSetting(themeKey, other) })
+    if (!own) list.push({ id: 'theme', group: 'Do', kind: 'Command', icon: other === 'light' ? 'sun' : 'moon', title: `Use the ${other} theme`, detail: '', words: 'dark light appearance', run: () => writeSetting(modeKey, other) })
     for (const s of screens) if (s !== 'sitl' || display.displaySimulation) list.push({ id: `screen/${s}`, group: 'Go to', kind: 'Screen', icon: s, title: s.toUpperCase(), detail: screenNames[s], words: s === 'fly' ? 'data' : s === 'sitl' ? 'simulation simulator' : '', run: () => navigate(s) })
     for (const t of flyTabs) if (isDisplayed(t.id, display)) list.push({ id: `tab/${t.id}`, group: 'Go to', kind: 'Tab', icon: 'fly', title: t.label, detail: 'FLY tab', run: () => openFlyTab(t.id) })
     for (const [screen, pages] of [['setup', setupPages], ['config', configPages]] as const) for (const p of pages) if (isShown(p, context, display)) list.push(pageEntry(screen, p, isUsable(p, context)))
@@ -185,7 +185,7 @@ function Finder({ vehicle, modes, onClose }: { vehicle: VehicleInfo | undefined;
                   {g === 'Parameters' && more > list.length && <div className="all"><LinkButton onClick={() => {
                     onClose()
                     searchParams(query.trim())
-                  }}>{`Show all ${more} in Full Parameter List`}</LinkButton></div>}
+                  }}>{`Show all ${more} in Parameters`}</LinkButton></div>}
                 </div>
               )
             })}

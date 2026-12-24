@@ -70,9 +70,14 @@ describe('what is shown, and what it starts at', () => {
     expect(startSpeed('ArduRover', read({}))).toBe(2)
     expect(startSpeed('ArduPlane', read({ AIRSPEED_CRUISE: 500 }))).toBe(100)
   })
+  it("starts inside a plane's own limits", () => {
+    const at = (cruise: number) => startSpeed('ArduPlane', read({ AIRSPEED_MIN: 12, AIRSPEED_MAX: 25, AIRSPEED_CRUISE: cruise }))
+    expect([at(18), at(30), at(5)]).toEqual([18, 25, 12])
+  })
   it('reads and writes the loiter radius under the name the vehicle has', () => {
     expect(startRadius(read({ LOITER_RAD: 40, WP_LOITER_RAD: 60 }))).toBe(60)
-    expect(radiusParam(read({ WP_LOITER_RAD: 60 }))).toBe('WP_LOITER_RAD')
+    expect(radiusParam(read({ LOITER_RAD: 40, WP_LOITER_RAD: 60 }))).toBe('WP_LOITER_RAD')
+    expect(radiusParam(read({ LOITER_RAD: 40 }))).toBe('LOITER_RAD')
     expect(radiusParam(read({}))).toBeUndefined()
   })
   it('says why a speed was refused: TP FlightData.cs SpeedRefused', () => {

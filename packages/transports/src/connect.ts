@@ -26,6 +26,12 @@ export interface ConnectFeatureOptions {
   settle?: number
   /** AfterRebootDelayMs, when one was rebooted from here in the last half minute */
   afterReboot?: number
+  /** ms until a UDP port of the list that a link has, or had, is looked at again */
+  again?: number
+  /** ms for which those still sending to such a port are noted, as it is listened on again */
+  learn?: number
+  /** ms of nothing from one of those, after which it is a new one */
+  silent?: number
 }
 const REBOOT_WINDOW = 30_000
 
@@ -40,7 +46,7 @@ function isReboot(b: Uint8Array): boolean {
 export const connectFeature = (o: ConnectFeatureOptions = {}): FeatureFactory<typeof connectMethods> => (ctx) => {
   const busy = () => ctx.links().some((l) => l.isOpen && !l.playback)
   const usb = new UsbWatch(ctx, busy, o)
-  const list = new AutoList(ctx, busy, () => !usb.blocked && !serialGate.closed)
+  const list = new AutoList(ctx, busy, () => !usb.blocked && !serialGate.closed, o)
   let discovery: Discovery | undefined
   const offs = [radios.onWrite((e) => ctx.emit('radioWrite', e)), radios.onClose((e) => ctx.emit('radioClose', e))]
   ctx.onLink((link) => link.onSent((b) => {
@@ -145,18 +151,26 @@ class UsbWatch {
   }
 }
 
-/** The MAVLink entries of TP's AutoConnect list. Each connects once; while another link is open it goes on waiting. */
+/** The MAVLink entries of TP's AutoConnect list. While another link is open each goes on waiting. */
 class AutoList {
   readonly #ctx: HostContext
   readonly #busy: () => boolean
   /** false while firmware is installed: a serial port is neither looked at nor offered */
   readonly #serial: () => boolean
   #run: AbortController | undefined
+  readonly #again: number
+  readonly #learn: number
+  readonly #silent: number
+  /** By its port: whether a link had it, and who went on sending to it after that with when each was heard last. */
+  readonly #ports = new Map<number, { had: boolean; old: Map<string, number> }>()
 
-  constructor(ctx: HostContext, busy: () => boolean, serial: () => boolean) {
+  constructor(ctx: HostContext, busy: () => boolean, serial: () => boolean, o: ConnectFeatureOptions) {
     this.#ctx = ctx
     this.#busy = busy
     this.#serial = serial
+    this.#again = o.again ?? 1000
+    this.#learn = o.learn ?? 2500
+    this.#silent = o.silent ?? 5000
   }
   start(list: readonly AutoEntry[]): void {
     void this.stop().then(() => {
@@ -174,7 +188,7 @@ class AutoList {
   }
   #entry(e: AutoEntry, signal: AbortSignal): void {
     const heartbeat = (t: TransportSpec, ms: number) => hears(createTransport(t), ms, (f) => f.name === 'HEARTBEAT', signal)
-    if (e.Protocol === 'Udp' && e.Direction === 'Inbound') return this.#udp(e)
+    if (e.Protocol === 'Udp' && e.Direction === 'Inbound') return this.#udp(e, signal)
     if (e.Protocol === 'Udp' || (e.Protocol === 'Tcp' && e.Direction === 'Outbound')) {
       const spec: TransportSpec = { kind: e.Protocol === 'Udp' ? 'udpcl' : 'tcp', host: e.ConfigString, port: e.Port }
       // TP says a first byte to an outbound UDP address, so that the other end learns ours: a link there begins with our heartbeat
@@ -190,26 +204,63 @@ class AutoList {
       }))
     })().catch(console.error)
   }
-  #udp(e: AutoEntry): void {
-    const s: Socket = createSocket('udp4')
-    const parser = new FrameParser()
-    let open = true
-    const let_go = async () => {
-      if (!open) return
-      open = false
-      lentPorts.delete(e.Port)
-      await close(s)
+  /**
+   * A port that vehicles send to. TP listens on it once (AutoConnect.cs ProcessEntry): after its link is closed nothing connects
+   * by itself there until TP is started again. Here it is listened on again, and a link is made for a sender that was not there
+   * as the link was closed, or for one of those once it has been silent: a link closed by hand stays closed while its vehicle
+   * goes on sending, and a simulator that is started again is connected to.
+   */
+  #udp(e: AutoEntry, signal: AbortSignal): void {
+    const id = `udp:${e.Port}`
+    const state = this.#ports.get(e.Port) ?? { had: false, old: new Map<string, number>() }
+    this.#ports.set(e.Port, state)
+    const linked = () => this.#ctx.links().some((l) => l.isOpen && l.transport?.id === id)
+    let warned = false
+    // a link has the port, or had it: once it is free it is listened on again
+    const later = () => {
+      if (signal.aborted) return
+      state.had = true
+      const stop = () => clearTimeout(timer)
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort', stop)
+        if (linked()) later()
+        else listen()
+      }, this.#again)
+      signal.addEventListener('abort', stop, { once: true })
     }
-    s.on('error', (err) => {
-      // another program has it; a link that is opened on it says so
-      console.warn(`${e.Label}: ${err.message}`)
-      void let_go()
-    })
-    s.on('message', (d) => {
-      if (!open || !parser.push(d).length || this.#busy()) return
-      void let_go().then(() => this.#found({ kind: 'udp', port: e.Port }, `UDP ${e.Port}`, e))
-    })
-    lentPorts.set(e.Port, let_go)
-    s.bind(e.Port)
+    const listen = () => {
+      const s: Socket = createSocket('udp4'), parser = new FrameParser()
+      // who is sending now was there before
+      const learning = state.had ? Date.now() + this.#learn : 0
+      if (state.had) state.old.clear()
+      let open = true
+      const let_go = async () => {
+        if (!open) return
+        open = false
+        if (lentPorts.get(e.Port) === let_go) lentPorts.delete(e.Port)
+        await close(s)
+        later()
+      }
+      s.on('error', (err) => {
+        // a link that is being opened has it, or another program, and a link that is opened on it says so
+        if (!warned) console.warn(`${e.Label}: ${err.message}`)
+        warned = true
+        void let_go()
+      })
+      s.on('listening', () => {
+        warned = false
+      })
+      s.on('message', (d, from) => {
+        if (!open || !parser.push(d).length) return
+        const sender = `${from.address}:${from.port}`, now = Date.now(), last = state.old.get(sender)
+        if (now < learning || (last !== undefined && now - last < this.#silent)) return void state.old.set(sender, now)
+        if (this.#busy()) return
+        void let_go().then(() => this.#found({ kind: 'udp', port: e.Port }, `UDP ${e.Port}`, e))
+      })
+      lentPorts.set(e.Port, let_go)
+      s.bind(e.Port)
+    }
+    if (linked()) later()
+    else listen()
   }
 }

@@ -8,7 +8,7 @@ import { services } from '../../../stores/index.ts'
 export interface Job {
   /** "CubeOrange on COM7" */
   board: string
-  /** "Copter 4.7.3 Official" */
+  /** "Copter 4.7.3 Stable" */
   what: string
   progress: (Progress | InstallProgress)[]
   state: 'running' | 'done' | 'failed'

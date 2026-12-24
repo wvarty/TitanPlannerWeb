@@ -61,7 +61,10 @@ type Read = (name: string) => number | undefined
 const classes: Record<string, VehicleClass> = { ArduPlane: 'Plane', Ateryx: 'Plane', ArduRover: 'Rover', ArduCopter2: 'Copter', ArduTracker: 'Tracker' }
 export const MAX_SPEED = 100
 /** The speed it flies at, in m/s, to change it from. TP FlightData.UpdateSpeedAndLoiterRadius. */
-export const startSpeed = (firmware: string, param: Read): number => Math.min(MAX_SPEED, flightSpeeds(classes[firmware] ?? 'Unknown', 0, param).speed)
+export function startSpeed(firmware: string, param: Read): number {
+  const { min, max } = speedLimits(firmware, param) ?? { min: 0, max: MAX_SPEED }
+  return Math.max(min, Math.min(max, flightSpeeds(classes[firmware] ?? 'Unknown', 0, param).speed))
+}
 /** A plane's airspeed limits in m/s, where it has them. TP FlightData.cs AirspeedLimits. */
 export function speedLimits(firmware: string, param: Read): { min: number; max: number } | undefined {
   if (firmware !== 'ArduPlane') return undefined
@@ -78,7 +81,8 @@ export function speedRefused(firmware: string, mode: string, param: Read, unit: 
 export const LOITER_RADIUS = 80
 /** The last one wins, as TP reads them. */
 export const startRadius = (param: Read): number | undefined => param('WP_LOITER_RAD') ?? param('LOITER_RAD')
-export const radiusParam = (param: Read): string | undefined => ['LOITER_RAD', 'WP_LOITER_RAD'].find((n) => param(n) !== undefined)
+/** The one it circles by: a plane's WP_LOITER_RAD, or an older one's LOITER_RAD. TP FlightData.cs LoiterRadiusParam. */
+export const radiusParam = (param: Read): string | undefined => ['WP_LOITER_RAD', 'LOITER_RAD'].find((n) => param(n) !== undefined)
 
 /** What of the tab fits the vehicle. All of it until its parameters are known. TP FlightDataActions.ReadVehicle. */
 export interface Shown { lands: boolean; circles: boolean; mount: boolean; relays: number[] }

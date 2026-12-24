@@ -2,13 +2,13 @@
 .tr{height:26px;width:100%;flex:none;padding:0 10px 0 22px;border-radius:4px;display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12px;white-space:nowrap;position:relative;cursor:pointer}
 .tr.h{height:28px;padding-left:10px;color:var(--t1);font-weight:700;font-size:13px;margin-top:4px}
 .tr.h:first-child{margin-top:0}
-.tree.flat>.tr.h{height:32px;margin-top:0;padding-left:22px}
+.tree.plain>.tr.h{height:32px;margin-top:0;padding-left:22px}
 .tr:hover{color:var(--t1)}
 /* the chosen line's ground and bar slide to the next one (theme/motion.ts, useGlide) */
 .tr.on{color:var(--t1);font-weight:600}
 .tr.on::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--p3)}
 .tr.on::after{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--cy)}
-.tree:not(.flat)>.tr.h.on{padding-left:22px}
+.tree:not(.plain)>.tr.h.on{padding-left:22px}
 .tr.dis{color:var(--dis);cursor:default}
 .tr:focus-visible{outline-offset:-2px}
 .tr>svg{margin-left:auto;color:var(--t3);transition:transform .18s var(--ease)}

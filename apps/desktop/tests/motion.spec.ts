@@ -1,9 +1,8 @@
 /** How the interface moves (packages/ui/src/theme/motion.ts): nothing waits for a movement, nothing is left behind, and none of it with reduced motion. */
 import type { Page } from '@playwright/test'
-import { expect, resize, test } from './app.ts'
+import { expect, go, rail, resize, test } from './app.ts'
 
 test.use({ query: 'fake=1' })
-const screen = (page: Page, name: string) => page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name, exact: true })
 /** what moves and ends by itself, as "class::pseudo" */
 const moving = (page: Page) => page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity && a.playState === 'running').map((a) => {
   const e = a.effect as KeyframeEffect
@@ -72,7 +71,7 @@ test('a page arrives and the mark goes with it; one that comes back with its scr
 
 test('a section folds, and what was in it goes', async ({ started: { page } }) => {
   await resize(page, 1440, 900)
-  await screen(page, 'SETUP').click()
+  await go(page, 'SETUP')
   const list = page.getByRole('navigation', { name: 'Setup pages' }), section = list.getByRole('button', { name: 'Optional Hardware' }), row = list.getByRole('button', { name: 'Joystick', exact: true })
   await expect(row).toHaveCount(0)
   await section.click()
@@ -108,6 +107,7 @@ test('a press at the very edge of a button counts, though the button gives', asy
 test('the theme changes whether or not it can be shown', async ({ started: { page } }) => {
   await resize(page, 1440, 900)
   const html = page.locator('html')
+  await rail(page)
   await page.getByRole('button', { name: 'Use the light theme' }).click()
   await expect(html).toHaveAttribute('data-theme', 'light')
   // again before the first has spread
@@ -132,7 +132,8 @@ test('with reduced motion everything is there at once', async ({ started: { page
     return new Promise<number>((done) => requestAnimationFrame(() => done(Math.max(0, ...document.getAnimations().map((a) => a.effect?.getComputedTiming()).filter((t) => t?.iterations !== Infinity).map((t) => Number(t?.duration))))))
   }, press)
   for (const press of ['.tabs [data-index="1"]', '.rail>.rl:nth-of-type(3)', '.paged .tr.h[aria-expanded]']) {
-    await page.locator(press).first().waitFor()
+    // the screens' bar is out of sight with a vehicle there, and pressed all the same
+    await page.locator(press).first().waitFor({ state: 'attached' })
     expect(await took(press), press).toBe(0)
   }
 })

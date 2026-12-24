@@ -17,7 +17,7 @@ Tests: **U** `packages/core/test/map3d/{terrain,scene}.test.ts` (TP's Map3DTerra
 | P-3D-04 | Tailsitter attitude, through both transitions | `Scene/TailsitterModel.cs` | U. Not flown in SITL |
 | P-3D-04 | Other vehicles, half transparent, with rings | `Map3D.Vehicles.cs` | U (rings); L, from afar only |
 | P-3D-04 | Own STL file | `Rendering/STLModelLoader.cs` | U (reading). Choosing one in the dialog: not proven |
-| P-3D-05 | Chase, FPV, Alt+F, orbit; drag, wheel | `Map3D.Input.cs` | U, E |
+| P-3D-05 | Chase, FPV, Alt+F; drag, wheel | `Map3D.Input.cs` | U, E |
 | P-3D-05 | The camera's place kept when the map closes | `Map3D.cs` | not proven |
 | P-3D-06, P-FIX-10 | Trail, its length, its end at the vehicle | `Overlays/` | U, L |
 | P-3D-06, P-FIX-41 | Heading, GPS heading and bearing lines, turn arc | `Overlays/` | U; lines L, arc not looked at |
@@ -27,7 +27,7 @@ Tests: **U** `packages/core/test/map3d/{terrain,scene}.test.ts` (TP's Map3DTerra
 | P-3D-09, P-VID-26 | HUD Overlay, Alt+H | `Map3D.cs` | E, L |
 | P-3D-09 | Settings under TP's keys, Reset, Camera Dist and Height off in FPV | `Map3DSettingsDialog.cs` | E |
 | P-3D-09 | Smooth Movement | `Scene/` | U |
-| P-3D-05 | The chase and orbit cameras stay out of the model (TP `43e057b72`) | `Scene/ChaseClearance.cs` | U `overlays.test.ts` (TP's tests) |
+| P-3D-05 | The chase camera stays out of the model (TP `43e057b72`) | `Scene/ChaseClearance.cs` | U `overlays.test.ts` (TP's tests) |
 | P-3D-06 | The fence's exclusions as red walls (TP `43e057b72`) | `Overlays/FenceOverlay.cs` | U `overlays.test.ts`; L |
 | P-3D-06 | POIs and rally points, their names under the mouse (TP `43e057b72`) | `Overlays/PointsOverlay.cs` | E, L |
 | P-3D-06 | The turn arc for planes only (TP `43e057b72`) | `Common.IsPlane` | U |
@@ -49,7 +49,7 @@ The folder keeps the tiles and heights. Not measured: Windows, Linux, weaker gra
 
 ## Differences from TP
 
-- Orbit is a button beside Chase and FPV, as in the mock. Its setting is our own, `map3d_orbit_mode`.
+- The cameras are Chase and FPV, as in Titan Planner. The orbiting one of the mock was taken out, by the maintainer: dragging goes round the vehicle in Chase.
 - The picture is that of the map chosen for 2D. TP's is always Google's satellite.
 - A log's or a vehicle's clock is not used: a position is as old as the moment it came.
 - The mock's small 2D map in the corner is not made: FLY has the 2D map beside it.

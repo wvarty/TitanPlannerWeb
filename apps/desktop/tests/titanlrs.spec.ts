@@ -60,15 +60,14 @@ test('a TitanLRS TX and RX are shown with their link, and chosen from it for the
     // one vehicle: the plane, chosen; the radios are the link's, not among the vehicles
     await expect(panel.locator('.vcard')).toHaveCount(1)
     await expect(panel.locator('.vcard')).toContainText('Fixed wing')
-    await expect(panel).toContainText('Commands go to Fixed wing')
+    await expect(panel.locator('.vcard')).toContainText('Active')
     await shot(page, 'titanlrs-connection')
 
     // chosen from the link, for its parameters, as TP's vehicles are
     await card.getByLabel('TitanLRS TX').getByRole('button', { name: 'Switch To' }).click()
-    await expect(panel).toContainText('Commands go to TitanLRS TX')
     await expect(card.getByLabel('TitanLRS TX')).toContainText('Active')
     await page.getByRole('button', { name: 'Close', exact: true }).first().click()
-    // FLY's Params: CONFIG's Full Parameter List shows once a component's parameters have come, as in TP
+    // FLY's Params: CONFIG's Parameters shows once a component's parameters have come, as in TP
     await page.getByRole('tab', { name: 'Params', exact: true }).click()
     // read on Switch To, with no Refresh
     const list = page.locator('.param-list.embedded')

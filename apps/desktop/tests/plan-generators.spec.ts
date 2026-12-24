@@ -4,14 +4,14 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { SURVEY_DEFAULTS } from '../../../packages/core/src/mission/survey-mission.ts'
 import { writeSurvey } from '../../../packages/core/src/mission/survey-file.ts'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, go, resize, shot, test } from './app.ts'
 
 const area = [{ lat: -35.3650, lng: 149.1635 }, { lat: -35.3612, lng: 149.1640 }, { lat: -35.3615, lng: 149.1690 }, { lat: -35.3652, lng: 149.1680 }]
 const answerDialogs = (app: ElectronApplication, path: string) => app.evaluate(({ dialog }, file) => {
   dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [file] })
   dialog.showSaveDialog = () => Promise.resolve({ canceled: false, filePath: file })
 }, path)
-const rows = (page: Page) => page.getByRole('grid', { name: 'Waypoints' }).getAttribute('aria-rowcount').then((n) => Number(n) - 1)
+const rows = (page: Page) => page.locator('.wp-list').evaluate((l) => Number(l.querySelector('.wp-card')?.getAttribute('aria-setsize') ?? 0))
 async function insert(page: Page, ...path: string[]) {
   await page.locator('.map canvas').first().click({ button: 'right', position: { x: 300, y: 200 } })
   for (const name of ['Insert', ...path]) await page.getByRole('menuitem', { name, exact: true }).click()
@@ -19,8 +19,8 @@ async function insert(page: Page, ...path: string[]) {
 
 test.describe('in PLAN', () => {
   test.beforeEach(async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'PLAN', exact: true }).click()
-    await expect(page.getByRole('grid', { name: 'Waypoints' })).toBeVisible()
+    await go(page, 'PLAN')
+    await expect(page.locator('.wp-list')).toBeVisible()
   })
   test('a survey is opened from a file, changed, added to the mission, and remembered', async ({ started: { app, page, userData } }) => {
     const file = join(userData, 'field.grid')

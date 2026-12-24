@@ -1,5 +1,5 @@
 .pageview>.scroll:has(>.param-list){padding:0;gap:0;overflow:hidden}
-.param-list{flex:1 1 0;min-width:0;min-height:0;display:flex;background:var(--p1);--under:var(--p1)}
+.param-list{flex:1 1 0;min-width:0;min-height:0;display:flex}
 .param-list>.col{min-width:0}
 .param-list .tools{height:48px;flex:none;padding:0 10px}
 .param-list .tools>.rule{width:1px;height:20px;background:var(--p3)}
@@ -25,7 +25,7 @@
 .param-list .ib.fav.on{color:var(--yl)}
 .param-list .ib.fav.on>svg{fill:currentColor}
 .param-list .vt .c:has(>.fav){overflow:visible}
-.param-list>.detail{width:302px;flex:none;border-left:6px solid var(--k);padding:18px;overflow:auto}
+.param-list>.detail{width:296px;flex:none;margin-left:6px;padding:18px;overflow:auto;background:var(--p1);border-radius:var(--r-panel);box-shadow:var(--line-pn);--under:var(--p1)}
 .param-list>.detail>.h2{margin-top:-8px}
 .param-list .about{line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
 .lk.wrapping{white-space:normal;text-align:left;display:inline}
@@ -43,11 +43,3 @@
 .param-compare{display:flex}
 .param-compare .row.off>.c:not(:first-child){opacity:.5}
 .param-compare .none{position:absolute;padding:44px 12px}
-.pageview>.scroll:has(>.friendly){overflow:hidden}
-.friendly{flex:1 1 0;min-height:0}
-.friendly .groups{height:100%;padding:0 6px 8px 0;gap:0}
-.friendly .groups .tr{height:28px;font-size:12px}
-.friendly .list{min-width:0;height:100%}
-.friendly .prefixes{padding:0 12px 4px}
-.friendly .vt .row>.c>.col{min-width:0}
-.friendly .cells{justify-content:flex-end;width:100%}

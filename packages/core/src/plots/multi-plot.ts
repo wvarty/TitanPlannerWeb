@@ -35,14 +35,15 @@ const ASPECT = 5 / 3
 
 /**
  * The columns that make each graph nearest to 5:3; ties go to fewer empty places, then to fewer columns. An even count
- * is split evenly, so that every row is full. 0 for none, 1 when there is no space to measure.
+ * is split evenly, so that every row is full. Never more columns than the rows need: 15 go in rows of 5, not of 7, 7 and 1.
+ * 0 for none, 1 when there is no space to measure.
  */
 export function plotColumns(count: number, area: Size, gap = 0, aspect = ASPECT): number {
   if (count <= 0) return 0
   let best = { columns: 1, score: Infinity, empty: Infinity }
   for (let columns = 1; columns <= count; columns++) {
-    if (count % 2 === 0 && count % columns !== 0) continue
     const rows = Math.ceil(count / columns)
+    if ((count % 2 === 0 && count % columns !== 0) || Math.ceil(count / rows) !== columns) continue
     const width = (area.width - gap * (columns - 1)) / columns, height = (area.height - gap * (rows - 1)) / rows
     if (width <= 0 || height <= 0) continue
     // twice too wide is as bad as twice too tall

@@ -2,21 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { fieldInfo, itemList } from '@tpn/core/state/field-info.ts'
 import { unitMultiplier } from '@tpn/core/util/units.ts'
 import { Checkbox, Dialog, Field, Menu, prompt, type MenuEntry } from '../../components/index.ts'
-import { defaultHudOptions, Hud, type HudOptions } from '../../hud/index.ts'
-import { desktop, fastRef, useAllFields, useLinks, useParams, useSelectedKey, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
+import { defaultHudOptions, Hud, type HudOptions, type HudStyle, type HudTextSize } from '../../hud/index.ts'
+import { BROWN } from '../../hud/look.ts'
+import { targetShown } from '../../hud/titan/rules.ts'
+import { useLook } from '../../theme/theme.ts'
+import { desktop, fastRef, useAllFields, useLinks, useParams, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
 import { HudBackground, useHudVideo } from '../../video/HudBackground.tsx'
 import { OVERLAY } from '../../video/store.ts'
 import { pluginMenu, usePluginHud } from '../../plugins/parts.tsx'
-import { GpsDetails } from '../../shell/Gps.tsx'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { hudData, itemText } from './data.ts'
 
 const ITEM = 'hud1_useritem_'
-/** ours: TP has no switch for the grid on the ground */
-const MESH = 'HUD_GroundMesh'
-/** the cross-track error and turn rate marks: off until asked for, where TP has them on */
-const TRACK = 'HUD_CrossTrack'
-const untracked: HudOptions['hide'] = new Set(['xtrack'])
+const STYLE = 'HUD_Style', TEXT = 'HUD_TitanTextSize', ALT = 'groundColorToolStripMenuItem'
+const styles: { id: HudStyle; label: string }[] = [{ id: 'titan', label: 'Titan' }, { id: 'legacy', label: 'Legacy' }]
+const textSizes: { id: HudTextSize; label: string }[] = [{ id: 'large', label: 'Large' }, { id: 'medium', label: 'Medium' }, { id: 'small', label: 'Small' }]
 /** A number that changes each time the vehicle's fast state does, at most once a frame. */
 function useFast(key: string | undefined) {
   const [now, setNow] = useState(() => (key === undefined ? undefined : fastRef(key).current))
@@ -48,9 +48,10 @@ export function useHud(clear = false) {
   const [warnPercent] = useSetting('speechbatterypercent', 0)
   const [cellCount] = useSetting('HUD_batterycellcount', 4)
   const [showCells] = useSetting('HUD_showbatterycell', false)
-  const [brown] = useSetting('groundColorToolStripMenuItem', true)
-  const [mesh] = useSetting(MESH, true)
-  const [track] = useSetting(TRACK, false)
+  const [brown] = useSetting(ALT, false)
+  const hud = useLook((s) => s.hud)
+  const [styleName] = useSetting(STYLE, 'Titan')
+  const [textName] = useSetting(TEXT, 'Medium')
   const [color] = useSetting('hudcolor', '')
 
   // ARMED shows for 8 s from when this window saw it arm
@@ -64,47 +65,49 @@ export function useHud(clear = false) {
 
   const chosen = useMemo(() => Object.entries(items).map(([k, label]) => ({ name: k.slice(ITEM.length), label })), [items])
   const data = useMemo(() => hudData(state, fast, params, units, {
-    warnVolts, warnPercent, cells: showCells ? cellCount : 0,
-    items: chosen.map(({ name, label }) => ({ label, value: itemText(name, state[name], unitMultiplier(units, fieldInfo[name]?.unit ?? '')) })),
-  }, connected || lost, armedAt.current), [state, fast, params, units, warnVolts, warnPercent, showCells, cellCount, chosen, connected, lost])
-  const shown = useMemo(() => (lost ? { ...data, lost } : data), [data, lost])
-  const options = useMemo<HudOptions>(() => ({ ...defaultHudOptions, ground: brown ? 'brown' : 'green', mesh, ...(!track && { hide: untracked }), ...(color && { color }), ...(clear && { background: 'none' as const }) }), [brown, mesh, track, color, clear])
-  return { data: shown, options, aspect, brown, mesh, track, showCells }
+    warnVolts, warnPercent, cells: showCells ? cellCount : 0, plane: vehicle?.firmware === 'ArduPlane',
+    items: chosen.map(({ name, label }) => ({ name, label, value: itemText(name, state[name], unitMultiplier(units, fieldInfo[name]?.unit ?? '')) })),
+  }, connected || lost, armedAt.current), [state, fast, params, units, warnVolts, warnPercent, showCells, cellCount, vehicle?.firmware, chosen, connected, lost])
+  // gone about at the target, and back only clear of it
+  const target = useRef(true)
+  target.current = targetShown(target.current, data.wpDist / units.dist.multiplier, data.wpRadius)
+  const atTarget = !target.current
+  const shown = useMemo(() => (lost || atTarget ? { ...data, lost, atTarget } : data), [data, lost, atTarget])
+  const options = useMemo<HudOptions>(() => ({
+    ...defaultHudOptions, style: styleName === 'Legacy' ? 'legacy' : 'titan', textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium',
+    color: color || hud.text, target: hud.target, sky: hud.sky, ground: brown ? BROWN : hud.ground, ...(clear && { background: 'none' as const }),
+  }), [styleName, textName, brown, color, clear, hud])
+  return { data: shown, options, aspect, showCells }
 }
 
-/** The HUD of the selected vehicle with TP's right-click menu. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
+/** The HUD of the selected vehicle with TP's right-click menu; a double click opens it in a window of its own. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
 export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: () => void; popOut?: boolean; overlay?: boolean }) {
   const video = useHudVideo() && !overlay
-  const { data, options, aspect, brown, mesh, track, showCells } = useHud(overlay || video)
+  const { data, options, aspect, showCells } = useHud(overlay || video)
   const [marks] = useSetting(OVERLAY, true)
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   const [picking, setPicking] = useState(false)
-  const [gps, setGps] = useState<Element>()
-  const vehicle = useSelectedKey()
 
   const plugins = usePluginHud(options)
 
   if (overlay) return <Hud data={data} options={plugins.options} onPaint={plugins.onPaint} />
 
+  // TP's, in its order: contextMenuStripHud
   const entries: MenuEntry[] = [
+    { label: 'HUD Style', items: styles.map((s) => ({ label: s.label, checked: options.style === s.id, onSelect: () => writeSetting(STYLE, s.label) })) },
+    ...(options.style === 'titan' ? [{ label: 'Font Size', items: textSizes.map((s) => ({ label: s.label, checked: options.textSize === s.id, onSelect: () => writeSetting(TEXT, s.label) })) }] : []),
     { label: 'Aspect Ratio', items: aspects.map((a) => ({ label: a.label, checked: aspect === a.id, onSelect: () => setAspect(a.id) })) },
     { label: 'User Items', onSelect: () => setPicking(true) },
     ...(onSwap ? [{ label: 'Swap With Map', onSelect: onSwap }] : []),
-    { label: 'Alt Ground Color', checked: brown, onSelect: () => writeSetting('groundColorToolStripMenuItem', !brown) },
-    { label: '3D Ground Mesh', checked: mesh, onSelect: () => writeSetting(MESH, !mesh) },
-    { label: 'Cross-Track and Turn Rate', checked: track, onSelect: () => writeSetting(TRACK, !track) },
+    { label: 'Alt Ground Color', checked: options.ground === BROWN, onSelect: () => writeSetting(ALT, options.ground !== BROWN) },
     { label: 'Battery Cell Voltage', checked: showCells, onSelect: () => { void toggleCells(showCells) } },
     ...pluginMenu('hudMenu'),
-    ...(popOut ? [] : ['divider' as const, { label: 'Pop Out', icon: 'pop' as const, end: 'Double-click', onSelect: popOutHud }]),
   ]
   return (
     <>
       <HudBackground free={aspect === 'free'} />
       <Hud data={data} options={plugins.options} onPaint={plugins.onPaint} hidden={video && !marks}
-        onZone={(zone, at) => {
-          if (plugins.onZone(zone)) return
-          if (zone === 'gps1' || zone === 'gps2') setGps(at)
-          else showWindow(zone === 'vibe' ? 'vibration' : zone)
+        onZone={(zone) => { if (!plugins.onZone(zone)) showWindow(zone === 'vibe' ? 'vibration' : zone)
         }}
         onContextMenu={(e) => {
           e.preventDefault()
@@ -112,7 +115,6 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
         }}
         {...(!popOut && { onDoubleClick: popOutHud })} />
       {menu && <Menu entries={entries} anchor={menu} label="HUD" onClose={() => setMenu(undefined)} />}
-      {gps && vehicle !== undefined && <GpsDetails vehicle={vehicle} anchor={gps} inject={!popOut} onClose={() => setGps(undefined)} />}
       {picking && <UserItems onClose={() => setPicking(false)} />}
     </>
   )

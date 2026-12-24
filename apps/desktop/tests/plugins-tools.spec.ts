@@ -1,7 +1,7 @@
 /** TP's Dowding and Terrain Maker plugins, built in where TP's users find them: the FLY and PLAN maps' menus. */
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { closedPort, expect, test } from './app.ts'
+import { closedPort, expect, go, test } from './app.ts'
 
 test.use({ query: 'fake=1' })
 test('Dowding: from the FLY map menu, its window; a wrong login and Point At answer', async ({ started: { page } }) => {
@@ -46,7 +46,7 @@ test('Dowding: from the FLY map menu, its window; a wrong login and Point At ans
 })
 
 test('Make Terrain DAT: the screen area, the spacing checked as TP, and a cancel leaves no file', async ({ started: { page, userData } }) => {
-  await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+  await go(page, 'PLAN')
   const open = async () => {
     await page.locator('.map canvas').first().click({ button: 'right', position: { x: 300, y: 200 } })
     await page.getByRole('menuitem', { name: 'Map Tool', exact: true }).click()

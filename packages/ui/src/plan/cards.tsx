@@ -6,14 +6,14 @@ import { bearingOf, distanceOf } from '@tpn/core/mission/geodesy.ts'
 import { ALT_MODES, altModeOf } from '@tpn/core/mission/items.ts'
 import { areaText, distanceText, polygonArea, polygonPerimeter } from '@tpn/core/mission/polygons.ts'
 import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
-import { Button, Field, Icon, IconButton, Labeled, LinkButton, NumberField, Popover, Segmented, Select, showMessage, Tag } from '../components/index.ts'
+import { Button, Field, Icon, IconButton, Labeled, LinkButton, NumberField, Popover, Select, showMessage, Tag } from '../components/index.ts'
 import { coordSystem, coordText, nextSystem } from '../fly/map/coords.ts'
 import { readField, useParams, useSetting, useUnits } from '../stores/index.ts'
+import { columnText, CommandSelect, setColumn } from './cells.tsx'
 import { editor, plan, usePlan } from './context.ts'
 import { drawnPolygonToFence, duplicate, pickRow, removeRows, setFenceKind, vehiclePosition } from './edit.ts'
 import { partEntries } from './map-menu.ts'
 import { ground, groundFollower, pointerGround, useGround } from './ground.ts'
-import { columnText, CommandSelect, setColumn } from './PlanTable.tsx'
 import { usePointer } from './state.ts'
 
 // ---- polygon ----
@@ -39,13 +39,16 @@ export function PolygonCard() {
   }
   const middle = corners[0]!
   return (
-    <div className="plan-card col g10" role="region" aria-label="Polygon" style={{ left: 60, top: 56, width: 248 }}>
+    <div className="plan-card col g10" role="region" aria-label="Polygon" style={{ left: 60, top: 56, width: 280 }}>
       <div className="fx g8"><b className="grow">{fence ? (inclusion ? 'Inclusion Fence' : 'Exclusion Fence') : 'Polygon'}</b><Tag tone="accent">Selected</Tag><IconButton icon="x" iconSize={14} label="Done" onClick={close} /></div>
-      <div className="fx s12"><span className="t2 grow">Area</span><span className="n">{areaText(polygonArea(corners))}</span></div>
-      <div className="fx s12"><span className="t2 grow">Perimeter</span><span className="n">{distanceText(polygonPerimeter(corners), feet)}</span></div>
-      {type === 1 && <Segmented<string> label="Fence" look="card" value={fence ? (inclusion ? 'in' : 'out') : ''} options={[{ value: 'in', label: 'Fence Inclusion', tip: 'The vehicle is to stay inside it' }, { value: 'out', label: 'Fence Exclusion', tip: 'The vehicle is to stay out of it' }]}
-        onChange={(v) => (fence ? setFenceKind(fence, v === 'in') : ref.kind === 'polygon' && drawnPolygonToFence(ref.key, v === 'in'))} />}
-      {type === 1 && fence && <LinkButton className="s12" onClick={() => setFenceKind(fence, inclusion)}>Make it a plain polygon</LinkButton>}
+      <div className="plan-read"><span className="t2">Area</span><span className="n">{areaText(polygonArea(corners))}</span><span className="t2">Perimeter</span><span className="n">{distanceText(polygonPerimeter(corners), feet)}</span></div>
+      {/* TP PolygonPanel.cs: the kind it is stays pressed, and a press on that one makes it a plain polygon again */}
+      {type === 1 && <div className="fx g8" role="group" aria-label="Fence">
+        {([[true, 'Fence Inclusion', 'The vehicle is to stay inside it'], [false, 'Fence Exclusion', 'The vehicle is to stay out of it']] as const).map(([inside, label, tip]) => {
+          const on = !!fence && inclusion === inside
+          return <Button key={label} className="grow" style={{ padding: '0 8px' }} variant={on ? 'accent' : 'default'} aria-pressed={on} tip={tip} onClick={() => (fence ? setFenceKind(fence, inside) : ref.kind === 'polygon' && drawnPolygonToFence(ref.key, inside))}>{label}</Button>
+        })}
+      </div>}
       {type === 0 && partEntries('polygon', { lat: middle.lat, lng: middle.lng }).map((e) => (e !== 'divider' && 'label' in e
         ? <Button key={e.label} icon={e.icon} disabled={e.disabled ?? false} onClick={e.onSelect}>{e.label}</Button> : null))}
       <div className="fx g8" data-tip="Moves its sides out by this much, or in where negative">
@@ -69,7 +72,7 @@ export function WaypointCard({ rowKey, onClose }: { rowKey: number; onClose(): v
   const shown = CELLS.map((id, i) => ({ id, label: info?.labels[i] ?? '' })).filter((c) => c.label && c.id !== 'lat' && c.id !== 'lng' && c.id !== 'alt')
   const hasAlt = !!info?.labels[6]
   return (
-    <div className="plan-card col g10" role="region" aria-label={`Waypoint ${n}`} style={{ right: 60, top: 56, width: 276 }}>
+    <div className="plan-card col g10" role="region" aria-label={`Waypoint ${n}`} style={{ right: 60, top: 90, width: 276 }}>
       <div className="fx g8"><Tag tone="bright">{n}</Tag><CommandSelect row={row} number={n} width={180} onCard /><span className="grow" /><IconButton icon="x" iconSize={14} label="Close" onClick={onClose} /></div>
       <div className="plan-fields">
         {shown.map((c) => <ValueBox key={c.id} rowKey={rowKey} id={c.id} label={c.label} text={columnText(row, c.id)} />)}
@@ -196,7 +199,7 @@ export function Estimate({ bottom }: { bottom: number }) {
   )
 }
 const groundUnder = groundFollower(pointerGround)
-/** Where the pointer is. A press on it changes the coordinates, which the table's columns go by too. */
+/** Where the pointer is. A press on it changes the coordinates, which the list goes by too. */
 export function PointerCard({ bottom }: { bottom: number }) {
   const at = usePointer((s) => s.at)
   const units = useUnits()

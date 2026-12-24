@@ -21,8 +21,6 @@ export class LinkCounter {
   readonly graph: { t: number[]; in: number[]; out: number[] } = { t: [], in: [], out: [] }
   #samples: Sample[] = []
   #start: Sample | undefined
-  /** the sample the graph's last point ends at */
-  #graphed: Sample | undefined
 
   add(at: number, c: Counts): void {
     const last = this.#samples.at(-1)
@@ -35,11 +33,10 @@ export class LinkCounter {
     this.#samples.push(sample)
     // the average out looks 5 s back
     while (this.#samples.length > 2 && at - this.#samples[1]!.at >= 5500) this.#samples.shift()
-    // a point is a second or more of bytes, as TP's BytesReceived.Buffer(1 s): counts that come a few ms apart, as when
-    // the window opens just before the link's next ones, would make a spike of thousands of times the rate
-    const from = this.#graphed ??= this.#start
-    if (at - from.at < 1000) return
-    this.#graphed = sample
+    // a point is the last second's bytes, as TP's BytesReceived.Buffer(1 s): counts that come a few ms apart, as when the
+    // window opens just before the link's next ones, would make a spike of thousands of times the rate
+    const from = this.#samples.findLast((s) => at - s.at >= 1000)
+    if (!from) return
     const seconds = (at - from.at) / 1000
     const { t, in: rx, out: tx } = this.graph
     t.push((at - this.#start.at) / 1000)
@@ -50,7 +47,6 @@ export class LinkCounter {
   reset(): void {
     this.#samples = []
     this.#start = undefined
-    this.#graphed = undefined
     for (const list of [this.graph.t, this.graph.in, this.graph.out]) list.length = 0
   }
   get stats(): LinkStats {
@@ -59,7 +55,7 @@ export class LinkCounter {
     if (!last || !start) return { ...none, received: 0, sent: 0, packets: 0, lost: 0 }
     const totals = { received: last.bytesIn - start.bytesIn, sent: last.bytesOut - start.bytesOut, packets: last.packetsIn - start.packetsIn, lost: Math.max(0, last.packetsLost - start.packetsLost) }
     if (this.#samples.length < 2) return { ...none, ...totals }
-    const since = (ms: number) => this.#samples.find((s) => last.at - s.at <= ms + 500 && s !== last) ?? this.#samples.at(-2)!
+    const since = (ms: number) => this.#samples.find((s) => last.at - s.at <= ms + 100 && s !== last) ?? this.#samples.at(-2)!
     const three = since(3000), five = since(5000)
     const rate = (from: Sample, what: keyof Counts) => ((last[what] - from[what]) * 1000) / (last.at - from.at)
     const good = last.packetsIn - three.packetsIn, lost = Math.max(0, last.packetsLost - three.packetsLost)

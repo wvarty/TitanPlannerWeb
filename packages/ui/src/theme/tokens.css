@@ -1,32 +1,40 @@
-/* The design's colors (spec/design/tokens.css), then what its light stylesheet changes besides them, under names of its own. */
+/* The default theme's colors, TP's TitanDynamics.mpsystheme (core/src/theme works them out, and a test compares), and what doesn't
+   follow a theme. The light side of a dark theme has grays of its own. Another theme's are set over these: theme.ts */
 :root{
-  --k:#040507;--p1:#121518;--p2:#1B1E22;--p3:#272B2F;--p4:#3B4046;--sep:#22262A;--t1:#FFFFFF;--t2:#B2B8BF;--t3:#8B9199;
-  --cy:#3CC8FF;--sel:#00628E;--mg:#FF5FDC;--gn:#32D65C;--yl:#FFD426;--ylf:#FFD426;--rd:#FF4B3E;--ti:#FF911B;--vi:#B48CFF;
+  --k:#101112;--p1:#1E1F20;--p2:#2B2C2D;--p3:#38393A;--p4:#5A5A5B;--sep:#353536;--t1:#FFFFFF;--t2:#C0C0C1;--t3:#9A9A9B;
+  --cy:#FF911B;--sel:#834514;--mg:#FF5FDC;--gn:#32D65C;--yl:#FFD426;--ylf:#FFD426;--rd:#FF4B3E;--ti:#FF911B;--vi:#B48CFF;
+  --nav:#F5F5F5;--chart:#1F1F20;--on-cy:#522507;--bar:#FF911B;
   color-scheme:dark;
   /* the corners of the panels a screen is made of */
   --r-panel:6px;
+  /* the corners of a field or a button; a highlight around one leaves the same gap on every side, and its corners are rounder by that gap, so that the two run parallel */
+  --r-fld:5px;--gap-fit:3px;--r-fit:calc(var(--r-fld) + var(--gap-fit));
   /* text on a filled color, and on the caution fill */
   --on:#000;--on-yl:#000;
   /* text that is switched off */
-  --dis:#646B73;
+  --dis:#747475;
   /* menus and windows; toasts and what floats at the bottom */
-  --float:#171A1E;--raised:#22262A;
+  --float:#252627;--raised:#323334;
   --shade-menu:0 14px 44px rgba(0,0,0,.65);--shade-win:0 24px 80px rgba(0,0,0,.72);--shade-toast:0 10px 36px rgba(0,0,0,.6);
   --shade-side:-18px 0 40px rgba(0,0,0,.55);
   --scrim:rgba(0,0,0,.58);
   /* on maps */
-  --glass:rgba(16,19,22,.9);--glass-disc:rgba(16,19,22,.86);
+  --glass-dark:rgba(16,17,18,0.4);--frost-dark:blur(16px) saturate(1.4) brightness(.7);
+  /* over anything (theme/glass.css): the ground, a denser one for what is read more than looked at, and what stands on them */
+  --glass:var(--glass-dark);--glass-deep:rgba(16,17,18,0.5);--frost:var(--frost-dark);
+  --glass-on:rgba(255,255,255,.07);--glass-up:rgba(255,255,255,.13);--glass-top:rgba(255,255,255,.24);
   /* outlines only the light theme has, as shadows */
-  --line-pn:0 0 #0000;--line-card:0 0 #0000;--line:0 0 #0000;--line-glass:0 0 #0000;--line-tb:var(--p3);
+  --line-pn:0 0 #0000;--line-card:0 0 #0000;--line:0 0 #0000;--line-glass:inset 0 0 0 1px rgba(255,255,255,.08);--line-tb:var(--p3);
   --seg-on:var(--p3);
-  --track:var(--p4);--knob:#fff;--knob-on:#040507;--sev:#E4E7EA;
+  --track:var(--p4);--knob:#fff;--knob-on:#000000;--sev:#E4E7EA;
   /* on a selected row or menu item */
-  --on-sel:#fff;--sel-t2:#DCEBF5;--sel-gn:#32D65C;--sel-cy:#3CC8FF;--sel-yl:#FFD426;
+  --on-sel:#FFFFFF;--sel-t2:#E9DED5;--sel-gn:#70E28D;--sel-cy:#FFBF77;--sel-yl:#FFD426;
   --warn-row:rgba(255,212,38,.06);
 }
 [data-theme="light"]{
   --k:#D9DDE1;--p1:#FFFFFF;--p2:#F0F3F5;--p3:#E1E4E8;--p4:#C0C5CB;--sep:#D3D6DA;--t1:#0B0E12;--t2:#3A4048;--t3:#5A6169;
-  --cy:#125FB3;--sel:#125FB3;--mg:#9A0088;--gn:#00792F;--yl:#7E5000;--ylf:#FFC400;--rd:#C2181D;--ti:#E06C00;--vi:#6F41C1;
+  --cy:#9D5D17;--sel:#834514;--mg:#9A0088;--gn:#00792F;--yl:#7E5000;--ylf:#FFC400;--rd:#C2181D;--ti:#E06C00;--vi:#6F41C1;
+  --on-cy:#FFFFFF;--bar:#CE7719;--on-sel:#FFFFFF;--nav:var(--t2);--chart:var(--p1);
   color-scheme:light;
   --on:#fff;
   --dis:#9AA1A9;
@@ -34,10 +42,16 @@
   --shade-menu:0 0 0 1px #A9B2BC,0 18px 48px rgba(16,24,40,.26);--shade-win:var(--shade-menu);--shade-toast:var(--shade-menu);
   --shade-side:-18px 0 40px rgba(16,24,40,.24);
   --scrim:rgba(28,36,48,.36);
-  --glass:rgba(255,255,255,.96);--glass-disc:rgba(255,255,255,.96);
+  --glass:rgba(255,255,255,.48);--glass-deep:rgba(255,255,255,.55);--frost:blur(16px) saturate(1.4) brightness(1.08);
+  --glass-on:rgba(11,14,18,.05);--glass-up:rgba(11,14,18,.1);--glass-top:rgba(11,14,18,.24);
   --line-pn:inset 0 0 0 1px #C0C5CB;--line-card:inset 0 0 0 1px var(--sep);--line:inset 0 0 0 1px #B4BCC6;--line-glass:0 0 0 1px #A9B2BC;--line-tb:#C0C5CB;
   --seg-on:var(--p4);
-  --track:#8A929B;--knob-on:#fff;--sev:var(--t1);
-  --sel-t2:#D9E8F8;--sel-gn:#A8F4BD;--sel-cy:#C6E5FF;--sel-yl:#FFE08A;
+  --track:#8A929B;--knob-on:#FFFFFF;--sev:var(--t1);
+  --sel-t2:#E9DED5;--sel-gn:#70E28D;--sel-cy:#FFBF77;--sel-yl:#FFD426;
   --warn-row:rgba(255,196,0,.14);
+}
+/* the system's own switch for transparency is off */
+@media (prefers-reduced-transparency:reduce){
+  :root{--glass-dark:rgba(16,17,18,.94)!important;--glass-deep:var(--float)!important;--frost-dark:none}
+  [data-theme="light"]{--glass:var(--p1)!important;--glass-deep:var(--p1)!important;--frost:none}
 }

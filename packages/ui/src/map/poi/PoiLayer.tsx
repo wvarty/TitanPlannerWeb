@@ -1,20 +1,23 @@
-import { useState, type MouseEvent } from 'react'
+import { useState, type CSSProperties, type MouseEvent } from 'react'
 import { Button, Dialog, Field, Labeled, Menu, NumberField, type MenuEntry } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { readSetting, writeSetting } from '../../stores/index.ts'
 import { MapMarker } from '../layers.tsx'
 import type { LngLat } from '../MapView.tsx'
+import { useColors } from '../../theme/colors.ts'
 import { addPoi, changePoi, clearPois, deletePoi, exportPois, hasPois, importPois, usePois, type Poi } from './store.ts'
 
-const ACCENT = '#3CC8FF'
+/** One without a color of its own is in the theme's accent. */
+const useAccent = () => useColors((s) => s.accent)
 /** Asks for a point's name, color and position. TP PoiDialog.cs. */
 function PoiDialog({ title, poi, onAnswer }: { title: string; poi: Poi; onAnswer(p: Poi | null): void }) {
+  const accent = useAccent()
   const [name, setName] = useState(poi.name)
-  const [color, setColor] = useState(poi.color ?? ACCENT)
+  const [color, setColor] = useState(poi.color ?? accent)
   const [at, setAt] = useState<LngLat>(poi)
   const done = () => {
     // one left in the accent stays in it, whatever the theme is later
-    const picked = color.toUpperCase() === (poi.color ?? ACCENT).toUpperCase() ? poi.color : color.toUpperCase()
+    const picked = color.toUpperCase() === (poi.color ?? accent).toUpperCase() ? poi.color : color.toUpperCase()
     if (picked !== poi.color && picked) writeSetting('poi_color', picked)
     onAnswer({ ...at, name, color: picked })
   }
@@ -65,7 +68,7 @@ export function PoiLayer({ first }: { first?: { label: string; run(p: Poi): void
               e.preventDefault()
               e.stopPropagation()
               setMenu({ x: e.clientX, y: e.clientY, index })
-            }}><i style={{ borderColor: p.color ?? ACCENT }} />{p.name}</div>
+            }}><i style={{ '--color': p.color ?? 'var(--cy)' } as CSSProperties} />{p.name}</div>
         </MapMarker>
       ))}
       {menu && open && (

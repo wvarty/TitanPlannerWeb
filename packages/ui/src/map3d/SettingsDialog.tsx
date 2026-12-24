@@ -52,7 +52,7 @@ export function Map3DSettingsDialog({ onClose, at }: { onClose(): void; at?: Dia
             {s.stlPath && <Button onClick={() => set({ stlPath: '' })}>Default</Button>}
           </div>
         </Labeled>
-        <div className="checks">{flags.map(([name, label]) => <Checkbox key={name} checked={s[name]} onChange={(on) => set({ [name]: on, ...(name === 'fpv' && on && { orbit: false }) })}>{label}</Checkbox>)}</div>
+        <div className="checks">{flags.map(([name, label]) => <Checkbox key={name} checked={s[name]} onChange={(on) => set({ [name]: on })}>{label}</Checkbox>)}</div>
       </div>
     </Dialog>
   )

@@ -33,7 +33,7 @@ export default function FollowLeader() {
         ))}
       </div>
       <Commands followers={followers} all={[leader, ...followers]} height={5} />
-      <p className="s12 t2">Start puts those that follow in Guided. One whose pilot takes it out of Guided is left alone.</p>
+      <p className="s12 t2">Start puts followers in Guided</p>
       <div className="fx g8">{running === 'path' ? <Button variant="danger" onClick={stopSwarm}>Stop</Button> : <Button variant="primary" disabled={running !== undefined || followers.length === 0} onClick={() => void startSwarm({ kind: 'path', leader: leader.key, followers: followers.map((v) => v.key), gap })}>Start</Button>}</div>
       <Ended />
     </div>

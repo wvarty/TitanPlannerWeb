@@ -1,7 +1,7 @@
 /** The six positions of the accelerometer calibration, as the vehicle asks for them (ACCELCAL_VEHICLE_POS). TP ConfigAccelerometerCalibration.cs. */
 export const positions = [
   { pos: 1, name: 'level', short: 'Level' }, { pos: 2, name: 'on its left side', short: 'Left side' }, { pos: 3, name: 'on its right side', short: 'Right side' },
-  { pos: 4, name: 'nose down', short: 'Nose down' }, { pos: 5, name: 'nose up', short: 'Nose up' }, { pos: 6, name: 'on its back', short: 'On its back' },
+  { pos: 4, name: 'nose down', short: 'Nose down' }, { pos: 5, name: 'nose up', short: 'Nose up' }, { pos: 6, name: 'on its back', short: 'Upside down' },
 ] as const
 export const ACCEL_SUCCESS = 16777215, ACCEL_FAILED = 16777216
 /** It asks for a position every second, after calibrating its gyros for up to half a minute; longer than that without a word and it is gone. ms */

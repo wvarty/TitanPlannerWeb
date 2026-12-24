@@ -15,7 +15,7 @@ import { chooseBluetooth, findBluetooth, useBluetooth } from './radios.ts'
 
 const names = { udp: 'UDP', tcp: 'TCP', udpcl: 'UDP client', ws: 'WebSocket', ble: 'Bluetooth' }
 type Kind = keyof typeof names
-export interface Entry { id: number; kind: Kind; text: string; /** not shown: it is among the links while it connects */ busy?: boolean }
+export interface Entry { id: number; kind: Kind; /** a host, or a WebSocket's address */ text: string; port: number; /** not shown: it is among the links while it connects */ busy?: boolean }
 /** The links added to the list and not connected yet. They are kept while the panel is closed, until they connect or are taken away. */
 export const useEntries = create<{ list: Entry[] }>(() => ({ list: [] }))
 let next = 1
@@ -25,13 +25,13 @@ let added: number | undefined
 const remove = (id: number) => useEntries.setState((s) => ({ list: s.list.filter((e) => e.id !== id) }))
 const change = (id: number, c: Partial<Entry>) => useEntries.setState((s) => ({ list: s.list.map((e) => (e.id === id ? { ...e, ...c } : e)) }))
 /** It starts from the last address of its kind: TCP 127.0.0.1:5760, UDP 127.0.0.1:14550 until there is one, as in TP. */
-function lastOf(kind: Kind): string {
+function lastOf(kind: Kind): Pick<Entry, 'text' | 'port'> {
   switch (kind) {
-    case 'udp': return String(readSetting('UDP_port', 14550))
-    case 'tcp': return formatEndpoint(readSetting('TCP_host', '127.0.0.1'), readSetting('TCP_port', 5760))
-    case 'udpcl': return formatEndpoint(readSetting('UDP_host', '127.0.0.1'), readSetting('UDP_port', 14550))
-    case 'ws': return readSetting('WS_url', 'ws://')
-    case 'ble': return ''
+    case 'udp': return { text: '', port: readSetting('UDP_port', 14550) }
+    case 'tcp': return { text: readSetting('TCP_host', '127.0.0.1'), port: readSetting('TCP_port', 5760) }
+    case 'udpcl': return { text: readSetting('UDP_host', '127.0.0.1'), port: readSetting('UDP_port', 14550) }
+    case 'ws': return { text: readSetting('WS_url', 'ws://'), port: 0 }
+    case 'ble': return { text: '', port: 0 }
   }
 }
 function add(kind: Kind): void {
@@ -40,18 +40,22 @@ function add(kind: Kind): void {
     if (useEntries.getState().list.some((e) => e.kind === 'ble')) return // there is one search
   }
   added = next++
-  useEntries.setState((s) => ({ list: [...s.list, { id: added!, kind, text: lastOf(kind) }] }))
+  useEntries.setState((s) => ({ list: [...s.list, { id: added!, kind, ...lastOf(kind) }] }))
 }
 const look = () => void findBluetooth().catch((e: unknown) => showError('Bluetooth', e))
 
-function specOf({ kind, text }: Entry): TransportSpec | undefined {
+function specOf({ kind, text, port }: Entry): TransportSpec | undefined {
   const t = text.trim()
-  if (kind === 'udp') return { kind, port: Number(t) }
   if (kind === 'ws') return /^wss?:\/\/[^\s/]+/i.test(t) ? { kind, url: t } : undefined
-  if (kind === 'ble') return undefined
-  const to = parseEndpoint(t, kind === 'tcp' ? 5760 : 14550)
-  return to && { kind, ...to }
+  if (kind === 'ble' || !Number.isInteger(port) || port < 1 || port > 65535) return undefined
+  if (kind === 'udp') return { kind, port }
+  // an IPv6 address with its brackets or without
+  const host = t.replace(/^\[(.*)\]$/, '$1')
+  return /^[^\s/[\]]+$/.test(host) ? { kind, host, port } : undefined
 }
+/** As TP names them in its port list: "TCP 127.0.0.1:5760", "UDP 14550". */
+const labelOf = (e: Entry, spec: TransportSpec): string =>
+  spec.kind === 'udp' ? `${names.udp} ${spec.port}` : spec.kind === 'tcp' || spec.kind === 'udpcl' ? `${names[e.kind]} ${formatEndpoint(spec.host, spec.port)}` : e.text.trim()
 
 function EntryCard({ entry, children, onRemove }: { entry: Entry; children: ReactNode; onRemove(): void }) {
   const name = names[entry.kind]
@@ -70,28 +74,34 @@ function EntryCard({ entry, children, onRemove }: { entry: Entry; children: Reac
   )
 }
 function NetworkEntry({ entry }: { entry: Entry }) {
-  const { id, kind, text } = entry
+  const { id, kind, text, port } = entry
   const name = names[kind]
-  const spec = specOf(entry)
   const go = async () => {
-    if (!spec) return
+    // as it is by now: a number is taken as its field is left, or with Enter
+    const now = useEntries.getState().list.find((e) => e.id === id), spec = now && specOf(now)
+    if (!now || !spec || now.busy) return
     change(id, { busy: true })
     // one that failed or was called off comes back, to be put right or taken away
-    if (await connect(spec, kind === 'ws' ? text.trim() : `${name} ${text.trim()}`, useConnectOptions.getState())) remove(id)
+    if (await connect(spec, labelOf(now, spec), useConnectOptions.getState())) remove(id)
     else change(id, { busy: false })
   }
   return (
     <EntryCard entry={entry} onRemove={() => remove(id)}>
-      <form className="fx g8" onSubmit={(e) => {
-        e.preventDefault()
-        void go()
-      }}>
-        {kind === 'udp' ? <NumberField onCard small aria-label="UDP port to listen on" start="Listen on" min={1} max={65535} value={Number(text)} onChange={(v) => change(id, { text: String(v) })} />
-          : <Field
-              onCard small className="num" aria-label={kind === 'ws' ? 'WebSocket address' : `${name} host and port`} value={text} onChange={(v) => change(id, { text: v })}
-              error={spec || kind === 'ws' ? undefined : 'A host and a port, as in 127.0.0.1:5760'}
-            />}
-        <Button size="small" disabled={!spec} aria-label={`Connect by ${name}`} onClick={() => void go()}>Connect</Button>
+      <form className="fx g8" onSubmit={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) void go() }}>
+        {kind === 'ws' ? <Field onCard small className="num" aria-label="WebSocket address" value={text} onChange={(v) => change(id, { text: v })} /> : <>
+          {kind !== 'udp' && <Field
+            onCard small className="num host" aria-label={`${name} host`} placeholder="Host" value={text} onChange={(v) => change(id, { text: v })}
+            // an address copied with its port fills both
+            onPaste={(e) => {
+              const both = parseEndpoint(e.clipboardData.getData('text'), NaN)
+              if (!both) return
+              e.preventDefault()
+              change(id, both.host === text ? { port: both.port } : { text: both.host, port: both.port })
+            }}
+          />}
+          <NumberField onCard small aria-label={`${name} port`} placeholder="Port" min={1} max={65535} decimals={0} value={port} onChange={(v) => change(id, { port: v })} />
+        </>}
+        <Button size="small" disabled={!specOf(entry)} aria-label={`Connect by ${name}`} onClick={() => void go()}>Connect</Button>
       </form>
     </EntryCard>
   )

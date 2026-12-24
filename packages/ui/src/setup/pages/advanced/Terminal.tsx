@@ -42,7 +42,7 @@ function PortTerminal() {
     <>
       <div className="fx g8 wrap">{picker(on)}{on ? <Button onClick={() => stop.current?.abort()}>Disconnect</Button> : <Button variant="primary" disabled={!way} onClick={connect}>Connect</Button>}
         <Button disabled={!on} onClick={() => void reboot()}>Reboot</Button><Button onClick={() => setText('')}>Clear</Button></div>
-      <p className="t2 s12">PX4 has a shell. ArduPilot has none on its usual ports, and doesn&apos;t answer there.</p>
+      <p className="t2 s12">PX4 only</p>
       <Screen text={text} on={on} label="Terminal" onLine={(l) => write(l === '+++' ? l : `${l}\r`)} />
     </>
   )

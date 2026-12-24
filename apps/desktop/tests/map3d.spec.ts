@@ -142,9 +142,9 @@ test('shows the terrain, the vehicles and the mission, from what is on disk', as
   await page.waitForTimeout(800)
   await shot(page, 'map3d-fpv-hud')
   await page.keyboard.press('Alt+h')
-  await pane.getByRole('radio', { name: 'Orbit' }).click()
-  await expect.poll(() => fact(pane, 'Camera')).toBe('Orbit, vehicle connected')
-  await shot(page, 'map3d-orbit')
+  await pane.getByRole('radio', { name: 'Chase' }).click()
+  await expect.poll(() => fact(pane, 'Camera')).toBe('Chase, vehicle connected')
+  await expect(pane.getByRole('radiogroup', { name: 'Camera' }).getByRole('radio')).toHaveCount(2)
 })
 
 test('Alt+F looks from the vehicle and back, and the camera is where it was left when the app starts again', async ({ map, pane }) => {

@@ -223,7 +223,6 @@ function Wind() {
   const text = shown.toFixed(shown < 10 ? 1 : 0)
   return (
     <svg className="fly-wind" viewBox="-27 -27 54 54" role="img" aria-label={`Wind ${text} ${unit.name} from ${from.toFixed(0)} degrees`}>
-      <circle r="26.5" fill="rgba(16,19,22,.86)" />
       <circle r="22" fill="none" stroke="#8B9199" strokeDasharray="1 3" />
       {speed >= 0.5 && (
         <g transform={`rotate(${from + 180 - turned})`} fill="#3CC8FF">
@@ -237,9 +236,9 @@ function Wind() {
   )
 }
 
-/** The vehicle's position and its height above home. A press shows the next coordinate system; its menu copies it. */
+/** The vehicle's position and its height above home, or above sea level with Alt AMSL. A press shows the next coordinate system; its menu copies it. */
 function Where() {
-  const lat = useField('lat', 0), lng = useField('lng', 0), alt = useField('alt', 0)
+  const lat = useField('lat', 0), lng = useField('lng', 0), alt = useField('alt', 0), amsl = useField('altoffsethome', 0) !== 0
   const unit = useUnits().alt
   const [text, setText] = useSetting('Map2D_CoordinateSystem', 'GEO')
   const [menu, setMenu] = useState<{ x: number; y: number }>()
@@ -257,7 +256,7 @@ function Where() {
           setMenu({ x: e.clientX, y: e.clientY })
         }}>
         <span>{place}</span>
-        {fix && <span className="t2 note">{height} above home</span>}
+        {fix && <span className="t2 note">{height} above {amsl ? 'sea level' : 'home'}</span>}
         <span className="cy">{system}</span>
       </button>
       {menu && (

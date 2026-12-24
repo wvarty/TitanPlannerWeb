@@ -26,11 +26,16 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
     ...(profile?.conflict ? [`Below terrain ${(profile.conflict.meters * units.alt.multiplier).toFixed(0)} ${units.alt.name}`] : []),
   ]
   return (
-    <div className="plan-bar">
-      <Segmented value={type} label="Plan" options={PLAN_NAMES.map((label, i) => {
+    <>
+    {/* which plan the list and the map's clicks are of, over all the rest: TP's SegmentBox at the head of its table bar */}
+    <div className="plan-kind">
+      <Segmented value={type} label="Plan" look="accent" options={PLAN_NAMES.map((label, i) => {
         const value = i as MissionType
-        return vehicle && editor.isChanged(value) ? { value, label: `${label} *`, tip: 'Not written to the vehicle yet' } : { value, label }
+        // no mark on a changed one, by the maintainer: its tip says it
+        return vehicle && editor.isChanged(value) ? { value, label, tip: 'Not written to the vehicle yet' } : { value, label }
       })} onChange={choosePlan} />
+    </div>
+    <div className="plan-bar">
       {type !== 2 && meters('WP Radius', s.wpRadius, units.dist, 76, type === 1 ? 'The radius a circle placed on the map starts with' : 'How near the vehicle has to come to a waypoint', (wpRadius) => setPlanSettings({ wpRadius }), 0)}
       {type === 0 && (!vehicle || vehicleClass === 'Plane') && meters('Loiter Radius', s.loiterRadius, units.dist, 76, 'The radius of a circle that has none of its own', (loiterRadius) => setPlanSettings({ loiterRadius }))}
       {type !== 1 && meters('Default Alt', s.defaultAlt, units.alt, 80, 'The altitude of what is added to the plan', (defaultAlt) => setPlanSettings({ defaultAlt }))}
@@ -46,5 +51,6 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
       <LinkButton className="s12" disabled={editor.rows.length === 0} onClick={clearAll}>Clear All</LinkButton>
       <IconButton icon="swap" label="Switch Docking" onClick={() => setDocking(docking === 'Right' ? 'Bottom' : 'Right')} />
     </div>
+    </>
   )
 }

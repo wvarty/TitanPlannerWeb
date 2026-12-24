@@ -32,20 +32,29 @@ export function sprite(category: string): { name: string; scale: number } {
 }
 export const planeColor = (p: Pick<Plane, 'onGround' | 'threat'>): string => (p.onGround ? 'rgba(169,169,169,.5)' : p.threat === 2 ? '#FF0000' : '#FFA500')
 
-/** TP's tooltip of a plane; what the vehicle needs to be known for is left out without one. */
-export function planeText(p: Plane, units: DisplayUnits, now: number, own?: { lat: number; lng: number; altasl: number }): string {
-  const { alt, speed, dist } = units
-  const at = predict(p, now)
-  const lines = [
-    `ICAO: ${p.id}`, `Callsign: ${p.callsign}`, `Type/Category: ${[p.type, categoryName(p.category)].filter(Boolean).join(' / ')}`, `Squawk: ${String(p.squawk).padStart(4, '0')}`,
-    `Alt: ${(at.alt * alt.multiplier).toFixed(0)} ${alt.name}`, `Speed: ${(p.speed * speed.multiplier).toFixed(0)} ${speed.name}`, `VSpeed: ${(p.verticalSpeed * speed.multiplier).toFixed(1)} ${speed.name}`,
-    `Heading: ${p.trackKnown ? `${p.heading.toFixed(0)}°` : 'unknown'}${p.onGround ? ' (On Ground)' : ''}`,
-  ]
-  if (own && (own.lat !== 0 || own.lng !== 0)) {
-    const away = distanceOf(own, at), above = Math.round((at.alt - own.altasl) * alt.multiplier)
-    lines.push('', `Distance: ${away >= 1000 ? `${Number((away / 1000).toFixed(1))} km` : `${(away * dist.multiplier).toFixed(0)} ${dist.name}`}`)
-    if (!p.onGround) lines.push(`Alt Delta: ${above >= 0 ? '+' : ''}${above} ${alt.name}`)
+export interface PlaneFacts { away?: string; above?: string; name: string; kind: string; lines: string[]; risk?: 'Warning' | 'Danger' }
+/**
+ * What TP's tooltip says of a plane (FlightData.cs, Map3D AdsbOverlay.cs), how far it is and how much higher than the vehicle
+ * first, by the maintainer. `own`: from the vehicle; left out where that isn't known.
+ */
+export function planeFacts(p: Plane, { alt, speed, dist }: DisplayUnits, own?: { away: number; altasl: number }): PlaneFacts {
+  const signed = (n: number, digits = 0) => `${n >= 0 ? '+' : ''}${n.toFixed(digits)}`
+  return {
+    ...(own && {
+      away: own.away >= 1000 ? `${Number((own.away / 1000).toFixed(1))} km` : `${(own.away * dist.multiplier).toFixed(0)} ${dist.name}`,
+      ...(!p.onGround && { above: `${signed(Math.round((p.alt - own.altasl) * alt.multiplier))} ${alt.name}` }),
+    }),
+    name: p.callsign || p.id, kind: [p.type, categoryName(p.category)].filter(Boolean).join(' / '),
+    lines: [
+      `${p.onGround ? 'On ground' : `Alt ${(p.alt * alt.multiplier).toFixed(0)} ${alt.name}`}, ${(p.speed * speed.multiplier).toFixed(0)} ${speed.name}, ${p.trackKnown ? `${p.heading.toFixed(0)}°` : 'heading unknown'}`,
+      ...(p.onGround ? [] : [`Climb ${signed(p.verticalSpeed * speed.multiplier, 1)} ${speed.name}`]),
+      `Squawk ${String(p.squawk).padStart(4, '0')}, ICAO ${p.id}`,
+    ],
+    ...(p.threat && { risk: p.threat === 1 ? 'Warning' as const : 'Danger' as const }),
   }
-  if (p.threat) lines.push(`Collision risk: ${p.threat === 1 ? 'Warning' : 'Danger'}`)
-  return lines.join('\n')
+}
+/** As a vehicle there sees it now; not from one without a position. */
+export function factsFrom(p: Plane, units: DisplayUnits, now: number, own?: { lat: number; lng: number; altasl: number }): PlaneFacts {
+  const at = predict(p, now)
+  return planeFacts({ ...p, alt: at.alt }, units, own && (own.lat !== 0 || own.lng !== 0) ? { away: distanceOf(own, at), altasl: own.altasl } : undefined)
 }

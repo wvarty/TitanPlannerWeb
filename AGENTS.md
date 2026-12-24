@@ -112,7 +112,7 @@ docs/                  docs/adr (decisions), docs/parity (proof of each parity a
   names and port the behaviour, including edge cases, retries, timeouts, unit handling and message ordering. Cite them
   in a comment (`TP FlightData.cs`, with lines where it helps). Never invent protocol behaviour, parameter names,
   message fields or file formats: where Titan Planner does not settle it, cite the ArduPilot or MAVLink documentation.
-- **Names follow Titan Planner.** Interface wording (FLY, PLAN, SETUP, CONFIG, Full Parameter List, Write Params, ...)
+- **Names follow Titan Planner.** Interface wording (FLY, PLAN, SETUP, CONFIG, Parameters, Write Params, ...)
   and setting keys are Titan Planner's, so its settings and files read here.
 - **Strict TypeScript.** No `any` without a comment saying why.
 - **Strings.** `packages/i18n/src/generated` is made from Titan Planner's `.resx` by `gen:i18n`; do not edit it by

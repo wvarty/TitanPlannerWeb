@@ -1,5 +1,4 @@
 /** Gives the link host the warnings to run, and takes the colors they give the readings. */
-import './warned.css'
 import { create } from 'zustand'
 import type { WarningColor } from '@tpn/core/warnings/warnings.ts'
 import { link } from '../../stores/clients.ts'
@@ -20,9 +19,6 @@ export function useWarningColor(field: string | undefined): string | undefined {
   const color = useColors((s) => (field === undefined ? undefined : s.colors[field]))
   return color?.toLowerCase()
 }
-/** Those of the warnings' colors that take black text: TP's, and LawnGreen, on which white can't be read. */
-const pale = new Set(['yellow', 'gold', 'goldenrod', 'lawngreen'])
-export const isPale = (color: string | undefined): boolean => color !== undefined && pale.has(color)
 /** The main window does this. */
 export function followWarnings(): void {
   let sent = ''

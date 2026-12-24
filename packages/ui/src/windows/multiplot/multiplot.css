@@ -6,4 +6,4 @@
 .offers>p{padding:10px 12px}
 .offer{position:absolute;left:0;right:0;height:28px;line-height:28px;padding:0 12px}
 .offer:hover{background:var(--p2)}
-.offer.on{background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2)}
+.offer.on{border-radius:4px;background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2)}

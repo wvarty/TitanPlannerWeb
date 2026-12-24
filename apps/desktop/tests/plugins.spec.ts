@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { expect, test as base } from './app.ts'
+import { expect, go, test as base } from './app.ts'
 
 /** A plugin of two files, one that hangs, and one whose plugin.json is wrong, in the folder before the app starts. */
 const test = base
@@ -92,7 +92,7 @@ test('Plugins: folder, permissions, tab, action, page, HUD, off again', async ({
   expect(said.some((t) => t.includes('no internet'))).toBe(true)
   expect(said.some((t) => t.includes('REACHED'))).toBe(false)
 
-  await page.getByRole('button', { name: 'CONFIG' }).click()
+  await go(page, 'CONFIG')
   await page.getByRole('button', { name: 'Orbit Settings' }).click()
   await expect(page.getByText('Settings of the orbit')).toBeVisible()
 
@@ -101,7 +101,7 @@ test('Plugins: folder, permissions, tab, action, page, HUD, off again', async ({
   await expect(row(page, 'Orbit Helper')).toContainText('Off')
   await page.getByRole('dialog', { name: 'Plugins' }).getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('button', { name: 'Orbit Settings' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'FLY' }).click()
+  await go(page, 'FLY')
   await expect(page.getByRole('tab', { name: 'Orbit' })).toHaveCount(0)
 })
 

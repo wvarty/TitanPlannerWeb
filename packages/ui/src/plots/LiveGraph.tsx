@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { formatG } from '@tpn/core/mission/dotnet.ts'
 import { Button, cx, MenuButton, NumberField, showError, toast, useContextMenu } from '../components/index.ts'
 import { csvName, csvOf, DEFAULT_POINTS, graphUnits, keptPoints, makeGraph, MAX_POINTS, MIN_POINTS, roomFor, smoothChoice, smoothChoices, timeTicks, type Graph, type Sample } from '../fly/inspector/graph.ts'
-import { holdRange } from '../fly/inspector/series-analysis.ts'
+import { graphNumber, holdRange, valueSteps } from '../fly/inspector/series-analysis.ts'
 import { desktop, useSetting } from '../stores/index.ts'
 import { plotColor, plotDash, type Column, type Range } from './scale.ts'
 import { TimePlot, type PlotSeries } from './TimePlot.tsx'
@@ -108,7 +107,7 @@ export function LiveGraph({ source, tools, label, color = 0, children }: {
   ], 'Graph')
   const plot = graph.x.length === 0 ? <div className="grow live-plot none t3 s12">{derivative ? 'No changes to graph yet' : 'No readings yet'}</div> : (
     <div className="col grow live-plot" onContextMenu={menu.onContextMenu}>
-      <TimePlot label={`${label}, the last ${graph.x.length} readings${units && ` in ${units}`}`} series={series} data={data} left={y} view={view} onView={setView} yText={(v) => formatG(v, 7)} xTicks={ticks} />
+      <TimePlot label={`${label}, the last ${graph.x.length} readings${units && ` in ${units}`}`} series={series} data={data} left={y} view={view} onView={setView} yText={graphNumber} ySteps={valueSteps} xTicks={ticks} />
       {menu.menu}
     </div>
   )

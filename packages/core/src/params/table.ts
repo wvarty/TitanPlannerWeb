@@ -1,5 +1,5 @@
 /**
- * The Full Parameter List: the vehicle's parameters with what was changed here and not written yet, and which of them
+ * CONFIG's Parameters: the vehicle's parameters with what was changed here and not written yet, and which of them
  * show. TP GCSViews/ConfigurationView/ConfigRawParams.cs.
  */
 import { Emitter } from '../util/event.ts'

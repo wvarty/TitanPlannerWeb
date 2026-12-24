@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { predict } from '@tpn/core/outputs/adsb/index.ts'
-import { fastRef, readField, readUnits, useField, useSelectedKey, useSetting } from '../../stores/index.ts'
-import { circlePoints, collection, GeoLayer, lineFeature, MapMarker } from '../layers.tsx'
+import { fastRef, readField, readUnits, useSelectedKey } from '../../stores/index.ts'
+import { MapMarker } from '../layers.tsx'
 import { useMap, type LngLat } from '../MapView.tsx'
-import { planeColor, planeText, sprite, useTraffic } from './traffic.ts'
+import { IconButton } from '../../components/index.ts'
+import { PlaneFacts } from './PlaneFacts.tsx'
+import { factsFrom, planeColor, sprite, useTraffic } from './traffic.ts'
 
 const SIZE = 72, RAD = Math.PI / 180
 const files = import.meta.glob<string>('./sprites/*.png', { eager: true, query: '?url', import: 'default' })
@@ -41,15 +43,15 @@ function picture(name: string, color: string): HTMLCanvasElement | undefined {
   return el
 }
 
-/** The aircraft around, carried along between two updates; what the vehicle's obstacle avoidance sees, as circles; and rings around the vehicle. */
+/** The aircraft around, carried along between two updates; and what the vehicle's obstacle avoidance sees, as circles. */
 export function AdsbLayer() {
   const map = useMap()
   const canvas = useRef<HTMLCanvasElement>(null)
   const [tip, setTip] = useState<string>()
-  // a press keeps a plane's tooltip open, as TP's DisplayICAO does
+  // a press on a plane keeps its tooltip open, as TP's DisplayICAO does; it is closed by its x, and all of them by Esc and by a press
+  // beside the planes: those have moved on when one of them is to be pressed again
   const [kept, setKept] = useState<readonly string[]>([])
   const any = useTraffic((s) => s.planes.length > 0)
-  const on = useSetting('enableadsb', false)[0]
 
   useEffect(() => {
     const el = canvas.current!, ctx = el.getContext('2d')!
@@ -98,32 +100,64 @@ export function AdsbLayer() {
         return { id: p.id, away: Math.hypot(q.x - e.point.x, q.y - e.point.y) }
       }).filter((p) => p.away < 18).sort((a, b) => a.away - b.away)[0]?.id
     }
-    const move = (e: { point: { x: number; y: number } }) => { setTip(at(e)) }
-    const leave = () => { setTip(undefined) }
+    let mouse: { point: { x: number; y: number } } | undefined
+    const look = () => { setTip(mouse && at(mouse)) }
+    const move = (e: { point: { x: number; y: number } }) => {
+      mouse = e
+      look()
+    }
+    const leave = () => {
+      mouse = undefined
+      look()
+    }
+    // the planes fly out from under a mouse that rests, and in
+    const timer = setInterval(look, 250)
     const click = (e: { point: { x: number; y: number } }) => {
       const id = at(e)
-      if (id) setKept((k) => (k.includes(id) ? k.filter((i) => i !== id) : [...k, id]))
+      setKept((k) => (id === undefined ? (k.length ? [] : k) : k.includes(id) ? k.filter((i) => i !== id) : [...k, id]))
     }
     map.on('mousemove', move)
     map.on('mouseout', leave)
     map.on('click', click)
     return () => {
+      clearInterval(timer)
       map.off('mousemove', move)
       map.off('mouseout', leave)
       map.off('click', click)
     }
   }, [map, any])
+  const some = kept.length > 0
+  useEffect(() => {
+    if (!some) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) setKept([]) }
+    window.addEventListener('keydown', key)
+    return () => { window.removeEventListener('keydown', key) }
+  }, [some])
 
   return (
     <>
-      {on && <Rings />}
       <canvas ref={canvas} aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
-      {[...new Set([...kept, ...(tip ? [tip] : [])])].map((id) => <PlaneTip key={id} id={id} />)}
+      {[...new Set([...kept, ...(tip ? [tip] : [])])].map((id) => <PlaneTip key={id} id={id} {...(kept.includes(id) && { onClose: () => setKept((k) => k.filter((i) => i !== id)) })} />)}
     </>
   )
 }
 
-function PlaneTip({ id }: { id: string }) {
+/** A press on it is not one on the map, which would put a waypoint there: the map hears of it before React does. */
+const closes = (close: () => void) => (el: HTMLElement | null) => {
+  const stop = (e: Event) => { e.stopPropagation() }, click = (e: Event) => {
+    e.stopPropagation()
+    close()
+  }
+  const kinds = ['mousedown', 'touchstart', 'dblclick'] as const
+  el?.addEventListener('click', click)
+  for (const k of kinds) el?.addEventListener(k, stop)
+  return () => {
+    el?.removeEventListener('click', click)
+    for (const k of kinds) el?.removeEventListener(k, stop)
+  }
+}
+/** `onClose`: of one that stays until then. */
+function PlaneTip({ id, onClose }: { id: string; onClose?: () => void }) {
   const plane = useTraffic((s) => s.planes.find((p) => p.id === id))
   const vehicle = useSelectedKey()
   const [now, setNow] = useState(() => Date.now())
@@ -134,31 +168,22 @@ function PlaneTip({ id }: { id: string }) {
   if (!plane) return null
   const fast = vehicle === undefined ? undefined : fastRef(vehicle).current
   const own = fast && { lat: fast.lat, lng: fast.lng, altasl: readField('altasl', vehicle) ?? 0 }
-  return <Tip at={predict(plane, now)} text={planeText(plane, readUnits(), now, own)} />
-}
-export function Tip({ at, text }: { at: LngLat; text: string }) {
-  const map = useMap()
-  // on its other side near the right edge, where it would be cut off
-  const left = map.project(at).x > map.getContainer().clientWidth / 2
-  return <MapMarker key={String(left)} at={at} anchor={left ? 'right' : 'left'} z={5}><div className="pill ghost s12" role="tooltip" style={{ [left ? 'marginRight' : 'marginLeft']: 26, height: 'auto', padding: '5px 10px', whiteSpace: 'pre-line', pointerEvents: 'none' }}>{text}</div></MapMarker>
-}
-
-const RINGS = [1000, 5000, 10_000]
-const ringLayers = [
-  { id: 'adsb-rings-case', type: 'line' as const, paint: { 'line-color': '#000', 'line-opacity': 0.35, 'line-width': 3 } },
-  { id: 'adsb-rings', type: 'line' as const, paint: { 'line-color': '#FFA500', 'line-opacity': 0.8, 'line-width': 1.25, 'line-dasharray': [4, 3] } },
-]
-/** 1, 5 and 10 km around the vehicle: where a plane is spoken of, close, and very close. */
-function Rings() {
-  // to some 10 m, as they are large
-  const lat = Number(useField('lat', 0).toFixed(4)), lng = Number(useField('lng', 0).toFixed(4))
-  const known = lat !== 0 || lng !== 0
-  const rings = useMemo(() => (known ? RINGS.map((r) => ({ r, points: circlePoints({ lat, lng }, r) })) : []), [known, lat, lng])
-  const data = useMemo(() => collection(rings.map(({ points }) => lineFeature([...points, points[0]!]))), [rings])
+  const facts = factsFrom(plane, readUnits(), now, own)
   return (
-    <>
-      <GeoLayer id="adsb-rings" data={data} layers={ringLayers} />
-      {rings.map(({ r }) => <MapMarker key={r} at={{ lat: lat + r / 111_319.5, lng }} z={1}><div className="s11" style={{ color: '#FFA500', textShadow: '0 0 3px #000, 0 0 3px #000', pointerEvents: 'none' }}>{r / 1000} km</div></MapMarker>)}
-    </>
+    <Beside at={predict(plane, now)}>{(style) => (
+      <div className="pill ghost plane-tip" role="tooltip" style={style}>
+        <PlaneFacts facts={facts} />
+        {onClose && <span ref={closes(onClose)}><IconButton icon="x" iconSize={13} label={`Close ${facts.name}`} /></span>}
+      </div>
+    )}</Beside>
   )
 }
+/** Beside a place, on its other side near the right edge, where it would be cut off. */
+function Beside({ at, children }: { at: LngLat; children(style: CSSProperties): ReactNode }) {
+  const map = useMap()
+  const left = map.project(at).x > map.getContainer().clientWidth / 2
+  return <MapMarker key={String(left)} at={at} anchor={left ? 'right' : 'left'} z={5}>{children({ [left ? 'marginRight' : 'marginLeft']: 26 })}</MapMarker>
+}
+export const Tip = ({ at, text }: { at: LngLat; text: string }) => (
+  <Beside at={at}>{(style) => <div className="pill ghost s12" role="tooltip" style={{ ...style, height: 'auto', padding: '5px 10px', whiteSpace: 'pre-line', pointerEvents: 'none' }}>{text}</div>}</Beside>
+)

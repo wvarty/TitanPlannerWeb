@@ -4,7 +4,7 @@
  */
 import type { BufferGeometry } from 'three'
 import type { SceneVehicle } from '@tpn/core/api/map3d.ts'
-import { chase, dragged, firstPerson, forwardOf, leastChase, looked, lookFrom, MapFollower, nearPlane, orbit, zoomed, type Camera } from '@tpn/core/map3d/camera.ts'
+import { chase, dragged, firstPerson, forwardOf, leastChase, looked, lookFrom, MapFollower, nearPlane, zoomed, type Camera } from '@tpn/core/map3d/camera.ts'
 import { cloudBase } from '@tpn/core/map3d/clouds.ts'
 import { exclusions, lowestAlong, wallHeight, wallVertices, type Wall } from '@tpn/core/map3d/fence.ts'
 import { WorldFrame } from '@tpn/core/map3d/frame.ts'
@@ -30,6 +30,7 @@ import { rgb } from './gl/batches.ts'
 import { Gl, OVERLAY_NEAR, type ModelDraw } from './gl/scene.ts'
 import { keys, readMap3D, cameraMode, type CameraMode } from './settings.ts'
 import { MapSources, modelUrl } from './sources.ts'
+import { useColors } from '../theme/colors.ts'
 
 const RAD = Math.PI / 180
 /** Without anything moving it is drawn this often, for what has come meanwhile */
@@ -44,7 +45,7 @@ const FREE_HEIGHT = 100
 /** TP GMapMarkerBase.InactiveOpacity */
 const FADED = 0.5
 /** A POI's and a rally point's half size against the waypoints'. TP PointsOverlay.cs */
-const POI_SIZE = 0.45, RALLY_SIZE = 0.55, POI_COLOR = '#3CC8FF'
+const POI_SIZE = 0.45, RALLY_SIZE = 0.55
 const PULSE_MS = 3000
 const PULSES = 2
 const RING_NEAREST = 30.5
@@ -54,7 +55,7 @@ const ORANGE: readonly [number, number, number] = [1, 0.5, 0]
 
 interface View { tracker: VehicleTracker; trail: Trail; ground: number; place: string; at: number; trailAt: number; scene: SceneVehicle }
 export interface SceneStats {
-  connected: boolean; mode: 'Chase' | 'FPV' | 'Orbit' | 'Free look'; heading: number; pitch: number; fov: number; radius: number; fogStart: number; fogEnd: number; maxZoom: number; zone: number; originMoves: number
+  connected: boolean; mode: 'Chase' | 'FPV' | 'Free look'; heading: number; pitch: number; fov: number; radius: number; fogStart: number; fogEnd: number; maxZoom: number; zone: number; originMoves: number
   terrainMs: number; gpu: string; gl: string; elevationError: string
 }
 /** A POI or a rally point where it was drawn: its altitude in meters, for a rally point, and its name or number. */
@@ -288,7 +289,7 @@ export class Engine {
     const f = fastRef(key).current!
     const home = readField<LatLngAlt>('HomeLocation', key)
     const reference = homeReference(home, this.#ground.at) ?? this.#ground.at(f.lat, f.lng)
-    return { lat: f.lat, lng: f.lng, alt: reference === undefined ? f.altasl : reference + f.alt }
+    return { lat: f.lat, lng: f.lng, alt: reference === undefined ? f.altasl : reference + f.alt + (readField('altoffsethome', key) ?? 0) }
   }
   #velocity = (key: string): Vec3 => ({ x: readField('vx', key) ?? 0, y: readField('vy', key) ?? 0, z: readField('vz', key) ?? 0 })
 
@@ -320,7 +321,7 @@ export class Engine {
     if (s.fpv) return firstPerson(t, this.#groundHeight + 1)
     // never in the model
     this.#least = this.#clearance(own.scene.model)
-    return (s.orbit ? orbit : chase)(t, Math.max(this.#place.distance, this.#least), this.#place.height, this.#place.angle)
+    return chase(t, Math.max(this.#place.distance, this.#least), this.#place.height, this.#place.angle)
   }
 
   #clearance(name: ModelName): number {
@@ -390,7 +391,7 @@ export class Engine {
     })
 
     const { start, end } = fogRange(radius)
-    const mode: Record<CameraMode, SceneStats['mode']> = { chase: 'Chase', fpv: 'FPV', orbit: 'Orbit' }
+    const mode: Record<CameraMode, SceneStats['mode']> = { chase: 'Chase', fpv: 'FPV' }
     Object.assign(this.scene, {
       connected: own !== undefined, mode: own ? mode[cameraMode(s)] : 'Free look', heading: (Math.atan2(forward.x, forward.y) / RAD + 360) % 360, pitch: Math.asin(Math.max(-1, Math.min(1, forward.z))) / RAD,
       fov: s.fov, radius, fogStart: start, fogEnd: end, maxZoom: Math.min(this.#maxZoom, this.maxTileZoom), zone: this.frame.zone, originMoves: Math.max(0, this.frame.version - 1),
@@ -456,7 +457,7 @@ export class Engine {
     const points = [
       ...this.#pois.flatMap((p) => {
         const ground = this.#ground.at(p.lat, p.lng), half = size * POI_SIZE
-        return ground === undefined ? [] : [{ at: at(p, ground + half), half, area: atlas.pin(p.color ?? POI_COLOR), number: '', hit: { name: p.name } as PointHit }]
+        return ground === undefined ? [] : [{ at: at(p, ground + half), half, area: atlas.pin(p.color ?? useColors.getState().accent), number: '', hit: { name: p.name } as PointHit }]
       }),
       ...this.#rally.flatMap((p, i) => (at0(p) ? [] : [{
         at: at(p, drawHeight({ ...p, kind: 'waypoint', label: '', onRoute: false }, reference, this.#ground.at)), half: size * RALLY_SIZE, area: areas.rally, number: String(i + 1), hit: { name: `Rally point ${i + 1}`, alt: p.alt },

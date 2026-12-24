@@ -16,6 +16,8 @@ export interface SplitterProps {
   min?: number
   /** what the other side keeps */
   minOther?: number
+  /** the sized side's largest size in a whole of this size, where the other side needs more than `minOther` can say */
+  most?: ((box: { width: number; height: number }) => number) | undefined
   /** which side has the size; the other takes the rest */
   sized?: 'first' | 'second'
   label: string
@@ -24,14 +26,14 @@ export interface SplitterProps {
   children: [ReactNode, ReactNode]
 }
 /** Two parts and the bar between them. A double click puts it back. */
-export function Splitter({ id, direction, initial, min = 120, minOther = 120, sized = 'first', label, open = true, children }: SplitterProps) {
+export function Splitter({ id, direction, initial, min = 120, minOther = 120, most, sized = 'first', label, open = true, children }: SplitterProps) {
   const box = useRef<HTMLDivElement>(null)
   const [saved, save] = useSetting(`split_${id}`, 0)
   const [live, setLive] = useState<number>()
   const drag = useRef<{ from: number; size: number }>(undefined)
   const down = direction === 'down'
   const [whole, setBox] = useState<{ width: number; height: number }>()
-  const relative = typeof initial === 'function'
+  const relative = typeof initial === 'function' || most !== undefined
   useLayoutEffect(() => {
     const el = box.current
     if (!relative || !el) return
@@ -42,7 +44,9 @@ export function Splitter({ id, direction, initial, min = 120, minOther = 120, si
     return () => watch.disconnect()
   }, [relative])
   const first = typeof initial === 'number' ? initial : whole ? Math.round(initial(whole)) : 0
-  const size = live ?? (saved || first)
+  // `min` wins where there is room for neither
+  const largest = most && whole ? Math.max(min, Math.floor(most(whole))) : Infinity
+  const size = Math.min(live ?? (saved || first), largest)
 
   const sizedSide = useRef<HTMLDivElement>(null)
   const [there, setThere] = useState(open)
@@ -51,7 +55,7 @@ export function Splitter({ id, direction, initial, min = 120, minOther = 120, si
 
   const fit = (v: number) => {
     const room = (down ? box.current?.clientHeight : box.current?.clientWidth) ?? Infinity
-    return Math.round(Math.max(min, Math.min(v, room - minOther - BAR)))
+    return Math.round(Math.max(min, Math.min(v, room - minOther - BAR, largest)))
   }
   const sign = sized === 'first' ? 1 : -1
   const at = (e: PointerEvent) => (down ? e.clientY : e.clientX)

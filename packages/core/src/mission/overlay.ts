@@ -204,6 +204,26 @@ export const DEFAULT_STYLE: MissionStyle = {
     { description: 'ROI', filter: 'RegionsOfInterest', marker: 'purple', circle: 'transparent' },
   ],
 }
+/** The older look's own, TP's setting UseWPOverlay2 off: ExtLibs/Maps/WPOverlay.cs. */
+export const LEGACY_STYLE: MissionStyle = {
+  segments: [{ color: 'yellow', width: 4, dash: 'Solid', arrow: false }, { required: SEGMENT.ALTERNATE, width: 2, dash: 'Dash' }],
+  markers: [
+    { filter: 'All', marker: 'green', circle: 'white' }, { filter: 'Loiters', circle: 'lightblue' }, { filter: 'SpecificIds', commands: [MAV_CMD.SPLINE_WAYPOINT], circle: 'green' },
+    { filter: 'RegionsOfInterest', marker: 'red', circle: 'transparent' },
+  ],
+}
+/** What a marker of TP's is filled with, from its pictures: ExtLibs/GMap.NET.Drawing/Resources. */
+const MARKER_COLORS: Readonly<Record<string, string>> = {
+  green: '#00E13C', blue: '#5781FC', lightblue: '#55D7D7', orange: '#FF9900', pink: '#E14F9E', purple: '#7E55FC', red: '#FC6355', yellow: '#FCF357',
+  black_small: '#000000', blue_small: '#5959FF', brown_small: '#CCA166', gray_small: '#BFBFBF', green_small: '#62D962', orange_small: '#F2C40C', purple_small: '#E550E5', red_small: '#FF4050',
+  white_small: '#FFFFFF', yellow_small: '#F2F261', blue_pushpin: '#4160BA', green_pushpin: '#00D83A', lightblue_pushpin: '#4BBCBC', pink_pushpin: '#BB4283', purple_pushpin: '#6041BA',
+  red_pushpin: '#BC4B4B', yellow_pushpin: '#D8D800', green_big_go: '#54FB78', yellow_big_pause: '#FBF253', red_big_stop: '#FB6153',
+}
+/** Undefined for one that isn't drawn. */
+export const markerColor = (marker: string): string | undefined => {
+  const name = marker.toLowerCase()
+  return name === 'none' ? undefined : MARKER_COLORS[name] ?? MARKER_COLORS[name.replace(/_(dot|small)$/, '')] ?? (isColor(name) ? name : MARKER_COLORS['green'])
+}
 const given = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T
 export function segmentStyle({ kind, flags }: Pick<Segment, 'kind' | 'flags'>, style: MissionStyle = DEFAULT_STYLE): SegmentStyle {
   let out: SegmentStyle = { color: 'yellow', width: 3, dash: 'Solid', arrow: true }

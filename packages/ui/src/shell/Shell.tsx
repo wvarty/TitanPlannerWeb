@@ -1,6 +1,6 @@
 import './Shell.css'
 import './password.tsx'
-import { Activity, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { Activity, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
 import { lazy, preload } from '../components/lazy.ts'
 import { ProgressDialog } from '../components/Dialog.tsx'
 import { cx } from '../components/cx.ts'
@@ -11,13 +11,14 @@ import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { useConnectKeys } from '../connection/keys.ts'
 import { navigate, screens, useNavigation, type Screen } from './navigation.ts'
 import { Rail } from './Rail.tsx'
-import { useShortcut } from './shortcuts.ts'
+import { useShortcut, windows } from './shortcuts.ts'
 import { useMapKeys } from '../windows/maps/open.ts'
 import { useParamKeys } from '../params/keys.ts'
 import { useToolKeys } from '../tools/open.ts'
 import { useOutputKeys } from '../windows/outputs/open.ts'
 import { TopBar } from './TopBar.tsx'
-import { useArrive, usePush } from '../theme/motion.ts'
+import { useVehicles } from '../stores/vehicles.ts'
+import { useArrive, useSlide } from '../theme/motion.ts'
 import { views } from './views.tsx'
 
 const pages: Record<Screen, ComponentType> = {
@@ -37,6 +38,7 @@ export function Shell() {
   useEffect(() => { preload(Object.values(pages)) }, [])
   const [panel, setPanel] = useState(false)
   const connecting = useConnects((s) => s.list.find((c) => !c.quiet && !c.canceling))
+  const flying = useVehicles((s) => Object.keys(s.vehicles).length > 0)
   useShortcut('F2', 'Open the FLY screen', () => navigate('fly'))
   useShortcut('F3', 'Open the PLAN screen', () => navigate('plan'))
   useShortcut('F4', 'Open the CONFIG screen', () => navigate('config'))
@@ -46,8 +48,8 @@ export function Shell() {
   useOutputKeys()
   useConnectKeys()
   return (
-    <div className="app">
-      <Rail />
+    <div className={cx('app', windows && 'own-bar', flying && 'flying')}>
+      <Rail floats={flying} />
       <div className="main">
         <TopBar panelOpen={panel} onTogglePanel={() => setPanel(!panel)} />
         <div className="stage-area">
@@ -60,7 +62,7 @@ export function Shell() {
               </Activity>
             )
           })}
-          <Side open={panel}><ConnectionPanel onClose={() => setPanel(false)} /></Side>
+          <Side open={panel} onClose={() => setPanel(false)} />
         </div>
       </div>
       {connecting && <ProgressDialog title={`Connecting to ${connecting.label}`} percent={connecting.percent} text={connecting.text} onCancel={() => connecting.cancel()} />}
@@ -68,13 +70,24 @@ export function Shell() {
   )
 }
 
-/** What opens at the right, and pushes the page over. Until it is out of sight again it is only to be looked at. */
-function Side({ open, children }: { open: boolean; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null)
+/** The Connection panel, over the page's right side. */
+function Side({ open, onClose }: { open: boolean; onClose(): void }) {
+  const box = useRef<HTMLElement>(null)
   const [there, setThere] = useState(open)
   if (open && !there) setThere(true)
-  usePush(box, open, () => setThere(false))
-  return (open || there) && <div ref={box} className="side" inert={!open} aria-hidden={!open || undefined}>{children}</div>
+  useSlide(box, open, () => setThere(false))
+  // A press anywhere else closes it, by the maintainer. Not one on its own button in the top bar, which closes it itself, nor one in
+  // what it opened: a menu, a list of choices, a window or a question.
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose })
+  useEffect(() => {
+    if (!open) return
+    const press = (e: PointerEvent) => { if (!(e.target as Element).closest('.conn-panel, .conn, .pop, dialog, .toasts')) close.current() }
+    // on its way down: a part of the page that keeps a press to itself is outside all the same
+    window.addEventListener('pointerdown', press, true)
+    return () => { window.removeEventListener('pointerdown', press, true) }
+  }, [open])
+  return (open || there) && <div className="side"><ConnectionPanel ref={box} going={!open} onClose={onClose} /></div>
 }
 
 /** A window with one thing in it. */

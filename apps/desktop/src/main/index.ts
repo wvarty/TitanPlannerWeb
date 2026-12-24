@@ -65,8 +65,9 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
     log.followConsole()
     const settings = new Settings(join(app.getPath('userData'), 'settings.json'), builtIn())
     const follow = () => {
-      const theme = settings.get('ui_theme')
-      nativeTheme.themeSource = theme === 'light' || theme === 'system' ? theme : 'dark'
+      // the theme can be light by itself: its text says so
+      const mode = settings.get('ui_theme'), text = / #([\da-f]{2})/i.exec(settings.get('ui_colors') ?? '')?.[1]
+      nativeTheme.themeSource = mode === 'system' ? 'system' : text ? (Number.parseInt(text, 16) < 128 ? 'light' : 'dark') : mode === 'light' ? 'light' : 'dark'
       log.debug = settings.bool('debug_log', false)
     }
     follow()

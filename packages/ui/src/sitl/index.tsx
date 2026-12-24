@@ -1,12 +1,13 @@
 import './sitl.css'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Button, Card, Checkbox, Combobox, confirm, Disclosure, Field, Icon, LinkButton, NumberField, ProgressBar, prompt, Select, showMessage, Tag } from '../components/index.ts'
+import { Button, Card, Checkbox, Combobox, confirm, Field, Icon, LinkButton, NumberField, ProgressBar, prompt, Select, showMessage, Tabs, Tag } from '../components/index.ts'
 import { MapMarker, MapView, Scale, useMap, ZoomRail, type LngLat } from '../map/index.ts'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { services, useSetting, useUnits } from '../stores/index.ts'
+import { quadPlanePicture, subPicture } from '../theme/vehicle-pictures.tsx'
 import { addPlace, checkHeading, checkName, firstPlace, parsePlaces } from './locations.ts'
-import { outputOf, vehiclesIn } from './output.ts'
 import { releases, STABLE, startSwarm, startVehicle, stopSitl, useSitl, type SitlVehicle } from './run.ts'
+import { Terminal } from './Terminal.tsx'
 
 /** `model`: what the tile starts while the Model box is empty; '' is the vehicle's own. */
 interface Tile { name: string; about: string; vehicle: SitlVehicle; model: string; picture: ReactNode }
@@ -17,8 +18,8 @@ const tiles: readonly Tile[] = [
   { name: 'Plane', about: 'Fixed wing', vehicle: 'plane', model: '', picture: plane },
   { name: 'Rover', about: 'Car', vehicle: 'rover', model: '', picture: <><rect x="18" y="14" width="28" height="36" rx="6" />{[[10, 16], [48, 16], [10, 36], [48, 36]].map(([x, y]) => <rect key={`${x}${y}`} className="dim" fill="currentColor" x={x} y={y} width="6" height="12" rx="2" />)}</> },
   { name: 'Helicopter', about: 'Traditional', vehicle: 'copter', model: 'heli', picture: <><rect x="4" y="18" width="52" height="3" rx="1.5" className="dim" fill="currentColor" /><rect x="28" y="20" width="3" height="8" /><ellipse cx="29" cy="35" rx="15" ry="9" /><path d="M42 32l17-1v4l-17 3z" /><rect x="57" y="25" width="3" height="14" rx="1.5" /></> },
-  { name: 'QuadPlane', about: 'Vertical take-off', vehicle: 'plane', model: 'quadplane', picture: <>{plane}{[[16, 22], [48, 22], [16, 46], [48, 46]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="5" fill="none" stroke="currentColor" strokeWidth="2.5" />)}</> },
-  { name: 'Sub', about: 'Underwater', vehicle: 'sub', model: '', picture: <><rect x="16" y="22" width="32" height="20" rx="8" />{[[8, 16], [48, 16], [8, 40], [48, 40]].map(([x, y]) => <rect key={`${x}${y}`} className="dim" fill="currentColor" x={x} y={y} width="8" height="8" rx="3" />)}</> },
+  { name: 'QuadPlane', about: 'Vertical take-off', vehicle: 'plane', model: 'quadplane', picture: quadPlanePicture },
+  { name: 'Sub', about: 'Underwater', vehicle: 'sub', model: '', picture: subPicture },
 ]
 
 /** The map goes to a place when one is chosen, not when home is put somewhere on it. */
@@ -46,9 +47,9 @@ export default function Sitl() {
   const [logging, setLogging] = useSetting('SITL_Logging', true)
   const [speed, setSpeed] = useSetting('SITL_WindSpeed', 0), [direction, setDirection] = useSetting('SITL_WindDirection', 0), [turbulence, setTurbulence] = useSetting('SITL_WindTurbulence', 0)
   const [count, setCount] = useState(10), [spacing, setSpacing] = useSetting('SITL_SwarmSpacing', 10)
-  const [vehicle, setVehicle] = useState(0)
+  const [picked, setPicked] = useState({ run: 0, vehicle: 0 })
   const [models, setModels] = useState<string[]>([])
-  const { status, starting } = useSitl()
+  const { status, printed, starting } = useSitl()
   const feet = useUnits().dist.name === 'ft'
   useEffect(() => void services.call('sitl.options', {}).then((o) => setModels(o.models.filter(Boolean)), () => undefined), [])
 
@@ -96,11 +97,20 @@ export default function Sitl() {
     choose(firstPlace.Name)
   }
   const busy = starting !== undefined
-  const swarmed = vehiclesIn(status.output), one = swarmed.includes(vehicle) ? vehicle : 0
+  // from a start to Stop what they print is in the map's place, and the rest is off: TP SITL.Layout.cs ShowRunning. The first
+  // vehicle's until another is picked
+  const text = printed.find((p) => picked.run === status.run && p.vehicle === picked.vehicle) ?? printed[0]
+  const nameOf = (n: number) => (n === 0 ? 'Simulator output' : `Vehicle ${n}`)
 
   return (
     <div className="body sitl">
-      <div className="pn rel">
+      {text && (
+        <div className="pn sitl-printed">
+          {printed.length > 1 && <Tabs label="Simulators" tabs={printed.map((p) => ({ id: String(p.vehicle), label: nameOf(p.vehicle) }))} value={String(text.vehicle)} onChange={(id) => setPicked({ run: status.run, vehicle: Number(id) })} />}
+          <Terminal key={`${status.run} ${text.vehicle}`} printed={text} label={nameOf(text.vehicle)} />
+        </div>
+      )}
+      <div className="pn rel" style={{ display: text && 'none' }}>
         <MapView provider={useSetting('MapType', '')[0]} remember="sitl_map" label="Home location" onClick={({ lat, lng }) => setHome({ lat, lng })}>
           <Show at={shown} />
           <MapMarker at={home} draggable onDrop={({ lat, lng }) => setHome({ lat, lng })}><div className="sitl-home" role="img" aria-label="Home" data-tip="Home. Click on the map, or drag this, to put it somewhere else"><Icon name="home" size={15} /></div></MapMarker>
@@ -111,7 +121,7 @@ export default function Sitl() {
         </MapView>
       </div>
       <div className="pn side">
-        <div className="cards">
+        <div className="cards"><fieldset disabled={text !== undefined}>
           <div className="sitl-tiles">
             {tiles.map((t) => (
               <button key={t.name} type="button" className="card sitl-tile" disabled={busy} aria-label={`Start ${t.name}`} onClick={() => start(t)}>
@@ -151,8 +161,8 @@ export default function Sitl() {
               </Line>
             ))}
           </Card>
-        </div>
-        {(starting ?? (status.running || status.output.length > 0)) && (
+        </fieldset></div>
+        {(starting ?? (status.running || text)) && (
           <div style={{ padding: '0 12px 12px' }}>
             {starting ? (
               <Card role="status" aria-label="Starting the simulator">
@@ -162,11 +172,7 @@ export default function Sitl() {
             ) : (
               <Card aria-label="Simulator">
                 <div className="fx g12"><span className="grow" style={{ fontWeight: 700 }}>{status.running ? `${status.vehicle ?? 'Simulator'}${status.model ? `, ${status.model}` : ''} is running` : 'The simulator ended'}</span>
-                  {status.running && <Button size="small" variant="danger-text" onClick={() => void stopSitl()}>Stop</Button>}</div>
-                <Disclosure title="Output">
-                  {swarmed.length > 1 && <Select label="Output of" onCard width={140} value={one} onChange={setVehicle} options={[{ value: 0, label: 'All vehicles' }, ...swarmed.map((n) => ({ value: n, label: `Vehicle ${n}` }))]} />}
-                  <div className="sitl-output">{outputOf(status.output, one).join('\n')}</div>
-                </Disclosure>
+                  <Button size="small" variant={status.running ? 'danger-text' : undefined} onClick={() => void stopSitl()}>{status.running ? 'Stop' : 'Close'}</Button></div>
               </Card>
             )}
           </div>

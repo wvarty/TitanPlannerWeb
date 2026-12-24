@@ -57,6 +57,85 @@ test('the rail goes to each screen, and its keys do', async ({ started: { page }
   await expect(page.getByRole('main', { name: 'PLAN' })).toBeVisible()
 })
 
+test.describe('the left bar with a vehicle there', () => {
+  test.use({ query: 'fake=1' })
+  test('the page has its room, and it comes in over it from the logo', async ({ started: { page } }) => {
+    const bar = page.getByRole('navigation', { name: 'Screens' }), logo = page.getByRole('button', { name: 'Show the screens' }), main = page.getByRole('main', { name: 'FLY' })
+    await expect(logo).toBeVisible()
+    await expect(bar).toBeHidden()
+    await expect.poll(async () => (await main.boundingBox())!.x).toBe(6)
+    const width = (await main.boundingBox())!.width
+    await logo.hover()
+    await expect(bar).toBeVisible()
+    await expect.poll(async () => (await bar.boundingBox())!.x).toBe(0)
+    // over the page and see-through, not beside it
+    expect((await main.boundingBox())!.width).toBe(width)
+    const [ground, behind] = await bar.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).backdropFilter])
+    expect(ground).toMatch(/^rgba\(.*0\.\d+\)$/)
+    expect(behind).toContain('blur')
+    await shot(page, 'left-bar-over')
+    // on the way to a screen it stays
+    await page.mouse.move(34, 200, { steps: 5 })
+    await page.waitForTimeout(400)
+    await expect(bar).toBeVisible()
+    await bar.getByRole('button', { name: 'PLAN', exact: true }).click()
+    await expect(page.getByRole('main', { name: 'PLAN' })).toBeVisible()
+    await page.mouse.move(600, 400)
+    await expect(bar).toBeHidden()
+    // a mouse on its way past the logo does not call it
+    await page.mouse.move(34, 20)
+    await page.mouse.move(300, 20)
+    await page.waitForTimeout(300)
+    await expect(bar).toBeHidden()
+    // the window's left edge calls it too
+    await page.mouse.move(2, 400)
+    await expect(bar).toBeVisible()
+    await page.mouse.move(600, 400)
+    await expect(bar).toBeHidden()
+    // a press on the logo while it is there leaves it as it is
+    await logo.hover()
+    await expect(bar).toBeVisible()
+    // it has come in: what runs from here on is another one
+    await expect.poll(() => bar.evaluate((el) => el.getAnimations().length)).toBe(0)
+    const moved = await bar.evaluateHandle((el) => {
+      const count = { runs: 0 }
+      el.addEventListener('transitionrun', (e) => { if (e.target === el) count.runs++ })
+      return count
+    })
+    for (let i = 0; i < 3; i++) {
+      await logo.click()
+      await page.waitForTimeout(80)
+    }
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+    expect(await moved.evaluate((c) => c.runs)).toBe(0)
+    await expect(bar).toBeVisible()
+    await page.mouse.move(600, 400)
+    await expect(bar).toBeHidden()
+    // the bar's own rules leave the zoom's line alone
+    await expect(page.getByRole('slider', { name: 'Zoom' }).first()).toBeVisible()
+    // from the keyboard: a press on the logo, and Esc
+    await logo.focus()
+    await page.keyboard.press('Enter')
+    await expect(bar).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(bar).toBeHidden()
+  })
+  test('the Connection panel lies over the page', async ({ started: { page } }) => {
+    const main = page.getByRole('main', { name: 'FLY' }), panel = page.getByRole('complementary', { name: 'Connection' })
+    await expect.poll(async () => (await main.boundingBox())!.x).toBe(6)
+    const before = await main.boundingBox()
+    await page.locator('.conn').click()
+    await expect(panel).toBeVisible()
+    // once it has come in
+    await expect.poll(async () => { const b = (await panel.boundingBox())!; return Math.round(b.x + b.width) }).toBe((await page.evaluate(() => innerWidth)) - 6)
+    expect(await main.boundingBox()).toEqual(before)
+    expect(await panel.evaluate((el) => getComputedStyle(el).backdropFilter)).toContain('blur')
+    await shot(page, 'connection-over')
+    await panel.getByRole('button', { name: 'Close' }).click()
+    await expect(panel).toHaveCount(0)
+  })
+})
+
 test('the theme switches, is saved under its key, and lasts', async ({ started, relaunch }) => {
   const theme = () => started.page.evaluate(() => document.documentElement.dataset['theme'])
   expect(await theme()).toBe('dark')
@@ -226,6 +305,30 @@ test.describe('with a vehicle', () => {
     await expect(page.getByRole('button', { name: 'Flight mode: Circle' })).toBeVisible()
   })
 
+  test('on Windows the top bar is the title bar, with room for the buttons that Windows draws', async ({ started: { app, page } }) => {
+    test.skip(process.platform !== 'win32', 'the other systems have the title bar of their own')
+    // the page has the whole height of the window
+    const [window, content] = await app.evaluate(({ BrowserWindow }) => {
+      const w = BrowserWindow.getAllWindows()[0]!
+      return [w.getBounds().height, w.getContentBounds().height]
+    })
+    expect(window! - content!).toBeLessThan(10)
+    const drags = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-app-region'))
+    expect([await drags('.top'), await drags('.app>.rails>.mark'), await drags('.top .conn'), await drags('.top .mode')]).toEqual(['drag', 'no-drag', 'no-drag', 'no-drag'])
+    // three buttons, 46 wide each
+    const [conn, bar] = [(await page.locator('.top .conn').boundingBox())!, (await page.locator('.top').boundingBox())!]
+    expect(bar.x + bar.width - conn.x - conn.width).toBeGreaterThanOrEqual(135)
+    expect(bar.x + bar.width - conn.x - conn.width).toBeLessThan(160)
+    // a press beside an open menu closes it, and does not take hold of the window
+    await page.locator('.top .mode').click()
+    await expect.poll(() => drags('.top')).toBe('no-drag')
+    await page.keyboard.press('Escape')
+    await expect.poll(() => drags('.top')).toBe('drag')
+  })
+
+  test('its window says that it is a development build', async ({ started: { app } }) => {
+    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle())).toBe('Titan Planner Web (dev build)')
+  })
   test('a pop-out has its own ports', async ({ started: { app, page } }) => {
     // the HUD and the rest come with their screens; any view will do
     const opened = app.waitForEvent('window')

@@ -2,11 +2,11 @@
 import type { Page } from '@playwright/test'
 import { tmpdir } from 'node:os'
 import { sshServer } from '../../../packages/services/test/ssh-server.ts'
-import { closedPort, expect, openSetup, resize, shot, test } from './app.ts'
+import { closedPort, expect, go, openSetup, resize, shot, test } from './app.ts'
 
 test.use({ query: 'fake=1' })
 const open = async (page: Page, name: string) => {
-  await page.getByRole('button', { name: 'FLY' }).first().waitFor()
+  await page.getByRole('main', { name: 'FLY' }).waitFor()
   await page.keyboard.press('ControlOrMeta+f')
   const tools = page.getByRole('dialog', { name: 'Tools' })
   await tools.getByRole('textbox', { name: 'Search tools' }).fill(name)
@@ -34,7 +34,7 @@ test('Mirror: links are added and stopped; opening it adds none', async ({ start
   await expect(w.getByText('1 link', { exact: true })).toBeVisible()
 })
 test('NMEA by its key: starts only by the button, goes on when the window is closed, and remembers where to', async ({ started: { page } }) => {
-  await page.getByRole('button', { name: 'FLY' }).first().waitFor()
+  await page.getByRole('main', { name: 'FLY' }).waitFor()
   await page.keyboard.press('ControlOrMeta+g')
   const w = page.getByRole('dialog', { name: 'NMEA', exact: true })
   await expect(w.getByRole('button', { name: 'Connect' })).toBeDisabled()
@@ -178,7 +178,7 @@ test.describe('the real app, without a vehicle', () => {
     const w = await open(page, 'Web Server')
     await w.getByRole('spinbutton', { name: 'Port' }).fill(String(port))
     await page.keyboard.press('Tab')
-    await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+    await go(page, 'PLAN')
     for (const name of ['Web Server', 'Tools']) await page.getByRole('dialog', { name, exact: true }).getByRole('button', { name: 'Close' }).click()
     const map = page.getByRole('application', { name: 'Plan map' })
     await map.waitFor()

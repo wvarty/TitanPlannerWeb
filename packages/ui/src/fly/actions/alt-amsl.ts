@@ -1,4 +1,7 @@
-/** Alt AMSL: the selected vehicle's altitude above sea level in place of above home, while the setting has it so. TP FlightData.cs ShowAltAmsl. */
+/**
+ * Alt AMSL: altitudes above sea level in place of above home, while the setting has it so. TP FlightData.cs ShowAltAmsl, for every
+ * vehicle and not only the selected one: of several, all are shown by the same measure, also after a switch.
+ */
 import { readField, readSetting, useVehicles } from '../../stores/index.ts'
 import { onSettings } from '../../stores/settings.ts'
 import { onFields } from '../../stores/vehicles.ts'
@@ -10,17 +13,18 @@ export const amslOffset = (on: boolean, homeAlt: number | undefined): number => 
 
 export function followAltAmsl(): void {
   // asked for and not answered yet: the fields change many times a second
-  let asked = ''
+  const asked = new Map<string, number>()
   const look = () => {
-    const vehicle = useVehicles.getState().selected
-    const now = readField('altoffsethome', vehicle)
-    if (vehicle === undefined || now === undefined) return
-    const offset = Math.fround(amslOffset(readSetting(ALT_AMSL, false), readField('HomeAlt', vehicle)))
-    const what = `${vehicle} ${offset}`
-    if (Math.abs(now - offset) < 0.001) asked = ''
-    else if (asked !== what) {
-      asked = what
-      setAltOffset(vehicle, offset).catch((e: unknown) => console.error('Alt AMSL', e))
+    const on = readSetting(ALT_AMSL, false)
+    for (const vehicle of Object.keys(useVehicles.getState().vehicles)) {
+      const now = readField('altoffsethome', vehicle)
+      if (now === undefined) continue
+      const offset = Math.fround(amslOffset(on, readField('HomeAlt', vehicle)))
+      if (Math.abs(now - offset) < 0.001) asked.delete(vehicle)
+      else if (asked.get(vehicle) !== offset) {
+        asked.set(vehicle, offset)
+        setAltOffset(vehicle, offset).catch((e: unknown) => console.error('Alt AMSL', e))
+      }
     }
   }
   onFields(look)

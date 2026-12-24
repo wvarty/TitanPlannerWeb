@@ -10,23 +10,20 @@ test('messages, the clock, the height offset, what is sent, and tabs in windows 
 
   // the connection panel's Link Stats is TP's ConnectionStats window, graph and all (MainV2.cs ShowConnectionStatsForm)
   await page.getByRole('button', { name: /^Connection/ }).click()
+  // in a window of its own from the start
+  const stats = app.waitForEvent('window')
   await page.getByRole('button', { name: 'Link Stats', exact: true }).click()
-  const panelStats = page.getByRole('dialog', { name: 'Link Stats' })
-  for (const text of ['From the vehicle', 'To the vehicle', 'quality', 'packets/s', 'Longest gap between packets', 'Bytes a second']) await expect(panelStats.getByText(text, { exact: true }).first()).toBeVisible()
+  const panelStats = await stats
+  for (const text of ['Download', 'Upload', 'Bytes/s', 'Packets/s', 'Pkts Lost', 'Quality', 'Total Bytes', 'Max time between packets (ms)']) await expect(panelStats.getByText(text, { exact: true }).first()).toBeVisible()
   await expect(panelStats.getByRole('checkbox', { name: 'MAVLink 2' })).toBeVisible()
-  await expect(panelStats.getByRole('img', { name: 'Bytes a second from and to the vehicle' }).or(panelStats.locator('.plot-frame canvas')).first()).toBeVisible()
+  await expect(panelStats.getByRole('img', { name: 'Bytes a second, Download and Upload' })).toBeVisible()
   await expect(panelStats.getByText(/^\d+%$/).first()).toBeVisible({ timeout: 10_000 })
+  // each line of the graph says its least, most and mean, as TP's
+  await expect(panelStats.getByText(/^Download \(Min: /)).toBeVisible({ timeout: 10_000 })
   await page.waitForTimeout(5000)
-  await shot(page, 'link-stats')
-  // its Pop Out moves it into a window of its own
-  const ownStats = app.waitForEvent('window')
-  await panelStats.getByRole('button', { name: 'Pop Out' }).click()
-  const popped = await ownStats
-  await expect(panelStats).toHaveCount(0)
-  await expect(popped.getByText('Bytes a second', { exact: true })).toBeVisible()
-  await expect(popped.getByText(/^\d+%$/).first()).toBeVisible({ timeout: 10_000 })
-  await shot(popped, 'link-stats-popped')
-  await popped.close()
+  await shot(panelStats, 'link-stats')
+  // there is none of it in the page, and no button that moves it
+  await expect(page.getByRole('dialog', { name: 'Link Stats' })).toHaveCount(0)
 
   const mode = await page.getByRole('button', { name: /^Flight mode: / }).boundingBox()
   expect(mode!.width).toBeLessThan(220)
@@ -55,10 +52,7 @@ test('messages, the clock, the height offset, what is sent, and tabs in windows 
   await expect.poll(async () => (await status.locator('.popped > *').first().boundingBox())?.width ?? 0).toBeGreaterThan(800)
   await shot(status, 'link-tools-status')
 
-  const stats = app.waitForEvent('window')
-  await page.evaluate(call, popOut('window:linkstats'))
-  const linkstats = await stats
-  await expect(linkstats.getByRole('checkbox', { name: 'MAVLink 2' })).toBeChecked()
-  await expect(linkstats.getByText(/^\d+ ms$/)).toBeVisible()
-  await shot(linkstats, 'link-tools-stats')
+  await expect(panelStats.getByRole('checkbox', { name: 'MAVLink 2' })).toBeChecked()
+  await shot(panelStats, 'link-tools-stats')
+  await panelStats.close()
 })

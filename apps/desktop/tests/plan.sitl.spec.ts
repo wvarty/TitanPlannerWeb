@@ -1,15 +1,15 @@
 /** A mission, a fence and a rally point drawn on the PLAN screen, written to ArduPilot and read back from it. */
 import { connect, expect, test } from './sitl.ts'
-import { shot } from './app.ts'
+import { go, shot } from './app.ts'
 
 test.setTimeout(300_000)
 for (const vehicle of ['copter', 'plane'] as const)
   test.describe(vehicle, () => {
-    test.use({ vehicle: { vehicle, speedup: 5 } })
+    test.use({ vehicle: { vehicle, speedup: 5 }, settings: { plan_cards_open: 'True' } })
     test('what is drawn is what the vehicle has', async ({ page, sitl }) => {
       await connect(page, sitl)
       await expect(page.getByRole('button', { name: /above home/ })).toBeVisible({ timeout: 60_000 })
-      await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+      await go(page, 'PLAN')
       await expect(page.getByText(/ASL$/).first()).toBeVisible({ timeout: 90_000 })
       await page.getByRole('button', { name: 'Zoom to' }).click()
       await page.getByRole('menuitem', { name: 'Zoom to Home' }).click()
@@ -19,10 +19,12 @@ for (const vehicle of ['copter', 'plane'] as const)
         await page.mouse.click(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy)
         await page.waitForTimeout(100)
       }
-      const rows = page.locator('.plan-row')
-      const table = () => page.locator('.plan-row').evaluateAll((all) => all.map((r) => [...r.querySelectorAll('input.cell')].slice(0, 7).map((i) => (i as HTMLInputElement).value)
+      const rows = page.locator('.wp-card')
+      const table = () => page.locator('.wp-card').evaluateAll((all) => all.map((r) => [...r.querySelectorAll('input.cell')].map((i) => {
         // the vehicle keeps a place in ten-millionths of a degree
-        .map((v, i) => (i === 4 || i === 5 ? Number(v).toFixed(5) : v)).join(' ')))
+        const { value } = i as HTMLInputElement, id = (i as HTMLElement).dataset['cell']!.split(':')[1]
+        return `${id} ${id === 'lat' || id === 'lng' ? Number(value).toFixed(5) : value}`
+      }).join(' ')))
       const roundTrip = async (what: string) => {
         const drawn = await table()
         await page.getByRole('button', { name: 'Write', exact: true }).click()
@@ -45,7 +47,7 @@ for (const vehicle of ['copter', 'plane'] as const)
       for (const [x, y] of [[-260, -140], [260, -140], [260, 60], [-260, 60]] as const) await click(x, y)
       await click(-260, -140)
       const card = page.getByRole('region', { name: 'Polygon' })
-      await card.getByRole('radio', { name: 'Fence Inclusion' }).click()
+      await card.getByRole('button', { name: 'Fence Inclusion' }).click()
       await card.getByRole('button', { name: 'Done' }).click()
       await roundTrip('fence')
 

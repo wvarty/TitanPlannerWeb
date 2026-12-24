@@ -217,39 +217,48 @@ describe.skipIf(process.platform === 'win32')('running', () => {
   it('starts, says so, and stops', async () => {
     const own = program('echo "args $*"; echo "home $HOME"; echo "SERIAL0 on TCP port 1" >&2; exec sleep 60')
     const { client, dataDir } = hostWith(noFetch)
-    const events: boolean[] = []
-    client.on('sitl', (s) => events.push(s.running))
+    const events: boolean[] = [], told: string[] = []
+    client.on('sitl', (s) => {
+      events.push(s.running)
+      told.push(...s.printed.flatMap((p) => p.lines))
+    })
     await client.call('services.configure', { sitlDir: own })
     const at = await client.call('sitl.start', start)
     expect(at.host).toBe('127.0.0.1')
     expect(at.port % 10).toBe(0)
     const s = await client.call('sitl.status', {})
     expect(s).toMatchObject({ running: true, vehicle: 'copter', model: '+', instances: [{ port: at.port, sysid: 1, running: true }] })
-    expect(s.output).toContain(`home ${join(dataDir, 'sitl', '+')}`)
-    expect(s.output.find((l) => l.startsWith('args'))).toContain('-M+ -O1,2,3,4 -s1')
-    expect(s.output.find((l) => l.startsWith('args'))).toContain('wind.parm')
+    const [{ vehicle, lines }] = s.printed as [{ vehicle: number; lines: string[] }]
+    expect([s.printed.length, vehicle]).toEqual([1, 0])
+    expect(lines).toContain(`home ${join(dataDir, 'sitl', '+')}`)
+    expect(lines.find((l) => l.startsWith('args'))).toContain('-M+ -O1,2,3,4 -s1')
+    expect(lines.find((l) => l.startsWith('args'))).toContain('wind.parm')
     expect(readFileSync(join(dataDir, 'sitl', '+', 'wind.parm'), 'utf8')).toContain('SIM_WIND_SPD 0')
     await client.call('sitl.stop', {})
-    expect((await client.call('sitl.status', {})).running).toBe(false)
+    // the map is back: nothing of it is kept
+    expect(await client.call('sitl.status', {})).toMatchObject({ running: false, printed: [], run: s.run + 1 })
     await expect.poll(() => events.at(-1)).toBe(false)
+    // each line was told once
+    expect(told).toEqual(lines)
     expect(events[0]).toBe(true)
   })
   it('sets a swarm out by its spacing', async () => {
     const { client } = hostWith(noFetch)
     await client.call('services.configure', { sitlDir: program('echo "args $*"; echo "SERIAL0 on TCP port 1"; exec sleep 60') })
     await client.call('sitl.startSwarm', { vehicle: 'copter', count: 2, oneLink: false, lat: 0, lng: 0, heading: 90, spacing: 100, logging: false })
-    const { output } = await client.call('sitl.status', {})
-    const homeOf = (n: number) => /--home 0(?:\.0+)?,([\d.e-]+)|--home [\d.e-]+,([\d.e-]+)/.exec(output.find((l) => l.startsWith(`${n}: args`))!)
+    const { printed } = await client.call('sitl.status', {})
+    const argsOf = (n: number) => printed.find((p) => p.vehicle === n)!.lines.find((l) => l.startsWith('args'))!
+    const homeOf = (n: number) => /--home 0(?:\.0+)?,([\d.e-]+)|--home [\d.e-]+,([\d.e-]+)/.exec(argsOf(n))
     const lng = (n: number) => Number(homeOf(n)![1] ?? homeOf(n)![2])
     expect((lng(2) - lng(1)) * 111_319).toBeCloseTo(100, 0)
-    expect(output.find((l) => l.startsWith('1: args'))).toContain('wind.parm,nolog.parm,identity.parm')
+    expect(argsOf(1)).toContain('wind.parm,nolog.parm,identity.parm')
     await client.call('sitl.stop', {})
   })
   it('says what a program that ends at once said', async () => {
     const { client } = hostWith(noFetch)
     await client.call('services.configure', { sitlDir: program('echo "Unknown option" >&2; exit 3') })
     await expect(client.call('sitl.start', start)).rejects.toThrow('Unknown option')
-    expect((await client.call('sitl.status', {})).output.at(-1)).toBe('SITL ended (3)')
+    expect((await client.call('sitl.status', {})).printed[0]?.lines.at(-1)).toBe('Exited, code 3')
   })
   it('refuses a model that is not a name', async () => {
     const { client, dataDir } = hostWith(noFetch)

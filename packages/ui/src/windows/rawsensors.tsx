@@ -46,7 +46,7 @@ function Graph({ vehicle }: { vehicle: string }) {
       <div className="fx g8">
         <span className="t2">Update Speed</span>
         <Select label="Update Speed" small width={130} value={rate} options={[...new Set([-1, 0, 1, 2, 5, 10, 25, 50, 100, rate])].sort((a, b) => a - b).map((v) => ({ value: v, label: v < 0 ? "Vehicle's own" : v === 0 ? 'Off' : `${v} Hz` }))} onChange={setRate} />
-        <span className="t3 s12">Accelerometers in mg, gyros in mrad/s. It is asked of every vehicle, as under CONFIG, Planner.</span>
+        <span className="t3 s12">Accelerometers in mg, gyros in mrad/s</span>
         <span className="grow" />
         <Button onClick={() => void saveCsv(source, KEPT)}>Save CSV</Button>
       </div>

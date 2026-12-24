@@ -1,6 +1,7 @@
 /** The app beside a flying day: connected for as long as TPN_LONG says, in minutes. The memory of each of its processes must come to rest, and nothing may fail. */
 import { appendFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { go } from './app.ts'
 import { connect, expect, test } from './sitl.ts'
 
 const minutes = Number(process.env['TPN_LONG'] ?? 0)
@@ -30,7 +31,7 @@ test('memory stays flat, and nothing fails', async ({ page, sitl, started: { app
   for (let i = 0; i < minutes; i++) {
     await page.getByRole('button', { name: screens[i % screens.length]!, exact: true }).click()
     await page.waitForTimeout(55_000)
-    await page.getByRole('button', { name: 'FLY', exact: true }).click()
+    await go(page, 'FLY')
     await page.waitForTimeout(5000)
     samples.push(await measure())
     await appendFile(file, `${i + 1} ${JSON.stringify(samples.at(-1))}\n`)

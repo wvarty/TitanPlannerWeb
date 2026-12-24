@@ -29,7 +29,7 @@ export async function measure(): Promise<void> {
   useMeasure.setState({ from: undefined })
   if (to) await showMessage('Measure Distance', `Distance: ${distanceText(distanceOf(from, to), readUnits().dist.name === 'ft')} AZ: ${azimuthText(from, to)}`)
 }
-const layers = [{ id: 'plan-measure', type: 'line' as const, paint: { 'line-color': '#32D65C', 'line-width': 2 } }]
+const layers = [{ id: 'plan-measure', type: 'line' as const, paint: { 'line-color': '#008000', 'line-width': 5 } }]
 export function Measure() {
   const from = useMeasure((s) => s.from), at = usePointer((s) => s.at)
   const feet = useUnits().dist.name === 'ft'
@@ -37,7 +37,7 @@ export function Measure() {
   return (
     <>
       <GeoLayer id="plan-measure" data={collection(at ? [lineFeature([from, at])] : [])} layers={layers} />
-      <MapMarker at={from}><div className="wpm corner poly ghost" /></MapMarker>
+      <MapMarker at={from}><div className="wpm corner red ghost" /></MapMarker>
       {at && <MapMarker at={at} anchor="left" z={6}><div className="pill ghost n s12 nw" style={{ marginLeft: 16 }}>{distanceText(distanceOf(from, at), feet)}  {azimuthText(from, at)}</div></MapMarker>}
     </>
   )

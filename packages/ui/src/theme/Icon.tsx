@@ -18,7 +18,7 @@ export function Icon({ name, size = 16, stroke = 1.7, className, style, label }:
   const mark = name === 'td-mark'
   return (
     <svg
-      width={mark ? size * 1.4 : size} height={size} viewBox={mark ? '-0.5 -0.5 34.96 25' : '0 0 24 24'}
+      width={mark ? (size * 270.2) / 200.38 : size} height={size} viewBox={mark ? '0 0 270.2 200.38' : '0 0 24 24'}
       fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
       className={className} style={{ flex: 'none', ...style }} focusable="false"
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}

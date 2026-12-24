@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 import { listSerialPorts } from '@tpn/transports'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { apj, arduImage, noise } from '../../../packages/core/test/firmware/image.ts'
-import { expect, openSetup, resize, shot, test, SMOKE } from './app.ts'
+import { expect, go, openSetup, resize, shot, SMOKE, test } from './app.ts'
 
 const entry = (type: string, release: string, version: string, platform = 'CubeOrangePlus', board_id = 1063) => ({
   'mav-type': type, 'mav-firmware-version-type': release, 'mav-firmware-version': version, platform, board_id, format: 'apj', USBID: ['0x2dae/0x1058'], bootloader_str: [`${platform}-BL`],
@@ -33,8 +33,8 @@ test('shows the newest firmware of each release, and picks any build', async ({ 
   await seed(app)
   await setup(page)
   const copter = page.getByRole('button', { name: /^Copter,/ })
-  await expect(copter).toHaveAccessibleName('Copter, V4.7.3 Official')
-  await expect(page.getByRole('status')).toHaveText('Ready. A flight controller plugged in while this page is open shows here.')
+  await expect(copter).toHaveAccessibleName('Copter, V4.7.3 Stable')
+  await expect(page.getByRole('status')).toHaveText('Connect a flight controller to begin')
   await shot(page, 'firmware-dark')
   await page.getByRole('radio', { name: 'Beta' }).click()
   await expect(copter).toHaveAccessibleName('Copter, V4.8.0 Beta')
@@ -118,12 +118,12 @@ test("has SETUP's hardware pages in TP's order, and Download All Firmware in Too
   const of = ['RTK/GPS Inject', 'CubeID Update', 'Sik Radio', 'CAN GPS Order', 'DroneCAN/UAVCAN', 'Joystick', 'Camera Gimbal', 'Bluetooth Setup', 'Parachute', 'ESP8266 Setup', 'FFT Setup']
   const pages = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button')
   await expect.poll(async () => (await pages.allTextContents()).filter((t) => of.includes(t))).toEqual(of)
-  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'TOOLS' }).click()
+  await go(page, 'TOOLS')
   await page.getByRole('button', { name: 'Download: Download All Firmware' }).click()
   await expect(page.getByRole('alertdialog')).toContainText('The app is set to work offline.')
 })
 test('decodes device IDs from Tools', async ({ started: { page } }) => {
-  await page.getByRole('button', { name: 'TOOLS' }).click()
+  await go(page, 'TOOLS')
   await page.getByRole('button', { name: 'Open: Decode Device IDs' }).click()
   await page.getByRole('textbox', { name: 'The ID, or several one to a line' }).fill('658953\n97539 what')
   const first = page.getByRole('region', { name: '658953' })

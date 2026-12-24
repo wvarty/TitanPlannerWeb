@@ -80,7 +80,7 @@ export function PagedScreen({ screen, pages, first, label }: { screen: Screen; p
   )
   return (
     <div className="body paged">
-      <nav ref={list} className={cx('pn tree', sections.every((s) => s === undefined) && 'flat')} aria-label={label}>
+      <nav ref={list} className={cx('pn tree', sections.every((s) => s === undefined) && 'plain')} aria-label={label}>
         {sections.map((s) => s === undefined ? shown.filter((p) => p.section === undefined).map(row) : (
           <div key={s} className="col" style={{ gap: 1 }}>
             <button type="button" className="tr h" aria-expanded={isOpen(s)} onClick={() => writeSetting(keyOf(s), !isOpen(s))}>{s}<Icon name="right" size={13} /></button>
@@ -88,7 +88,7 @@ export function PagedScreen({ screen, pages, first, label }: { screen: Screen; p
           </div>
         ))}
       </nav>
-      <section className="pn grow pageview" aria-label={t(page?.title)}>
+      <section className="grow pageview" aria-label={t(page?.title)}>
         {page && !usable(page) && <EmptyState icon="link" title={page.title}>{page.needs === 'no vehicle' ? 'Disconnect from the vehicle to use this page.' : open ? 'Waiting for the vehicle’s parameters.' : 'Connect to a vehicle to use this page.'}</EmptyState>}
         {seen.map((s) => shown.find((p) => p.id === s)).filter((p) => p !== undefined).map((p) => (
           // a page that was left keeps what was typed, and does nothing until it is open again

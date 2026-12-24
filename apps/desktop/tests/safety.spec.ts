@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { writeSurvey } from '../../../packages/core/src/mission/survey-file.ts'
 import { SURVEY_DEFAULTS } from '../../../packages/core/src/mission/survey-mission.ts'
-import { expect, test, SMOKE } from './app.ts'
+import { expect, go, SMOKE, test } from './app.ts'
 
 type Sent = { vehicle: string; command?: number; params?: number[]; alt?: number; values?: { name: string; value: number }[] }
 const sent = (page: Page, name: string) => page.evaluate((n) => (globalThis as unknown as { fakeSent: [string, unknown][] }).fakeSent.filter(([m]) => m === n).map(([, p]) => p), name) as Promise<Sent[]>
@@ -29,7 +29,7 @@ test.describe('three vehicles', () => {
     await expect.poll(() => active(page)).toBe(nth)
   }
   test.beforeEach(async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     await page.getByRole('button', { name: /^Connection:/ }).click()
     // the second and the third are quads
     await choose(page, 1)
@@ -43,7 +43,7 @@ test.describe('three vehicles', () => {
   })
   for (const kind of ['Mission', 'Fence', 'Rally'] as const) {
     test(`a ${kind.toLowerCase()} goes to the vehicle Write was pressed for, also when another is selected before or while it is written`, async ({ started: { page } }) => {
-      await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+      await go(page, 'PLAN')
       await page.getByRole('radio', { name: new RegExp(`^${kind}`) }).click()
       if (kind === 'Fence') await page.getByRole('alertdialog', { name: 'Fence' }).getByRole('button', { name: 'OK' }).click()
       const map = page.getByRole('application', { name: 'Plan map' })
@@ -94,7 +94,7 @@ test.describe('a Wi-Fi module on one of three vehicles', () => {
   test.use({ query: 'fake=3&quads=1&esp=1' })
   test('its settings are not offered for the vehicle that is selected while they are read', async ({ started: { page } }) => {
     const card = (n: number) => page.evaluate((i) => [...document.querySelectorAll('.vcard')][i]!.querySelector('button')!.click(), n)
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     await page.getByRole('button', { name: /^Connection:/ }).click()
     await card(2)
     const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional Hardware' })
@@ -115,7 +115,7 @@ test.describe('one quad', () => {
   test.use({ query: 'fake=1' })
   test.beforeEach(async ({ started: { page } }) => {
     await disarm(page)
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
   })
   for (const how of ['Esc', 'leaving the page']) {
     test(`no motor of Spin All starts after ${how}`, SMOKE, async ({ started: { page } }) => {
@@ -145,15 +145,15 @@ for (const [craft, query] of [['a quad', 'fake=1'], ['a plane', 'fake=3']] as co
       for (let i = 0; i < await tabs.count(); i++) {
         if (await tabs.nth(i).isVisible()) await tabs.nth(i).click()
       }
-      await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+      await go(page, 'PLAN')
       await page.waitForTimeout(500)
-      await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
+      await go(page, 'CONFIG')
       const pages = page.getByRole('navigation', { name: 'Config pages' }).getByRole('button')
       await expect(pages.first()).toBeVisible()
       const count = await pages.count()
       expect(count).toBeGreaterThan(3)
       for (let i = 0; i < count; i++) await pages.nth(i).click()
-      await page.getByRole('button', { name: 'FLY', exact: true }).click()
+      await go(page, 'FLY')
       await page.waitForTimeout(700)
       const made = await page.evaluate(() => (globalThis as unknown as { fakeCalls: string[] }).fakeCalls)
       expect(made.length).toBeGreaterThan(5)
@@ -224,7 +224,7 @@ test.describe('feet and knots', () => {
     const area = [{ lat: -35.3650, lng: 149.1635 }, { lat: -35.3612, lng: 149.1640 }, { lat: -35.3615, lng: 149.1690 }, { lat: -35.3652, lng: 149.1680 }]
     await writeFile(file, writeSurvey(area, { ...SURVEY_DEFAULTS, camera: 'Canon S100', altitude: 80 }))
     await app.evaluate(({ dialog }, path) => { dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [path] }) }, file)
-    await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+    await go(page, 'PLAN')
     await right(page, 'Clear')
     await right(page, 'Insert', 'Advanced', 'Survey (Grid)')
     await page.getByRole('button', { name: 'Load a File' }).click()
@@ -253,7 +253,7 @@ test.describe('feet and knots', () => {
     await expect.poll(async () => (await sent(page, 'vehicle.guided'))[0]?.alt, { timeout: 15_000 }).toBeCloseTo(304.8, 1)
   })
   test('in a circle of waypoints: its radius', async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+    await go(page, 'PLAN')
     await right(page, 'Clear')
     await right(page, 'Insert', 'Advanced', 'Create Wp Circle')
     const radius = page.getByRole('spinbutton', { name: 'Radius', exact: true })
@@ -266,7 +266,7 @@ test.describe('feet and knots', () => {
     expect((Math.max(...lats) - Math.min(...lats)) * 111_195 / 2).toBeCloseTo(304.8, -1)
   })
   test('in PLAN: radii, altitudes of the bar, the table and the menus, and home', async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+    await go(page, 'PLAN')
     const map = page.getByRole('application', { name: 'Plan map' })
     const box = (await map.boundingBox())!
     const number = async (name: string, value: string) => {
@@ -318,7 +318,7 @@ test.describe('feet and knots', () => {
 test.describe('feet on a quad', () => {
   test.use({ query: 'fake=1&params=all', settings: { distunits: 'Feet', altunits: 'Feet', speedunits: 'knots' } })
   test('on the fence page: limits and the altitude to return at', SMOKE, async ({ started: { page } }) => {
-    await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
+    await go(page, 'CONFIG')
     await page.getByRole('navigation', { name: 'Config pages' }).getByRole('button', { name: 'GeoFence' }).click()
     const value = async (label: string, name: string, shown: string, kept: number) => {
       const f = page.getByRole('spinbutton', { name: label })

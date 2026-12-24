@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron, expect, test as base, type ElectronApplication, type Page, type TestInfo } from '@playwright/test'
+import { _electron, expect, test as base, type ElectronApplication, type Locator, type Page, type TestInfo } from '@playwright/test'
 
 export interface Started { app: ElectronApplication; page: Page; userData: string; stop(): Promise<void>; /** what main wrote, to show when a test fails */ output(): string }
 export interface Options { /** given on the command line */ args: string[]; env: Record<string, string>; /** console errors the test provokes */ provokes: RegExp | undefined; query: string; settings: Record<string, string> }
@@ -96,6 +96,22 @@ export async function keepOutput(started: Started, info: TestInfo, problems: str
  * main area once, all quick on a runner without a graphics card. The rest run here: `pnpm test:e2e`. */
 export const SMOKE = { tag: '@smoke' }
 
+/** The left bar. With a vehicle there it comes in over the page while the mouse is on the logo. */
+export async function rail(page: Page): Promise<Locator> {
+  const bar = page.getByRole('navigation', { name: 'Screens' }), logo = page.getByRole('button', { name: 'Show the screens' })
+  // with a vehicle there it lies over the page: a press on the logo calls it, until a press outside or the mouse leaves it
+  if (await logo.isVisible() && !await bar.isVisible()) await logo.click()
+  await expect(bar).toBeVisible()
+  return bar
+}
+/** Goes to a screen by it, and away from it: it lies over the page. */
+export async function go(page: Page, screen: string): Promise<void> {
+  await expect(async () => {
+    await (await rail(page)).getByRole('button', { name: screen, exact: true }).click({ timeout: 10_000 })
+  }).toPass({ timeout: 40_000 })
+  await page.mouse.move(400, 3)
+  if (await page.evaluate(() => innerWidth >= 900 && document.querySelector('.app.flying') !== null)) await expect(page.getByRole('navigation', { name: 'Screens' })).toBeHidden({ timeout: 15_000 })
+}
 /** A size of page whatever the screen is. */
 export async function resize(page: Page, width: number, height: number): Promise<void> {
   const cdp = await page.context().newCDPSession(page)
@@ -114,8 +130,11 @@ export async function addLink(page: Page, kind: 'TCP' | 'UDP', address: string |
   await page.getByRole('button', { name: 'Add link' }).click()
   await page.getByRole('menuitem', { name: new RegExp(`^${kind}(?! client)`) }).click()
   const card = page.getByRole('region', { name: `New ${kind} link` }).last()
-  await expect(card.locator('input')).toBeFocused()
-  await card.locator('input').fill(String(address))
+  await expect(card.locator('input').first()).toBeFocused()
+  // a host and its port have a field each
+  const text = String(address), both = /^(.*):(\d+)$/.exec(text)
+  if (kind === 'TCP') await card.getByLabel('TCP host').fill(both?.[1] ?? text)
+  if (kind === 'UDP' || both) await card.getByLabel(`${kind} port`).fill(both?.[2] ?? text)
   await card.getByRole('button', { name: `Connect by ${kind}` }).click()
 }
 export async function closedPort(): Promise<number> {
@@ -147,7 +166,7 @@ export const call = async ([name, m, p]: readonly [string, string, object]): Pro
 
 /** SETUP, with every section of its list open. */
 export async function openSetup(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+  await go(page, 'SETUP')
   const list = page.getByRole('navigation', { name: 'Setup pages' })
   await list.getByRole('button').first().waitFor()
   for (const closed = list.locator('[aria-expanded=false]'); await closed.count();) await closed.first().click()

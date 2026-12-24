@@ -221,6 +221,17 @@ describe('a swarm that is stopped', () => {
     expect(sent(MAV_CMD.COMPONENT_ARM_DISARM)).toEqual([2])
     expect(sent(MAV_CMD.TAKEOFF)).toEqual([])
   })
+  it('knows how high a vehicle is above home, also while its height above sea level is shown', () => {
+    const l = openLink()
+    l.heartbeat()
+    l.say('GLOBAL_POSITION_INT', { lat: -353630000, lon: 1491650000, relative_alt: 30_000, alt: 630_000 })
+    const v = l.vehicle()
+    expect(craftOf(l.link, v).now.alt).toBeCloseTo(30)
+    // Alt AMSL, with home at 600 m: followers sent this height above home would climb 600 m
+    v.state.altoffsethome = -600
+    expect(v.state.alt).toBeCloseTo(630)
+    expect(craftOf(l.link, v).now.alt).toBeCloseTo(30)
+  })
   it('sends no place to one that was still changing to Guided', async () => {
     const l = openLink(), stop = new AbortController()
     l.heartbeat()

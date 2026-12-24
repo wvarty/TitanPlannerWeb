@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { FastState, LinkInfo, StatusMessage, VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
 import type { Param } from '@tpn/core/params/param.ts'
 import { MAV_COMPONENT, MAV_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
+import { toast } from '../components/toasts.ts'
 import { link } from './clients.ts'
 
 /** The mirror of what the link host knows. Nothing here is written by the interface. */
@@ -53,6 +54,8 @@ export function useAllFields(vehicle?: VehicleKey): Readonly<Fields> {
 /** A field now, for an event handler. */
 export const readField = <T = number>(name: string, vehicle = useVehicles.getState().selected): T | undefined =>
   (vehicle === undefined ? undefined : (useStates.getState().states[vehicle]?.[name] as T | undefined))
+/** The height above home in meters, whatever Alt AMSL shows (core aboveHome). */
+export const readAboveHome = (vehicle: VehicleKey): number => (readField('alt', vehicle) ?? 0) + (readField('altoffsethome', vehicle) ?? 0)
 /** Every field now. */
 export const readFields = (vehicle: VehicleKey): Readonly<Fields> => useStates.getState().states[vehicle] ?? nothing
 export const onFields = (cb: () => void): (() => void) => useStates.subscribe(cb)
@@ -126,15 +129,19 @@ export async function selectVehicle(key: VehicleKey): Promise<void> {
   peers?.postMessage(key)
 }
 /**
- * The first vehicle to appear is the selected one. Later ones are not: only a person moves the commands to another aircraft,
- * or a connect away from one that is left behind (connect.ts).
+ * The first vehicle to appear is the selected one, and so is the only one left when the person has taken the selected one's
+ * link away. Later ones are not: otherwise only a person moves the commands to another aircraft, or a connect away from one
+ * that is left behind (connect.ts).
  * A TitanLRS radio is not chosen here, as it starts before the aircraft; the connect chooses it when it is all there is.
+ * @returns the one it chose
  */
-export function selectIfNone(): void {
+export function selectIfNone(): VehicleInfo | undefined {
   const { selected, vehicles } = useVehicles.getState()
   const list = Object.values(vehicles).filter((v) => !v.canNode && !v.radio)
   const first = list.find((v) => v.compid === 1) ?? list[0]
-  if (selected === undefined && first && new Set(list.map((v) => v.sysid + v.linkId)).size === 1) selectVehicle(first.key).catch(console.error)
+  if (selected !== undefined || !first || new Set(list.map((v) => v.sysid + v.linkId)).size !== 1) return undefined
+  selectVehicle(first.key).catch(console.error)
+  return first
 }
 
 async function loadParams(key: VehicleKey): Promise<void> {
@@ -173,6 +180,7 @@ function clear(): void {
 
 /** Starts the mirror. Called once, by the app. */
 export function followLinkHost(): void {
+  let next: ReturnType<typeof setTimeout> | undefined
   link.on('link', (l) => {
     useLinks.setState((s) => ({ links: { ...s.links, [l.id]: l } }))
     // a log stopped with a live aircraft there gives way to it (core Link.parked), and the commands go back to it
@@ -188,8 +196,16 @@ export function followLinkHost(): void {
     useMessageStore.setState((s) => ({ messages: without(s.messages, key) }))
     useParamStore.setState((s) => ({ params: without(s.params, key) }))
     fast.delete(key)
-    // not on to another aircraft: what was meant for this one must not go there
+    // its link was taken away, as a lost one stays until it is dismissed. With several left the person chooses which is next;
+    // the only one left is it. The rest of a link's vehicles go right after the first.
     if (useVehicles.getState().selected === key) setSelected(undefined)
+    if (useVehicles.getState().selected === undefined) {
+      clearTimeout(next)
+      next = setTimeout(() => {
+        const left = selectIfNone()
+        if (left) toast({ title: `Switched to ${vehicleName(left)} ${left.sysid}`, text: 'The only vehicle left' })
+      }, 100)
+    }
   })
   link.on('fast', (f) => {
     ;(fastRef(f.key) as { current: FastState | undefined }).current = f

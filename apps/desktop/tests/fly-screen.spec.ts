@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, shot, test, SMOKE } from './app.ts'
+import { expect, go, shot, SMOKE, test } from './app.ts'
 import { path, pixels, theme } from './seen.ts'
 
 const home = { maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' }
@@ -19,65 +19,90 @@ const both = async (page: Page, name: string) => {
   }
 }
 
-test('the dashboard: Titan Planner’s values and colors, moved by dragging, edited, as gauges, each in its own unit, and reset', async ({ started, relaunch }) => {
+test('the dashboard: Titan Planner’s tiles, moved by dragging, edited in their window, added, removed and reset', async ({ started, relaunch }) => {
+  // two starts of the app, and a window opened five times
+  test.setTimeout(240_000)
   const { page, userData } = started
   const tiles = page.locator('.dash .tile'), names = () => tiles.locator('.what .el').allInnerTexts()
   const tile = (name: string | RegExp) => page.locator('.dash').getByRole('group', { name })
+  const edit = page.getByRole('dialog', { name: 'Dashboard Tile' })
+  const pick = async (field: string, option: string | RegExp) => {
+    await edit.getByRole('combobox', { name: field }).click()
+    await page.getByRole('option', { name: option }).first().click()
+  }
   await expect(tiles).toHaveCount(15)
   const first = await names()
-  // Resources/DefaultQuickViewSettings.csv
-  await expect(tiles.nth(0)).toHaveAttribute('style', /--dark:\s*#ffff80/i)
-  await expect(tiles.nth(1)).toHaveAttribute('style', /--dark:\s*#ff8080/i)
-  await expect(tiles.nth(8)).toHaveAttribute('style', /--dark:\s*#0080c0/i)
-  await expect(tiles.nth(0).locator('.num')).toHaveText(/^2\d\.\d\d$/)
+  // TP DashboardTiles.Defaults
+  expect(first.slice(0, 5)).toEqual(['Altitude', 'Ground Speed', 'Airspeed', 'Vertical Speed', 'Heading'])
+  await expect(tile(/^Altitude \d+\.\d m$/)).toBeVisible()
+  // they fill the room, to its edges
+  expect(await page.locator('.dash').evaluate((d) => {
+    const all = [...d.querySelectorAll('.tile')].map((t) => t.getBoundingClientRect()), box = d.getBoundingClientRect()
+    return [Math.min(...all.map((r) => r.left)) - box.left, box.right - Math.max(...all.map((r) => r.right)), Math.min(...all.map((r) => r.top)) - box.top, box.bottom - Math.max(...all.map((r) => r.bottom))].map(Math.round)
+  })).toEqual([6, 6, 6, 6])
   await both(page, 'dashboard')
 
+  // dragged to another's place, those between move up
   await tiles.nth(0).dragTo(tiles.nth(6))
-  await expect.poll(names).toEqual(first.map((n, i) => (i === 0 ? first[6] : i === 6 ? first[0] : n)))
+  await expect.poll(names).toEqual([...first.slice(1, 7), first[0], ...first.slice(7)])
 
-  // Edit Item: its values are in categories, and are searched
+  // its window: the values are in sections and are searched, and the tile shows each change at once
   await tiles.nth(2).dblclick()
-  const edit = page.getByRole('dialog', { name: 'Edit Item' }), value = edit.getByRole('combobox', { name: 'Value' })
+  const value = edit.getByRole('combobox', { name: 'Value' })
   await value.click()
   const groups = page.getByRole('listbox')
   await expect(groups.getByText('Battery', { exact: true }).first()).toBeVisible()
   const all = await groups.getByRole('option').count()
-  await value.fill('satcount')
+  await value.fill('Satell')
   await expect.poll(() => groups.getByRole('option').count()).toBeLessThan(all)
-  await groups.getByRole('option', { name: /Sat ?Count(?! ?2)/i }).first().click()
-  await edit.getByRole('textbox', { name: 'Label' }).fill('Satellites')
-  await edit.getByRole('textbox', { name: 'Format' }).fill('0')
-  await edit.getByText('Gauge', { exact: true }).click()
-  await edit.getByRole('textbox', { name: 'Max' }).fill('10')
+  await groups.getByRole('option', { name: 'Satellites', exact: true }).first().click()
+  await edit.getByRole('textbox', { name: 'Label' }).fill('Sats')
+  await edit.getByRole('checkbox', { name: 'Bar' }).click()
+  await edit.getByLabel('Range to').fill('30')
+  await pick('Alert', 'When below')
+  await edit.getByLabel('Warning at').fill('20')
+  await edit.getByLabel('Warning at').press('Tab')
+  const sats = tile(/^Sats 18, warning$/)
+  await expect(sats).toHaveClass(/warning/)
+  await expect(sats.locator('.bar')).toHaveCount(1)
   await shot(page, 'dashboard-edit')
-  await edit.getByRole('button', { name: 'OK' }).click()
-  const sats = tile('Satellites')
-  await expect(sats.locator('.gauge text').first()).toHaveText('18')
-  // past the end of its gauge it blinks
-  await expect(sats.locator('.blink')).toHaveCount(1)
-  // in range it does not, and the arc goes three quarters round
-  await tiles.nth(0).click({ button: 'right' })
-  await choose(page, 'Show as Gauge')
-  await expect(tiles.nth(0).locator('.gauge .track')).toHaveAttribute('d', /A100 100 0 1 1 /)
-  await expect(tiles.nth(0).locator('.blink')).toHaveCount(0)
-  await both(page, 'dashboard-gauges')
+  await edit.getByRole('button', { name: 'Done' }).click()
+  await expect(sats).toBeVisible()
 
-  // one value in its own unit
-  const speed = tile(/^Ground ?Speed/i), shown = async (t = speed) => Number(await t.locator('.num').textContent()), before = await shown()
-  const own = speed.getByRole('button', { name: /^Unit of/ })
-  await expect(own).toHaveText('m/s')
-  await own.click()
-  await choose(page, 'kph')
+  // one value in a unit of its own; Cancel puts it back
+  const speed = tile(/^Ground Speed/), shown = async () => parseFloat((await speed.locator('.num').textContent()) ?? '')
+  const before = await shown()
+  await speed.dblclick()
+  await pick('Units', 'km/h')
   await expect.poll(shown).toBeGreaterThan(before * 2.5)
-  await expect(tile(/^Air ?Speed/i).getByRole('button', { name: /^Unit of/ })).toHaveText('m/s')
+  await edit.getByRole('button', { name: 'Cancel' }).click()
+  await expect(speed.locator('.unit')).toHaveText('m/s')
+  await speed.dblclick()
+  await pick('Units', 'km/h')
+  await edit.getByRole('button', { name: 'Done' }).click()
+  await expect(speed.locator('.unit')).toHaveText('km/h')
+  await expect(tile(/^Airspeed/).locator('.unit')).toHaveText('m/s')
+
+  // the menu is TP's: a tile goes, and another comes after the one pressed
+  await tiles.nth(1).click({ button: 'right' })
+  await expect(page.getByRole('menuitem')).toHaveText(['Edit Tile...', 'Remove Tile', 'Add Tile...', 'Undock', 'Reset'])
+  await choose(page, 'Remove Tile')
+  await expect(tiles).toHaveCount(14)
+  await tiles.nth(0).click({ button: 'right' })
+  await choose(page, 'Add Tile...')
+  await page.getByRole('combobox', { name: 'Search values' }).fill('roll')
+  await page.getByRole('dialog', { name: 'Add Tile' }).getByRole('option', { name: /^Roll/ }).first().click()
+  await expect(tiles).toHaveCount(15)
+  await expect.poll(async () => (await names())[1]).toBe('Roll')
+  await both(page, 'dashboard-changed')
 
   const kept = await names()
-  await expect.poll(async () => Object.values(await settings(userData)).some((v) => v.includes('Satellites'))).toBe(true)
+  await expect.poll(async () => (await settings(userData))['Dashboard_Tiles'] ?? '').toContain('Sats')
   const { page: again } = await relaunch()
   await expect.poll(() => again.locator('.dash .tile .what .el').allInnerTexts()).toEqual(kept)
-  await expect(again.locator('.dash').getByRole('group', { name: /^Ground ?Speed/i }).getByRole('button', { name: /^Unit of/ })).not.toHaveText('m/s')
+  await expect(again.locator('.dash').getByRole('group', { name: /^Ground Speed/ }).locator('.unit')).toHaveText('km/h')
   await again.locator('.dash .tile').first().click({ button: 'right' })
-  await choose(again, 'Reset All')
+  await choose(again, 'Reset')
   await expect.poll(() => again.locator('.dash .tile .what .el').allInnerTexts()).toEqual(first)
 
   // no data: the last values stay, dim
@@ -212,6 +237,42 @@ const files = (app: ElectronApplication, file: string) => app.evaluate(({ dialog
   dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [p] })
 }, file)
 
+test.describe('zooming', () => {
+  // two points on the ground, to see what a zoom is about
+  test.use({ settings: { ...home, 'poi.txt': '-27.7640\t153.3288\tA\r\n-27.7668\t153.3316\tB\r\n' } })
+  test('zooming keeps the vehicle in the middle while it is followed, and the ground under the pointer otherwise', async ({ started: { page } }) => {
+    const map = page.getByRole('application', { name: 'Map' }), follow = page.getByRole('button', { name: 'Follow', exact: true })
+    await expect(follow).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('img', { name: 'POI A' })).toBeVisible()
+    await page.waitForTimeout(3000)
+    const box = (await map.boundingBox())!, mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 }, at = { x: mid.x + 260, y: mid.y + 180 }
+    const dots = () => page.evaluate(() => [...document.querySelectorAll('.wpm.poi i')].map((e) => {
+      const r = e.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    }))
+    /** By how much one step of the wheel zooms, and the place on the screen that it leaves where it is: both from where the two points went. */
+    const wheel = async () => {
+      await page.mouse.move(at.x, at.y)
+      const [a, b] = await dots()
+      await page.mouse.wheel(0, -300)
+      await page.waitForTimeout(1500)
+      const [a2, b2] = await dots()
+      const by = Math.hypot(a2!.x - b2!.x, a2!.y - b2!.y) / Math.hypot(a!.x - b!.x, a!.y - b!.y)
+      return { by, x: (a2!.x - by * a!.x) / (1 - by), y: (a2!.y - by * a!.y) / (1 - by) }
+    }
+    // about the middle, though the pointer is far from it: the map goes on with the vehicle meanwhile, some pixels
+    const followed = await wheel()
+    expect(followed.by).toBeGreaterThan(1.1)
+    expect(Math.hypot(followed.x - mid.x, followed.y - mid.y)).toBeLessThan(110)
+    await follow.click()
+    await expect(follow).toHaveAttribute('aria-pressed', 'false')
+    // about the pointer, as TP's
+    const free = await wheel()
+    expect(free.by).toBeGreaterThan(1.1)
+    expect(Math.hypot(free.x - at.x, free.y - at.y)).toBeLessThan(60)
+  })
+})
+
 test('the map: it glides with the vehicle until it is dragged, zooms in steps too small to see, and keeps the points marked on it', async ({ started: { app, page, userData } }) => {
   const map = page.getByRole('application', { name: 'Map' }), follow = page.getByRole('button', { name: 'Follow', exact: true })
   await page.waitForTimeout(1500)
@@ -308,7 +369,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
   await menu(mid.x - 160, mid.y + 160, 'POI', 'Import')
   await expect(page.getByText('No POIs found to import')).toBeVisible()
   // PLAN has the same ones, and clears them after a question
-  await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+  await go(page, 'PLAN')
   await expect(page.getByRole('img', { name: /^POI / })).toHaveCount(2)
   await both(page, 'plan-map')
   await page.getByRole('application', { name: 'Plan map' }).click({ button: 'right', position: { x: 300, y: 300 } })
@@ -372,4 +433,43 @@ test('the tabs are dragged along their strip, and between the one under the HUD 
 
   // kept as TP keeps the tabs
   await expect.poll(async () => Object.keys(await settings(userData)).some((k) => /tab/i.test(k))).toBe(true)
+})
+
+test('the tabs under the HUD keep a part of the height, however the bars are dragged, and their menu says that they move', async ({ started: { page } }) => {
+  const share = async () => {
+    const strip = (await page.getByRole('tablist', { name: 'Vehicle' }).boundingBox())!, hud = (await page.getByRole('separator', { name: 'Size of the HUD' }).boundingBox())!
+    const whole = (await page.locator('.body').first().boundingBox())!
+    return { tabs: (whole.y + whole.height - hud.y) / whole.height, strip: strip.y + strip.height <= whole.y + whole.height }
+  }
+  const drag = async (name: string, dx: number, dy: number) => {
+    const b = (await page.getByRole('separator', { name }).boundingBox())!
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 6 })
+    await page.mouse.up()
+  }
+  await expect(page.getByRole('tab', { name: 'Dashboard' })).toBeVisible()
+  // the HUD's side as wide as it goes, which makes the HUD as tall as it goes
+  await drag('Size of the left side', 900, 0)
+  await expect.poll(async () => (await share()).tabs).toBeGreaterThan(0.14)
+  expect((await share()).strip).toBe(true)
+  await shot(page, 'fly-widest-hud')
+  await drag('Size of the HUD', 0, 900)
+  expect((await share()).tabs).toBeGreaterThan(0.14)
+
+  await page.getByRole('tab', { name: 'Dashboard' }).click({ button: 'right' })
+  await expect(page.getByText('Drag a tab to move it between the left and right strips')).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Reset Tabs' })).toBeVisible()
+})
+
+test('the map turns with the vehicle while the no-fly zones are shown', async ({ started: { page, userData } }) => {
+  await page.getByRole('application', { name: 'Map' }).waitFor()
+  await page.getByRole('button', { name: /Map Settings/ }).first().click()
+  const dialog = page.getByRole('dialog', { name: '2D Map Settings' }), rotate = dialog.getByRole('checkbox', { name: 'Rotate the map to follow the vehicle' }), zones = dialog.getByRole('checkbox', { name: 'No-fly zones' })
+  await expect(zones).toBeChecked()
+  await rotate.click()
+  await expect(rotate).toBeChecked()
+  await expect(zones).toBeChecked()
+  await dialog.getByRole('button', { name: 'Close' }).last().click()
+  await expect.poll(async () => (await settings(userData))['CHK_maprotation']).toBe('True')
 })

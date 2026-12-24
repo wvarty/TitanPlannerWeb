@@ -18,7 +18,7 @@ export default function AdvancedTools() {
   const connected = useSelectedVehicle() !== undefined
   return (
     <SetupPage title="Tools">
-      <p className="t2">For those who know what they are doing. Each opens in a window of its own.</p>
+      <p className="t2">For advanced users</p>
       {cards.map(([card, tools]) => {
         const there = tools.flatMap(([find, title, text]) => {
           const w = appWindows.find((a) => find.test(a.title))

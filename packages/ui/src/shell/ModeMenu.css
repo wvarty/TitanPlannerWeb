@@ -4,5 +4,7 @@
 .modes .mi>button{padding:4px;margin:-4px;border-radius:3px;color:var(--t3)}
 .modes .mi>button[aria-pressed="true"]{color:var(--cy)}
 .modes .mi.on>button{color:var(--sel-t2)}
-.modes .mi.on>button[aria-pressed="true"]{color:var(--sel-cy)}
-.modes .mi:not(:hover,.on)>button.quiet[aria-pressed="false"]{visibility:hidden}
+.modes .mi.on>button[aria-pressed="true"]{color:var(--on-sel)}
+/* filled while it is on, and half so under the pointer */
+.modes .mi>button:hover svg{fill:color-mix(in srgb,currentColor 35%,transparent)}
+.modes .mi>button[aria-pressed="true"] svg{fill:currentColor}

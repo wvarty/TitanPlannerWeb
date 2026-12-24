@@ -2,17 +2,15 @@
 import { useMemo } from 'react'
 import { readSetting, useSettingsFrom } from '../stores/index.ts'
 
-export type CameraMode = 'chase' | 'fpv' | 'orbit'
+export type CameraMode = 'chase' | 'fpv'
 export const defaults = {
   cameraDist: 0.8, cameraHeight: 0.2, cameraAngle: 0, scale: 1, fov: 60, stlPath: '', heading: true, navBearing: true, gpsHeading: true, turnRadius: true, trail: false,
-  fpv: false, orbit: false, smooth: true, clouds: 50, nerds: false, hud: false, markerSize: 40, adsbSize: 500, color: '#FF0000',
+  fpv: false, smooth: true, clouds: 50, nerds: false, hud: false, markerSize: 40, adsbSize: 500, color: '#FF0000',
 }
 export type Map3DSettings = typeof defaults
 export const keys: Record<Exclude<keyof Map3DSettings, 'color'>, string> = {
   cameraDist: 'map3d_camera_dist', cameraHeight: 'map3d_camera_height', cameraAngle: 'map3d_camera_angle', scale: 'map3d_mav_scale', fov: 'map3d_fov', stlPath: 'map3d_plane_stl_path',
   heading: 'map3d_show_heading', navBearing: 'map3d_show_nav_bearing', gpsHeading: 'map3d_show_gps_heading', turnRadius: 'map3d_show_turn_radius', trail: 'map3d_show_trail', fpv: 'map3d_fpv_mode',
-  // ours: TP has no orbiting camera
-  orbit: 'map3d_orbit_mode',
   smooth: 'map3d_smooth_movement', clouds: 'map3d_cloud_density', nerds: 'map3d_stats_for_nerds', hud: 'map3d_hud_overlay', markerSize: 'map3d_waypoint_marker_size', adsbSize: 'map3d_adsb_size',
 }
 export const COLOR = 'map3d_mav_color'
@@ -42,4 +40,4 @@ export function useMap3D(): Map3DSettings {
   const raw = useSettingsFrom('map3d_')
   return useMemo(readMap3D, [raw])
 }
-export const cameraMode = (s: Map3DSettings): CameraMode => (s.fpv ? 'fpv' : s.orbit ? 'orbit' : 'chase')
+export const cameraMode = (s: Map3DSettings): CameraMode => (s.fpv ? 'fpv' : 'chase')

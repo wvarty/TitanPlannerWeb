@@ -53,7 +53,7 @@ const groupNodes = (nodes: readonly ParamNode[]): TreeNode[] => nodes.filter((n)
 const ALL = ''
 
 /**
- * Every parameter of the vehicle: CONFIG's Full Parameter List, and FLY's Params tab (`embedded`: without the groups at
+ * Every parameter of the vehicle: CONFIG's Parameters, and FLY's Params tab (`embedded`: without the groups at
  * first and without the panel beside it). TP GCSViews/ConfigurationView/ConfigRawParams.cs, which is both as well.
  */
 export function FullParamList({ embedded = false }: { embedded?: boolean }) {
@@ -243,7 +243,7 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
       <div className="col grow" ref={main}>
         <div className={cx('fx tools nw', roomy ? 'g4' : 'g6')}>
           <IconButton icon="list" filled label={groups ? 'Hide the groups' : 'Show the groups'} aria-expanded={groups} onClick={() => showGroups(!groups)} />
-          <SearchBox value={search} onChange={setSearch} label="Search parameters" width={embedded ? 150 : 152} suggest={(text) => suggestNames(params.keys(), text)} />
+          <SearchBox value={search} onChange={setSearch} label="Search parameters" width={embedded ? 150 : 304} suggest={(text) => suggestNames(params.keys(), text)} />
           {roomy && <Checkbox small checked={only === 'modified'} onChange={toggle('modified')}>Modified</Checkbox>}
           {roomy && hasDefaults && <Checkbox small checked={only === 'nonDefault'} onChange={toggle('nonDefault')}>Not Default</Checkbox>}
           <span className="grow" />

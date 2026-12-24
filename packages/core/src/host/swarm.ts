@@ -8,6 +8,7 @@ import { sharedPlace, type Offset } from '../swarm/formation.ts'
 import { runFollowPath, runFormation, runWaypointLeader, type RunPort } from '../swarm/run.ts'
 import { WaypointLeader } from '../swarm/waypoint-leader.ts'
 import type { FeatureFactory } from './feature.ts'
+import { aboveHome } from '../state/current-state.ts'
 
 const why = (r: CommandResult): string | undefined => (r.outcome === 'accepted' || r.outcome === 'sent' ? undefined : r.outcome === 'timeout' ? 'it did not answer' : r.text)
 const guarded = (work: Promise<string | undefined>): Promise<string | undefined> => work.catch((e: unknown) => (e instanceof Error ? e.message : String(e)))
@@ -26,7 +27,7 @@ export function craftOf(link: Link, v: Vehicle, signal?: AbortSignal): Craft {
     key: v.key, name: `${v.state.firmware === 'ArduPlane' ? 'Plane' : 'Vehicle'} ${v.sysid}`, plane: v.firmware === 'ArduPlane',
     get now(): CraftState {
       const s = v.state
-      return { lat: s.lat, lng: s.lng, alt: s.alt, home: s.HomeLocation, yaw: s.yaw, radius: s.radius, groundspeed: s.groundspeed, vx: s.vx, vy: s.vy, vz: s.vz, armed: s.armed, mode: s.mode }
+      return { lat: s.lat, lng: s.lng, alt: aboveHome(s), home: s.HomeLocation, yaw: s.yaw, radius: s.radius, groundspeed: s.groundspeed, vx: s.vx, vy: s.vy, vz: s.vz, armed: s.armed, mode: s.mode }
     },
     silent: () => (link.isOpen ? link.clock() - v.lastValidPacket : Infinity),
     positions: (hz) => link.send('REQUEST_DATA_STREAM', { target_system: v.sysid, target_component: v.compid, req_message_rate: hz, start_stop: 1, req_stream_id: MAV_DATA_STREAM.POSITION }, v),

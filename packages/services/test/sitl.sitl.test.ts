@@ -112,7 +112,7 @@ describe.skipIf(!bundled || !!own)('the simulators that come with the app', () =
     try {
       return (await read(at.host, at.port, (f) => f.is('HEARTBEAT') && f.compid === 1)).as('HEARTBEAT').type
     } catch (e) {
-      throw new Error(`${(e as Error).message}: ${(await client.call('sitl.status', {})).output.join('\n')}`, { cause: e })
+      throw new Error(`${(e as Error).message}: ${(await client.call('sitl.status', {})).printed.flatMap((p) => p.lines).join('\n')}`, { cause: e })
     } finally {
       await client.call('sitl.stop', {})
       stopSim?.()

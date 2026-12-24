@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { method } from '../rpc/index.ts'
 import type { LaunchRequest } from '../link/command-line.ts'
+import { isThemeFile } from '../theme/index.ts'
 import { platformMethods } from './platform.ts'
 import { webviewMethods, type WebViewEvents } from './webview.ts'
 
@@ -34,13 +35,17 @@ export const desktopMethods = {
   'settings.reset': method(z.object({})).returns<void>(),
   /** A custom.displayview beside the app, as TP has for its Custom layout, or null. */
   'layout.custom': method(z.object({})).returns<string | null>(),
+  /** The theme files in the data folder (Titan Planner's own .mpusertheme too), and a custom.mpsystheme beside the app. */
+  'themes.list': method(z.object({})).returns<{ file: string; text: string }[]>(),
+  /** Puts one in the data folder, over one of that name. */
+  'themes.add': method(z.object({ file: z.string().refine(isThemeFile), text: z.string().max(1_000_000) })).returns<void>(),
   'log.recent': method(z.object({})).returns<LogLine[]>(),
   /** Text of a file the person chose, or null when they cancelled. */
   'file.open': method(z.object({ title: z.string(), filters })).returns<{ name: string; path: string; text: string } | null>(),
   /** The bytes of files the person chose. A shape file brings those that belong to it: .dbf, .prj and .cpg. `folder` is where the window opens. */
   'file.openFiles': method(z.object({ title: z.string(), filters, folder: z.string().optional(), multiple: z.boolean().default(false) })).returns<{ folder: string; files: { name: string; data: Uint8Array }[] } | null>(),
   /** A file the app was asked to open: from the system, the command line, or dropped on the window. */
-  'file.read': method(z.object({ path: z.string().regex(/\.(waypoints|txt|mission|param|parm|stl)$/i) })).returns<{ name: string; data: Uint8Array }>(),
+  'file.read': method(z.object({ path: z.string().regex(/\.(waypoints|txt|mission|param|parm|stl|mpsystheme|mpusertheme)$/i) })).returns<{ name: string; data: Uint8Array }>(),
   'file.save': method(z.object({ title: z.string(), name: z.string(), filters, text: z.string(), folder: z.string().optional(), /** other text for a file that ends in this: { mission: ... } */ byExtension: z.record(z.string(), z.string()).optional(), /** in place of the text */ data: z.instanceof(Uint8Array).optional() })).returns<{ path: string } | null>(),
   /** `save` is a name to offer for a new file, which somebody else will write. `folder` is where the window opens. */
   'file.choosePath': method(z.object({ title: z.string(), filters, directory: z.boolean().default(false), save: z.string().optional(), folder: z.string().optional() })).returns<string | null>(),

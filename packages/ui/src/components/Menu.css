@@ -2,7 +2,7 @@
 .mi>.txt{flex:1 1 0;min-width:max-content}
 .mi>.end,.mi>svg{color:var(--t2)}
 .mi:focus,.mi:focus-visible,.mi.on{outline:0;background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--t3:var(--sel-t2)}
-.mi:focus .kbd,.mi.on .kbd{background:rgba(255,255,255,.22);color:#fff}
+.mi:focus .kbd,.mi.on .kbd{background:rgba(255,255,255,.22);color:var(--on-sel)}
 .mi.cy{color:var(--cy)}.mi.cy:focus{color:var(--on-sel)}
 .mi.rd{color:var(--rd)}.mi.rd:focus{color:var(--on-sel)}
 .mi[aria-disabled="true"]{color:var(--dis)}

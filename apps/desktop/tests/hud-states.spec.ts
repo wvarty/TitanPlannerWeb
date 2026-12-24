@@ -1,4 +1,4 @@
-/** What the HUD draws when something is wrong, and in its three shapes, in both themes. The marks' places: packages/ui/src/fly/hud/hud.test.ts. */
+/** What the HUD draws when something is wrong, in both styles, and in its three shapes and text sizes. */
 import type { Page } from '@playwright/test'
 import { expect, test } from './app.ts'
 
@@ -17,25 +17,41 @@ const states = {
 for (const [craft, query] of [['quad', 'fake=1'], ['plane', 'fake=3']] as const) {
   test.describe(craft, () => {
     test.use({ query })
-    test('each state, each shape, both themes', async ({ started: { page } }) => {
+    test('each state, style, shape and text size', async ({ started: { page } }) => {
+      // some sixty pictures
+      test.setTimeout(360_000)
       const hud = page.locator('.hud').first()
       await expect(hud.locator('canvas, svg').first()).toBeVisible()
-      for (const theme of ['dark', 'light']) {
-        await page.evaluate((t) => { document.documentElement.dataset['theme'] = t }, theme)
+      const choose = async (list: string, name: string) => {
+        await hud.click({ button: 'right', position: { x: 200, y: 200 } })
+        await page.getByRole('menuitem', { name: list }).hover()
+        await page.getByRole('menuitemcheckbox', { name, exact: true }).or(page.getByRole('menuitem', { name, exact: true })).first().click()
+        await page.waitForTimeout(400)
+      }
+      const take = (name: string) => hud.screenshot({ path: `${PICTURE}/${craft}-${name}.png` })
+      for (const style of ['Titan', 'Legacy']) {
+        if (style === 'Legacy') await choose('HUD Style', style)
         for (const [name, state] of Object.entries(states)) {
           await be(page, state)
-          await hud.screenshot({ path: `${PICTURE}/${craft}-${theme}-${name}.png` })
+          await take(`${style}-${name}`)
         }
+      }
+      // only Titan's has text sizes
+      await hud.click({ button: 'right', position: { x: 200, y: 200 } })
+      await expect(page.getByRole('menuitem', { name: 'HUD Style' })).toBeVisible()
+      await expect(page.getByRole('menuitem', { name: 'Font Size' })).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await choose('HUD Style', 'Titan')
+      for (const size of ['Small', 'Medium', 'Large']) {
+        await choose('Font Size', size)
+        await take(`text-${size}`)
       }
       await be(page, states.failsafe)
       for (const shape of ['4:3', '16:9', 'Freeform']) {
-        await hud.click({ button: 'right', position: { x: 200, y: 200 } })
-        await page.getByRole('menuitem', { name: 'Aspect Ratio' }).hover()
-        await page.getByRole('menuitemradio', { name: shape }).or(page.getByRole('menuitemcheckbox', { name: shape })).or(page.getByRole('menuitem', { name: shape })).first().click()
-        await page.waitForTimeout(400)
+        await choose('Aspect Ratio', shape)
         const box = (await hud.boundingBox())!
         if (shape !== 'Freeform') expect(box.width / box.height).toBeCloseTo(shape === '4:3' ? 4 / 3 : 16 / 9, 1)
-        await hud.screenshot({ path: `${PICTURE}/${craft}-shape-${shape.replace(':', 'x')}.png` })
+        await take(`shape-${shape.replace(':', 'x')}`)
       }
     })
   })

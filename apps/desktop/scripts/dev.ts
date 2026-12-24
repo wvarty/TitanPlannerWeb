@@ -12,6 +12,8 @@ const url = server.resolvedUrls?.local[0]
 if (!url) throw new Error('Vite gave no address')
 
 let app: ChildProcess | undefined
+/** the one that was told to go and hasn't yet: the next starts as it does, since two can't run at once */
+let going: ChildProcess | undefined
 let timer: NodeJS.Timeout | undefined
 const unbuilt = new Set(nodeBuilds.map((b) => b.outfile))
 
@@ -27,8 +29,13 @@ function restart(): void {
   timer = setTimeout(() => {
     const old = app
     app = undefined
-    if (!old) return start()
-    old.once('exit', start)
+    // builds that end apart ask twice
+    if (!old) return going ? undefined : start()
+    going = old
+    old.once('exit', () => {
+      going = undefined
+      start()
+    })
     old.kill()
   }, 150)
 }

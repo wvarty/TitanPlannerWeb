@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, resize, shot, test, SMOKE } from './app.ts'
+import { expect, go, resize, shot, SMOKE, test } from './app.ts'
 
 const open = async (page: Page, title: string) => {
   await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: title, exact: true }).click()
@@ -23,14 +23,14 @@ for (const [craft, query, pages] of [['a quad', 'fake=1', ['Frame Type', ...comm
   test.describe(craft, () => {
     test.use({ query })
     test('opening every page writes nothing and sends no command', async ({ started: { page } }) => {
-      await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+      await go(page, 'SETUP')
       await page.evaluate(() => void ((globalThis as unknown as { fakeCalls: string[] }).fakeCalls.length = 0))
       for (const title of pages) {
         await open(page, title)
         if (process.env['TPN_SHOTS']) await page.waitForTimeout(400).then(() => shot(page, `${craft}-${title}`))
       }
       // and leaving the last
-      await page.getByRole('button', { name: 'FLY', exact: true }).click()
+      await go(page, 'FLY')
       await page.waitForTimeout(700)
       const made = [...new Set(await calls(page))]
       expect(made.filter((n) => n === 'vehicle.modes' ? false : /^(params\.write|vehicle|motor|outputs|accel|rc|transponder)/.test(n) || (n.startsWith('compass.') && n !== 'compass.state'))).toEqual([])
@@ -44,7 +44,7 @@ test.describe('what the pages do', () => {
   test.use({ query: 'fake=1' })
   test.beforeEach(async ({ started: { page } }) => {
     await disarm(page)
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
   })
   test('a motor spins only with the switch on, and Esc stops them', SMOKE, async ({ started: { page } }) => {
     const view = await open(page, 'Motor Setup')
@@ -68,9 +68,11 @@ test.describe('what the pages do', () => {
   })
   test('the six positions are taken one after another', async ({ started: { page } }) => {
     const view = await open(page, 'Accel Calibration')
+    await shot(page, 'accel')
     await view.getByRole('button', { name: 'Calibrate Accel' }).click()
     for (const where of ['level', 'on its left side', 'on its right side', 'nose down', 'nose up', 'on its back']) {
       await expect(view.getByRole('heading', { name: `Place the vehicle ${where}` })).toBeVisible()
+      if (where === 'nose down') await shot(page, 'accel-running')
       await view.getByRole('button', { name: 'Click when Done' }).click()
     }
     await expect(view.getByText('Calibrated. Restart the flight controller now')).toBeVisible()
@@ -164,7 +166,7 @@ test.describe("a plane's motor", () => {
   test.use({ query: 'fake=3' })
   test('is not reversed where its output is not DShot, and says so', async ({ started: { page } }) => {
     await disarm(page)
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     const view = await open(page, 'Motor Setup'), reverse = view.getByRole('checkbox', { name: 'Reverse Motor' })
     await page.evaluate(() => void ((globalThis as unknown as { fakeCalls: string[] }).fakeCalls.length = 0))
     await reverse.click()
@@ -174,7 +176,7 @@ test.describe("a plane's motor", () => {
   })
   test('spins only with the switch on and after the warning, and is stopped', async ({ started: { page } }) => {
     await disarm(page)
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     const view = await open(page, 'Motor Setup'), spin = view.getByRole('button', { name: 'Spin Motor' }), drives = async () => (await calls(page)).filter((n) => n === 'outputs.drive').length
     await expect(spin).toBeDisabled()
     await view.getByRole('switch').click()

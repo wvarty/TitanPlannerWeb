@@ -78,7 +78,7 @@ test('each setting is kept and takes effect', async ({ started, relaunch }) => {
   // the units, the question before a mode, and the two clicks on the map that are off now
   await page.keyboard.press('F2')
   const dashboard = page.getByRole('tabpanel', { name: 'Dashboard' })
-  await expect(dashboard.getByText(/^kn(o)?ts$|^kts$/).first()).toBeVisible()
+  await expect(dashboard.getByText('kn', { exact: true }).first()).toBeVisible()
   await expect(dashboard.getByText('ft', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: /^Flight mode: / }).click()
   await page.getByRole('option', { name: 'Loiter' }).or(page.getByRole('menuitem', { name: 'Loiter' })).or(page.getByRole('menuitemradio', { name: 'Loiter' })).first().click()

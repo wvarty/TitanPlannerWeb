@@ -37,9 +37,9 @@ test('a stopped log gives way to the live aircraft, and is shown again when play
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
     await addLink(page, 'UDP', port)
-    const panel = page.getByRole('complementary', { name: 'Connection' })
+    const panel = page.getByRole('complementary', { name: 'Connection' }), active = panel.locator('.vcard').filter({ has: page.getByText('Active', { exact: true }) })
     await expect(panel.locator('.vcard')).toHaveCount(1, { timeout: 20_000 })
-    await expect(panel).toContainText('Commands go to Fixed wing')
+    await expect(active).toContainText('Fixed wing')
 
     const shut = () => panel.getByRole('button', { name: 'Close', exact: true }).first().click()
     const show = () => page.locator('.top .chip.conn').click()
@@ -49,14 +49,14 @@ test('a stopped log gives way to the live aircraft, and is shown again when play
     await page.getByRole('button', { name: 'Load Log' }).click()
     await show()
     await expect(panel.locator('.vcard')).toHaveCount(2)
-    await expect(panel).toContainText('Commands go to Quadrotor')
+    await expect(active).toContainText('Quadrotor')
     await shut()
 
     await page.getByRole('button', { name: 'Pause', exact: true }).click()
     await show()
     await expect(panel.locator('.vcard')).toHaveCount(1)
     await expect(panel.locator('.vcard')).toContainText('Fixed wing')
-    await expect(panel).toContainText('Commands go to Fixed wing')
+    await expect(active).toContainText('Fixed wing')
     // the log stays open, to be played again or closed
     await expect(panel.locator('.lcard').filter({ hasText: 'quad.tlog' })).toBeVisible()
     await shot(page, 'tlog-stopped')
@@ -65,7 +65,7 @@ test('a stopped log gives way to the live aircraft, and is shown again when play
     await page.getByRole('button', { name: 'Play', exact: true }).click()
     await show()
     await expect(panel.locator('.vcard')).toHaveCount(2)
-    await expect(panel).toContainText('Commands go to Quadrotor')
+    await expect(active).toContainText('Quadrotor')
   } finally {
     clearInterval(timer)
     s.close()

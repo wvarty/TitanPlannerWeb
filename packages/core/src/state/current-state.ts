@@ -86,6 +86,12 @@ const flatDistance = (from: LatLngAlt, lat: number, lng: number): number => {
   return Math.sqrt(north * north + east * east)
 }
 
+/**
+ * The height above home, in meters. `alt` is what is shown, which Alt AMSL turns into the height above sea level: what is
+ * sent, or decided by a height, goes by this one.
+ */
+export const aboveHome = (s: { alt: number; altoffsethome: number }): number => s.alt + s.altoffsethome
+
 export class CurrentState extends StateFields {
   readonly sensors_enabled = new MavlinkSensors()
   readonly sensors_health = new MavlinkSensors()

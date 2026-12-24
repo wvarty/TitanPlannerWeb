@@ -1,9 +1,10 @@
 import { isShown, toggleOverlay, useVideo } from '../video/store.ts'
 import './map3d.css'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
-import { trafficLines } from '@tpn/core/map3d/traffic.ts'
+import { PlaneFacts } from '../map/airspace/PlaneFacts.tsx'
+import { planeFacts } from '../map/airspace/traffic.ts'
 import { usePois } from '../map/poi/store.ts'
-import { Disc, Pill, Segmented, Switch, toast } from '../components/index.ts'
+import { Disc, Segmented, toast } from '../components/index.ts'
 import { HudPane } from '../fly/hud/HudPane.tsx'
 import { pickProvider, useProviders } from '../map/MapView.tsx'
 import { keysText } from '../shell/shortcut-list.ts'
@@ -29,7 +30,7 @@ export default function Map3DView() {
   const settings = useMap3D()
   const mode = cameraMode(settings)
   const [dialog, setDialog] = useState(false)
-  const [tip, setTip] = useState<{ style: CSSProperties; text: string }>()
+  const [tip, setTip] = useState<{ style: CSSProperties; text: ReactNode }>()
   const provider = pickProvider(useProviders(), useSetting('MapType', '')[0])
   const items = useItems(0), fence = useItems(1), rally = useItems(2), pois = usePois()
   const scenes = useSceneVehicles()
@@ -93,7 +94,7 @@ export default function Map3DView() {
 
   const setMode = (m: CameraMode) => {
     engine?.saveCamera()
-    saveMap3D({ fpv: m === 'fpv', orbit: m === 'orbit' })
+    saveMap3D({ fpv: m === 'fpv' })
   }
   useShortcut('Alt+F', 'Look from the vehicle, and back', () => setMode(mode === 'fpv' ? 'chase' : 'fpv'))
   useShortcut('Alt+H', 'Show the HUD over the 3D map, and hide it', () => {
@@ -139,11 +140,10 @@ export default function Map3DView() {
             engine?.saveCamera()
             setDialog(true)
           }} />
-          <Pill style={{ height: 32, padding: '0 12px', gap: 8 }}><Switch checked={settings.hud} label="HUD Overlay" onChange={(hud) => saveMap3D({ hud })} /><span className="s12 b words">HUD Overlay</span><span className="kbd words">{keysText('Alt+H')}</span></Pill>
           <span className="grow" style={{ pointerEvents: 'none', flex: 1 }} />
           <Segmented<CameraMode> label="Camera" value={mode} onChange={setMode} options={[
             { value: 'chase', label: 'Chase', tip: 'Behind the vehicle. Drag to go round it, scroll to come closer, double-click to go behind it again' },
-            { value: 'fpv', label: 'FPV', tip: `From the vehicle (${keysText('Alt+F')})` }, { value: 'orbit', label: 'Orbit', tip: 'From a side that stays as the vehicle turns' },
+            { value: 'fpv', label: 'FPV', tip: `From the vehicle (${keysText('Alt+F')})` },
           ]} />
         </div>
         {failed && <Note>{failed}</Note>}
@@ -158,9 +158,4 @@ function pointText({ name, alt }: PointHit): string {
   const u = readUnits().alt
   return alt === undefined ? name : `${name}\nAlt: ${Math.trunc(alt * u.multiplier)} ${u.name}`
 }
-function tipText({ aircraft, ownAlt }: Hit): string {
-  const u = readUnits()
-  return trafficLines(aircraft.plane, aircraft.distance, ownAlt, {
-    alt: u.alt.multiplier, altUnit: u.alt.name, dist: u.dist.multiplier, distUnit: u.dist.name, speed: u.speed.multiplier, speedUnit: u.speed.name,
-  }).join('\n')
-}
+const tipText = ({ aircraft, ownAlt }: Hit): ReactNode => <PlaneFacts facts={planeFacts(aircraft.plane, readUnits(), { away: aircraft.distance, altasl: ownAlt })} />

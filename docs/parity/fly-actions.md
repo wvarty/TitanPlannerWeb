@@ -35,7 +35,7 @@ Titan Planner (TP) files are under its root; `FlightData.cs` is `GCSViews/Flight
 | EKF Status, limits 0.5 and 0.8, a light for each estimate and its faults (`Controls/EKFStatus.cs`, TP `43e057b72`) | `windows/ekf.tsx`, `thresholds.ts` | windows.test; looked at |
 | Vibration, limits 30 and 60 (`Controls/Vibration.cs`) | `windows/vibration.tsx`, `thresholds.ts` | windows.test; looked at |
 | Prearm status (`Controls/PrearmStatus.cs`) | `windows/prearm.tsx` | windows.test; looked at |
-| Link Stats (`Controls/ConnectionStats.cs`) | `windows/linkstats.tsx`, `link-stats.ts` | windows.test; looked at |
+| Link Stats as TP's at `eb0ba7f0d` (`Controls/ConnectionStats.cs` BuildPage): Download and Upload cards, 3 to 2, over the graph; five times a second; each line's least, most and mean in view; in a window of its own (F-61) | `windows/linkstats.tsx`, `link-stats.ts` | windows.test "Link Stats"; looked at with a made-up vehicle; `link-tools.sitl.spec.ts`, which does not run on this computer |
 
 The long-run test P-FLY-21 asks for has not been made.
 

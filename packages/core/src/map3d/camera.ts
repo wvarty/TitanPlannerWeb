@@ -17,8 +17,6 @@ export function chase(v: Vec3 & { yaw: number }, distance: number, height: numbe
     eye: { x: v.x + Math.sin(heading) * distance, y: v.y + Math.cos(heading) * distance, z: v.z + height }, look: { x: v.x, y: v.y, z: v.z }, roll: 0,
   }
 }
-/** Round the vehicle from a fixed side, which its turning doesn't change. `angle` is a compass direction. */
-export const orbit = (v: Vec3, distance: number, height: number, angle: number): Camera => chase({ ...v, yaw: 0 }, distance, height, angle)
 /** From a point, along yaw and pitch in degrees, up positive. */
 export function lookFrom(eye: Vec3, yaw: number, pitch: number): Camera {
   const across = Math.cos(pitch * RAD) * 100

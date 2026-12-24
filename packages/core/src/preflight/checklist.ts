@@ -75,7 +75,7 @@ const given = (description: string, text: string, name: string, condition: Condi
 const byHand = (description: string) => given(description, '', 'roll', 'NONE', 0, false)
 /** TP's checklistDefault.xml, for who has no list of their own. */
 export const defaultChecklist: readonly Check[] = [
-  given('Verify GPS', '{value} >= 3', 'gpsstatus', 'GTEQ', 3), given('Gps Sat Count', '{value} Sats', 'satcount', 'GTEQ', 5),
+  given('Verify GPS', '{value} >= 3', 'gpsstatus', 'GTEQ', 3), given('GPS Sat Count', '{value} Sats', 'satcount', 'GTEQ', 5),
   given('Telemetry Signal', '{value}%', 'linkqualitygcs', 'GT', 95), given('Battery Level', '{value} V', 'battery_voltage', 'GT', 22),
   given('Mode', '{value}', 'mode', 'NONE', 0, false), given('Check Altitude', '{value} < {trigger}', 'alt', 'LT', 5, false),
   byHand('Tail and wings secured?'), byHand('All servos respond to input?'), byHand('All servos respond to pitch and roll?'),

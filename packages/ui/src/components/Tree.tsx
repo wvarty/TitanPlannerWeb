@@ -73,7 +73,7 @@ export function Tree({ nodes, selected, onSelect, label, defaultOpen = [], flat,
     e.preventDefault()
   }
   return (
-    <div ref={box} className={cx('tree', flat && 'flat', className)} role="tree" aria-label={label} onKeyDown={keys} style={style}>
+    <div ref={box} className={cx('tree', flat && 'plain', className)} role="tree" aria-label={label} onKeyDown={keys} style={style}>
       {lines.map((l) => (
         <div
           key={l.node.id} role="treeitem" aria-level={l.level} aria-selected={l.node.id === selected} aria-expanded={l.node.children ? isOpen(l.node) : undefined}

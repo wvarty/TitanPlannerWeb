@@ -48,12 +48,16 @@ export interface TerrainGrid { heights: Float32Array; loading: boolean; tooWide:
 export interface SortedLogs { moved: number; deleted: number; skipped: { path: string; reason: string }[] }
 export interface TlogEntry { path: string; name: string; size: number; modified: number }
 export interface SitlInstance { instance: number; port: number; sysid: number; running: boolean }
+/** What one simulator printed, oldest first. `vehicle` is its number in a swarm, from 1, and 0 for one alone. */
+export interface SitlOutput { vehicle: number; lines: string[] }
 export interface SitlStatus {
+  /** another with each start and stop: what was printed before is gone */
+  run: number
   running: boolean
   vehicle?: string
   model?: string
-  /** the latest lines, oldest first */
-  output: string[]
+  /** all that is kept in an answer, and only what came since the last one in an event; none for a vehicle that printed nothing */
+  printed: SitlOutput[]
   instances?: SitlInstance[]
 }
 

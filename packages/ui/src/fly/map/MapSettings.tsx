@@ -31,8 +31,6 @@ export function MapSettings({ onClose }: { onClose(): void }) {
   const [system, setSystem] = useSetting('Map2D_CoordinateSystem', 'GEO')
   const [track, setTrack] = useSetting('NUM_tracklength', 200)
   const [access, setAccess] = useSetting('mapCache', 'ServerAndCache')
-  const [rotate, setRotate] = useSetting('CHK_maprotation', false)
-  const [noFly, setNoFly] = useSetting('ShowNoFly', true)
   const [traffic, setTraffic] = useSetting('enableadsb', false)
   const saved = useSettingsFrom('mapicondesc_default')['mapicondesc_default'] ?? tooltipDefault
   const tooltip = async (on: boolean) => {
@@ -65,10 +63,7 @@ export function MapSettings({ onClose }: { onClose(): void }) {
         <div className="col g16">
           <Group title="Map">
             <Line label="Type"><ProviderPicker /></Line>
-            <Checkbox checked={rotate} onChange={(on) => {
-              setRotate(on)
-              if (on) setNoFly(false)
-            }}>Rotate the map to follow the vehicle</Checkbox>
+            <Toggle label="Rotate the map to follow the vehicle" setting="CHK_maprotation" off />
             <Toggle label="Show the distance to home" setting="CHK_disttohomeflightdata" off />
             <Line label="Track Length"><NumberField value={track} onChange={setTrack} min={100} max={200000} step={100} width={110} aria-label="Track Length" /></Line>
             <Line label="Map Access"><Select label="Map Access" value={access} onChange={setAccess} width={150} options={['ServerAndCache', 'ServerOnly', 'CacheOnly'].map((v) => ({ value: v, label: v }))} /></Line>
@@ -77,14 +72,10 @@ export function MapSettings({ onClose }: { onClose(): void }) {
           </Group>
           <Group title="Overlays">
             <Toggle label="Airports" setting="showairports" />
-            <Checkbox checked={noFly} onChange={(on) => {
-              setNoFly(on)
-              if (on) setRotate(false)
-            }}>No-fly zones</Checkbox>
+            <Toggle label="No-fly zones" setting="ShowNoFly" />
             <Checkbox checked={traffic} onChange={(on) => void (on ? askTraffic() : Promise.resolve(true)).then((yes) => yes && setTraffic(on))}>ADS-B traffic</Checkbox>
             <Toggle label="TFRs (US temporary flight restrictions)" setting="showtfr" />
             <TfrStatus />
-            <p className="s12 t3">The map can’t rotate while no-fly zones are shown.</p>
           </Group>
           <Group title="On the Map">
             <Toggle label="Double-click to go there" setting="DoubleClickFlyToHere" />

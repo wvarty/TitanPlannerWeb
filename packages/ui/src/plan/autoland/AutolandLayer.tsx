@@ -27,7 +27,7 @@ export function AutolandLayer() {
   return (
     <>
       <GeoLayer id="autoland-box" data={boxes} layers={[
-        { id: 'autoland-box-f', type: 'fill', paint: { 'fill-color': '#00C800', 'fill-opacity': 0.31 } }, { id: 'autoland-box-l', type: 'line', paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'] } },
+        { id: 'autoland-box-f', type: 'fill', paint: { 'fill-color': '#00C800', 'fill-opacity': 0.31 } }, { id: 'autoland-box-l', type: 'line', paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['case', ['==', ['get', 'width'], 3], 1, 230 / 255] } },
       ]} />
       <GeoLayer id="autoland-leaders" data={leaders} layers={[{ id: 'autoland-leaders-l', type: 'line', paint: { 'line-color': '#fff', 'line-width': 1, 'line-opacity': 0.8 } }]} />
       {shown.map((s) => [

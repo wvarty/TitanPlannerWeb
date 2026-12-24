@@ -41,6 +41,8 @@ export interface TimePlotProps {
   xText?: (x: number, exact: boolean) => string
   xTicks?: (from: number, to: number) => number[]
   yText?: (y: number, axis: 'left' | 'right') => string
+  /** what the value axes may step by; whatever fits unless said */
+  ySteps?: number[]
   marks?: readonly PlotMark[]
   bands?: readonly PlotBand[]
   /** what is in view, to keep several plots together. Without onView the plot keeps its own. */
@@ -108,7 +110,7 @@ export function TimePlot(props: TimePlotProps) {
       const yText = (y: number, axis: 'left' | 'right') => (now.current.yText ?? plain)(y, axis)
       const valueAxis = (axis: 'left' | 'right'): uPlot.Axis => ({
         ...base, scale: axis, side: axis === 'left' ? 3 : 1, grid: axis === 'left' ? grid : { show: false },
-        values: (_u, ticks) => ticks.map((t) => yText(t, axis)),
+        values: (_u, ticks) => ticks.map((t) => yText(t, axis)), ...(now.current.ySteps && { incrs: now.current.ySteps }),
         size: (u, values) => {
           u.ctx.font = `500 ${11 * devicePixelRatio}px ${getComputedStyle(el).fontFamily}`
           return Math.ceil(Math.max(0, ...(values ?? []).map((v) => u.ctx.measureText(v).width)) / devicePixelRatio) + 12
@@ -194,7 +196,7 @@ export function TimePlot(props: TimePlotProps) {
     sizes.observe(el)
     // a canvas doesn't follow the theme by itself
     const theme = new MutationObserver(() => plot.current?.redraw())
-    theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+    theme.observe(document.documentElement, { attributeFilter: ['data-theme', 'style'] })
     return () => {
       sizes.disconnect()
       theme.disconnect()

@@ -436,6 +436,8 @@ export function startFakeDesktop(port: Port): void {
       location.reload()
     },
     'layout.custom': () => null,
+    'themes.list': () => [],
+    'themes.add': () => undefined,
     'log.recent': () => [],
     'file.open': () => null,
     'file.read': () => { throw new Error('There are no files here') },

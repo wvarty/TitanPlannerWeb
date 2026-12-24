@@ -6,6 +6,7 @@ import {
 } from '../components/index.ts'
 import { Toast } from '../components/Toast.tsx'
 import { useSetting } from '../stores/settings.ts'
+import { modeKey } from '../stores/themes.ts'
 
 const menu: MenuEntry[] = [
   { heading: 'Fly to' },
@@ -45,7 +46,7 @@ export default function Gallery() {
   const [slide, setSlide] = useState(40)
   const [folded, setFolded] = useState(true)
   const [open, setOpen] = useState<'modal' | 'free' | 'progress'>()
-  const [theme, setTheme] = useSetting('ui_theme', 'dark')
+  const [theme, setTheme] = useSetting(modeKey, 'dark')
   const choices = [{ value: 'a', label: 'Map' }, { value: 'b', label: 'Video' }, { value: 'c', label: 'Off', disabled: true }]
   const fences = [{ value: 0, label: 'Report only' }, { value: 1, label: 'RTL', hint: '1' }, { value: 2, label: 'Land' }, { value: 3, label: 'Brake', disabled: true }]
   return (
@@ -121,7 +122,7 @@ export default function Gallery() {
             { id: 'mandatory', label: 'Mandatory Hardware', children: [{ id: 'frame', label: 'Frame Type' }, { id: 'accel', label: 'Accel Calibration', disabled: true }, { id: 'failsafe', label: 'FailSafe' }] },
             { id: 'optional', label: 'Optional Hardware', children: [{ id: 'rtk', label: 'RTK/GPS Inject' }] },
           ]} />
-          <Tree flat className="pn grow" label="Config" selected={page} onSelect={setPage} nodes={[{ id: 'fence', label: 'GeoFence' }, { id: 'failsafe', label: 'Basic Tuning' }, { id: 'full', label: 'Full Parameter List', end: 1284 }]} />
+          <Tree flat className="pn grow" label="Config" selected={page} onSelect={setPage} nodes={[{ id: 'fence', label: 'GeoFence' }, { id: 'failsafe', label: 'Basic Tuning' }, { id: 'full', label: 'Parameters', end: 1284 }]} />
         </div>
       </Show>
       <Show title="VirtualTable"><div className="pn" style={{ height: 260 }}><VirtualTable label="Parameters" rows={lines} columns={columns} rowKey={(r) => r.name} selected={row} onSelect={(r) => setRow(r.name)} onActivate={(r) => said(r.name)} /></div></Show>

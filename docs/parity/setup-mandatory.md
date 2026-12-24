@@ -45,6 +45,6 @@ Proofs, by their short names here:
 ## Not ported
 
 - `ConfigTradHeli.cs`: TP has it commented out of InitialSetup.cs (line 186), so nobody can open it. Its parameters are on Heli Setup; its curve of the collective isn't drawn.
-- The frame parameter files of the older Frame Type page, which TP loads from GitHub: there is a link, and Full Parameter List loads a file.
+- The frame parameter files of the older Frame Type page, which TP loads from GitHub: there is a link, and CONFIG's Parameters loads a file.
 - The refresh of the motor drawings from the web: they come with the app.
 - The mock's "clears the terrain" line in FailSafe: nothing the vehicle reports says so.

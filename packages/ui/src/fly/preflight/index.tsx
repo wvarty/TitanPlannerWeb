@@ -11,7 +11,7 @@ import { colorNamed } from '../../windows/checklist/colors.ts'
 import { useStored } from '../../windows/checklist/stored.ts'
 import { showWindow } from '../../windows/WindowHost.tsx'
 
-/** Ticked by hand, for each vehicle, until the app closes. */
+/** Ticked by hand, for each vehicle, until Clear Ticks or the app closes. */
 const useHand = create<{ ticked: ReadonlySet<string> }>(() => ({ ticked: new Set() }))
 
 /** The PreFlight tab. TP Controls/PreFlight/CheckListControl.cs. */
@@ -29,11 +29,14 @@ export default function PreFlight() {
     if (!next.delete(k)) next.add(k)
     return { ticked: next }
   })
+  const hand = rows.filter((r) => r.byHand && r.on).map((r) => r.key)
+  const clear = () => useHand.setState((s) => ({ ticked: new Set([...s.ticked].filter((k) => !hand.includes(k))) }))
   return (
     <div className="preflight col grow g6">
       <div className="fx g8">
         <span className="h3 grow">Before the flight</span>
         {list.length > 0 && <span className={cx('n s14', done === list.length ? 'gn' : 'yl')}>{done} of {list.length}</span>}
+        {list.length > 0 && <Button size="small" disabled={hand.length === 0} tip="Untick the checks ticked by hand, for the next flight" onClick={clear}>Clear Ticks</Button>}
         {edit && <Button size="small" onClick={() => showWindow('checklist')}>Edit</Button>}
       </div>
       {list.length === 0 ? <EmptyState icon="list" title="No checks yet" /> : (

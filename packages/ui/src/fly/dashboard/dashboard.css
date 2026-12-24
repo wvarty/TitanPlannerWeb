@@ -1,39 +1,36 @@
-.dash{flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;display:grid;gap:4px;padding:4px;grid-auto-rows:minmax(0,1fr);overflow:hidden}
-/* a container in both directions: the name follows the tile's height as well as its width, and the number has the rest */
-.dash>.tile{background:var(--p2);border-radius:6px;box-shadow:var(--line-card);padding:3px 4px;display:flex;flex-direction:column;min-width:0;min-height:0;container-type:size;position:relative}
-.dash>.tile.over{box-shadow:inset 0 0 0 2px var(--cy)}
+/* the tiles are put where arrange.ts says, over the room there is; their colors are look.ts's */
+.dash{flex:1 1 0;width:100%;height:100%;min-width:0;min-height:0;position:relative;overflow:hidden;touch-action:none}
+.dash>.tile{position:absolute;left:0;top:0;padding:0;border-radius:8px;box-shadow:inset 0 0 0 1px var(--edge);overflow:hidden}
+.dash>.tile:hover{box-shadow:inset 0 0 0 1px var(--hover)}
 .dash>.tile:focus-visible{outline-offset:-2px}
-.dash>.tile.none{align-items:center;justify-content:center}
-.dash>.tile.none>button:hover{color:var(--t1)}
-/* TP draws everything in it at half strength */
-.dash>.tile.dim>*{opacity:.5}
-.dash>.tile.dim>.trend{opacity:.2}
-/* as large as the words fit, and no more than a quarter of the tile's height: the number is what is read */
-.dash .what{height:1.25em;flex:none;display:flex;align-items:center;justify-content:center;gap:3px;color:var(--t2);white-space:nowrap;font-size:clamp(8.5px,min(calc((100cqw - var(--beside))/var(--ems)),25cqh),clamp(12px,11.1cqw,15px))}
-.dash .unit{display:flex;align-items:center;gap:2px;flex:none;color:var(--cy);font-weight:600;font-size:.92em;height:1.3em;border-radius:3px}
-/* too low for both: the number alone, and its name on hover (TileView) */
-@container (max-height:26px){.dash .what{display:none}}
-.dash .unit:hover{background:var(--p3)}
-.dash .value{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
-.dash .trend{position:absolute;left:0;right:0;bottom:3px;width:100%;height:55%;pointer-events:none;opacity:.4}
-.dash .trend polyline{fill:none;stroke:var(--dark);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-[data-theme="light"] .dash .trend polyline{stroke:var(--light)}
-.dash .num{color:var(--dark);fill:var(--dark);font-weight:500;white-space:nowrap;line-height:1}
-.dash span.num{font-size:min(35.2cqw,calc(150cqw/var(--len)),80cqh)}
-[data-theme="light"] .dash .num{color:var(--light);fill:var(--light)}
-.dash .gauge{width:100%;height:100%;max-width:240px}
-.dash .gauge text{text-anchor:middle}
-.dash .gauge .end{font-size:15px;font-weight:600;fill:var(--t3)}
-.dash .gauge path{fill:none;stroke-linecap:round}
-.dash .gauge .track{stroke:var(--p4)}
-.dash .gauge .fill{stroke:var(--dark)}
-[data-theme="light"] .dash .gauge .fill{stroke:var(--light)}
-.dash .gauge .tick{stroke:var(--t2);stroke-linecap:butt}
-.dash .blink{animation:dash-blink .5s steps(1) infinite}
-@keyframes dash-blink{50%{opacity:0}}
-.dash-edit{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-.dash-edit .wide{grid-column:1/-1}
-.dash-edit .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-.dash-edit input[type="color"]{width:30px;height:30px;flex:none;border-radius:5px;cursor:pointer;appearance:none}
+.dash.sorting>.tile:not(.lifted){transition:translate var(--normal) var(--ease-move)}
+.dash>.tile.lifted{z-index:2;cursor:move;box-shadow:inset 0 0 0 1px var(--cy),0 6px 20px rgb(0 0 0 / .4)}
+/* where a tile that is dragged would go */
+.dash>.space{position:absolute;left:0;top:0;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%)}
+.dash>.add{position:absolute;inset:0;margin:auto;width:min(220px,100% - 12px);height:min(90px,100% - 12px);border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%);text-align:center;font-weight:600;color:var(--t2)}
+.dash>.add:hover{color:var(--cy)}
+.dash .what{position:absolute;left:10px;right:10px;top:7px;display:flex;align-items:center;gap:6px;font-weight:500;line-height:1}
+.dash .what>.el{flex:1 1 0;min-width:0;line-height:1.36}
+.dash .alert{flex:none}
+.dash>.tile>.alert{position:absolute;right:4px;top:4px;z-index:1}
+/* the figures in the middle of what the label and the bar leave */
+.dash .value{position:absolute;left:10px;right:0;display:grid;align-content:center;white-space:nowrap}
+.dash .num{font-weight:600;line-height:1}
+.dash .unit{font-weight:500}
+.dash .behind{position:absolute;left:1px;right:1px}
+.dash .trend{position:absolute;inset:0}
+.dash .trend polyline{fill:none;stroke-width:1.5;stroke-linejoin:round}
+.dash .bar{position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:2px}
+.dash .bar>i{position:absolute;top:0;bottom:0;border-radius:2px;min-width:4px}
+.dash .bar>.zero{top:-2px;bottom:-2px;width:2px;min-width:0;margin-left:-1px;border-radius:0}
+.dash-values{width:290px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.dash-values>.fld{flex:none;height:28px}
+.dash-edit{display:flex;flex-direction:column;gap:8px}
+.dash-edit>.line{display:grid;grid-template-columns:minmax(0,1fr) 200px;align-items:center;gap:12px;min-height:32px}
+.dash-edit>.line.in>span:first-child{padding-left:16px;color:var(--t2)}
+.dash-edit .fld{width:100%;min-width:0}
+.dash-edit .tick{justify-self:start;padding:4px 0;border-radius:3px}
+.dash-edit .hue{cursor:pointer}
+.dash-edit input[type="color"]{width:36px;height:20px;flex:none;border-radius:4px;cursor:pointer;appearance:none}
 .dash-edit input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
-.dash-edit input[type="color"]::-webkit-color-swatch{border:0;border-radius:5px;box-shadow:inset 0 0 0 1px var(--p4)}
+.dash-edit input[type="color"]::-webkit-color-swatch{border:0;border-radius:4px;box-shadow:inset 0 0 0 1px var(--p4)}

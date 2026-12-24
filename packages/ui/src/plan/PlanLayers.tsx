@@ -10,6 +10,7 @@ import { circlePoints, collection, FenceLayer, GeoLayer, lineFeature, MapMarker,
 import { useParams, useSetting, useUnits } from '../stores/index.ts'
 import { legacyOverlay } from '../map/legacy.ts'
 import { mac } from '../shell/shortcuts.ts'
+import { useColors } from '../theme/colors.ts'
 import { editor, usePlan, usePlanScreen, type PolygonRef } from './context.ts'
 import { CORNER_REACH, inBox, near, useDrawing, type XY } from './drawing.ts'
 import { ownsRow, pickRow, setGroup } from './edit.ts'
@@ -131,8 +132,8 @@ export function FencePlan({ onMenu }: Handlers) {
   }, [items, live, edits])
   const vehicles = useMemo(() => {
     const fence = vehicleFence([])
-    const circles = items.filter((i) => i.command === MAV_CMD.FENCE_HOME_CIRCLE_INCLUSION).map((i) => ({ radius: i.p1, color: '#FF911B' }))
-    if (isCircleEnforced(fence)) circles.push({ radius: fence.radius ?? 0, color: '#FF4B3E' })
+    const circles = items.filter((i) => i.command === MAV_CMD.FENCE_HOME_CIRCLE_INCLUSION).map((i) => ({ radius: i.p1, color: '#0000FF' }))
+    if (isCircleEnforced(fence)) circles.push({ radius: fence.radius ?? 0, color: '#FF0000' })
     return collection(home ? circles.map((c) => polygonFeature(circlePoints(home, c.radius), { color: c.color })) : [])
   }, [items, home, params])  
   const inView = useInView()
@@ -158,7 +159,7 @@ export function FencePlan({ onMenu }: Handlers) {
               e.stopPropagation()
               pickRow(r.key)
               onMenu(e, { kind: 'row', key: r.key })
-            }}>{isReturn ? 'R' : n + 1}</div>
+            }}>{isReturn && 'R'}</div>
           </MapMarker>
         )
       })}
@@ -170,7 +171,7 @@ export function FencePlan({ onMenu }: Handlers) {
     </>
   )
 }
-const circleLayers = [{ id: 'plan-home-circles', type: 'line' as const, paint: { 'line-color': ['get', 'color'] as never, 'line-width': 2, 'line-dasharray': [4, 3] } }]
+const circleLayers = [{ id: 'plan-home-circles', type: 'line' as const, paint: { 'line-color': ['get', 'color'] as never, 'line-width': 2, 'line-dasharray': [3, 1] } }]
 
 /** The + in the middle of each side. */
 function Middles({ outlines, onInsert }: { outlines: readonly { id: number; corners: readonly LatLng[] }[]; onInsert(id: number, side: number, at: LatLng): void }) {
@@ -206,19 +207,19 @@ export function RallyPlan({ onMenu }: Handlers) {
   })} />
 }
 
-const polygonLayers = [
-  { id: 'plan-polygons-fill', type: 'fill' as const, filter: ['==', ['get', 'on'], true] as never, paint: { 'fill-color': '#3CC8FF', 'fill-opacity': 0.12 } },
-  { id: 'plan-polygons-case', type: 'line' as const, paint: { 'line-color': '#000', 'line-opacity': 0.5, 'line-width': 4.5 } },
-  { id: 'plan-polygons', type: 'line' as const, paint: { 'line-color': '#3CC8FF', 'line-width': 2 } },
-]
+// TP PolygonPen: the theme's accent, a little of the map through it but in the one selected
+const polygonLayers = [{ id: 'plan-polygons', type: 'line' as const, layout: { 'line-join': 'round' as const }, paint: {
+  'line-color': ['get', 'color'] as never, 'line-width': ['case', ['get', 'on'], 3, 2] as never, 'line-opacity': ['case', ['get', 'on'], 1, 215 / 255] as never,
+} }]
 /** The plain polygons, and the handles of the one selected. */
 export function Polygons({ onMenu }: Handlers) {
   const plan = usePlan()
   const { polygon } = plan
+  const color = useColors((s) => s.accent)
   const [live, setLive] = useState<{ index: number; at: LatLng }>()
   const key = polygon?.ref.kind === 'polygon' ? polygon.ref.key : undefined
   const corners = useMemo(() => (key === undefined ? [] : (polygon?.corners ?? []).map((c, i) => (i === live?.index ? live.at : c))), [key, polygon, live])
-  const data = useMemo(() => collection(plan.editor.polygons.map((p) => polygonFeature(p.key === key ? corners : p.corners, { on: p.key === key }))), [plan, key, corners])
+  const data = useMemo(() => collection(plan.editor.polygons.map((p) => polygonFeature(p.key === key ? corners : p.corners, { on: p.key === key, color }))), [plan, key, corners, color])
   return (
     <>
       <GeoLayer id="plan-polygons" data={data} layers={polygonLayers} />
@@ -227,7 +228,7 @@ export function Polygons({ onMenu }: Handlers) {
           setLive(undefined)
           editor.setPolygon(key, corners.map((o, n) => (n === i ? at7(at) : o)))
         }}>
-          <div className="wpm corner poly" role="button" aria-label={`Corner ${i + 1}`} onClick={() => { corner.now = { polygon: key, index: i } }} onContextMenu={(e) => {
+          <div className="wpm corner" role="button" aria-label={`Corner ${i + 1}`} onClick={() => { corner.now = { polygon: key, index: i } }} onContextMenu={(e) => {
             e.preventDefault()
             e.stopPropagation()
             onMenu(e, { kind: 'corner', polygon: key, index: i })
@@ -247,10 +248,11 @@ export function removeCorner({ polygon, index }: { polygon: number; index: numbe
   else editor.setPolygon(polygon, corners.toSpliced(index, 1))
 }
 
+const accent = ['get', 'color'] as never, drawnOpacity = 215 / 255
 const drawnLayers = [
-  { id: 'plan-drawn-fill', type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as never, paint: { 'fill-color': '#3CC8FF', 'fill-opacity': 0.12 } },
-  { id: 'plan-drawn-close', type: 'line' as const, filter: ['==', ['geometry-type'], 'Polygon'] as never, paint: { 'line-color': '#3CC8FF', 'line-width': 1.5, 'line-dasharray': [2, 3] } },
-  { id: 'plan-drawn', type: 'line' as const, filter: ['==', ['geometry-type'], 'LineString'] as never, paint: { 'line-color': '#3CC8FF', 'line-width': 2 } },
+  { id: 'plan-drawn-fill', type: 'fill' as const, filter: ['==', ['geometry-type'], 'Polygon'] as never, paint: { 'fill-color': accent, 'fill-opacity': 50 / 255 } },
+  { id: 'plan-drawn-close', type: 'line' as const, filter: ['==', ['get', 'closing'], true] as never, paint: { 'line-color': accent, 'line-width': 2, 'line-opacity': drawnOpacity, 'line-dasharray': [3, 1] } },
+  { id: 'plan-drawn', type: 'line' as const, filter: ['==', ['get', 'closing'], false] as never, layout: { 'line-join': 'round' as const }, paint: { 'line-color': accent, 'line-width': 2, 'line-opacity': drawnOpacity } },
 ]
 /** The polygon being drawn, to the pointer. */
 export function Drawn() {
@@ -258,10 +260,11 @@ export function Drawn() {
   const corners = useDrawing((s) => s.corners)
   const at = usePointer((s) => s.at)
   const feet = useUnits().dist.name === 'ft'
+  const color = useColors((s) => s.accent)
   const data = useMemo(() => {
     const all = [...(corners ?? []), ...(at ? [at] : [])]
-    return collection(corners?.length ? [...(all.length > 2 ? [polygonFeature(all)] : []), lineFeature(all)] : [])
-  }, [corners, at])
+    return collection(corners?.length ? [...(all.length > 2 ? [polygonFeature(all, { color }), lineFeature([all.at(-1)!, all[0]!], { color, closing: true })] : []), lineFeature(all, { color, closing: false })] : [])
+  }, [corners, at, color])
   if (!corners) return null
   const last = corners.at(-1)
   const px = (p: LatLng) => map.project([p.lng, p.lat])
@@ -269,7 +272,7 @@ export function Drawn() {
   return (
     <>
       <GeoLayer id="plan-drawn" data={data} layers={drawnLayers} />
-      {corners.map((c, i) => <MapMarker key={i} at={c} z={3}><div className="wpm corner poly ghost" /></MapMarker>)}
+      {corners.map((c, i) => <MapMarker key={i} at={c} z={3}><div className="wpm corner ghost" /></MapMarker>)}
       {at && <MapMarker at={at} anchor="left" z={6}><div className="pill ghost n s12 nw" style={{ marginLeft: 16 }}>
         {!last ? 'Click to place the first corner' : closes ? 'Click to finish' : `${distanceText(distanceOf(last, at), feet)}${corners.length >= 2 ? `   ${areaText(polygonArea([...corners, at]))}` : ''}${corners.length >= 3 ? '   Right-click to finish' : ''}`}
       </div></MapMarker>}
@@ -285,7 +288,10 @@ export function finishDrawing(): void {
   if (key !== undefined) usePlanScreen.setState({ polygon: { kind: 'polygon', key } })
 }
 
-const areaLayers = [{ id: 'plan-area', type: 'line' as const, paint: { 'line-color': '#FFD426', 'line-width': 2, 'line-dasharray': [3, 2] } }]
+// GMap.NET's own: SelectionPen, and SelectedAreaFill in RoyalBlue
+const areaLayers = [
+  { id: 'plan-area-fill', type: 'fill' as const, paint: { 'fill-color': '#4169E1', 'fill-opacity': 33 / 255 } }, { id: 'plan-area', type: 'line' as const, paint: { 'line-color': '#0000FF', 'line-width': 2 } },
+]
 /** The rectangle marked with Alt, for a download. */
 export function MarkedArea() {
   const area = useDrawing((s) => s.area)
@@ -352,10 +358,11 @@ export function utmGrid(west: number, south: number, east: number, north: number
   for (const lng of [left, left + 6]) if (lng > west && lng < east) lines.push([{ lat: south, lng }, { lat: north, lng }])
   return lines
 }
-const gridLayers = [{ id: 'plan-grid', type: 'line' as const, paint: { 'line-color': '#8B9199', 'line-width': 1 } }]
+const gridLayers = [{ id: 'plan-grid', type: 'line' as const, paint: { 'line-color': ['get', 'color'] as never, 'line-width': 1 } }]
 export function Grid() {
   const map = useMap()
   const [lines, setLines] = useState<LatLng[][]>([])
+  const color = useColors((s) => s.ground)
   useEffect(() => {
     const draw = () => {
       const b = map.getBounds()
@@ -365,7 +372,7 @@ export function Grid() {
     map.on('moveend', draw)
     return () => { map.off('moveend', draw) }
   }, [map])
-  return <GeoLayer id="plan-grid" data={useMemo(() => collection(lines.map((l) => lineFeature(l))), [lines])} layers={gridLayers} />
+  return <GeoLayer id="plan-grid" data={useMemo(() => collection(lines.map((l) => lineFeature(l, { color }))), [lines, color])} layers={gridLayers} />
 }
 
 /** Every outline on the map that a press can select, in its pixels. */

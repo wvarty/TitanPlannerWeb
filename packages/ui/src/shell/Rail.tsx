@@ -1,33 +1,60 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useGlide } from '../theme/motion.ts'
 import { Icon, type IconName } from '../theme/Icon.tsx'
-import { resolved } from '../theme/theme.ts'
+import { useLook } from '../theme/theme.ts'
 import { useDisplay } from '../stores/display.ts'
-import { useSetting } from '../stores/settings.ts'
+import { writeSetting } from '../stores/settings.ts'
+import { modeKey } from '../stores/themes.ts'
+import { cx } from '../components/cx.ts'
 import { useT } from '../components/text.ts'
 import { useShellActions } from './actions.ts'
 import { navigate, screens, useNavigation } from './navigation.ts'
 
-export const themeKey = 'ui_theme'
-
-export function Rail() {
+/**
+ * The logo, and the screens under it. With a vehicle there the page has their room (`floats`): they come in over it while the mouse
+ * is on the logo, at the window's left edge or on them, from the keyboard while the focus is, and with a press on the logo until one outside.
+ */
+export function Rail({ floats }: { floats: boolean }) {
+  const [over, setOver] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  // not for a mouse on its way past the logo, nor away for one that cuts a corner
+  const soon = (to: boolean) => {
+    clearTimeout(timer.current)
+    if (to !== over) timer.current = setTimeout(() => setOver(to), to ? 60 : 250)
+  }
+  const enter = (to: boolean) => (e: PointerEvent) => { if (e.pointerType === 'mouse') soon(to) }
+  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => {
+    if (!over) return
+    const press = (e: globalThis.PointerEvent) => { if (!(e.target as Element).closest('.rails')) setOver(false) }
+    window.addEventListener('pointerdown', press)
+    return () => { window.removeEventListener('pointerdown', press) }
+  }, [over])
   const t = useT()
   const box = useRef<HTMLElement>(null)
   useGlide(box, ':scope>[aria-current]', [{ of: '::before' }])
   const now = useNavigation((s) => s.screen)
   const tools = useShellActions((s) => s.tools)
   const { displaySimulation } = useDisplay()
-  const [theme, setTheme] = useSetting(themeKey, 'dark')
-  const other = resolved(theme as 'dark' | 'light' | 'system') === 'dark' ? 'light' : 'dark'
+  const { light, own } = useLook(), other = light ? 'dark' : 'light'
   return (
-    <nav className="rail" ref={box} aria-label="Screens">
-      <span className="mark"><Icon name="td-mark" size={22} label="Titan Dynamics" /></span>
+    <div
+      className="rails" onPointerEnter={enter(true)} onPointerLeave={enter(false)}
+      onFocus={(e) => { if (e.target.matches(':focus-visible')) soon(true) }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) soon(false) }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && over) setOver(false) }}
+    >
+      {floats
+        ? <button type="button" className="mark" aria-label="Show the screens" aria-expanded={over} onClick={() => { clearTimeout(timer.current); setOver(true) }}><Icon name="td-mark" size={22} /></button>
+        : <span className="mark"><Icon name="td-mark" size={22} label="Titan Dynamics" /></span>}
+      {floats && <i className="edge" />}
+    <nav className={cx('rail', over && 'over')} ref={box} aria-label="Screens">
       {screens.filter((s) => s !== 'sitl' || displaySimulation).map((s) => (
         <button key={s} type="button" className="rl" aria-current={s === now ? 'page' : undefined} onClick={() => navigate(s)}><Icon name={s satisfies IconName} size={20} />{t(s.toUpperCase())}</button>
       ))}
       <span className="grow" />
-      <button type="button" className="rl sm" aria-label={`Use the ${other} theme`} onClick={() => setTheme(other)}><Icon name={other === 'light' ? 'sun' : 'moon'} size={19} />{other.toUpperCase()}</button>
+      {!own && <button type="button" className="rl sm" aria-label={`Use the ${other} theme`} onClick={() => writeSetting(modeKey, other)}><Icon name={other === 'light' ? 'sun' : 'moon'} size={19} />{other.toUpperCase()}</button>}
       <button type="button" className="rl sm" disabled={!tools} onClick={tools}><Icon name="tools" size={19} />TOOLS</button>
     </nav>
+    </div>
   )
 }

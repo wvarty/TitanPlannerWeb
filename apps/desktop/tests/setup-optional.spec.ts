@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, go, resize, shot, test } from './app.ts'
 
 const open = async (page: Page, title: string) => {
   await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: title, exact: true }).click()
@@ -8,7 +8,7 @@ const open = async (page: Page, title: string) => {
   return view
 }
 const setup = async (page: Page) => {
-  await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+  await go(page, 'SETUP')
   const section = page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Optional Hardware' })
   if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click()
 }
@@ -44,7 +44,7 @@ for (const [craft, query] of [['a quad', 'fake=1'], ['a plane', 'fake=3']] as co
         await open(page, title)
         if (process.env['TPN_SHOTS']) await page.waitForTimeout(400).then(() => shot(page, `optional-${craft}-${title.replace('/', '-')}`))
       }
-      await page.getByRole('button', { name: 'FLY', exact: true }).click()
+      await go(page, 'FLY')
       await page.waitForTimeout(700)
       const made = [...new Set(await calls(page))].filter((n) => /^(params|vehicle|motor|outputs|compassmot|px4flow|joystick|inspector|host)\./.test(n))
       expect(made.filter((n) => !reads.has(n))).toEqual([])
@@ -123,7 +123,7 @@ test.describe('the joystick', () => {
     await pad(page, { button: 2 })
     await expect(page.getByText('Move a servo', { exact: true }).last()).toBeVisible()
     // it goes on flying on another screen
-    await page.getByRole('button', { name: 'FLY', exact: true }).click()
+    await go(page, 'FLY')
     await clear(page)
     await expect.poll(async () => (await calls(page)).filter((n) => n === 'joystick.reading').length).toBeGreaterThan(5)
     await pad(page, { gone: true })
@@ -146,7 +146,7 @@ test.describe('the joystick', () => {
   })
   test('Raw Sensors', async ({ started: { page } }) => {
     await clear(page)
-    await page.getByRole('button', { name: 'TOOLS', exact: true }).click()
+    await go(page, 'TOOLS')
     await page.getByRole('button', { name: /Raw Sensors/ }).first().click()
     const view = page.getByRole('dialog', { name: 'Raw Sensors' })
     await expect(view.getByRole('checkbox', { name: 'Gyro Z' })).toBeChecked()
@@ -220,10 +220,10 @@ test.describe('what the pages do', () => {
     await page.getByRole('option', { name: 'Y', exact: true }).click()
     await expo.fill('30')
     await expo.press('Enter')
-    await page.getByRole('button', { name: 'FLY', exact: true }).click()
+    await go(page, 'FLY')
     await expect(page.locator('dialog[open]')).toContainText('Save the changes to the Copter settings of Test Stick?')
     await page.locator('dialog[open]').getByRole('button', { name: 'Save', exact: true }).click()
-    await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+    await go(page, 'SETUP')
     await expect(axis).toContainText('Y')
     await expect(expo).toHaveValue('30')
   })

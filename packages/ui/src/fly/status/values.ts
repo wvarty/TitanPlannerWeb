@@ -38,5 +38,17 @@ export function valueText(name: string, value: unknown, units: DisplayUnits): st
   // the sensors: the names of those that are on
   return Object.entries(o).filter(([, v]) => v === true).map(([k]) => k).join(', ')
 }
+/**
+ * As it is shown: a fraction to three decimals, or to two digits where that would leave none of it. All of it is in its tip.
+ * Places keep theirs.
+ */
+export function shownText(name: string, value: unknown, units: DisplayUnits): string {
+  const text = valueText(name, value, units)
+  if (typeof value !== 'number' || isPlace(name) || fieldInfo[name]?.type === 'date' || !/^-?\d+\.\d{4,}$|E-/.test(text)) return text
+  const x = Number(text)
+  return String(Number(Math.abs(x) < 0.01 ? x.toPrecision(2) : x.toFixed(3)))
+}
+/** Nothing to look at: not there, zero or off. */
+export const isNothing = (text: string): boolean => ['', '0', '-0', 'False', 'NaN', '0, 0, 0'].includes(text)
 /** Whether it is words, which may be too long for its column. */
 export const isLong = (name: string): boolean => ['string', 'object', 'date'].includes(fieldInfo[name]?.type ?? '')

@@ -4,9 +4,10 @@ import type { Locator, Page } from '@playwright/test'
 import { MAV_CMD } from '../../../packages/core/src/mavlink/generated/enums.ts'
 import { MSG_ID } from '../../../packages/core/src/mavlink/index.ts'
 import { Bench, sleep } from '../test/bench.ts'
+import { go } from './app.ts'
 import { connect, expect, test } from './sitl.ts'
 
-const setup = (page: Page) => page.getByRole('button', { name: 'SETUP', exact: true }).click()
+const setup = (page: Page) => go(page, 'SETUP')
 async function open(page: Page, title: string): Promise<Locator> {
   const list = page.getByRole('navigation', { name: 'Setup pages' }), group = list.getByRole('button', { name: 'Optional Hardware' })
   const entry = list.getByRole('button', { name: title, exact: true })

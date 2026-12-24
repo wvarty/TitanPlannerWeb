@@ -66,7 +66,7 @@ test.describe('the command line', () => {
   test('connects, and a second start of the app opens what it was given', SMOKE, async () => {
     const v = await vehicle()
     const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
-    const settings = { offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', TCP_host: '127.0.0.1', TCP_port: String(v.port) }
+    const settings = { offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', TCP_host: '127.0.0.1', TCP_port: String(v.port), plan_cards_open: 'True' }
     await writeFile(join(userData, 'settings.json'), JSON.stringify(settings))
     await writeFile(join(userData, 'nothing.xyz'), '')
     const started = await launch(userData, '', { args: ['-port', 'TCP', '-baud', '0'] })
@@ -79,7 +79,7 @@ test.describe('the command line', () => {
       await writeFile(join(userData, 'field.waypoints'), 'QGC WPL 110\n0\t1\t0\t16\t0\t0\t0\t0\t-35.36\t149.16\t584\t1\n1\t0\t3\t16\t0\t0\t0\t0\t-35.361\t149.161\t100\t1\n')
       await writeFile(join(userData, 'quad.param'), 'ATC_RAT_RLL_P,0.135\nFRAME_CLASS,1\n')
       await second(['field.waypoints'])
-      await expect(page.getByRole('button', { name: 'PLAN', exact: true })).toHaveAttribute('aria-current', 'page')
+      await expect(page.getByRole('main', { name: 'PLAN' })).toBeVisible()
       await expect(page.getByLabel('Lat of 1')).toHaveValue('-35.361')
       await expect(page.getByRole('alertdialog')).toContainText('Reset Home')
       await page.keyboard.press('Escape')
@@ -161,8 +161,8 @@ test('a board that was unplugged gives way to the next vehicle; one that was arm
     first.stop()
     await expect(link(page).getByRole('button', { name: 'Dismiss' })).toBeVisible()
     await addLink(page, 'TCP', `127.0.0.1:${second.port}`)
-    await expect(link(page)).toHaveCount(1)
-    await expect(link(page)).toContainText(String(second.port))
+    // the lost one goes once the new one is there: both show for a moment
+    await expect.poll(async () => (await link(page).allInnerTexts()).map((t) => t.includes(String(second.port)))).toEqual([true])
     await expect(page.locator('.vcard')).toHaveCount(1)
     await expect(page.locator('.vcard')).toContainText('Active')
     await link(page).getByRole('button', { name: 'Disconnect' }).click()

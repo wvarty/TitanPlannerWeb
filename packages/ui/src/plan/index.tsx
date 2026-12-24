@@ -15,7 +15,7 @@ import { corner, finishDrawing } from './PlanLayers.tsx'
 import { PlanMap } from './PlanMap.tsx'
 import { useProfile } from './TerrainProfile.tsx'
 import { PlanSync } from './PlanSync.tsx'
-import { PlanTable } from './PlanTable.tsx'
+import { PlanList } from './PlanList.tsx'
 import { startPlan } from './state.ts'
 import { readPlan, takePlan, writePlan } from './transfer.tsx'
 
@@ -72,9 +72,10 @@ export default function Screen() {
   return (
     <div className="body plan">
       <PlanSync /><Keys />
-      <Splitter id={right ? 'plan_table_width' : 'plan_table_height'} direction={right ? 'across' : 'down'} sized="second" initial={right ? 560 : 300} min={right ? 320 : 44 + 28 + 5 * 30} minOther={right ? 420 : 240} label="Size of the table">
+      {/* the list takes half of the screen at most: the map keeps the rest */}
+      <Splitter id={right ? 'plan_table_width' : 'plan_table_height'} direction={right ? 'across' : 'down'} sized="second" initial={right ? 400 : 300} min={right ? 300 : 222} minOther={right ? 420 : 240} most={(whole) => (right ? whole.width : whole.height) / 2} label="Size of the list">
         <div className="fx g6 plan-upper"><div className="pn grow"><PlanMap profile={profile} /></div><Panel /></div>
-        <div className="pn plan-lower"><PlanBar profile={profile} /><PlanTable /></div>
+        <div className="pn plan-lower"><PlanBar profile={profile} /><PlanList /></div>
       </Splitter>
     </div>
   )

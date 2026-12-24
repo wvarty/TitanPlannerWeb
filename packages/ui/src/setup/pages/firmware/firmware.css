@@ -1,9 +1,9 @@
 .fwtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 .fwtiles>button{height:84px;background:var(--p2);border-radius:6px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left}
-.fwtiles>button.seld{background:var(--sel)}
+.fwtiles>button.seld{background:var(--sel);color:var(--on-sel);--t2:var(--sel-t2);--cy:var(--sel-cy)}
 .fwtiles>button:not(.seld):hover:not(:disabled){background:var(--p3)}
 .fwtiles>button:disabled{opacity:.6;cursor:default}
-.fwtiles svg{flex:none;width:56px;height:56px;fill:currentColor}
+.fwtiles svg{flex:none;width:56px;height:56px;fill:currentColor;color:var(--cy)}
 .fwjob{background:var(--p2);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
 .fwsteps{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-left:auto}
 .fwsteps>span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--t3)}

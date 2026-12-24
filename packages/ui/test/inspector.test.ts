@@ -2,7 +2,7 @@ import { describe, expect, it, test } from 'vitest'
 import { messageByName, type FieldDef } from '@tpn/core/mavlink/payload.ts'
 import { componentName, dateText, fieldKeyName, fieldKeyTitle, fieldsOf, fieldValues, formatBandwidth, formatField, formatRate, isGraphable, isText, matches } from '../src/fly/inspector/fields.ts'
 import { csvName, csvOf, graphUnits, keptPoints, makeGraph, roomFor, smoothChoice, timeTicks } from '../src/fly/inspector/graph.ts'
-import { derivative, holdRange, linearFit, movingAverage, summarize } from '../src/fly/inspector/series-analysis.ts'
+import { derivative, holdRange, linearFit, movingAverage, summarize, graphNumber, onLeastSteps, valueSteps } from '../src/fly/inspector/series-analysis.ts'
 
 const field = (message: string, name: string): FieldDef => {
   const f = fieldsOf(messageByName(message)!).find((x) => x.name === name)
@@ -34,6 +34,19 @@ describe('SeriesAnalysisTests', () => {
     expect(linearFit([1], [2])).toBeUndefined()
     expect(linearFit([1, 1], [2, 3])).toBeUndefined()
     expect(linearFit([1, 2], [2, NaN])).toBeUndefined()
+  })
+  test('AnAxisOfReadingsARoundingErrorApartIsAStepEitherSide', () => {
+    expect(onLeastSteps(12.6, 12.600000000000001)).toEqual([12.599, 12.601])
+    expect(onLeastSteps(0.0024, 0.0031)).toEqual([0.002, 0.004])
+    // ends on steps stay where they are
+    expect(onLeastSteps(12.599, 12.6)).toEqual([12.599, 12.6])
+  })
+  test('AValueHasThreeDecimalsAtMost', () => {
+    expect([0.0028031, 123456.78949, -0.0001, 12.600000000000001, -2.5, 1e21, NaN].map(graphNumber)).toEqual(['0.003', '123456.789', '0', '12.6', '-2.5', '1e+21', 'NaN'])
+    // half a thousandth goes away from zero, on either side
+    expect([0.0625, -0.0625].map(graphNumber)).toEqual(['0.063', '-0.063'])
+    // and no step of the axis needs more
+    expect(valueSteps.every((s) => Number(graphNumber(s)) === s)).toBe(true)
   })
   test('ASummaryHasTheLastLowestHighestMeanAndDeviation', () => {
     const s = summarize([2, 4, NaN, 4, 4, 5, 5, 7, 9])
@@ -132,7 +145,7 @@ describe('graph', () => {
   it('sums up the readings, not their average', () => {
     const g = makeGraph('roll', [at(0, 0), at(1, 3), at(2, 0)], { ...plain, window: 5 })
     expect(g.lines[0]!.smooth).toEqual([1, 1, 1])
-    expect(g.lines[0]!.stats.map((s) => `${s.name} ${s.value}`)).toEqual(['Last 0', 'Lowest 0', 'Highest 3', 'Mean 1', 'Std dev 1.7321'])
+    expect(g.lines[0]!.stats.map((s) => `${s.name} ${s.value}`)).toEqual(['Last 0', 'Lowest 0', 'Highest 3', 'Mean 1', 'Std dev 1.732'])
   })
   it('fits the rate of change when that is what is shown', () => {
     const g = makeGraph('alt', [at(0, 0), at(1, 1), at(2, 4), at(3, 9)], { window: 1, bestFit: true, derivative: true })
@@ -151,6 +164,8 @@ describe('graph', () => {
     expect(roomFor(0, 10)).toEqual([-0.5, 10.5])
     expect(roomFor(0, 0)).toEqual([-0.1, 0.1])
     expect(roomFor(Infinity, -Infinity)).toEqual([0, 1])
+    // a battery's 12.6 V, in the middle of two steps of the axis
+    expect(roomFor(12.6, 12.600000000000001)).toEqual([12.599, 12.601])
   })
   it('marks whole times, 8 at most', () => {
     expect(timeTicks(100.5, 106)).toEqual([101, 102, 103, 104, 105, 106])

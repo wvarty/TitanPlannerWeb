@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { byteCount, LinkCounter, shownSeconds } from '../src/windows/link-stats.ts'
+import { inView } from '../src/windows/linkstats.tsx'
 import { EKF_LIMITS, ekfEstimates, ekfFaults, level, prearmFailures, prearmSince, VIBRATION_LIMITS } from '../src/windows/thresholds.ts'
 
 describe('EKF Status and Vibration', () => {
@@ -32,6 +33,11 @@ describe('Prearm Checks', () => {
 })
 
 describe('Link Stats', () => {
+  it('a line of the graph says its least, most and mean in view, as TP\u2019s graphs do', () => {
+    expect(inView([0, 18862, 9431.126])).toBe(' (Min: 0 Max: 18862 Mean: 9431.04)')
+    expect(inView([612])).toBe(' (Min: 612 Max: 612 Mean: 612)')
+    expect(inView([])).toBe('')
+  })
   const counts = (s: number, lost = 0) => ({ bytesIn: 1000 + s * 2000, bytesOut: 100 + s * 50, packetsIn: 10 + s * 40, packetsLost: lost })
   it('counts from when it was opened, and averages the last seconds', () => {
     const c = new LinkCounter()
@@ -40,7 +46,15 @@ describe('Link Stats', () => {
     expect(c.stats).toEqual({ inPerSecond: 2000, outPerSecond: 50, packetsPerSecond: 40, quality: 0.75, received: 20000, sent: 500, packets: 400, lost: 40 })
     expect(c.graph.t).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
-  it('graphs whole seconds, as TP, so counts that come close together make no spike', () => {
+  it('graphs the last second five times a second', () => {
+    const c = new LinkCounter()
+    // 1000 bytes a second, and 1000 more at once 2 s in
+    for (let i = 0; i <= 20; i++) c.add(i * 200, { bytesIn: i * 200 + (i >= 10 ? 1000 : 0), bytesOut: 0, packetsIn: i, packetsLost: 0 })
+    expect(c.graph.t.map((t) => Math.round(t * 10) / 10)).toEqual([1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3, 3.2, 3.4, 3.6, 3.8, 4])
+    expect(c.graph.in.map(Math.round)).toEqual([1000, 1000, 1000, 1000, 1000, 2000, 2000, 2000, 2000, 2000, 1000, 1000, 1000, 1000, 1000, 1000])
+    expect(c.stats.received).toBe(5000)
+  })
+  it('makes no spike of counts that come close together', () => {
     const c = new LinkCounter()
     // opened 4 ms before the link's next counts: 1500 bytes in 4 ms is not 375 KB/s
     c.add(0, { bytesIn: 50_000, bytesOut: 500, packetsIn: 300, packetsLost: 0 })
@@ -49,7 +63,7 @@ describe('Link Stats', () => {
     for (let s = 1; s <= 3; s++) c.add(4 + s * 1000, { bytesIn: 51_500 + s * 1500, bytesOut: 520 + s * 20, packetsIn: 310 + s * 48, packetsLost: 0 })
     expect(c.graph.in.length).toBe(3)
     expect(Math.max(...c.graph.in)).toBeLessThan(3000)
-    // the counts between points are not lost: a point covers all since the last
+    // a point covers the last second: 57500 less the 56000 before it
     c.add(3504, { bytesIn: 56_750, bytesOut: 590, packetsIn: 470, packetsLost: 0 })
     c.add(4004, { bytesIn: 57_500, bytesOut: 600, packetsIn: 478, packetsLost: 0 })
     expect(c.graph.in.at(-1)).toBe(1500)

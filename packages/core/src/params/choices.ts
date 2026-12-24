@@ -26,11 +26,12 @@ export const numberText = (c: ParamChoices, value: number): string => `${c.areBi
 export const listChoices = (c: ParamChoices): string => c.all.map((a) => `${numberText(c, a.value)}: ${a.name}`).join(', ')
 /** The option a value is, or the bits set in it; undefined for a value that is none of the options. */
 export function nameOfValue(c: ParamChoices, value: number): string | undefined {
-  if (!c.areBits) return c.all.find((a) => a.value === value)?.name
+  if (!c.areBits) return (c.all.find((a) => a.value === value) ?? c.all.find((a) => Math.fround(a.value) === value))?.name
   return c.all.filter((a) => isBitSet(value, a.value)).map((a) => a.name).join(', ') || 'None'
 }
-/** The option that is shown for a value: a REAL32 holds 29 as 28.999999 on some vehicles, which is no 28. */
-export const optionOf = (options: readonly { readonly value: number }[], value: number): number => (options.some((o) => o.value === value) ? value : Math.round(value))
+/** The option that is shown for a value: a REAL32 holds 0.1 as 0.10000000149, and 29 as 28.999999 on some vehicles, which is no 28. */
+export const optionOf = (options: readonly { readonly value: number }[], value: number): number =>
+  options.some((o) => o.value === value) ? value : options.find((o) => Math.fround(o.value) === value)?.value ?? Math.round(value)
 
 const bitsOf = (value: number): bigint => (Number.isFinite(value) ? BigInt(Math.trunc(value)) : 0n)
 export const isBitSet = (value: number, bit: number): boolean => ((bitsOf(value) >> BigInt(bit)) & 1n) === 1n

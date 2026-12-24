@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { outputOf, vehiclesIn } from '../src/sitl/output.ts'
+import { added, blocks, mostLines } from '../src/sitl/output.ts'
 import { addPlace, checkHeading, checkName, firstPlace, parsePlaces } from '../src/sitl/locations.ts'
 
 const field = { Name: 'Field', Lat: -27.5, Lng: 153.1, Heading: 90 }
@@ -22,12 +22,19 @@ describe('simulator locations: TP SITL.cs', () => {
   })
 })
 
-describe("a swarm's output", () => {
-  const lines = ['10: b', '1: a', '10: 1: c', 'no number']
-  it('by vehicle, without its number', () => {
-    expect(vehiclesIn(lines)).toEqual([1, 10])
-    expect(outputOf(lines, 1)).toEqual(['a'])
-    expect(outputOf(lines, 10)).toEqual(['b', '1: c'])
-    expect(outputOf(lines, 0)).toBe(lines)
+describe('what the simulators print: TP SITL.Layout.cs', () => {
+  it('joins what came since, by vehicle in the order of their numbers', () => {
+    const one = added([], [{ vehicle: 10, lines: ['b'] }, { vehicle: 2, lines: ['a'] }])
+    expect(added(one, [{ vehicle: 10, lines: ['c', ''] }, { vehicle: 1, lines: ['z'] }])).toEqual([{ vehicle: 1, first: 0, lines: ['z'] }, { vehicle: 2, first: 0, lines: ['a'] }, { vehicle: 10, first: 0, lines: ['b', 'c', ''] }])
+  })
+  it('keeps the last 3000 lines of each, and how many are gone', () => {
+    const line = (i: number) => String(i), [p] = added(added([], [{ vehicle: 0, lines: Array.from({ length: mostLines }, (_, i) => line(i)) }]), [{ vehicle: 0, lines: ['3000', '3001'] }])
+    expect([p!.first, p!.lines.length, p!.lines[0], p!.lines.at(-1)]).toEqual([2, 3000, '2', '3001'])
+  })
+  it('is drawn in blocks that stay where they are as lines come and go', () => {
+    const from = (first: number, n: number) => blocks({ vehicle: 0, first, lines: Array.from({ length: n }, (_, i) => String(first + i)) }, 10).map((b) => [b.at, b.from, b.lines.length, b.lines[0]])
+    expect(from(0, 25)).toEqual([[0, 0, 10, '0'], [10, 10, 10, '10'], [20, 20, 5, '20']])
+    expect(from(13, 12)).toEqual([[10, 13, 7, '13'], [20, 20, 5, '20']])
+    expect(from(0, 0)).toEqual([])
   })
 })

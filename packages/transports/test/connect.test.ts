@@ -35,7 +35,7 @@ const radio: SerialPortInfo = { path: 'COM3', description: 'SiK radio (COM3)', v
 function start(o: ConnectFeatureOptions = {}) {
   const ports: SerialPortInfo[] = []
   const said: { [K in keyof LinkEvents]?: LinkEvents[K][] } = {}
-  const host = new LinkHost({ createTransport, listSerialPorts: async () => [...ports], createLog: () => undefined, readFile: async () => new Uint8Array() }, { connect: connectFeature({ every: 5, settle: 40, afterReboot: 400, ...o }) })
+  const host = new LinkHost({ createTransport, listSerialPorts: async () => [...ports], createLog: () => undefined, readFile: async () => new Uint8Array() }, { connect: connectFeature({ every: 5, settle: 40, afterReboot: 400, again: 30, learn: 120, silent: 400, ...o }) })
   const { port1, port2 } = new MessageChannel()
   host.attach(portOf(port1))
   const client = createClient<typeof linkMethods, LinkEvents>(portOf(port2))
@@ -101,6 +101,44 @@ describe('the AutoConnect list', () => {
     await client.call('link.disconnect', { linkId: v.linkId })
     await wait(200)
     expect(said.connectFound).toHaveLength(1) // a link that was closed by hand stays closed
+  })
+  // TP's port is listened on once: after its link is closed nothing connects there by itself until TP is started again
+  it('listens again once its link is closed: for another sender, and for the same one after it was silent', async () => {
+    const port = await freeUdpPort()
+    const { client, said } = start()
+    await client.call('connect.configure', { list: [entry({ Port: port })] })
+    await wait(50)
+    const sender = () => {
+      const s = createSocket('udp4')
+      let on = true
+      const timer = setInterval(() => on && s.send(heartbeat(), port, '127.0.0.1', () => {}), 40)
+      cleanup.push(() => clearInterval(timer), () => s.close())
+      return { stop: () => clearInterval(timer), pause: (off: boolean) => void (on = !off) }
+    }
+    const found = () => said.connectFound?.length ?? 0
+    const openAndClose = async () => {
+      const v = await client.call('link.connect', { transport: { kind: 'udp', port }, getParams: false, readOnly: false })
+      await client.call('link.disconnect', { linkId: v.linkId })
+    }
+    const first = sender()
+    await until(() => found() === 1)
+    await openAndClose()
+    // it goes on sending
+    await wait(350)
+    expect(found()).toBe(1)
+    // a simulator that is stopped and started sends from another port
+    first.stop()
+    const second = sender()
+    await until(() => found() === 2)
+    expect(said.connectFound![1]!.transport).toEqual({ kind: 'udp', port })
+    await openAndClose()
+    await wait(350)
+    expect(found()).toBe(2)
+    // a radio that is switched off and on sends from the same one
+    second.pause(true)
+    await wait(600)
+    second.pause(false)
+    await until(() => found() === 3)
   })
   it('ignores what is not MAVLink, and lets a link opened by hand have the port', async () => {
     const port = await freeUdpPort()

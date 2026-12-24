@@ -2,10 +2,10 @@
 .tag.yl{background:var(--ylf);color:var(--on-yl)}
 .tag.rd{background:var(--rd);color:var(--on)}
 .tag.gn{background:var(--gn);color:var(--on)}
-.tag.cy{background:var(--cy);color:var(--on)}
+.tag.cy{background:var(--cy);color:var(--on-cy)}
 .tag.wh{background:var(--t1);color:var(--on)}
 .tag.mg{background:var(--mg);color:var(--on)}
 .sev{width:50px;height:18px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:.05em;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--p4);color:var(--sev)}
-.sev.notice{background:var(--sel);color:#fff}
+.sev.notice{background:var(--sel);color:var(--on-sel)}
 .sev.warn{background:var(--ylf);color:var(--on-yl)}
 .sev.crit{background:var(--rd);color:var(--on)}

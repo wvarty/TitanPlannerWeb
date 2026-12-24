@@ -2,9 +2,9 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, resize, shot, test, SMOKE } from './app.ts'
+import { expect, go, resize, shot, SMOKE, test } from './app.ts'
 
-const home = { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '12', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' }
+const home = { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '12', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16', plan_cards_open: 'True' }
 test.use({ query: 'fake=0', settings: home })
 
 /** The next open and save dialogs answer with these. */
@@ -13,7 +13,7 @@ const dialogs = (app: ElectronApplication, open: string[], save?: string) => app
   dialog.showSaveDialog = () => Promise.resolve({ canceled: !o.save, filePath: o.save ?? '' })
 }, { open, save })
 async function open(page: Page) {
-  await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+  await go(page, 'PLAN')
   const map = page.getByRole('application', { name: 'Plan map' })
   await expect(map.locator('.maplibregl-canvas')).toBeVisible()
   await expect(page.getByRole('radio', { name: /^Mission/ })).toBeVisible()
@@ -27,19 +27,19 @@ async function open(page: Page) {
   }
   return { map, at, click }
 }
-const rows = (page: Page) => page.getByRole('grid', { name: 'Waypoints' }).locator('.plan-row')
-const cell = (page: Page, name: string | RegExp) => page.getByRole('grid', { name: 'Waypoints' }).getByRole('textbox', { name })
+const rows = (page: Page) => page.locator('.wp-list').locator('.wp-card')
+const cell = (page: Page, name: string | RegExp) => page.locator('.wp-list').getByRole('textbox', { name })
 const undo = process.platform === 'darwin' ? 'Meta+z' : 'Control+z'
 const held = process.platform === 'darwin' ? 'Meta' : 'Control'
 
-test('a mission is drawn by clicking, edited in the table, undone, saved and loaded', async ({ started: { app, page, userData } }) => {
+test('a mission is drawn by clicking, edited in its cards, undone, saved and loaded', async ({ started: { app, page, userData } }) => {
   const { click, at } = await open(page)
   for (const [x, y] of [[-200, -60], [0, -110], [180, -40]] as const) await click(x, y)
   await expect(rows(page)).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Waypoint 3' })).toBeVisible()
   await expect(page.getByLabel('Estimate')).toContainText('3 waypoints')
 
-  // the table
+  // the cards
   const alt = cell(page, 'Alt (m) of 2')
   await expect(alt).toHaveValue('100')
   await alt.fill('55')
@@ -113,7 +113,7 @@ test('a menu inside a menu opens beside its item, whichever was open before', as
   await expect(item('Waypoint Here')).toBeVisible()
 })
 
-test('each plan has its own table and its own undo, and a polygon becomes a fence', async ({ started: { page } }) => {
+test('each plan has its own cards and its own undo, and a polygon becomes a fence', async ({ started: { page } }) => {
   const { click, map } = await open(page)
   await click(-100, -80)
   await click(100, -80)
@@ -130,11 +130,12 @@ test('each plan has its own table and its own undo, and a polygon becomes a fenc
   await click(-220, -120)
   const card = page.getByRole('region', { name: 'Polygon' })
   await expect(card).toContainText('Area')
-  await card.getByRole('radio', { name: 'Fence Inclusion' }).click()
+  await card.getByRole('button', { name: 'Fence Inclusion' }).click()
   await expect(card).toContainText('Inclusion Fence')
   await expect(rows(page)).toHaveCount(4)
   await expect(page.getByRole('combobox', { name: 'Command of 1' })).toContainText('FENCE_POLYGON_VERTEX_INCLUSION')
-  await card.getByRole('radio', { name: 'Fence Exclusion' }).click()
+  await card.getByRole('button', { name: 'Fence Exclusion' }).click()
+  await expect(card.getByRole('button', { name: 'Fence Exclusion' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('combobox', { name: 'Command of 1' })).toContainText('FENCE_POLYGON_VERTEX_EXCLUSION')
   await card.getByRole('button', { name: 'Done' }).click()
   // a circle to stay out of, as large as WP Radius
@@ -149,7 +150,7 @@ test('each plan has its own table and its own undo, and a polygon becomes a fenc
   await click(10, -40)
   await page.getByRole('button', { name: 'Fence point 1' }).click()
   await page.keyboard.up(held)
-  await expect(page.locator('.plan-row.picked')).toHaveCount(0)
+  await expect(page.locator('.wp-card.picked')).toHaveCount(0)
   await expect(rows(page)).toHaveCount(4)
 
   await page.getByRole('radio', { name: /^Mission/ }).click()
@@ -171,7 +172,7 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
   await page.mouse.move(b.x, b.y, { steps: 4 })
   await page.mouse.up()
   await page.keyboard.up(held)
-  await expect(page.locator('.plan-row.picked')).toHaveCount(2)
+  await expect(page.locator('.wp-card.picked')).toHaveCount(2)
   await page.keyboard.press('Delete')
   await expect(rows(page)).toHaveCount(1)
   await page.keyboard.press(undo)
@@ -184,7 +185,7 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
   await page.getByRole('button', { name: 'Waypoint 1', exact: true }).click()
   await page.getByRole('button', { name: 'Waypoint 2', exact: true }).click()
   await page.keyboard.up(held)
-  await expect(page.locator('.plan-row.picked')).toHaveCount(2)
+  await expect(page.locator('.wp-card.picked')).toHaveCount(2)
   const grip = at(-200, -60)
   await page.mouse.move(grip.x, grip.y)
   await page.mouse.down()
@@ -199,7 +200,7 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
 
   // beside a row, from its menu: between the two on the map
   for (const [name, row] of [['Add Below', 0], ['Add Above', 1]] as const) {
-    await page.locator('.plan-row .num').nth(row).click({ button: 'right' })
+    await page.locator('.wp-card .hold').nth(row).click({ button: 'right' })
     await page.getByRole('menuitem', { name, exact: true }).click()
     await expect(rows(page)).toHaveCount(4)
     expect(Number(await lat(2))).toBeCloseTo((Number(before[0]) + Number(before[1])) / 2, 5)
@@ -210,12 +211,11 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
   await page.getByRole('button', { name: 'Add a waypoint between 1 and 2' }).click()
   await expect(rows(page)).toHaveCount(4)
   await page.keyboard.press(undo)
-  // a row dragged by its number
-  const numbers = page.locator('.plan-row .num')
-  const first = (await numbers.nth(0).boundingBox())!
+  // a card dragged by its handle, past the last
+  const first = (await page.locator('.wp-card .hold').nth(0).boundingBox())!, last = (await page.locator('.wp-card').nth(2).boundingBox())!
   await page.mouse.move(first.x + 8, first.y + 10)
   await page.mouse.down()
-  await page.mouse.move(first.x + 8, first.y + 72, { steps: 5 })
+  await page.mouse.move(first.x + 8, last.y + last.height, { steps: 5 })
   await page.mouse.up()
   expect([await lat(1), await lat(2), await lat(3)]).toEqual([before[1], before[2], before[0]])
   await page.keyboard.press(undo)
@@ -230,8 +230,8 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
   await page.getByRole('button', { name: 'OK' }).click()
   await expect(cell(page, 'Alt (m) of 1')).toHaveValue('200')
 
-  await page.getByRole('button', { name: 'FLY', exact: true }).click()
-  await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+  await go(page, 'FLY')
+  await go(page, 'PLAN')
   await expect(rows(page)).toHaveCount(4)
 })
 
@@ -307,7 +307,7 @@ test('home, measuring, the polygon’s card, the profile, the style and the dock
   await expect(style).toBeHidden()
 
   await page.getByRole('button', { name: 'Switch Docking' }).click()
-  await expect(page.getByRole('separator', { name: 'Size of the table' })).toHaveAttribute('aria-orientation', 'vertical')
+  await expect(page.getByRole('separator', { name: 'Size of the list' })).toHaveAttribute('aria-orientation', 'vertical')
   await expect(rows(page)).toHaveCount(2)
   await shot(page, 'plan-right')
 })
@@ -331,11 +331,13 @@ test.describe('with a vehicle', () => {
 
     await click(150, 60)
     await expect(rows(page)).toHaveCount(8)
-    await expect(page.getByRole('radio', { name: 'Mission *' })).toBeVisible()
+    // changed since it was written: its name has no mark, and its tip says so
+    const mission = page.getByRole('radio', { name: 'Mission', exact: true })
+    await expect(mission).toHaveAttribute('data-tip', 'Not written to the vehicle yet')
     await page.getByRole('button', { name: 'Write', exact: true }).click()
     await expect(page.getByRole('dialog', { name: 'Write' })).toContainText('Waypoints')
     await expect(page.getByText('The mission was written')).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByRole('radio', { name: 'Mission', exact: true })).toBeVisible()
+    await expect(mission).not.toHaveAttribute('data-tip')
 
     await page.getByRole('button', { name: 'Read', exact: true }).click()
     await expect(page.getByText('This will clear your existing points, Continue?')).toBeVisible()
@@ -380,4 +382,86 @@ test('a menu closes when its button is pressed again', async ({ started: { page 
   await expect(menu.getByRole('menuitem', { name: /MAVFTP/ })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
+})
+
+test.describe('the cards beside the map', () => {
+  test.use({ settings: { ...home, plan_cards_open: 'False', FP_docking: 'Right' } })
+  test('the current one shows all its values, and each is dragged to its place', async ({ started: { page } }) => {
+    const { click } = await open(page)
+    for (let i = 0; i < 6; i++) await click(-200 + i * 70, i % 2 ? -110 : -40)
+    const card = (n: number) => page.getByRole('listitem', { name: new RegExp(`^${n}, `) }), list = page.locator('.wp-list')
+    await expect(rows(page)).toHaveCount(6)
+    // the one added last is the current one: only it is open
+    await expect(card(6)).toHaveAttribute('aria-current', 'true')
+    await expect(cell(page, /^Lat of/)).toHaveCount(1)
+    for (let n = 1; n <= 6; n++) {
+      const alt = cell(page, `Alt (m) of ${n}`)
+      await alt.fill(String(n * 10))
+      await alt.press('Enter')
+    }
+    const alts = () => list.locator('.wp-card').evaluateAll((all) => all.sort((a, b) => Number(a.getAttribute('aria-posinset')) - Number(b.getAttribute('aria-posinset'))).map((c) => c.querySelector<HTMLInputElement>('[data-cell$=":alt"]')!.value).join(' '))
+    expect(await alts()).toBe('10 20 30 40 50 60')
+    // nothing runs out of the list at its side
+    expect(await list.evaluate((l) => l.scrollWidth - l.clientWidth)).toBe(0)
+    await shot(page, 'plan-cards')
+
+    // a press on a control of a closed card does what it says, though the cards move
+    await card(2).getByRole('combobox', { name: 'Command of 2' }).click()
+    await page.getByRole('option', { name: 'LOITER_TIME', exact: true }).click()
+    await expect(card(2)).toHaveAttribute('aria-current', 'true')
+    await expect(cell(page, 'Lat of 2')).toBeVisible()
+    await page.waitForTimeout(300)
+
+    const drag = async (from: number, to: number, end: () => Promise<void> = () => page.mouse.up()) => {
+      const a = (await card(from).locator('.hold').boundingBox())!, b = (await card(to).boundingBox())!
+      await page.mouse.move(a.x + 6, a.y + a.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(a.x + 6, to > from ? b.y + b.height - 6 : b.y + 6, { steps: 8 })
+      await page.waitForTimeout(280)
+      await end()
+      await page.waitForTimeout(280)
+    }
+    await drag(1, 3, async () => {
+      // those it passed have made room, and nothing is changed yet
+      await expect(page.locator('.wp-card.held')).toHaveCount(1)
+      const [held, second] = [(await page.locator('.wp-card.held').boundingBox())!, (await card(2).boundingBox())!]
+      expect(second.y).toBeLessThan(held.y)
+      await shot(page, 'plan-cards-drag')
+      await page.keyboard.press('Escape')
+      await page.mouse.up()
+    })
+    expect(await alts()).toBe('10 20 30 40 50 60')
+    await drag(1, 3)
+    expect(await alts()).toBe('20 30 10 40 50 60')
+    await drag(5, 1)
+    expect(await alts()).toBe('50 20 30 10 40 60')
+    await page.keyboard.press(undo)
+    expect(await alts()).toBe('20 30 10 40 50 60')
+    // and from the keyboard, by its handle
+    await card(2).getByRole('button', { name: 'Move 2', exact: true }).focus()
+    await page.keyboard.press('ArrowUp')
+    await page.waitForTimeout(280)
+    expect(await alts()).toBe('30 20 10 40 50 60')
+
+    // the arrows go from box to box
+    await cell(page, 'Alt (m) of 3').focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(cell(page, 'Alt (m) of 4')).toBeFocused()
+    await expect(card(4)).toHaveAttribute('aria-current', 'true')
+
+    // what the command has no use for is a press away
+    await card(4).getByRole('button', { name: 'All Values' }).click()
+    await expect(cell(page, /^P\d of 4$/).first()).toBeVisible()
+    await card(4).getByRole('button', { name: 'Fewer Values' }).click()
+    await page.getByRole('button', { name: 'Expand All' }).click()
+    await expect(cell(page, /^Lat of/)).toHaveCount(await rows(page).count())
+    await shot(page, 'plan-cards-open')
+    await card(1).getByRole('button', { name: 'More of 1' }).click()
+    await page.getByRole('menuitem', { name: 'Duplicate' }).click()
+    await expect(page.getByText('7 items')).toBeVisible()
+    await page.getByRole('button', { name: 'Switch Docking' }).click()
+    await page.getByRole('button', { name: 'Collapse All' }).click()
+    await page.waitForTimeout(400)
+    await shot(page, 'plan-cards-under')
+  })
 })

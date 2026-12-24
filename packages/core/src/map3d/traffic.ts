@@ -1,6 +1,5 @@
 /** Aircraft in the scene. TP Overlays/AdsbOverlay.cs. */
-import { categoryName, KEEP_SECONDS, predict, type Plane } from '../outputs/adsb/plane.ts'
-import { MAV_COLLISION_THREAT_LEVEL } from '../mavlink/generated/enums.ts'
+import { KEEP_SECONDS, predict, type Plane } from '../outputs/adsb/plane.ts'
 import { distanceOf, type LatLng, type LatLngAlt } from '../mission/geodesy.ts'
 import type { GroundAt } from './mission.ts'
 import type { Vec3 } from './matrix.ts'
@@ -61,16 +60,3 @@ export function facingCircle(center: Vec3, radius: number, camera: Vec3): number
   return out
 }
 
-export interface TrafficUnits { alt: number; altUnit: string; dist: number; distUnit: string; speed: number; speedUnit: string }
-/** The tooltip's lines. `ownAlt`: our vehicle's altitude above sea level, as the aircraft's is. */
-export function trafficLines(plane: Plane, distance: number, ownAlt: number, u: TrafficUnits): string[] {
-  const delta = (plane.alt - ownAlt) * u.alt
-  return [
-    `ICAO: ${plane.id}`, `Callsign: ${plane.callsign}`, `Type\\Category: ${[plane.type, categoryName(plane.category)].filter(Boolean).join(' ')}`,
-    `Squawk: ${plane.squawk}`, `Altitude: ${(plane.alt * u.alt).toFixed(0)} ${u.altUnit}`, `Speed: ${(plane.speed * u.speed).toFixed(0)} ${u.speedUnit}`,
-    `Heading: ${plane.heading.toFixed(0)}°`,
-    `Distance: ${distance > 1000 ? `${Number((distance / 1000).toFixed(1))} km` : `${(distance * u.dist).toFixed(0)} ${u.distUnit}`}`,
-    `Alt Delta: ${delta >= 0 ? '+' : ''}${delta.toFixed(0)} ${u.altUnit}`,
-    ...(plane.threat === MAV_COLLISION_THREAT_LEVEL.NONE ? [] : [`Collision risk: ${plane.threat === MAV_COLLISION_THREAT_LEVEL.LOW ? 'Warning' : 'Danger'}`]),
-  ]
-}

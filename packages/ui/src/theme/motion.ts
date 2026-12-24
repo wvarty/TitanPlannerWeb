@@ -232,6 +232,30 @@ export function usePush(box: RefObject<HTMLElement | null>, open: boolean, done:
   }, [box, open, edge])
 }
 
+// What lies over the page
+
+/**
+ * Brings something in over the page from the side it stands at, and takes it out again, `done` once it is out of sight. The page
+ * stays as it is.
+ */
+export function useSlide(box: RefObject<HTMLElement | null>, open: boolean, done: () => void): void {
+  // one that is open from the start is there at once
+  const last = useRef(open)
+  const end = useRef(done)
+  useEffect(() => { end.current = done })
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el || last.current === open) return
+    last.current = open
+    const was = getComputedStyle(el), out = { translate: '100% 0', opacity: 0.3 }, there = { translate: '0 0', opacity: 1 }
+    const from = el.getAnimations().length ? { translate: was.translate, opacity: Number(was.opacity) } : open ? out : there
+    for (const a of el.getAnimations()) a.cancel()
+    if (still()) return open ? undefined : end.current()
+    const move = el.animate([from, open ? there : out], { duration: open ? long : normal, easing: easeMove, fill: open ? 'none' : 'forwards' })
+    if (!open) move.finished.then(() => end.current(), () => undefined)
+  }, [box, open])
+}
+
 // The theme
 
 /** Changes every color at once, the new ones spreading from the last press. `change` is always run, whatever can be shown. */

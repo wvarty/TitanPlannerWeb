@@ -22,7 +22,7 @@ export const windows: AppWindow[] = [
     View: later(() => import('./prearm.tsx')), tool: { group: 'Vehicle', text: 'Why the vehicle will not arm' },
   },
   {
-    id: 'linkstats', title: 'Link Stats', width: 560, popOut: { width: 580, height: 560 }, keywords: 'connection statistics bytes packets lost quality mavlink signing',
+    id: 'linkstats', title: 'Link Stats', width: 560, popOut: { width: 580, height: 440 }, own: true, keywords: 'connection statistics bytes packets lost quality mavlink signing',
     View: later(() => import('./linkstats.tsx')), tool: { group: 'Outputs & Links', text: 'What goes over the connection, and what is lost' },
   },
   {

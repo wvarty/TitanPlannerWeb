@@ -11,7 +11,7 @@ Tests are in `packages/core/test/params/`. Those named after a TP test class are
 | Choices and bitmasks | `ParamChoices.cs` | `choices.ts` | `names.test.ts` (ParamChoicesTests) |
 | `.param` and `.parm` files, compared and sorted into what can be loaded | `ParamFile.cs`, `ParamFileLoad.cs`, `paramcompare.cs` | `files.ts` | `files.test.ts` (ParamFileLoadTests) |
 | Order of the list, its tree, enables first, system ids last | `ConfigRawParams.cs` | `names.ts` | `names.test.ts` |
-| Full Parameter List: search, groups, modified, not default, favorites, range and number checks, sums, reboot needed | `ConfigRawParams.cs` | `table.ts`, `expression.ts` | `table.test.ts` |
+| Parameters: search, groups, modified, not default, favorites, range and number checks, sums, reboot needed | `ConfigRawParams.cs` | `table.ts`, `expression.ts` | `table.test.ts` |
 | Writing those the vehicle hasn't listed, in passes | `ParamWriteByName.cs` | `write-by-name.ts` | `write.test.ts` (ParamWriteByNameTests) |
 | Loading from several vehicles in turn; a delayed write that only sends the last value | `VehicleParamQueue.cs` | `queue.ts` | `write.test.ts` (VehicleParamQueueTests, ParamLoadProgressTests) |
 

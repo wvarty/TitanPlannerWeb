@@ -210,7 +210,7 @@ export default function Rtk() {
           </MapView></div>
           {ublox && <Card title="Saved positions">
             <div className="fx g8"><span className="t2 s12 grow">With the antenna back at one of these, the base station works at once, without a survey.</span><Button size="small" onClick={() => change([...saved, { lat: 0, lng: 0, alt: 0, name: 'New position' }])}>Add Position</Button></div>
-            {saved.length === 0 ? <p className="t3 s12">None yet. Save the position once it is found, or add one that you know.</p> : (
+            {saved.length === 0 ? <p className="t3 s12">None saved</p> : (
               <Table label="Saved positions" columns="minmax(110px,1fr) 130px 130px 96px auto" heads={['Name', 'Latitude', 'Longitude', 'Altitude', '']}>
                 {saved.map((p, i) => <Tr key={i} now={inUse(p)} label={p.name} cells={[
                   <Field small aria-label="Name" value={p.name} onChange={(name) => edit(i, { name })} />,

@@ -1,0 +1,8 @@
+/* What floats over a map, a picture or the page: see-through, and blurred and darkened under it, so that its text reads on any
+   ground. What stands on it (cards, buttons, tracks) is lighter glass and not a color of its own. The element that has the
+   backdrop must be the one that fades: a parent with an opacity would take away what is behind it */
+:is(.pill,.disc,.map>.over .seg,.m3d .tools .seg,.fly-where>.card,.adsb-tip,.nerds,.plan-card,.plan-profile,.plan-profile .readout,.survey-note,.survey-profile,.autoland-tag,.fly-wind,.gsay,.menu:not(.opts),.toast,.conn-panel,.flying .rails>.rail){
+  backdrop-filter:var(--frost);--p2:var(--glass-on);--p3:var(--glass-up);--p4:var(--glass-top);--sep:var(--glass-on)}
+/* dark in both themes, as what is written on them is white */
+:is(.nerds,.autoland-tag,.fly-wind,.gsay){backdrop-filter:var(--frost-dark)}
+:is(.map>.over,.m3d .tools) .seg{background:var(--glass);box-shadow:var(--line-glass)}

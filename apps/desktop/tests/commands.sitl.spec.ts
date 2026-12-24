@@ -5,6 +5,7 @@ import { actions, actionLabel } from '../../../packages/ui/src/fly/actions/actio
 import { MAV_CMD } from '../../../packages/core/src/mavlink/generated/enums.ts'
 import { distanceOf } from '../../../packages/core/src/mission/geodesy.ts'
 import { Bench } from '../test/bench.ts'
+import { go } from './app.ts'
 import { arm, chooseMode, connect, expect, test } from './sitl.ts'
 
 // a camera and a gimbal worked by servos; it stays armed on the ground
@@ -71,10 +72,10 @@ test('each command of the list, and each of the map\'s menu', async ({ page, sit
 
     // a mission from the other station: this one reads it on its own screen
     await b.client.call('mission.write', { vehicle: b.key, type: 0, items: mission })
-    await page.getByRole('button', { name: 'PLAN', exact: true }).click()
+    await go(page, 'PLAN')
     await page.getByRole('button', { name: 'Read', exact: true }).click()
     await page.waitForTimeout(3000)
-    await page.getByRole('button', { name: 'FLY', exact: true }).click()
+    await go(page, 'FLY')
     await menu([0.55, 0.5], 'Home', 'Set Home Here')
     await page.getByRole('alertdialog').getByRole('button', { name: 'Set Home Here' }).click()
     await b.until('home moved', async () => distanceOf(await b.client.call('vehicle.getHome', { vehicle: b.key }), home) > 3)

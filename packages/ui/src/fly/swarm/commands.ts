@@ -2,7 +2,7 @@
 import { create } from 'zustand'
 import type { CommandResult, VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
 import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
-import { link, readField, vehicleName } from '../../stores/index.ts'
+import { link, readAboveHome, readField, vehicleName } from '../../stores/index.ts'
 
 export interface Said { text: string; state: 'sending' | 'ok' | 'bad' }
 export const useSaid = create<{ said: Readonly<Record<VehicleKey, Said>> }>(() => ({ said: {} }))
@@ -32,4 +32,4 @@ export const mode = (name: string) => (v: VehicleInfo): Promise<CommandResult> =
 export const arm = (on: boolean) => (v: VehicleInfo): Promise<CommandResult> => link.call('vehicle.arm', { vehicle: v.key, arm: on, force: false })
 export const takeoff = (alt: number) => (v: VehicleInfo): Promise<CommandResult> => link.call('vehicle.command', { vehicle: v.key, command: MAV_CMD.TAKEOFF, params: [0, 0, 0, 0, 0, 0, alt], requireAck: true })
 /** Those that fly, for the questions before something that ends that. */
-export const flying = (vehicles: readonly VehicleInfo[]): VehicleInfo[] => vehicles.filter((v) => readField<boolean>('armed', v.key) && (readField('alt', v.key) ?? 0) > 2)
+export const flying = (vehicles: readonly VehicleInfo[]): VehicleInfo[] => vehicles.filter((v) => readField<boolean>('armed', v.key) && readAboveHome(v.key) > 2)

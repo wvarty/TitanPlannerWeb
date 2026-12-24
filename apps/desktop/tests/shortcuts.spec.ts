@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { shortcutList } from '../../../packages/ui/src/shell/shortcut-list.ts'
-import { expect, test } from './app.ts'
+import { expect, go, test } from './app.ts'
 
 test.use({ query: 'fake=1', settings: { TXT_homelat: '-27.7654', TXT_homelng: '153.3301', TXT_homealt: '12', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '16' } })
 test.setTimeout(90_000)
@@ -80,7 +80,7 @@ test('those that work everywhere', async ({ started: { page } }) => {
 
 test('those of PLAN', async ({ started: { app, page, userData } }) => {
   await page.keyboard.press('F3')
-  const map = page.getByRole('application', { name: 'Plan map' }), rows = page.getByRole('grid', { name: 'Waypoints' }).locator('.plan-row')
+  const map = page.getByRole('application', { name: 'Plan map' }), rows = page.locator('.wp-list').locator('.wp-card')
   await expect(map.locator('.maplibregl-canvas')).toBeVisible()
   await expect(rows).toHaveCount(7)
   const box = (await map.boundingBox())!
@@ -142,7 +142,7 @@ test('those of PLAN', async ({ started: { app, page, userData } }) => {
 })
 
 test('those of a page or a window, and that is all of them', async ({ started: { app, page, userData } }) => {
-  await page.getByRole('button', { name: 'SITL', exact: true }).click()
+  await go(page, 'SITL')
   await expect(page.getByRole('main', { name: 'SITL' }).getByRole('button').first()).toBeVisible()
   // as many as the Swarm card has, at once, as TP: one is enough here
   const count = page.getByRole('main', { name: 'SITL' }).getByRole('spinbutton', { name: 'Count' })
@@ -153,12 +153,12 @@ test('those of a page or a window, and that is all of them', async ({ started: {
     const stop = page.getByRole('main', { name: 'SITL' }).getByRole('button', { name: 'Stop', exact: true })
     // the made-up link reaches no simulator, and says so
     await page.getByRole('alertdialog').filter({ hasText: 'Could not connect to SITL' }).getByRole('button', { name: 'OK' }).click({ timeout: 15_000 })
-    await page.getByRole('button', { name: 'SITL', exact: true }).click()
+    await go(page, 'SITL')
     await stop.click()
     await expect(stop).toBeHidden()
   }
-  await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
-  await page.getByRole('button', { name: 'Full Parameter List' }).click()
+  await go(page, 'CONFIG')
+  await page.getByRole('button', { name: 'Parameters', exact: true }).click()
   const list = page.locator('.param-list:not(.embedded)'), name = 'BATT_CAPACITY'
   await list.getByRole('combobox', { name: 'Search parameters' }).fill(name)
   await page.keyboard.press('Enter')
@@ -173,7 +173,7 @@ test('those of a page or a window, and that is all of them', async ({ started: {
   await page.waitForTimeout(500)
   await page.keyboard.press('Escape')
 
-  await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+  await go(page, 'SETUP')
   const pages = page.getByRole('navigation', { name: 'Setup pages' })
   await pages.getByRole('button').first().waitFor()
   for (const closed = pages.locator('[aria-expanded=false]'); await closed.count();) await closed.first().click()

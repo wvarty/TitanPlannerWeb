@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { ParamMetadata, unpackMetadata, type MetaPack, type ParamMeta } from '@tpn/core/params/metadata.ts'
 import { formatFavorites, parseFavorites } from '../src/params/favorites.ts'
 import { optionsOf, suggestNames, withLinks } from '../src/params/format.ts'
-import { ALL, FAVORITES, findFriendly, friendlyList, groupsOf, isOutside, OTHER, prefixOf } from '../src/params/friendly.ts'
 import { writeReport, type Written } from '../src/params/report.ts'
 import { OpenTable } from '../src/params/tables.ts'
 
@@ -59,34 +58,6 @@ describe('TitanLRS', () => {
     expect(tlrs('RX_MODEL_ID')?.readOnly).toBe(true)
     // only a TitanLRS component's: an autopilot's TX_POWER, were there one, would not be TitanLRS's
     expect(docs.get('TX_GCSOVR_MASK', 'ArduCopter2')).toBeUndefined()
-  })
-})
-
-describe('Standard and Advanced Params', () => {
-  it('takes a name\'s first part without its number or letter', () => {
-    expect(['BATT2_CAPACITY', 'RNGFNDA_TYPE', 'EK3_ENABLE', 'PTCH2SRV_P', 'FOO7_X', 'H_SW'].map(prefixOf)).toEqual(['BATT', 'RNGFND', 'EK3', 'PTCH2SRV', 'FOO', 'H'])
-  })
-  const docs = new Map([
-    meta('BATT2_CAPACITY'), meta('BATT_CAPACITY', { description: 'How much\n it  holds', rebootRequired: true }), meta('BATT_ARM', { user: 'Advanced' }), meta('RTL_ALT'), meta('FOO_A'), meta('ZIGZ_A'),
-    meta('NO_TITLE', { humanName: '' }), meta('PLAIN_A', { user: '' }),
-  ].map((m) => [m.name, m]))
-  const list = friendlyList([...docs.keys(), 'UNKNOWN'], (n) => docs.get(n), new Set(['RTL_ALT']), 'Standard')
-  it('lists favorites first, those alone last, and the first of several before the numbered ones', () => {
-    expect(list.map((f) => [f.name, f.group])).toEqual([['RTL_ALT', FAVORITES], ['BATT_CAPACITY', 'Batteries'], ['BATT2_CAPACITY', 'Batteries'], ['FOO_A', OTHER], ['ZIGZ_A', OTHER]])
-    expect(groupsOf(list)).toEqual([{ group: ALL, count: 5 }, { group: FAVORITES, count: 1 }, { group: 'Batteries', count: 2 }, { group: OTHER, count: 2 }])
-  })
-  it('has those without a level on the Advanced page', () => {
-    expect(friendlyList(docs.keys(), (n) => docs.get(n), new Set(), 'Advanced').map((f) => f.name)).toEqual(['BATT_ARM', 'PLAIN_A'])
-  })
-  it('says what takes a restart, and finds every word anywhere', () => {
-    expect(list[1]!.about).toBe('How much it holds. Takes effect after a restart.')
-    expect(findFriendly(list, 'holds batteries', ALL).map((f) => f.name)).toEqual(['BATT_CAPACITY'])
-    expect(findFriendly(list, '', 'Batteries')).toHaveLength(2)
-    expect(findFriendly(list, 'holds nothing', ALL)).toEqual([])
-  })
-  it('doesn\'t call a float\'s rounding out of range', () => {
-    expect(isOutside(Math.fround(0.1), { min: 0, max: 0.1 })).toBe(false)
-    expect(isOutside(0.2, { min: 0, max: 0.1 })).toBe(true)
   })
 })
 

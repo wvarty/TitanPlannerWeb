@@ -1,6 +1,7 @@
 import './theme/tokens.css'
 import './theme/base.css'
 import './theme/motion.css'
+import './theme/glass.css'
 // the styles of every component, before those of the screens, so that a class works wherever it is used
 import './components/index.ts'
 import { createRoot } from 'react-dom/client'
@@ -11,7 +12,6 @@ import { toast } from './components/toasts.ts'
 import { TooltipHost } from './components/Tooltip.tsx'
 import { startJoysticks } from './joystick/session.ts'
 import './search/register.ts'
-import { themeKey } from './shell/Rail.tsx'
 import { PopOut, Shell } from './shell/Shell.tsx'
 import { followAutoConnect } from './connection/auto-connect.ts'
 import { followRadios } from './connection/radios.ts'
@@ -23,9 +23,9 @@ import { reopenLinks } from './stores/connect.ts'
 import { configureLinkHost } from './stores/host-config.ts'
 import { startSpeech } from './speech/speaker.ts'
 import { loadSettings, onSettings, readSetting } from './stores/settings.ts'
+import { startThemes } from './stores/themes.ts'
 import { followAltAmsl } from './fly/actions/alt-amsl.ts'
 import { followLinkHost } from './stores/vehicles.ts'
-import { applyTheme, type Theme } from './theme/theme.ts'
 import { serveScripts } from './fly/scripts/store.ts'
 import { VideoHost } from './video/VideoHost.tsx'
 import { followVideo } from './video/store.ts'
@@ -68,7 +68,6 @@ export async function mount(root: HTMLElement): Promise<void> {
     },
   })
 
-  const follow = () => applyTheme(readSetting(themeKey, 'dark') as Theme)
   // as TP: the system's language until one is chosen
   const speak = async () => {
     await setLanguage(readSetting('language', '') || navigator.language)
@@ -79,8 +78,7 @@ export async function mount(root: HTMLElement): Promise<void> {
   } catch (e) {
     console.error('The settings could not be read', e)
   }
-  follow()
-  onSettings(follow)
+  await startThemes(view === null)
   await speak().catch((e: unknown) => { console.error('The language could not be read', e) })
   onSettings(() => { speak().catch(console.error) })
   if (view === null) {

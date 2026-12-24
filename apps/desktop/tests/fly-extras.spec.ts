@@ -1,5 +1,5 @@
 /** PreFlight, Live Data, Multi Plot, Gauges, Transponder, the Warning Manager and the flight summary, of a made-up quad. */
-import { expect, resize, shot, test } from './app.ts'
+import { expect, go, resize, shot, test } from './app.ts'
 import type { Page } from '@playwright/test'
 
 test.use({ query: 'fake=1&flown=1' })
@@ -14,7 +14,7 @@ const tab = async (page: Page, name: string) => {
 test('PreFlight: its checks follow the vehicle, and its editor changes them', async ({ started: { page } }) => {
   await tab(page, 'PreFlight')
   const pane = page.getByRole('tabpanel', { name: 'PreFlight' })
-  await expect(pane.getByText(/Gps Sat Count/i).first()).toBeVisible()
+  await expect(pane.getByText(/GPS Sat Count/).first()).toBeVisible()
   await shot(page, 'preflight')
   await pane.getByRole('button', { name: /^Edit/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Preflight Checklist' })
@@ -29,8 +29,16 @@ test('PreFlight: its checks follow the vehicle, and its editor changes them', as
   await expect(pane).not.toContainText('Telemetry Signal')
   // one that has no reading is ticked by hand
   const byHand = pane.getByRole('checkbox', { name: /Tail and wings/ })
+  const clear = pane.getByRole('button', { name: 'Clear Ticks' })
+  await expect(clear).toBeDisabled()
   await pane.getByText('Tail and wings secured?').click()
   await expect(byHand).toBeChecked()
+  // those that go by a reading stay as they are
+  const read = pane.getByRole('listitem', { name: /: ticked/ }), many = await read.count()
+  await clear.click()
+  await expect(byHand).not.toBeChecked()
+  await expect(clear).toBeDisabled()
+  expect(await read.count()).toBe(many)
 })
 
 test('Live Data: graphs what is chosen, and keeps it', async ({ started: { page } }) => {
@@ -104,7 +112,7 @@ test('Transponder: connects when asked, and shows what its status says', async (
 })
 
 test('Warning Manager: opened from Tools, a warning made there colors its reading', async ({ started: { page } }) => {
-  await page.getByRole('button', { name: 'TOOLS' }).click()
+  await go(page, 'TOOLS')
   await page.getByRole('button', { name: 'Open: Warning Manager' }).click()
   const win = page.getByRole('dialog', { name: 'Warning Manager' })
   await win.getByRole('button', { name: /^Add/ }).click()

@@ -100,7 +100,7 @@ export default function SequenceEditor() {
             ))}</div>
           )}
           <ol className="swarm-people" aria-label="Steps" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-            {sequence.steps.length === 0 && <li className="s12 t3">No steps yet. Add Step adds the layout shown.</li>}
+            {sequence.steps.length === 0 && <li className="s12 t3">No steps</li>}
             {sequence.steps.map((id, i) => (
               <li key={i} className="swarm-person s12" aria-current={i === step ? 'step' : undefined}>
                 <button type="button" style={{ all: 'unset', cursor: 'pointer', flex: 1 }} className={i === step ? 'b cy' : ''} onClick={() => set({ current: Math.max(0, sequence.layouts.findIndex((l) => l.id === id)) })}>{i + 1}. {id}</button>

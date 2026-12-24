@@ -1,0 +1,9 @@
+.plane-tip{height:auto;padding:5px 9px 6px;pointer-events:none;align-items:flex-start;gap:4px}
+/* one that a press keeps open can be closed, and lets the map have every other press */
+.plane-tip .ib{pointer-events:auto;width:20px;height:20px;margin:-2px -5px 0 2px;border-radius:4px}
+.plane-facts{font-size:11px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+.plane-facts .lead{display:flex;gap:10px;font-size:13px}
+.plane-facts .who{display:flex;gap:6px;font-size:12px}
+.plane-facts .who>span,.plane-facts .more{color:var(--t2)}
+.plane-facts .risk{color:var(--yl);font-weight:700}
+.plane-facts .risk.bad{color:var(--rd)}

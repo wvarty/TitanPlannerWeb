@@ -5,9 +5,10 @@ import { fit, useMapArea } from './area.ts'
 import { collection, GeoLayer, polygonFeature } from './layers.tsx'
 import { useMap } from './MapView.tsx'
 
+// GMap.NET's own: SelectionPen, and SelectedAreaFill in RoyalBlue
 const layers = [
-  { id: 'area-fill', type: 'fill' as const, paint: { 'fill-color': '#4FC3F7', 'fill-opacity': 0.12 } },
-  { id: 'area-line', type: 'line' as const, paint: { 'line-color': '#4FC3F7', 'line-width': 2 } },
+  { id: 'area-fill', type: 'fill' as const, paint: { 'fill-color': '#4169E1', 'fill-opacity': 33 / 255 } },
+  { id: 'area-line', type: 'line' as const, paint: { 'line-color': '#0000FF', 'line-width': 2 } },
 ]
 const boxOf = (a: MapArea) => polygonFeature([
   { lng: a.west, lat: a.north }, { lng: a.east, lat: a.north }, { lng: a.east, lat: a.south }, { lng: a.west, lat: a.south },

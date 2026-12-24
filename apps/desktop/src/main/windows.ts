@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, MessageChannelMain, ipcMain, nativeTheme, screen, type Rectangle } from 'electron'
+import { app, BrowserWindow, MessageChannelMain, ipcMain, nativeTheme, screen, type BrowserWindowConstructorOptions, type Rectangle } from 'electron'
 import type { DesktopEvents } from '@tpn/core/api/desktop.ts'
 import type { Server } from '@tpn/core/rpc/index.ts'
 import { portOf } from '../shared/ports.ts'
@@ -15,7 +15,30 @@ import type { AppLog } from './logging.ts'
 import { origin } from './protocols.ts'
 import type { Settings } from './settings.ts'
 
+/** what the build is for: scripts/build.ts */
+declare const TPN_CHANNEL: string
+
 const onScreen = (x: number, y: number): boolean => screen.getAllDisplays().some(({ workArea: a }) => x >= a.x && y >= a.y && x < a.x + a.width && y < a.y + a.height)
+
+/**
+ * Windows draws the main window's minimize, maximize and close buttons, with its snap layouts, over the end of the page's top
+ * bar, as high as that is (Shell.css .top) and without a ground of their own. The other systems' windows, and the pop-outs,
+ * have the title bar of their system.
+ */
+const ownTitleBar = process.platform === 'win32'
+/** The theme's ground and text, as the page last had them (ui/src/stores/themes.ts); the default theme's at the first start. */
+function colors(settings: Settings): { ground: string; text: string } {
+  const [ground, text] = /^(#[\da-f]{6}) (#[\da-f]{6})$/i.exec(settings.get('ui_colors') ?? '')?.slice(1) ?? []
+  return ground && text ? { ground, text } : nativeTheme.shouldUseDarkColors ? { ground: '#101112', text: '#FFFFFF' } : { ground: '#D9DDE1', text: '#0B0E12' }
+}
+const buttons = (settings: Settings) => ({ color: '#00000000', symbolColor: colors(settings).text, height: 40 })
+
+/** The size asked for. Without a title bar of the system a window is made some pixels larger where the screen is scaled, 4 with each start at 150%. */
+function sized(win: BrowserWindow, width: number, height: number): void {
+  win.setBounds({ width, height })
+  const got = win.getBounds()
+  if (got.width !== width || got.height !== height) win.setBounds({ width: 2 * width - got.width, height: 2 * height - got.height })
+}
 
 export class Windows {
   readonly #settings: Settings
@@ -77,11 +100,11 @@ export class Windows {
     win.webContents.postMessage('tpn:port', { name, restarted }, [port1])
   }
 
-  #create(query: Record<string, string>, bounds: Partial<Rectangle>, title: string): BrowserWindow {
+  #create(query: Record<string, string>, bounds: Partial<Rectangle>, title: string, bar: BrowserWindowConstructorOptions = {}): BrowserWindow {
     const win = new BrowserWindow({
-      ...bounds, title, show: false,
+      ...bounds, ...bar, title, show: false,
       minWidth: query['view'] ? 320 : 800, minHeight: query['view'] ? 240 : 600,
-      backgroundColor: nativeTheme.shouldUseDarkColors ? '#040507' : '#D9DDE1',
+      backgroundColor: colors(this.#settings).ground,
       webPreferences: {
         preload: join(import.meta.dirname, 'preload.cjs'),
         contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false,
@@ -103,11 +126,23 @@ export class Windows {
     return win
   }
 
-  /** TP MainV2.cs: maximized unless `always_fullscreen` is off, then where it was left, if a screen still shows that. */
+  /** TP MainV2.cs: "(dev build)" on one that isn't a release, and maximized unless `always_fullscreen` is off, then where it was left, if a screen still shows that. */
   openMain(query: Record<string, string>): void {
     const s = this.#settings
     const [x, y] = [s.int('MainLocX'), s.int('MainLocY')]
-    const win = this.#create(query, { width: s.int('MainWidth') ?? 1440, height: s.int('MainHeight') ?? 900, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, 'Titan Planner Web')
+    const [width, height] = [s.int('MainWidth') ?? 1440, s.int('MainHeight') ?? 900]
+    const win = this.#create(query, { width, height, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, TPN_CHANNEL === 'release' ? 'Titan Planner Web' : 'Titan Planner Web (dev build)', ownTitleBar ? { titleBarStyle: 'hidden', titleBarOverlay: buttons(s) } : {})
+    if (ownTitleBar) {
+      sized(win, width, height)
+      const stop = s.onChange((changed) => {
+        if (!('ui_colors' in changed)) return
+        win.setTitleBarOverlay(buttons(s))
+        win.setBackgroundColor(colors(s).ground)
+      })
+      win.on('closed', stop)
+    }
+    // the page's own title is the name alone
+    win.on('page-title-updated', (e) => e.preventDefault())
     // maximizing shows a window
     if (!underTest && (s.bool('always_fullscreen', true) || (s.get('MainMaximised') ?? 'Maximized') === 'Maximized')) win.maximize()
     win.on('close', (e) => {

@@ -2,6 +2,7 @@
 import { speechDefaults, speechMethods } from '../api/speech.ts'
 import type { Link, Vehicle } from '../link/index.ts'
 import { MAV_AUTOPILOT, MAV_TYPE } from '../mavlink/generated/enums.ts'
+import { aboveHome } from '../state/current-state.ts'
 import { bearing, distance, type LatLngAlt } from '../state/geo.ts'
 import { speechConversion } from '../state/speech.ts'
 import { displayUnits } from '../util/units.ts'
@@ -98,7 +99,7 @@ export const speech: FeatureFactory<typeof speechMethods> = (ctx) => {
     everyVehicle((link, v) => {
       apply(link, v)
       // what happens to the others is not news when they are selected later
-      if (v !== at?.[1]) Object.assign(of(v), { armed: v.state.armed, high: v.state.messageHigh, highest: v.state.armed ? Math.max(of(v).highest, v.state.alt) : 0 })
+      if (v !== at?.[1]) Object.assign(of(v), { armed: v.state.armed, high: v.state.messageHigh, highest: v.state.armed ? Math.max(of(v).highest, aboveHome(v.state)) : 0 })
     })
     if (!at?.[0].isOpen) return
     const [link, v] = at
@@ -109,7 +110,7 @@ export const speech: FeatureFactory<typeof speechMethods> = (ctx) => {
 
     if (w.armed !== cs.armed) {
       w.armed = cs.armed
-      w.highest = cs.alt
+      w.highest = aboveHome(cs)
       // the disarming is said too with "only when armed": it was armed until now
       if (config.speechenable && config.speecharmenabled && v.apname !== MAV_AUTOPILOT.INVALID && v.aptype !== MAV_TYPE.GIMBAL) say(v, words(v, cs.armed ? config.speecharm : config.speechdisarm))
     }
@@ -131,9 +132,10 @@ export const speech: FeatureFactory<typeof speechMethods> = (ctx) => {
       else if (cs.groundspeed < config.speechlowgroundspeedtrigger) say(v, words(v, config.speechlowgroundspeed), 'speed')
     }
 
-    // low again after having been higher, so not on the way up
-    w.highest = Math.max(w.highest, cs.alt)
-    if (on && config.speechaltenabled && cs.armed && cs.alt !== 0 && cs.alt <= config.speechaltheight && w.highest > config.speechaltheight && now - low > ALTITUDE_AGAIN) {
+    // low again after having been higher, so not on the way up; above home, also while Alt AMSL shows another height
+    const height = aboveHome(cs)
+    w.highest = Math.max(w.highest, height)
+    if (on && config.speechaltenabled && cs.armed && height !== 0 && height <= config.speechaltheight && w.highest > config.speechaltheight && now - low > ALTITUDE_AGAIN) {
       low = now
       say(v, words(v, config.speechalt), 'altitude')
     }

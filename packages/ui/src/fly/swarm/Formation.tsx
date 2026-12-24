@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import type { CraftState } from '@tpn/core/swarm/craft.ts'
 import { freeOffset, offsetOf, type Offset } from '@tpn/core/swarm/formation.ts'
 import { Button, Checkbox, EmptyState, Labeled, NumberField, showError } from '../../components/index.ts'
-import { link, readField } from '../../stores/index.ts'
+import { link, readAboveHome, readField } from '../../stores/index.ts'
 import { nameWithId } from './commands.ts'
 import { Grid } from './Grid.tsx'
 import { Commands, Ended, Person, useSwarmList, VehicleSelect } from './parts.tsx'
@@ -15,7 +15,7 @@ export const useFormation = create<{ leader: string | undefined; offsets: Readon
 const ZERO: Offset = { x: 0, y: 0, z: 0 }
 const now = (key: string) => {
   const f = (name: string) => readField(name, key) ?? 0
-  return { lat: f('lat'), lng: f('lng'), alt: f('alt'), yaw: f('yaw'), home: readField<CraftState['home']>('HomeLocation', key) ?? { lat: 0, lng: 0, alt: 0 } } as CraftState
+  return { lat: f('lat'), lng: f('lng'), alt: readAboveHome(key), yaw: f('yaw'), home: readField<CraftState['home']>('HomeLocation', key) ?? { lat: 0, lng: 0, alt: 0 } } as CraftState
 }
 
 /** Vehicles that hold their places beside a leader. TP Swarm/FormationControl.cs. */
@@ -54,7 +54,7 @@ export default function Formation() {
     <div className="swarm-window">
       <div className="col g8" style={{ flex: 1, minWidth: 0 }}>
         <Grid label="Formation" vertical={vertical} onMove={(key, at) => place({ [key]: at })} points={[{ key: leader.key, label: String(leader.sysid), at: ZERO, fixed: true, plane: leader.firmware === 'ArduPlane' }, ...followers.map((v) => ({ key: v.key, label: String(v.sysid), at: offsets[v.key]!, plane: v.firmware === 'ArduPlane' }))]} />
-        <div className="fx g12"><Checkbox checked={vertical} onChange={setVertical}>Vertical</Checkbox><span className="s12 t3">Drag a vehicle to its place. The wheel zooms, the background moves.</span></div>
+        <div className="fx g12"><Checkbox checked={vertical} onChange={setVertical}>Vertical</Checkbox><span className="s12 t3">Drag vehicles into place</span></div>
         <p className="s12 yl">This is in beta, use it at your own risk.</p>
       </div>
       <div className="swarm-side">

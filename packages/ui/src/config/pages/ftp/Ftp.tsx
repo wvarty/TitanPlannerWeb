@@ -217,7 +217,7 @@ function Files({ vehicle }: { vehicle: string }) {
           ))}
           {found === 'reading' ? <p className="none t2">Getting the list of files{listed ? ` (${listed} so far)` : ''}</p>
             : found !== 'read' ? <p className="none rd" role="alert">The vehicle didn't list this folder: {found}. Press Refresh to try again.</p>
-              : rows.length === 0 && <p className="none t2">This folder is empty. Drop files here, or press Upload, to put some in it.</p>}
+              : rows.length === 0 && <p className="none t2">Empty folder</p>}
         </div>
       </div>
       <div className="fx g6 wrap">

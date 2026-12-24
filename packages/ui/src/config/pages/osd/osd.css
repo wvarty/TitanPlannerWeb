@@ -11,7 +11,7 @@
 .osd-items{border:1px solid var(--p3);border-radius:6px;max-height:640px;overflow:auto}
 .osd-item{display:flex;align-items:center;gap:10px;height:30px;padding:0 12px;border-bottom:1px solid var(--sep);font-weight:600}
 .osd-item.off{color:var(--t2);font-weight:400}
-.osd-item.on{background:var(--sel);color:var(--on-sel)}
+.osd-item.on{border-radius:4px;border-color:transparent;background:var(--sel);color:var(--on-sel)}
 .osd-item.on .t2{color:inherit}
 .osd-slots{display:grid;grid-template-columns:40px minmax(0,1.6fr) minmax(0,1.2fr) 90px 90px 90px;gap:6px;align-items:center;max-height:52vh;overflow:auto}
 @container osd (max-width:960px){.osd{grid-template-columns:minmax(0,1fr)}}

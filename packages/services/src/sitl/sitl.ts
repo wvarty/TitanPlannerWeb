@@ -18,8 +18,8 @@ export interface SwarmStart extends Conditions { vehicle: Vehicle; count: number
 
 const HOST = '127.0.0.1'
 const FIRST_PORT = 5760
-/** the latest lines kept, for each vehicle */
-const LINES = 200, MOST_LINES = 2000
+/** the latest lines kept of what each prints: TP SITL.Layout.cs MostLines */
+const MOST_LINES = 3000
 const READY_MS = 30_000
 const KILL_MS = 2000
 const STATUS_MS = 200
@@ -80,7 +80,9 @@ SIM_DRIFT_SPEED=0
 SIM_DRIFT_TIME=0
 `
 
-interface Vehicle1 { instance: number; sysid: number; child: ChildProcess; ready: boolean; exited: Promise<void> }
+/** `untold`: how many of the last lines no event has told yet */
+interface Printed { lines: string[]; untold: number }
+interface Vehicle1 { instance: number; sysid: number; child: ChildProcess; ready: boolean; exited: Promise<void>; printed: Printed }
 
 const isFree = (port: number, host: string): Promise<boolean> => new Promise((resolve) => {
   const s = createServer()
@@ -100,7 +102,10 @@ export class Sitl {
   readonly #bundled: string | undefined
   #running: Vehicle1[] = []
   #what: { vehicle: Vehicle; model: string } | undefined
-  #output: string[] = []
+  /** another with each start and stop */
+  #run = 0
+  /** by the vehicle's number in a swarm, 0 for one alone */
+  readonly #printed = new Map<number, Printed>()
   #told = true
   #starting: AbortController | undefined
   /** One start or stop at a time: a second one waits for the first to leave nothing half done. */
@@ -115,9 +120,19 @@ export class Sitl {
     this.#bundled = bundled
   }
 
+  /** With all that is kept of what they printed. The lines no event has told are told first, so that none is told after this. */
   status(): SitlStatus {
+    this.#tell()
+    return this.#status(({ lines }) => [...lines])
+  }
+  #tell(): void {
+    this.#emit(this.#status(({ lines, untold }) => lines.slice(lines.length - Math.min(untold, lines.length))))
+    for (const p of this.#printed.values()) p.untold = 0
+  }
+  #status(linesOf: (p: Printed) => string[]): SitlStatus {
     return {
-      running: this.#running.length > 0, ...this.#what, output: [...this.#output],
+      run: this.#run, running: this.#running.length > 0, ...this.#what,
+      printed: [...this.#printed].map(([vehicle, p]) => ({ vehicle, lines: linesOf(p) })).filter((p) => p.lines.length > 0),
       instances: this.#running.map((v) => ({ instance: v.instance, port: FIRST_PORT + 10 * v.instance, sysid: v.sysid, running: v.ready })),
     }
   }
@@ -137,7 +152,7 @@ export class Sitl {
       if (run.model.startsWith('jsbsim') && !args.includes('--autotest-dir') && (await copyAircraft(run.model, cwd, options))) args.push('--autotest-dir', '.')
       this.#what = { vehicle: run.vehicle, model: run.model }
       report({ percent: -1, text: 'Starting the simulator' })
-      const v = this.#spawn(image, args, cwd, instance, 1, '')
+      const v = this.#spawn(image, args, cwd, instance, 1, 0)
       await this.#ready(v, abort)
       return { host: HOST, port: FIRST_PORT + 10 * instance }
     })
@@ -160,7 +175,7 @@ export class Sitl {
         for (const [name, text] of files) await writeFile(join(cwd, name), text)
         await writeFile(join(cwd, 'identity.parm'), identity(i + 1))
         const home = homeText(at.lat, at.lng, await this.#altitude(at.lat, at.lng), o.heading)
-        const v = this.#spawn(image, swarmArgs(o, i, first, home, names), cwd, first + i, i + 1, `${i + 1}: `)
+        const v = this.#spawn(image, swarmArgs(o, i, first, home, names), cwd, first + i, i + 1, i + 1)
         await this.#ready(v, abort)
       }
       const ports = this.#running.map((v) => FIRST_PORT + 10 * v.instance).sort((a, b) => a - b)
@@ -170,7 +185,10 @@ export class Sitl {
 
   stop(): Promise<void> {
     this.#starting?.abort(new Error('SITL was stopped'))
-    const run = this.#queue.then(() => this.#kill())
+    const run = this.#queue.then(async () => {
+      await this.#kill()
+      this.#clear()
+    })
     this.#queue = run.catch(() => undefined)
     return run
   }
@@ -183,10 +201,12 @@ export class Sitl {
       try {
         abort.throwIfAborted()
         await this.#kill()
-        this.#output = []
+        this.#clear()
         return await work(abort)
       } catch (e) {
         await this.#kill()
+        // what one that would not start printed stays to be read
+        if (abort.aborted) this.#clear()
         throw e
       } finally {
         this.#starting = undefined
@@ -218,22 +238,24 @@ export class Sitl {
     throw new Error('No free ports for SITL')
   }
 
-  #spawn(image: string, args: string[], cwd: string, instance: number, sysid: number, prefix: string): Vehicle1 {
+  #spawn(image: string, args: string[], cwd: string, instance: number, sysid: number, vehicle: number): Vehicle1 {
     const path = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH'
     const child = spawn(image, args, {
       cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
       env: { ...process.env, [path]: [this.#dir, cwd, process.env[path]].filter(Boolean).join(delimiter), HOME: cwd },
     })
-    this.#print(`${prefix}${image} ${args.join(' ')}`)
+    const printed: Printed = { lines: [], untold: 0 }
+    this.#printed.set(vehicle, printed)
+    this.#print(printed, `${image} ${args.join(' ')}`)
     const v: Vehicle1 = {
-      instance, sysid, child, ready: false,
+      instance, sysid, child, ready: false, printed,
       exited: new Promise((resolve) => {
         child.once('error', (e) => {
-          this.#print(`${prefix}${e.message}`)
+          this.#print(printed, e.message)
           resolve()
         })
         child.once('close', (code, sig) => {
-          this.#print(`${prefix}SITL ended (${sig ?? code})`)
+          this.#print(printed, `Exited, ${sig ?? `code ${code}`}`)
           resolve()
         })
       }),
@@ -251,7 +273,7 @@ export class Sitl {
         const lines = (part + text).split(/\r?\n/)
         part = lines.pop()!.slice(-4096)
         for (const line of lines) {
-          this.#print(prefix + line)
+          this.#print(printed, line)
           if (/SERIAL0 on TCP port/i.test(line)) v.ready = true
         }
       })
@@ -267,13 +289,13 @@ export class Sitl {
     const until = Date.now() + READY_MS
     for (let i = 1; !v.ready; i++) {
       signal.throwIfAborted()
-      if (gone) throw new Error(`SITL did not start: ${this.#output.slice(-4, -1).join(' ') || 'it ended at once'}`)
+      if (gone) throw new Error(`SITL did not start: ${v.printed.lines.slice(-4, -1).join(' ') || 'it ended at once'}`)
       if (Date.now() > until) throw new Error('SITL did not start in 30 seconds')
       await new Promise((r) => setTimeout(r, 50))
       // builds that don't say so; looking doesn't use up the one connection it takes
       if (i % 20 === 0 && !(await portFree(FIRST_PORT + 10 * v.instance))) v.ready = true
     }
-    this.#emit(this.status())
+    this.#tell()
   }
 
   async #kill(): Promise<void> {
@@ -285,10 +307,15 @@ export class Sitl {
     }))
   }
 
-  #print(line: string): void {
-    this.#output.push(line)
-    const most = Math.min(MOST_LINES, LINES * Math.max(1, this.#running.length))
-    if (this.#output.length > most) this.#output.splice(0, this.#output.length - most)
+  #print(to: Printed, line: string): void {
+    to.lines.push(line)
+    to.untold++
+    if (to.lines.length > MOST_LINES) to.lines.splice(0, to.lines.length - MOST_LINES)
+    this.#changed()
+  }
+  #clear(): void {
+    this.#run++
+    this.#printed.clear()
     this.#changed()
   }
   #changed(): void {
@@ -296,7 +323,7 @@ export class Sitl {
     this.#told = false
     setTimeout(() => {
       this.#told = true
-      this.#emit(this.status())
+      this.#tell()
     }, STATUS_MS).unref()
   }
 }

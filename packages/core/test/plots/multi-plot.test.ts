@@ -19,6 +19,15 @@ describe('MultiPlotTests', () => {
     expect(8 % plotColumns(8, size(1600, 700))).toBe(0)
   })
   it('AnOddCountCanHaveAShortLastRow', () => expect(plotColumns(5, size(1500, 600))).toBe(3))
+  it('TheRowsAreAsEvenAsTheyCanBe', () => {
+    // 15 in a wide strip: 7 columns are nearest 2:1, but leave one across the last row
+    const area = size(1940, 440)
+    expect(plotColumns(15, area, 10, 2)).toBe(5)
+    for (let count = 1; count <= 40; count++) {
+      const columns = plotColumns(count, area, 10, 2)
+      expect(Math.ceil(count / Math.ceil(count / columns)), `${count} in ${columns} columns`).toBe(columns)
+    }
+  })
   it('TheGapsCountAgainstTheSpace', () => expect(plotColumns(4, size(1000, 600), 100)).toBe(2))
   it('CellsAreRowsWithGapsBetween', () => {
     expect(plotCells(4, cell(0, 0, 1000, 600), 2, 10)).toEqual([cell(0, 0, 495, 295), cell(505, 0, 1000, 295), cell(0, 305, 495, 600), cell(505, 305, 1000, 600)])

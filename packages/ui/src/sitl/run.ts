@@ -9,6 +9,7 @@ import { services } from '../stores/clients.ts'
 import { connect, disconnect } from '../stores/connect.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
 import { readParam, useLinks, useVehicles } from '../stores/vehicles.ts'
+import { added, type Printed } from './output.ts'
 
 export type SitlVehicle = 'copter' | 'plane' | 'rover' | 'sub'
 /** TP's version box, in its order: `sitl_download_version` keeps the place in it. */
@@ -20,10 +21,11 @@ export interface Home { lat: number; lng: number; heading: number }
 export interface Wind { speed: number; direction: number; turbulence: number }
 export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean }
 
-const idle: SitlStatus = { running: false, output: [] }
-export const useSitl = create<{ status: SitlStatus; starting: { what: string; percent: number; text: string; cancel(): void } | undefined }>(() => ({ status: idle, starting: undefined }))
-services.on('sitl', (status) => useSitl.setState({ status }))
-services.onAttach(() => void services.call('sitl.status', {}).then((status) => useSitl.setState({ status }), () => undefined))
+const idle: SitlStatus = { run: 0, running: false, printed: [] }
+/** `printed` is all of it: the status has only what came last */
+export const useSitl = create<{ status: SitlStatus; printed: readonly Printed[]; starting: { what: string; percent: number; text: string; cancel(): void } | undefined }>(() => ({ status: idle, printed: [], starting: undefined }))
+services.on('sitl', (status) => useSitl.setState((s) => ({ status, printed: added(status.run === s.status.run ? s.printed : [], status.printed) })))
+services.onAttach(() => void services.call('sitl.status', {}).then((status) => useSitl.setState({ status, printed: added([], status.printed) }), () => undefined))
 
 /** the simulator's own connections, by the port each is on */
 const ports = new Set<number>()
@@ -63,12 +65,16 @@ async function leave(): Promise<void> {
 
 /** Whether a vehicle was heard on a link to the simulator that runs. */
 let heard = false
-/** Once every link to it has closed after a vehicle was heard on one, it is stopped as Stop does. A connect that fails leaves it running. TP SITL.Layout.cs WatchLinks. */
+/**
+ * Once every link to it was disconnected after a vehicle was heard on one, it is stopped as Stop does. A connect that fails leaves
+ * it running, and so does a link that is lost: a vehicle that reboots drops its own, which TP opens again by itself and a person
+ * does here. TP SITL.Layout.cs WatchLinks.
+ */
 useLinks.subscribe(() => {
   if (ports.size === 0 || useSitl.getState().starting) return
-  const open = simulated().filter((l) => l.state !== 'closed')
-  if (open.some((l) => l.vehicles.length > 0)) heard = true
-  else if (heard && open.length === 0) void stopSitl()
+  const links = simulated()
+  if (links.some((l) => l.vehicles.length > 0)) heard = true
+  else if (heard && links.length === 0) void stopSitl()
 })
 
 /** The wind once the parameters are in, whatever the vehicle saved: defaults give way to those. TP SITL.Layout.cs SetWind. */

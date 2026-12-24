@@ -26,7 +26,7 @@ function Params({ node }: { node: number }) {
     if (r.params.length === 0) await showMessage('Parameters', `Node ${node} sent no parameters. It may have none.`)
     else if (!r.complete) await showMessage('Parameters', `Node ${node} stopped answering before the end: these may not be all of them. Read them again.`)
   }
-  if (!list) return <div className="col g8"><p className="t2 s12">Its settings, to see and change. They are read from the node.</p><div><Button variant="primary" onClick={() => void read()}>Read Parameters</Button></div></div>
+  if (!list) return <div className="col g8"><div><Button variant="primary" onClick={() => void read()}>Read Parameters</Button></div></div>
   const change = (p: CanParam, v: number | string) => setChanges((c) => {
     const next = new Map(c)
     if (v === p.value) next.delete(p.name)

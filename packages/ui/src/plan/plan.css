@@ -6,30 +6,41 @@
 .plan-map.aiming canvas{cursor:crosshair}
 .plan-panel{flex:none;max-width:60%}
 .plan-panel>.inside{flex:1;min-height:0;overflow:auto;padding:0 12px 12px}
-.plan-top{position:absolute;left:12px;right:60px;top:12px;display:flex;align-items:flex-start;gap:8px;pointer-events:none!important}
+.plan-top{position:absolute;left:12px;right:12px;top:12px;display:flex;align-items:flex-start;gap:8px;pointer-events:none!important}
 .plan-top>.pill{pointer-events:auto}
-.plan-tools{height:36px;padding:0 3px;gap:2px}
-.plan-tools .tool{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;white-space:nowrap}
-.plan-tools .tool:hover:not(:disabled){background:var(--p3)}
-.plan-tools .tool.main{background:var(--t1);color:var(--p1)}
-.plan-tools .tool.main:hover:not(:disabled){background:var(--t1);opacity:.88}
-.plan-tools .tool:disabled{opacity:.45}
-.plan-tools .sepv{width:1px;height:18px;background:var(--p4);margin:0 4px}
-.plan-tools .method{height:30px;padding:0 8px 0 4px}
+/* TP Controls/PlanMapOverlay.cs: the app's own buttons on the glass, each a chip; FlightPlanner.MapOverlay.cs AddPlanButtons says which is which */
+.plan-tools{height:38px;padding:0 4px;gap:4px}
+.plan-tools .ptool{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:4px;background:var(--glass-up);font-size:12px;font-weight:700;white-space:nowrap}
+.plan-tools .ptool:hover:not(:disabled),.plan-tools .method:hover,.plan-tools .ib:hover:not(:disabled){background:color-mix(in srgb,var(--cy) 31%,var(--glass-up))}
+.plan-tools .ptool.pri,.plan-tools .ptool.pri:hover:not(:disabled){background:var(--cy);color:var(--on-cy)}
+/* the one that changes the vehicle, in TP's red whatever the theme: TuningLayout.StyleWrite */
+.plan-tools .ptool.write{background:#AA2D2D;color:#fff}
+.plan-tools .ptool.write:hover:not(:disabled){background:#C23A3A}
+.plan-tools .ptool.pri:hover:not(:disabled){filter:brightness(1.08)}
+.plan-tools .ptool:disabled{opacity:.45}
+.plan-tools .ib{width:30px;height:30px;border-radius:4px;background:var(--glass-up)}
+.plan-tools .method{height:30px;padding:0 8px 0 10px;border-radius:4px;background:var(--glass-up);color:var(--t1)}
 .plan-map .credit{bottom:calc(var(--foot) + 36px)}
 .plan-left{position:absolute;left:12px;top:56px}
 .plan-scale{position:absolute;left:12px;pointer-events:none!important}
-.plan-map .zoom{bottom:auto;max-height:260px;height:calc(100% - 200px)}
-.plan-type{position:absolute;right:60px;top:54px;height:26px;padding:0 8px 0 10px;gap:6px}
+/* under the map's own choice, down to what stands over the terrain profile */
+.plan-map .zoom{top:90px;bottom:var(--foot);max-height:none;height:auto}
+.plan-type{position:absolute;right:12px;top:56px;height:26px;padding:0 8px 0 10px;gap:6px}
 .plan-home{height:30px;padding:0 8px 0 12px;gap:10px}
 .plan-prompt{position:absolute;left:50%;top:60px;transform:translateX(-50%);height:40px;padding:0 6px 0 14px;gap:12px;font-weight:600}
-.plan-card{position:absolute;padding:12px;border-radius:8px;background:var(--float);box-shadow:var(--shade-menu);z-index:3;max-height:calc(100% - 200px);overflow:auto}
+.plan-card{position:absolute;padding:12px;border-radius:8px;background:var(--glass-deep);box-shadow:var(--line-glass),var(--shade-menu);z-index:3;max-height:calc(100% - 200px);overflow:auto}
 .plan-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.plan-box{position:absolute;border:1.5px dashed #3CC8FF;background:rgba(60,200,255,.14);pointer-events:none!important}
-.wpm.corner{width:20px;height:20px;border-radius:4px;font-size:10px;line-height:17px;background:#FF911B}
-.wpm.corner.return{border-radius:50%;background:#FF4B3E}
-.wpm.corner.poly{width:13px;height:13px;border-radius:3px;background:#3CC8FF}
-.profile-mark{width:14px;height:14px;border-radius:50%;background:#3CC8FF;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #000;pointer-events:none}
+.plan-read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:12px}
+.plan-read>.n{text-align:right;white-space:pre-line}
+.plan-box{position:absolute;border:2px solid #00F;background:rgb(65 105 225 / .13);pointer-events:none!important}
+/* TP GMapMarkerCorner.cs: a dot, easier to grab than it looks */
+.wpm.corner{width:14px;height:14px;background:var(--cy);border:2px solid #fff;position:relative}
+.wpm.corner::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+.wpm.corner:hover{background:#fff;border-color:var(--cy)}
+.wpm.corner.red{background:#FC6355}
+.wpm.corner.return{width:22px;height:22px;background:#FC6355;color:#000;border:1.5px solid #000}
+/* TP TerrainProfilePanel.cs DrawMapMarker */
+.profile-mark{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--cy) 0 4.5px,color-mix(in srgb,var(--cy) 31%,transparent) 5px 6px,#fff 6.5px 7.5px,color-mix(in srgb,var(--cy) 31%,transparent) 8px);pointer-events:none}
 
 .plan-profile{position:absolute;left:12px;right:12px;bottom:12px;border-radius:6px;background:var(--glass);box-shadow:var(--line-glass);overflow:hidden}
 .plan-profile .grip{position:absolute;left:0;right:0;top:0;height:6px;cursor:ns-resize;z-index:2;touch-action:none}
@@ -52,34 +63,63 @@
 .plan-profile .wp.out{fill:var(--rd)}
 .plan-profile .sel{fill:var(--cy);opacity:.22}
 .plan-profile .cross{stroke:var(--t1);stroke-width:1}
-.plan-profile .readout{position:absolute;top:4px;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:6px;background:var(--float);box-shadow:var(--shade-menu);pointer-events:none;white-space:nowrap}
+.plan-profile .readout{position:absolute;top:4px;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:6px;background:var(--glass-deep);box-shadow:var(--line-glass),var(--shade-menu);pointer-events:none;white-space:nowrap}
 .t1{color:var(--t1)}
 
 .plan-lower{overflow:hidden}
+/* across its panel */
+.plan-kind{flex:none;padding:8px 8px 0}
+.plan-kind>.seg{width:100%}
 .plan-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-height:44px;padding:5px 8px;flex:none}
-.plan-table{flex:1;min-height:0;overflow:auto;position:relative}
-.plan-rows{position:relative;min-width:100%;width:max-content}
-.plan-rows .hd{position:sticky;top:0;z-index:2;height:28px;gap:8px;background:var(--p1);white-space:nowrap}
-.plan-rows .hd>span{flex:none;overflow:hidden;text-overflow:ellipsis}
-.plan-rows .r{text-align:right}
-.plan-row{position:absolute;left:0;right:0;top:0;height:30px;gap:8px}
-.plan-row>.c{flex:none}
-.plan-row>.num{cursor:grab;touch-action:none}
-.plan-row.picked{box-shadow:inset 3px 0 0 var(--cy)}
-.plan-row.dragging{opacity:.5}
-.plan-row .ib{width:26px;height:26px;border-radius:4px}
-.plan-row .fld.select{background:none;box-shadow:none;padding:0 4px;flex:none}
-.plan-row.on .fld.select{color:inherit}
-.plan-row .fld.select:hover,.plan-row .fld.select.open{background:var(--p3);color:var(--t1)}
-.plan-row .cell{flex:none;height:24px;padding:0 4px;text-align:right;border-radius:4px;user-select:text}
-.plan-row .cell:hover{background:var(--p2)}
-.plan-row.on .cell:hover,.plan-row.on .fld.select:hover{background:rgba(255,255,255,.16);color:inherit}
-.plan-row .cell:focus{outline:0;background:var(--k);color:var(--t1);box-shadow:inset 0 0 0 1.5px var(--cy)}
-.plan-row .cell.bad{box-shadow:inset 0 0 0 1.5px var(--rd)}
-.plan-rows .drop{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:var(--cy);z-index:1;pointer-events:none}
-.plan-empty{position:sticky;left:0;padding:22px 16px;width:min(100%,420px)}
+.plan-list{flex:1;min-height:0;display:flex;flex-direction:column;container:plan-list/inline-size}
+.plan-list>.head{display:flex;align-items:center;gap:10px;height:28px;flex:none;padding:0 14px 0 16px}
+.wp-list{flex:1;min-height:0;overflow:auto;padding:2px 8px 0;overflow-anchor:none}
+.wps{position:relative}
+.wp-card{position:absolute;left:0;right:0;top:0;display:grid;grid-template:"tick hold cmd acts" ". . line line" ". . rest rest"/auto auto minmax(0,1fr) auto;align-items:center;gap:4px 6px;padding:6px 6px 8px 8px;border-radius:var(--r-fit);background:var(--p2);box-shadow:var(--line-card);user-select:none;transition:transform var(--normal) var(--ease-move),box-shadow var(--quick);--c:var(--p3)}
+.wp-card.on{box-shadow:inset 0 0 0 1.5px var(--cy)}
+.wp-card.picked{background:color-mix(in srgb,var(--cy) 16%,var(--p2));box-shadow:inset 0 0 0 1.5px var(--cy)}
+.wp-card.held{z-index:3;transition:box-shadow var(--quick);box-shadow:var(--shade-menu),inset 0 0 0 1.5px var(--cy);cursor:grabbing}
+.wp-list.dragging,.wp-list.dragging *{cursor:grabbing!important}
+/* its tick under the list's own. Named for the card: a page of SETUP has a .pick of its own */
+.wp-card>.wp-tick{grid-area:tick;display:flex}
+.wp-card>.hold{grid-area:hold;display:flex;align-items:center;gap:4px;height:28px;padding:0 2px;border-radius:var(--r-fld);color:var(--t3);cursor:grab;touch-action:none}
+.wp-card>.hold:hover{color:var(--t1)}
+.wp-card .num{min-width:22px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:var(--p4);color:var(--t1);font-size:12px}
+.wp-card.on .num{background:var(--cy);color:var(--on-cy)}
+/* the command's name stands over the left edge of its values */
+.wp-card>.cmd{grid-area:cmd;display:flex;min-width:0}
+.wp-card>.cmd .fld.select{background:none;box-shadow:none;width:auto;max-width:100%;min-width:0;height:28px;padding:0 6px;margin-left:-6px;font-size:13px;justify-content:flex-start;gap:4px}
+.wp-card>.cmd .fld.select:hover,.wp-card>.cmd .fld.select.open{background:var(--c)}
+.wp-card>.cmd .fld.select:focus-visible{box-shadow:inset 0 0 0 1.5px var(--cy)}
+.wp-card>.acts{grid-area:acts;display:flex;align-items:center;gap:2px}
+.wp-card .ib{width:26px;height:26px;border-radius:4px}
+.wp-card>.line{grid-area:line;display:flex;align-items:center;gap:6px;min-width:0;min-height:26px;padding-right:6px}
+/* the altitude and its unit are one field */
+.wp-card>.line .alt{display:flex;align-items:center;flex:none;height:26px;padding-right:8px;border-radius:var(--r-fld);background:var(--c);box-shadow:var(--line)}
+.wp-card>.line .alt:focus-within{box-shadow:inset 0 0 0 1.5px var(--cy)}
+.wp-card>.line .alt:has(.cell.bad){box-shadow:inset 0 0 0 1.5px var(--rd)}
+.wp-card>.line .alt .cell,.wp-card>.line .alt .cell:focus{width:58px;background:none;box-shadow:none}
+.wp-card>.line .alt>.unit{font-size:11px;font-weight:600;color:var(--t2)}
+.wp-card>.line .fld.select{width:auto;flex:none;padding:0 8px;gap:6px;background:var(--c)}
+.wp-card .cell{width:100%;height:26px;padding:0 8px;border-radius:var(--r-fld);background:var(--c);box-shadow:var(--line);user-select:text;font-size:13px;font-weight:600}
+.wp-card .cell:focus{outline:0;box-shadow:inset 0 0 0 1.5px var(--cy)}
+.wp-card .cell.bad{box-shadow:inset 0 0 0 1.5px var(--rd)}
+.wp-card>.rest{grid-area:rest;display:flex;flex-direction:column;gap:6px;padding:2px 6px 0 0;animation:wp-open var(--normal) var(--ease)}
+@keyframes wp-open{from{opacity:0}}
+.wp-card .vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 6px}
+.wp-card .vals>label{display:flex;flex-direction:column;gap:2px;grid-column:span 2;min-width:0;font-size:11px;color:var(--t2)}
+.wp-card .vals>.whole{grid-column:1/-1}
+.wp-card .foot{display:flex;align-items:center;gap:10px;min-height:26px;margin-right:-6px}
+/* beside each other where there is room: under the map */
+@container plan-list (min-width:460px){.wp-card .vals{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@container plan-list (min-width:760px){
+  .wp-card{grid-template:"tick hold cmd line acts" ". . rest rest rest"/auto auto minmax(0,240px) minmax(0,1fr) auto;padding:5px 6px 5px 8px}
+  .wp-card .vals{grid-template-columns:repeat(16,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.wp-card{transition:none}}
+.plan-empty{padding:18px 8px;max-width:420px}
 .plan-rules{max-height:180px;overflow:auto;background:var(--p2);border-radius:6px;padding:2px}
 /* by the map's own width: the table may be beside it */
-@container (max-width:920px){.plan-tools .tool span{display:none}.plan-tools .tool{padding:0 8px}.plan-tools .tool .kept{display:inline}}
+@container (max-width:920px){.plan-tools .ptool span{display:none}.plan-tools .ptool{padding:0 8px}.plan-tools .ptool .kept{display:inline}}
 @container (max-height:460px){.plan-left{flex-direction:row}.plan-scale{display:none}}
 

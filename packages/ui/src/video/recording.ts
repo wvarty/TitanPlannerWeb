@@ -20,7 +20,7 @@ export class HudPainter {
   readonly #over = document.createElement('canvas')
   constructor(width: number, height: number) { this.canvas.width = this.#over.width = width; this.canvas.height = this.#over.height = height }
   draw({ data, options, free, marks }: HudNow, picture: { image: CanvasImageSource; width: number; height: number } | null = player('hud').picture): void {
-    const { width, height } = this.canvas, ctx = this.canvas.getContext('2d')!, scale = width / 640
+    const { width, height } = this.canvas, ctx = this.canvas.getContext('2d')!
     ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, width, height)
     if (picture) {
@@ -28,7 +28,7 @@ export class HudPainter {
       ctx.drawImage(picture.image, at.x, at.y, at.w, at.h)
       if (!marks) return
     }
-    drawHud(this.#over.getContext('2d')!, 640, height / scale, scale, data, picture ? { ...options, background: 'none' } : options, Date.now())
+    drawHud(this.#over.getContext('2d')!, width, height, 1, data, picture ? { ...options, background: 'none' } : options, Date.now())
     ctx.drawImage(this.#over, 0, 0)
   }
 }

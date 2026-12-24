@@ -9,7 +9,9 @@ export interface HudSettings {
   warnPercent: number
   /** 0 shows the pack's voltage, else the cell's */
   cells: number
-  items: { label: string; value: string }[]
+  items: HudData['items']
+  /** an ArduPlane, which circles what it goes to */
+  plane?: boolean
 }
 type Fields = Readonly<Record<string, unknown>>
 type Params = ReadonlyMap<string, Param>
@@ -24,16 +26,23 @@ export function batteryLevel(volts: number, percent: number, params: Params, s: 
   return volts <= warnV || percent < warnP ? 'low' : 'ok'
 }
 
+/**
+ * How near its target the vehicle counts as there, in meters: the waypoint radius, and for a plane no less than the radius it
+ * circles at. TP FlightData.cs WaypointRadius, which does not know Plane 4.7's LOITER_RADIUS.
+ */
+export function waypointRadius(params: Params, plane: boolean, mode: string): number {
+  const p = (n: string) => Math.abs(params.get(n)?.value ?? 0)
+  const radius = params.has('WP_RADIUS_M') ? p('WP_RADIUS_M') : params.has('WPNAV_RADIUS') ? p('WPNAV_RADIUS') / 100 : p('WP_RADIUS')
+  const loiter = p('LOITER_RADIUS') || p('WP_LOITER_RAD')
+  return plane ? Math.max(radius, (mode.toUpperCase() === 'RTL' && p('RTL_RADIUS')) || loiter) : radius || loiter
+}
+
 /** as core's current-state.ts */
 const METERS_PER_DEGREE = 111_319.5
-/**
- * The vehicle's place from home in meters, on a flat earth as TP's DistToHome (HUD.Titan.cs FillTitanFrame). TP has no grid
- * until home is set; here it is from the nearest whole degrees until then, so that the grid is always there and still slides by.
- */
+/** The vehicle's place from home in meters, on a flat earth as TP's DistToHome; nowhere until home is set. HUD.Titan.cs FillTitanFrame */
 function onGround(home: { lat: number; lng: number } | undefined, lat: number, lng: number): { north: number; east: number } {
-  if (lat === 0 && lng === 0) return { north: 0, east: 0 }
-  const from = home && (home.lat !== 0 || home.lng !== 0) ? home : { lat: Math.round(lat), lng: Math.round(lng) }
-  return { north: (lat - from.lat) * METERS_PER_DEGREE, east: (lng - from.lng) * METERS_PER_DEGREE * Math.cos((from.lat * Math.PI) / 180) }
+  if ((lat === 0 && lng === 0) || !home || (home.lat === 0 && home.lng === 0)) return { north: NaN, east: NaN }
+  return { north: (lat - home.lat) * METERS_PER_DEGREE, east: (lng - home.lng) * METERS_PER_DEGREE * Math.cos((home.lat * Math.PI) / 180) }
 }
 
 /** The vehicle's state as the HUD shows it, as TP binds it (FlightData.Designer.cs hud1). */
@@ -42,27 +51,26 @@ export function hudData(state: Fields, fast: FastState | undefined, params: Para
   const n = (k: string) => Number(state[k] ?? 0)
   const on = (k: string) => state[k] === true
   const f = (k: keyof FastState) => Number(fast?.[k] ?? state[k] ?? 0)
-  const speed = u.speed.multiplier, feet = u.alt.name === 'ft'
+  const speed = u.speed.multiplier, mode = String(state['mode'] ?? '')
   const batteries = [{ voltage: n('battery_voltage'), current: n('current'), remaining: n('battery_remaining'), cells: s.cells || undefined }]
   if (n('battery_voltage2') > 0) batteries.push({ voltage: n('battery_voltage2'), current: n('current2'), remaining: n('battery_remaining2'), cells: undefined })
-  const minSpeed = params.get('AIRSPEED_MIN')?.value ?? params.get('ARSPD_FBW_MIN')?.value
   return {
     connected, armed: on('armed'), armedAt,
     roll: f('roll'), pitch: f('pitch'), heading: f('yaw'), groundcourse: f('groundcourse'), targetHeading: f('nav_bearing'),
     azToMav: n('AZToMAV'), distToHome: n('DistToHome') * u.dist.multiplier,
     airspeed: f('airspeed') * speed, groundspeed: f('groundspeed') * speed, targetSpeed: n('targetairspeed') * speed, accelAir: n('accel_air') * speed,
-    lowAirspeed: on('lowairspeed'), lowGroundspeed: on('lowgroundspeed'), minSpeed: minSpeed ? minSpeed * speed : undefined,
+    lowAirspeed: on('lowairspeed'), lowGroundspeed: on('lowgroundspeed'),
     alt: f('alt') * u.alt.multiplier, targetAlt: n('targetalt') * u.alt.multiplier, homeAlt: n('HomeAlt'),
     ...onGround(state['HomeLocation'] as { lat: number; lng: number } | undefined, f('lat'), f('lng')), height: f('alt'),
-    // feet a minute with feet, as pilots read it
-    verticalSpeed: f('verticalspeed') * (feet ? u.alt.multiplier * 60 : 1), climb: f('verticalspeed'),
+    climb: f('verticalspeed'), speedPerMeter: speed,
     speedUnit: u.speed.name, altUnit: u.alt.name, distUnit: u.dist.name,
-    mode: String(state['mode'] ?? ''), wpno: n('wpno'), wpDist: n('wp_dist') * u.dist.multiplier, targetBearing: f('target_bearing'),
+    mode, wpno: n('wpno'), wpDist: n('wp_dist') * u.dist.multiplier, targetBearing: f('target_bearing'),
+    wpRadius: waypointRadius(params, s.plane === true, mode), atTarget: false,
     windDir: n('wind_dir'), windSpeed: n('wind_vel') * speed, xtrackError: n('xtrack_error'), turnRate: n('turnrate'),
     aoa: n('AOA'), ssa: n('SSA'), critAoa: n('crit_AOA') || 25,
     batteries, batteryLevel: batteryLevel(n('battery_voltage'), n('battery_remaining'), params, s),
     gps: n('gpsstatus'), gps2: n('gpsstatus2'), ekf: n('ekfstatus'), vibe: [n('vibex'), n('vibey'), n('vibez')],
-    load: n('load'), prearmOk: on('prearmstatus'), safety: on('safetyactive'), failsafe: on('failsafe'),
+    load: n('load'), linkQuality: n('linkqualitygcs'), prearmOk: on('prearmstatus'), safety: on('safetyactive'), failsafe: on('failsafe'),
     message: String(state['messageHigh'] ?? ''), severity: n('messageHighSeverity'), items: s.items,
   }
 }

@@ -2,11 +2,11 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { resize, shot } from './app.ts'
+import { go, resize, shot } from './app.ts'
 import { connect, expect, test } from './sitl.ts'
 
 const config = async (page: Page, name: string) => {
-  await page.getByRole('button', { name: 'CONFIG', exact: true }).click()
+  await go(page, 'CONFIG')
   await page.getByRole('button', { name, exact: true }).click()
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
 }

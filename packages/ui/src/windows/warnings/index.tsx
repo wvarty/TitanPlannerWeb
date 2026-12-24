@@ -14,7 +14,7 @@ export default function WarningManager() {
   const readings = useReadings(false)
   return (
     <>
-      {list.length === 0 ? <p className="t2">No warnings yet. Add one to hear, say, that the battery is low or the vehicle is far away.</p> : (
+      {list.length === 0 ? <p className="t2">No warnings</p> : (
         <div className="rows-box">
           <table className="rows" style={{ minWidth: 900 }}>
             <colgroup><col style={{ width: 210 }} /><col style={{ width: 108 }} /><col style={{ width: 76 }} /><col style={{ width: 136 }} /><col /><col style={{ width: 92 }} /><col style={{ width: 84 }} /></colgroup>

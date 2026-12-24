@@ -1,11 +1,12 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ParamList } from '@tpn/core/params/param.ts'
 import { CurrentState, snapshot } from '@tpn/core/state/current-state.ts'
 import type { VehicleContext } from '@tpn/core/state/context.ts'
 import { fieldInfo } from '@tpn/core/state/field-info.ts'
 import { MIN_DATE } from '@tpn/core/state/fields.ts'
 import { SI_UNITS, displayUnits } from '@tpn/core/util/units.ts'
-import { names, search, valueText } from '../src/fly/status/values.ts'
+import { grouped, lines, unitOf } from '../src/fly/status/groups.ts'
+import { isNothing, names, search, shownText, valueText } from '../src/fly/status/values.ts'
 
 const feet = displayUnits({ distunits: 'Feet', altunits: 'Feet', speedunits: 'knots' })
 
@@ -42,4 +43,27 @@ it('has a text for every field of a new vehicle', () => {
   const state = snapshot(new CurrentState(vehicle))
   for (const n of names) expect(valueText(n, state[n], SI_UNITS), n).not.toMatch(/undefined|\[object/)
   expect(names.filter((n) => !(n in state))).toEqual([])
+})
+
+describe('the groups of the status values', () => {
+  it('has each value once, under a heading', () => {
+    const all = grouped(names)
+    expect(all.flatMap((g) => g.names).length).toBe(names.length)
+    expect(new Set(all.flatMap((g) => g.names)).size).toBe(names.length)
+    const of = (name: string) => all.find((g) => g.names.includes(name))?.title
+    expect(['mode', 'yaw', 'battery_cell12', 'current', 'satcount2', 'vibex', 'vx', 'gx2', 'ch12out', 'ch3percent', 'esc16_rpm', 'pidSRateYaw', 'nav_roll', 'xpdr_nic', 'altasl2'].map(of)).toEqual(['Flight', 'Attitude', 'Battery', 'Battery', 'GPS', 'EKF and Vibration', 'Position', 'Accelerometers, Gyros and Compasses', 'Servo Outputs', 'RC Inputs', 'ESCs and RPM', 'PID Tuning', 'Navigation', 'Transponder', 'Position'])
+    // what has a place of its own is not left over
+    expect(all.at(-1)).toEqual({ title: 'Other', names: ['datetime', 'message', 'messageHigh', 'messageHighSeverity', 'speedup'] })
+  })
+  it('lays them out in rows under their headings, none for a group without any', () => {
+    expect(lines(['roll', 'pitch', 'yaw', 'watts'], 2)).toEqual([{ title: 'Attitude', count: 3 }, { title: 'Attitude', names: ['roll', 'pitch'] }, { title: 'Attitude', names: ['yaw'] }, { title: 'Battery', count: 1 }, { title: 'Battery', names: ['watts'] }])
+  })
+  it('writes the units one way', () => {
+    expect(['alt', 'battery_voltage', 'current', 'yaw', 'lat', 'vx', 'mode', 'battery_usedmah', 'timeInAir'].map((n) => unitOf(n, SI_UNITS))).toEqual(['m', 'V', 'A', '°', '', 'm/s', '', 'mAh', 's'])
+  })
+  it('shortens long fractions and nothing else', () => {
+    const shown = (name: string, value: unknown) => shownText(name, value, SI_UNITS)
+    expect([shown('roll', 12.3456789), shown('roll', -0.00012345), shown('roll', 12.5), shown('roll', 1234567), shown('lat', -27.7654321), shown('armed', false), shown('mode', 'Auto 1.23456')]).toEqual(['12.346', '-0.00012', '12.5', '1234567', '-27.7654321', 'False', 'Auto 1.23456'])
+    expect(['', '0', 'False', '0.001', 'Auto'].map(isNothing)).toEqual([true, true, true, false, false])
+  })
 })

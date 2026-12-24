@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication } from '@playwright/test'
 import { encodeV2, FrameParser } from '../../../packages/core/src/mavlink/frame.ts'
-import { launch } from './app.ts'
+import { go, launch } from './app.ts'
 import { connect, expect, test } from './sitl.ts'
 
 // as fast as the app's clock, or the test would end by itself
@@ -60,7 +60,7 @@ for (const [what, how] of [['its window is closed', 'close'], ['the app is quit'
       await connect(page, sitl)
       seen = await watch(sitl.port + 2)
       await expect.poll(() => seen!.highest(), { timeout: 30_000 }).toBeGreaterThan(0)
-      await page.getByRole('button', { name: 'SETUP', exact: true }).click()
+      await go(page, 'SETUP')
       await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: 'Motor Setup', exact: true }).click()
       const view = page.getByRole('region', { name: 'Motor Setup', exact: true })
       await page.waitForTimeout(3000)

@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
 import { sitlMissing } from '../../../packages/transports/test/sitl.ts'
-import { expect, resize, shot, test } from './app.ts'
+import { expect, go, resize, shot, test } from './app.ts'
 
 test.use({ query: '' })
 const open = async (page: Page) => {
-  await page.getByRole('navigation', { name: 'Screens' }).getByRole('button', { name: 'SITL', exact: true }).click()
+  await go(page, 'SITL')
   await expect(page.getByRole('main', { name: 'SITL' })).toBeVisible()
 }
 

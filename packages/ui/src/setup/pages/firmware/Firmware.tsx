@@ -12,7 +12,7 @@ import { run, running, setPageOpen, useJob, useSeen, watchBoards, type Job } fro
 import { pickFirmware } from './Picker.tsx'
 import { vehicleKinds, type VehicleKind } from './vehicles.tsx'
 
-const releases: Record<Release, string> = { OFFICIAL: 'Official', BETA: 'Beta', DEV: 'Dev' }
+const releases: Record<Release, string> = { OFFICIAL: 'Stable', BETA: 'Beta', DEV: 'Dev' }
 const size = (n: number) => (n >= 1e6 ? `${(n / 1048576).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`)
 const NO_PORT = 'Failed to detect port to upload to (Unknown VID/PID or Board String)\nPlease try Disconnect/Reconnect and upload while on this screen'
 const nameOf = (t: Target) => `${t.name} on ${portName(t.port)}`
@@ -160,7 +160,7 @@ function Install() {
   }
   return (
     <SetupPage title="Install Firmware" actions={<Segmented label="Release" look="panel" style={{ marginLeft: 'auto' }} value={release} onChange={setRelease}
-      options={[{ value: 'OFFICIAL', label: 'Official' }, { value: 'BETA', label: 'Beta' }, { value: 'DEV', label: 'Dev', tip: 'List the development (latest) firmware' }]} />}>
+      options={[{ value: 'OFFICIAL', label: 'Stable' }, { value: 'BETA', label: 'Beta' }, { value: 'DEV', label: 'Dev', tip: 'List the development (latest) firmware' }]} />}>
       {release === 'DEV' && <div className="fx g8 s12 yl"><Icon name="warn" size={15} />Built from the newest code, before it has been tested for a release. Install at your own risk.</div>}
       {list?.old && <div className="fx g8 s12 yl"><Icon name="warn" size={15} />{`The list of firmware couldn't be downloaded now. This is the one from ${new Date(list.fetched).toLocaleDateString()}.`}</div>}
       <div className="fwtiles">
@@ -178,7 +178,7 @@ function Install() {
       {job ? <JobCard job={job} /> : (
         <div className="fwjob" role="status"><span className={problem ? 'yl' : 't2'}>{seen
           ? `Found a board on ${portName(seen.path)}: ${seen.info.chip || 'unknown processor'}, board type ${seen.info.boardId}, revision ${seen.info.boardRevision}, bootloader ${seen.info.revision}`
-          : problem ?? 'Ready. A flight controller plugged in while this page is open shows here.'}</span></div>
+          : problem ?? 'Connect a flight controller to begin'}</span></div>
       )}
       <div className="col g8">
         <h2 className="cap">Other firmware</h2>
