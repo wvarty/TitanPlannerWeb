@@ -51,6 +51,7 @@ With all 511 fields changing at 5 Hz, the page took 33 to 51 ms of each second i
 - Dashboard: from the keyboard, Enter opens a tile's window, the menu key its menu, and Alt with an arrow moves it. TP has the mouse alone.
 - Dashboard: the tab strip keeps More for the tabs that don't fit. TP wraps them into a second row.
 - Dashboard: this planner's own older settings are read too: a tile's unit and trend (parts 16 and 17 of `dashboardItemN`).
+- Dashboard: a tile's trend is drawn at half the strength its colors have, whatever the theme, so that the number over it reads (`dashboard.css`). By the maintainer.
 
 ## Bugs in TP fixed here
 

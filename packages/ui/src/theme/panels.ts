@@ -5,7 +5,7 @@ import { useSetting } from '../stores/settings.ts'
 import { useField, useVehicles } from '../stores/vehicles.ts'
 import { useLook } from './theme.ts'
 
-/** Auto-hide left panel, on or off; none is the theme's */
+/** Auto hide left panel when connected, on or off; none is the theme's */
 export const autoHideKey = 'auto_hide_left_panel'
 
 const small = typeof window === 'undefined' ? undefined : window.matchMedia('(max-width: 1199px)')

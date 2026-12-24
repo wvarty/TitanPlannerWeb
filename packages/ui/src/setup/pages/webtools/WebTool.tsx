@@ -5,8 +5,8 @@ import { confirm, showError } from '../../../components/dialogs.tsx'
 import { desktop } from '../../../stores/clients.ts'
 
 /**
- * A website in the page. Electron draws it over the page in a view of its own, so it is hidden while anything of ours is on
- * top: a dialog, a menu, the list of devices the site asks for.
+ * A website in the page, and nothing else of the page with it. Electron draws it over the page in a view of its own, so it is
+ * hidden while anything of ours is on top: a dialog, a menu, the list of devices the site asks for.
  */
 function WebToolPage({ tool, title, unreachable, first }: { tool: WebTool; title: string; unreachable?: string; /** said before it is first loaded */ first?: { tag: string; text: string } }) {
   const { url } = webTools[tool]
@@ -47,14 +47,9 @@ function WebToolPage({ tool, title, unreachable, first }: { tool: WebTool; title
   const choose = (id: string | null) => void desktop.call('webview.choose', { tool, id }).catch(console.error)
   const reload = () => void desktop.call('webview.reload', { tool }).catch(console.error)
   return (
-    <div className="col grow" style={{ minHeight: 0 }}>
-      <div className="fx g8" style={{ height: 44, flex: 'none' }}>
-        <h2 className="h2">{title}</h2>
-        <span className="s12 t2 el grow">{url.replace(/^https?:\/\//, '')}</span>
-        <Button size="small" onClick={reload}>Reload</Button>
-        <Button size="small" onClick={() => void desktop.call('shell.openExternal', { url }).catch(console.error)}>Open in the browser</Button>
-      </div>
-      <div ref={place} className="grow rel" style={{ minHeight: 0 }}>
+    // the site alone, over all of the page's room: by the maintainer, no title and no buttons over it
+    <div className="col grow" style={{ minHeight: 0, margin: '-16px -18px -18px' }}>
+      <div ref={place} className="grow rel" style={{ minHeight: 0 }} role="group" aria-label={title}>
         {state.state === 'loading' && <EmptyState icon="link" title={`Loading ${title}`}>{new URL(url).host}</EmptyState>}
         {state.state === 'failed' && (
           <EmptyState icon="warn" title={state.error ?? 'The page did not load.'} actions={<Button onClick={reload}>Retry</Button>}>

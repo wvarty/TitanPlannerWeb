@@ -69,7 +69,10 @@ test('each Web Tool opens its own site, and one that asks for a device is given 
         await expect(page.getByRole('alertdialog')).toContainText('Disconnect Titan Planner from the vehicle before using the AM32 configurator.')
         await page.getByRole('button', { name: 'OK', exact: true }).click()
       }
-      await expect(page.getByRole('heading', { name, level: 2, exact: true })).toBeVisible()
+      // the site alone: no title over it, and no buttons
+      await expect(page.getByRole('group', { name, exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Reload' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Open in the browser' })).toHaveCount(0)
       await expect.poll(() => front<string>(), name).toBe(url + id)
     }
     // told no, the site gets nothing

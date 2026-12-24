@@ -133,7 +133,7 @@ function General() {
     <Card>
       <span className="cap">General</span>
       <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>
-      <Checkbox checked={autoHide} onChange={setAutoHide} tip="While a vehicle is connected. A press on the logo shows it. Choosing a theme sets it to the theme's.">Auto-hide left panel</Checkbox>
+      <Checkbox checked={autoHide} onChange={setAutoHide} tip="A press on the logo shows it. Choosing a theme sets it to the theme's.">Auto hide left panel when connected</Checkbox>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
       <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and SETTINGS</Checkbox>
       <Checkbox checked={debug} onChange={(on) => useDebugMavlink.setState({ on })} tip="Until the planner is closed">Write every MAVLink message to the Console</Checkbox>

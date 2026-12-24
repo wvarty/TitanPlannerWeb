@@ -1,4 +1,4 @@
-/** Auto-hide left panel over the theme's own rules. */
+/** Auto hide left panel when connected, over the theme's own rules. */
 import { expect, test } from 'vitest'
 import { navRules, themeHides } from '../src/theme/panels.ts'
 

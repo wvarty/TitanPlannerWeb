@@ -33,7 +33,8 @@
 .dash .arc .num{fill:currentColor}
 .dash .arc .end{font-size:15px;font-weight:var(--w6);fill:var(--t3)}
 .dash .behind{position:absolute;left:1px;right:1px}
-.dash .trend{position:absolute;inset:0}
+/* half as strong as the theme has it, so that the number over it reads: by the maintainer */
+.dash .trend{position:absolute;inset:0;opacity:.5}
 .dash .trend polyline{fill:none;stroke-width:1.5;stroke-linejoin:round}
 .dash .bar{position:absolute;bottom:6px;height:4px;border-radius:2px}
 .dash .bar>i{position:absolute;top:0;bottom:0;border-radius:2px;min-width:4px}

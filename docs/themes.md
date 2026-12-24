@@ -65,7 +65,7 @@ Semi Condensed. `map.imagery`: the pictures of the 2D maps and of the 3D map's g
 on them. `map.sky3d`: the 3D map's sky, half way to white, and the haze over what is far. `map.waypoint.radius`: the corners of waypoints, wherever one is shown. `map.route.done` and `map.route.flown`: the legs before the active one, and
 what is behind the vehicle of that one. `dashboard.numberMax`: the largest a number gets.
 
-**Panels.** The person's Auto-hide left panel in SETTINGS goes before `nav` until another theme is chosen. `mode` is `push`, where the page makes room, or `overlay`, where the panel lies over it. `reveal` is `always`, or `hover`: hidden
+**Panels.** The person's Auto hide left panel when connected in SETTINGS goes before `nav` until another theme is chosen. `mode` is `push`, where the page makes room, or `overlay`, where the panel lies over it. `reveal` is `always`, or `hover`: hidden
 until the mouse or the keyboard asks for it. `when` has other values for while something is so: `connected`, `armed`, `narrow` (a window under
 1200 px). Where several are so, the later in that order wins. A window under 900 px has the screens along its foot whatever the theme says.
 

@@ -12,13 +12,16 @@ import { openLog, setPlayback, useFollowPlayback, usePlayback, usePlaybackLocked
 type Line = { group: LogGroup; log?: undefined } | { group: LogGroup; log: Log }
 const problem = (title: string) => (e: unknown) => void showError(title, e)
 
-/** The vehicle's logs and the telemetry logs, a page each. TP Controls/Logs/LogsPanel.cs. */
+/**
+ * The vehicle's logs and the telemetry logs, a page each, chosen under it as in TP (Controls/Logs/LogsPanel.cs). By the
+ * maintainer with PLAN's control for Mission, Fence and Rally, as wide as its two names.
+ */
 export default function Logs() {
   const [page, setPage] = useSetting('FlightData_LogsPage', 0)
   return (
     <div className="col grow tlogs">
       {page === 1 ? <TelemetryLogs /> : <DataflashLogs />}
-      <Segmented look="panel" label="Logs" value={page === 1 ? 1 : 0} onChange={setPage} options={[
+      <Segmented look="accent" label="Logs" value={page === 1 ? 1 : 0} onChange={setPage} options={[
         { value: 0, label: 'Dataflash Logs', tip: 'The vehicle\'s logs, downloaded over the link, and the tools for logs on this computer' },
         { value: 1, label: 'Telemetry Logs', tip: 'The telemetry logs this computer recorded, played back on the map and the HUD' },
       ]} />

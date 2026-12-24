@@ -170,11 +170,11 @@ test.describe('a theme that is chosen', () => {
     await expect(page.getByRole('menuitemcheckbox', { name: 'Snipes', exact: true })).toHaveAttribute('aria-checked', 'true')
   })
 })
-test.describe('Auto-hide left panel', () => {
+test.describe('Auto hide left panel when connected', () => {
   test.use({ settings: { ui_theme_id: 'recon' } })
   test('is off where the theme keeps the panel, hides it when ticked, and is the theme’s again with the next theme', async ({ started: { page, userData } }) => {
     const kept = async () => (JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>)['auto_hide_left_panel']
-    const bar = page.getByRole('navigation', { name: 'Screens' }), box = page.getByRole('checkbox', { name: 'Auto-hide left panel' })
+    const bar = page.getByRole('navigation', { name: 'Screens' }), box = page.getByRole('checkbox', { name: 'Auto hide left panel when connected' })
     const theme = async (name: string) => {
       await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
       await page.getByRole('option', { name, exact: true }).click()
