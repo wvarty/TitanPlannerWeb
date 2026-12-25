@@ -178,27 +178,32 @@ void main() {
   vColor = tint;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`
-/** Pictures in the scene, from one texture with its color times its alpha. */
+/** Pictures in the scene, from one texture with its color times its alpha, each in a tint. */
 export const quadVertex = `${head}
 in vec3 position;
 in vec2 uv;
 in float opacity;
+in vec3 tint;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
 out vec2 vUv;
 out float vOpacity;
+out vec3 vTint;
 void main() {
   vUv = uv;
   vOpacity = opacity;
+  vTint = tint;
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
 }`
 export const quadFragment = `${head}
 uniform sampler2D map;
 in vec2 vUv;
 in float vOpacity;
+in vec3 vTint;
 out vec4 color;
 void main() {
-  color = texture(map, vUv) * vOpacity;
+  // a picture in white takes the color it is given: the 2D map's markers, in any theme's colors
+  color = texture(map, vUv) * vec4(vTint, 1.0) * vOpacity;
 }`
 
 /** A model lit in the world's directions, so that the shading stays put as it turns. */

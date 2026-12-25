@@ -11,7 +11,7 @@ const sources = files.map((f) => ({ f, text: bare(readFileSync(new URL(f, root),
 /** Colors that are the person's, the vehicle's or a file's, and not the interface's. */
 const own: Readonly<Record<string, readonly string[]>> = {
   // what TP's mission style has, as it is looked for
-  'map/MissionLayer.tsx': ['#b4ff00', '#ffffff40'],
+  'map/mission-style.ts': ['#b4ff00', '#ffffff40'],
   // where a color the person picks starts
   'map3d/settings.ts': ['#FF0000'], 'plan/StyleEditor.tsx': ['#ffffff', '#ffff00'], 'fly/dashboard/EditTile.tsx': ['#ffffff'],
   // a plugin's white, which goes gray without a link

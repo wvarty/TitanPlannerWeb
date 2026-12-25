@@ -19,13 +19,17 @@ import { VehicleTracker } from '@tpn/core/map3d/tracker.ts'
 import { facingCircle, LEAST_HIT, sceneTraffic, type SceneAircraft } from '@tpn/core/map3d/traffic.ts'
 import { directionLine, Trail, turnArc } from '@tpn/core/map3d/trail.ts'
 import { distanceOf, type LatLng, type LatLngAlt } from '@tpn/core/mission/geodesy.ts'
+import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
 import type { MissionItem } from '@tpn/core/mission/item.ts'
+import { markerColor, markerStyle } from '@tpn/core/mission/overlay.ts'
+import { parseColor } from '@tpn/core/theme/color.ts'
 import type { Poi } from '@tpn/core/poi/poi.ts'
 import { useTraffic } from '../map/airspace/traffic.ts'
+import { missionStyle } from '../map/mission-style.ts'
 import { desktop, fastRef, readField, readParam, readSetting, writeSetting, type KnownItem } from '../stores/index.ts'
 import { onSettings } from '../stores/settings.ts'
 import { useLinks, useVehicles } from '../stores/vehicles.ts'
-import { areas } from './gl/atlas.ts'
+import { areas, MARKER } from './gl/atlas.ts'
 import { Gl, OVERLAY_NEAR, type ModelDraw } from './gl/scene.ts'
 import { keys, readMap3D, cameraMode, type CameraMode } from './settings.ts'
 import { MapSources, modelUrl } from './sources.ts'
@@ -46,6 +50,13 @@ const FREE_HEIGHT = 100
 const FADED = 0.5
 /** A POI's and a rally point's half size against the waypoints'. TP PointsOverlay.cs */
 const POI_SIZE = 0.45, RALLY_SIZE = 0.55
+/**
+ * A waypoint as the 2D map has it (map/MapView.css .wpm), beside the rally point's 24 pixels there: 22 across, 26 for the one that
+ * is flown to, a border of 1.5 and a number of 11 in a line of that height.
+ */
+const WAYPOINT_SIZE = (RALLY_SIZE * MARKER) / 24, ACTIVE = 26 / MARKER, INNER = (MARKER - 3) / MARKER
+/** half the height of a character's cell, in a marker's half side: 11 pixels of text, which is three quarters of its cell */
+const TEXT = ((11 / MARKER) * 2) / 0.75 / 2
 const PULSE_MS = 3000
 const PULSES = 2
 const RING_NEAREST = 30.5
@@ -53,6 +64,8 @@ type Color = readonly [number, number, number]
 const unit = (c: Color): Color => [c[0] / 255, c[1] / 255, c[2] / 255]
 /** a token's color, 0 to 1 */
 const ink = (name: TokenName): Color => unit(rgbOf(name))
+/** any color a mission's style or a theme has, as a tint */
+const shade = (color: string): Color => unit(parseColor(color)?.rgb ?? [128, 128, 128])
 
 interface View { tracker: VehicleTracker; trail: Trail; ground: number; place: string; at: number; trailAt: number; scene: SceneVehicle }
 export interface SceneStats {
@@ -112,7 +125,7 @@ export class Engine {
   constructor() {
     this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none'
     this.#ring = this.#settings.color
-    this.#gl = new Gl(this.canvas, this.#ring, () => this.wake())
+    this.#gl = new Gl(this.canvas, this.#ring)
     const tone = () => this.#gl.tone(amount('map.imagery.saturation'), amount('map.imagery.contrast'), amount('map.imagery.brightness'))
     tone()
     this.#off.push(useTokens.subscribe(() => {
@@ -516,9 +529,9 @@ export class Engine {
     }), eye, ink('map.scene.route'), 3 * ratio)
 
     const wpno = Math.round(readField('wpno', selected) ?? 0)
-    const target = navigationTarget(readField<string>('mode', selected) ?? '', wpno, points)
+    const mode = readField<string>('mode', selected) ?? ''
+    const target = navigationTarget(mode, wpno, points)
     this.#target = undefined
-    const spin = ((now / 1000) * 30 * RAD) % (2 * Math.PI)
     const placed = points.map((p) => {
       const at = this.frame.at({ lat: p.lat, lng: p.lng, alt: drawHeight(p, reference, this.#ground.at) })
       if (p === target) this.#target = at
@@ -526,17 +539,33 @@ export class Engine {
     })
     // the vehicle the camera follows, or the middle of the view
     const near = own ? own.tracker : eye
+    // The 2D map's markers (map/MissionLayer.tsx), to the camera as its rally points and POIs are: a waypoint in the color of its
+    // kind or the theme's, the one flown to and where Guided goes in the active one, those before it done, and home in its square.
+    // Only in Auto is a waypoint flown to (fly/map/MissionOnMap.tsx)
+    const right = { x: view[0]!, y: view[4]!, z: view[8]! }, up = { x: view[1]!, y: view[5]!, z: view[9]! }
+    const flying = mode.toLowerCase() === 'auto' && wpno > 0
+    const style = missionStyle(), byKind = amount('map.waypoint.byKind') > 0
+    // a mission's item in the color of its kind where the theme has markers so; that color stays on one that is flown to or done,
+    // as the 2D map's style for it goes over its states'
+    const kind = (command: number | undefined): string | undefined => (byKind && command !== undefined ? markerColor(markerStyle(command, style).marker) : undefined)
     this.#markers = false
     for (const { p, at } of placed.sort((a, b) => b.away - a.away)) {
       const opacity = markerOpacity(Math.hypot(at.x - near.x, at.y - near.y))
       if (opacity <= 0) continue
       this.#markers = true
-      const special = p.label !== '' && !/\d/.test(p.label)
       const q = p.kind === 'home' ? home : markers
-      q.add(special ? areas.special : areas.waypoint, at, eye, [-size, -size, size, size], opacity, spin)
-      const dot = size / 15
-      if (p.label && !special) q.add(areas.dot, at, eye, [-dot, -dot, dot, dot], opacity)
-      if (p.label) q.text(p.label, at, eye, size * (special ? 0.6 : 0.4), special ? -size / 20 : size * 0.5, opacity)
+      // where the vehicle says it is going, when that is no point of the mission nor Guided's: a dot of the active color
+      if (p.kind === 'target' && !p.label) {
+        q.addFacing(areas.waypoint, at, eye, right, up, size * WAYPOINT_SIZE * 0.4, opacity, ink('map.waypoint.active'))
+        continue
+      }
+      const number = /^\d+$/.test(p.label) ? Number(p.label) : undefined
+      const active = p.kind === 'guided' || p.kind === 'target' || (flying && number === wpno), done = flying && number !== undefined && number < wpno
+      const half = size * WAYPOINT_SIZE * (active ? ACTIVE : 1), shape = p.kind === 'home' ? areas.home : areas.waypoint
+      const fill = kind(p.kind === 'home' ? MAV_CMD.WAYPOINT : p.command) ?? token(active ? 'map.waypoint.active' : done ? 'map.waypoint.done' : 'map.waypoint.background')
+      q.addFacing(shape, at, eye, right, up, half, opacity, ink(done ? 'map.waypoint.doneText' : 'map.waypoint.border'))
+      q.addFacing(shape, at, eye, right, up, half * INNER, opacity, shade(fill))
+      if (p.label) q.textFacing(p.label, at, eye, right, up, half * TEXT, opacity, ink(done ? 'map.waypoint.doneText' : 'map.waypoint.text'))
     }
     this.#drawPoints(own, reference, eye, vp, fov, view)
     for (const b of [plan, markers, home]) b.end()

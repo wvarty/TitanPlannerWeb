@@ -106,12 +106,11 @@ export class Gl implements TerrainGpu<ImageBitmap> {
   #coverages: { density: number; values: number[] } | undefined
   #frame: FrameView | undefined
 
-  /** `onChange`: something has loaded that a frame shows */
-  constructor(canvas: HTMLCanvasElement, ring: string, onChange: () => void) {
+  constructor(canvas: HTMLCanvasElement, ring: string) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance' })
     this.renderer.autoClear = false
     this.renderer.sortObjects = false
-    this.atlas = new Atlas(ring, onChange)
+    this.atlas = new Atlas(ring)
     const quads = { depthWrite: false, blendSrc: OneFactor }
     this.#quad = material(S.quadVertex, S.quadFragment, { map: this.atlas.texture }, quads)
     this.#homeQuad = material(S.quadVertex, S.quadFragment, { map: this.atlas.texture }, { ...quads, depthTest: false })

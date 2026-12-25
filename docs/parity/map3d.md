@@ -22,6 +22,7 @@ Tests: **U** `packages/core/test/map3d/{terrain,scene}.test.ts` (TP's Map3DTerra
 | P-3D-06, P-FIX-10 | Trail, its length, its end at the vehicle | `Overlays/` | U, L |
 | P-3D-06, P-FIX-41 | Heading, GPS heading and bearing lines, turn arc | `Overlays/` | U; lines L, arc not looked at |
 | P-3D-06 | Waypoints at their frame's height, legs that follow the ground, fading, yellow dots | `Overlays/MissionOverlay.cs` | U, L |
+| F-78 | Waypoints, home and where Guided goes as the 2D map's too, not TP's 3D pictures of them: the same shapes, colors by kind or the theme's, the states of the one flown to and of those done, and only in Auto | `map3d/engine.ts` #drawMission, `gl/atlas.ts`, a tint on each picture (`gl/shaders.ts`); `core/test/map3d/scene.test.ts` (each point's command); by eye beside the 2D map |
 | P-3D-07 | ADS-B, hidden by terrain, facts under the mouse | `Overlays/AdsbOverlay.cs` | U; E with one made-up aircraft. One behind a hill: not looked at |
 | P-3D-08 | Three cloud layers, haze, sky | `Rendering/` | U (clouds), L |
 | | Not TP's: the ground's pictures in the theme's `map.imagery` tone, as the 2D maps' | | U `packages/ui/test/map.test.ts`; E "in the Recon theme" |

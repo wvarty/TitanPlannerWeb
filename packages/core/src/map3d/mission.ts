@@ -14,6 +14,8 @@ export interface ScenePoint extends LatLngAlt {
   label: string
   /** whether the vehicle flies to it */
   onRoute: boolean
+  /** the item's MAV_CMD, which the 2D map colors its marker by; none for what is no item */
+  command?: number
 }
 const at0 = (p: LatLng): boolean => p.lat === 0 && p.lng === 0
 const NOT_FLOWN: ReadonlySet<number> = new Set([MAV_CMD.RETURN_TO_LAUNCH, MAV_CMD.CONTINUE_AND_CHANGE_ALT, MAV_CMD.DELAY, MAV_CMD.GUIDED_ENABLE])
@@ -28,7 +30,7 @@ export function scenePoints(home: LatLngAlt | undefined, planned: LatLngAlt | un
     const { command, lat, lng, alt, frame } = item
     const roi = isRegionOfInterest(command)
     if (seq === 0 || at0(item) || !(roi || command === MAV_CMD.DO_LAND_START || (command < MAV_CMD.LAST && !NOT_FLOWN.has(command)))) continue
-    points.push({ lat, lng, alt, frame, kind: roi ? 'roi' : 'waypoint', label: roi ? 'R' : String(seq), onRoute: !roi && command !== MAV_CMD.DO_LAND_START })
+    points.push({ lat, lng, alt, frame, kind: roi ? 'roi' : 'waypoint', label: roi ? 'R' : String(seq), onRoute: !roi && command !== MAV_CMD.DO_LAND_START, command })
   }
   return points
 }

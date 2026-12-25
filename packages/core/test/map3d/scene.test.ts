@@ -298,6 +298,8 @@ describe('the mission', () => {
   const points = scenePoints(home, undefined, items)
   it('labels home, items by their number and regions of interest', () => {
     expect(points.map((p) => p.label)).toEqual(['H', '2', 'R', 'R', '5', '6'])
+    // each item's command, which the 2D map colors its marker by, and so the 3D one; home is no item
+    expect(points.map((p) => p.command === undefined)).toEqual([true, false, false, false, false, false])
   })
   it('draws each at its frame\'s height', () => {
     const ref = homeReference(home, ground)

@@ -64,7 +64,9 @@ export class Lines {
   }
 }
 
-const VERTEX = 6
+const VERTEX = 9
+/** a picture as it is */
+const PLAIN: readonly [number, number, number] = [1, 1, 1]
 /** Pictures that stand upright and face the camera, drawn in the order they are added. */
 export class Quads {
   readonly mesh: Mesh<BufferGeometry>
@@ -87,7 +89,7 @@ export class Quads {
     for (let i = 0; i < quads; i++) index.set([0, 1, 2, 2, 1, 3].map((v) => v + i * 4), i * 6)
     g.setIndex(new BufferAttribute(index, 1))
     const buffer = new InterleavedBuffer(data, VERTEX).setUsage(DynamicDrawUsage)
-    ;([['position', 3, 0], ['uv', 2, 3], ['opacity', 1, 5]] as const).forEach(([name, size, at]) => g.setAttribute(name, new InterleavedBufferAttribute(buffer, size, at)))
+    ;([['position', 3, 0], ['uv', 2, 3], ['opacity', 1, 5], ['tint', 3, 6]] as const).forEach(([name, size, at]) => g.setAttribute(name, new InterleavedBufferAttribute(buffer, size, at)))
     this.mesh.geometry.dispose()
     this.mesh.geometry = g
   }
@@ -95,7 +97,7 @@ export class Quads {
     this.#count = 0
   }
   /** `box`: left, bottom, right, top in meters from `at`, as the camera sees it; `spin` turns it in its plane, in radians. */
-  add([u1, v1, u2, v2]: Area, at: Vec3, eye: Vec3, [left, bottom, right, top]: readonly [number, number, number, number], opacity: number, spin = 0): void {
+  add([u1, v1, u2, v2]: Area, at: Vec3, eye: Vec3, [left, bottom, right, top]: readonly [number, number, number, number], opacity: number, spin = 0, [r, g, b]: readonly [number, number, number] = PLAIN): void {
     if ((this.#count + 1) * 4 * VERTEX > this.#data.length) this.#grow((this.#data.length / 4 / VERTEX) * 2)
     const dx = at.x - eye.x
     const dy = at.y - eye.y
@@ -105,18 +107,26 @@ export class Quads {
     let o = this.#count++ * 4 * VERTEX
     for (const [h, v, u, w] of [[left, top, u1, v1], [right, top, u2, v1], [left, bottom, u1, v2], [right, bottom, u2, v2]] as const) {
       const across = h * cos - v * sin
-      this.#data.set([dx + (dy / l) * across, dy - (dx / l) * across, at.z - eye.z + h * sin + v * cos, u, w, opacity], o)
+      this.#data.set([dx + (dy / l) * across, dy - (dx / l) * across, at.z - eye.z + h * sin + v * cos, u, w, opacity, r, g, b], o)
       o += VERTEX
     }
   }
   /** One square to the camera, however it looks down on it: `right` and `up` are the camera's own, `half` its half size in meters. TP PointsOverlay.cs */
-  addFacing([u1, v1, u2, v2]: Area, at: Vec3, eye: Vec3, right: Vec3, up: Vec3, half: number, opacity: number): void {
+  addFacing(area: Area, at: Vec3, eye: Vec3, right: Vec3, up: Vec3, half: number, opacity: number, tint: readonly [number, number, number] = PLAIN): void {
+    this.#facing(area, at, eye, right, up, [-half, -half, half, half], opacity, tint)
+  }
+  /** As addFacing, for a box that need not be square nor about `at`: left, bottom, right and top in meters. */
+  #facing([u1, v1, u2, v2]: Area, at: Vec3, eye: Vec3, right: Vec3, up: Vec3, [left, bottom, rightEdge, top]: readonly [number, number, number, number], opacity: number, [r, g, b]: readonly [number, number, number]): void {
     if ((this.#count + 1) * 4 * VERTEX > this.#data.length) this.#grow((this.#data.length / 4 / VERTEX) * 2)
     let o = this.#count++ * 4 * VERTEX
-    for (const [h, v, u, w] of [[-half, half, u1, v1], [half, half, u2, v1], [-half, -half, u1, v2], [half, -half, u2, v2]] as const) {
-      this.#data.set([at.x - eye.x + right.x * h + up.x * v, at.y - eye.y + right.y * h + up.y * v, at.z - eye.z + right.z * h + up.z * v, u, w, opacity], o)
+    for (const [h, v, u, w] of [[left, top, u1, v1], [rightEdge, top, u2, v1], [left, bottom, u1, v2], [rightEdge, bottom, u2, v2]] as const) {
+      this.#data.set([at.x - eye.x + right.x * h + up.x * v, at.y - eye.y + right.y * h + up.y * v, at.z - eye.z + right.z * h + up.z * v, u, w, opacity, r, g, b], o)
       o += VERTEX
     }
+  }
+  /** A marker's own text, on it and facing the camera as it does: `half` is half the height of its characters' cells. */
+  textFacing(text: string, at: Vec3, eye: Vec3, right: Vec3, up: Vec3, half: number, opacity: number, tint: readonly [number, number, number]): void {
+    for (const g of this.#atlas.glyphs(text, true)) this.#facing(g.area, at, eye, right, up, [g.left * half * 2, -half, g.right * half * 2, half], opacity, tint)
   }
   /** `half`: half the label's height as TP has it, the text being 48 of its 128. `up`: its middle above `at`. */
   text(text: string, at: Vec3, eye: Vec3, half: number, up: number, opacity: number): void {

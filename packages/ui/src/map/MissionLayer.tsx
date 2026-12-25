@@ -3,21 +3,14 @@ import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
 import type { VehicleClass } from '@tpn/core/state/current-state.ts'
 import { fencePolygons } from '@tpn/core/mission/editor.ts'
 import type { MissionItem } from '@tpn/core/mission/item.ts'
-import { DEFAULT_STYLE, LEGACY_STYLE, markerColor, markerStyle, readMissionStyle, segmentStyle, type InsertMarker, type MissionOverlay, type MissionStyle } from '@tpn/core/mission/overlay.ts'
+import { LEGACY_STYLE, markerColor, markerStyle, readMissionStyle, segmentStyle, type InsertMarker, type MissionOverlay, type MissionStyle } from '@tpn/core/mission/overlay.ts'
 import { useSetting } from '../stores/index.ts'
+import { themedStyle } from './mission-style.ts'
 import { goingTo, legTo, pathTo } from './path.ts'
 import { circlePoints, collection, GeoLayer, lineFeature, MapMarker, polygonFeature } from './layers.tsx'
 import { useMap, type LngLat } from './MapView.tsx'
-import { amount, css, slot, token, useAmount, useToken, useTokens } from '../theme/tokens.ts'
+import { css, slot, token, useAmount, useToken, useTokens } from '../theme/tokens.ts'
 
-/** TP's rules with the theme's colors in place of TP's, by what each is for. */
-function themedStyle(): MissionStyle {
-  const of: Readonly<Record<string, string>> = { yellow: token('map.route.line'), red: token('map.route.unknown'), orange: token('map.route.bookmark'), lightskyblue: token('map.route.return'), '#b4ff00': token('map.route.landing') }
-  return {
-    segments: DEFAULT_STYLE.segments.map((r) => ({ ...r, ...(r.color && { color: of[r.color] ?? r.color }), ...(r.color === 'yellow' && { width: amount('map.route.width') }) })),
-    markers: DEFAULT_STYLE.markers.map((r) => (r.circle === '#ffffff40' ? { ...r, circle: token('map.route.circle') } : r)),
-  }
-}
 /** TP's rules, or the person's own in place of all of them (TP's setting missionstyle). */
 export function useMissionStyle(): MissionStyle {
   const [json] = useSetting('missionstyle', '')
