@@ -2,6 +2,21 @@
 .actions .page-in{padding:4px 12px 4px 4px}
 .actions-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .actions-cols.outs{align-items:start}
+.actions-outs{display:flex;flex-direction:column;gap:4px}
+/* TP FlightDataActions: in as many columns as fit. Four across from where each still has its room, read as the two rows were:
+   Flight, Mission, Speed and Altitude, More */
+@container (min-width:1160px){
+  .actions-cols:not(.outs){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .actions-cols:not(.outs)>.col{display:contents}
+  .actions-cols:not(.outs)>.col:first-child>:first-child{order:1}
+  .actions-cols:not(.outs)>.col:last-child>:first-child{order:2}
+  .actions-cols:not(.outs)>.col:first-child>:nth-child(2){order:3}
+  .actions-cols:not(.outs)>.col:last-child>:nth-child(2){order:4}
+  /* and the tables under them on the same columns: the servos under the first two, the relays and the aux functions under a column each */
+  .actions-outs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+  .actions-outs>:first-child{grid-column:span 2}
+  .actions-outs>.outs{display:contents}
+}
 .actions .line{display:flex;align-items:center;gap:4px}
 .actions .line>*{flex:1 1 0;min-width:0}
 .actions .line>.num{flex:0 0 84px}

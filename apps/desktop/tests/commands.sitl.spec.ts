@@ -109,7 +109,7 @@ test('each command of the list, and each of the map\'s menu', async ({ page, sit
     }
     // it has no transponder, no engine, no card and no bootloader with mass storage, and says so; each other one it took
     const refusals: Record<string, string> = { ADSB_Out_Ident: 'FAILED', Engine_Start: 'UNSUPPORTED', Engine_Stop: 'UNSUPPORTED', Format_SD_Card: 'FAILED', Reboot_Mass_Storage: 'UNSUPPORTED' }
-    for (const { id } of actions) expect(told[id], id).toContain(id in refusals ? `The vehicle refused it: ${refusals[id]}` : id === 'System_Time' ? 'Sent' : 'The vehicle accepted it')
+    for (const { id } of actions) expect(told[id], id).toContain(id in refusals ? `The vehicle refused it: ${refusals[id]}` : id === 'System_Time' ? 'Sent' : 'Command accepted')
     await said(/^High Latency disabled$/)
   } finally {
     await b.stop()

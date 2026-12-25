@@ -9,6 +9,8 @@ Titan Planner (TP) files are under its root; `FlightData.cs` is `GCSViews/Flight
 | Arm/Disarm, "Are you sure you want to Disarm" (`BUT_ARM_Click`) | `fly/actions/cards.tsx` Flight, through `shell/commands.ts` | actions.sitl.spec (arm) |
 | Auto, Loiter, RTL, Set Mode | `cards.tsx` Quick, Modes | actions.sitl.spec (Loiter); rest looked at |
 | The Basic layout's tab with three buttons (`tabActionsSimple`) | `index.tsx`, by `displayAdvActionsTab` | looked at |
+| In as many columns as fit (`FlightDataActions.cs`): four cards across from 1160 px, read as the two rows were, with the servos under the first two and the relays and the aux functions under one each; two across below that | `actions.css`, a container's width | measured in the app at 2700 px: Flight, Mission, Speed and Altitude, More at 310 each |
+| Its buttons in the accent, as TP's theme has every button there; one that is on or off (a mode, Alt AMSL) only while it is on; what warns in red on the plain ground. "Command accepted" for a vehicle's yes | `cards.tsx` Do, `actions.ts` answerText | looked at |
 | Do Action: the list, what each sends, what it asks (`BUTactiondo_Click`) | `actions.ts`, `run.ts` | actions.test, each entry; not on a vehicle |
 | Set Waypoint, Restart | `cards.tsx` Mission | looked at |
 | Abort Landing, shown for a plane | `cards.tsx`, `actions.ts` shownFor | actions.test; looked at |

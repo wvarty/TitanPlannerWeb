@@ -113,7 +113,7 @@ export const waypointChoices = (count: number): { value: number; label: string }
 
 /** The outcome in words, for every command: nothing that was sent goes without an answer. */
 export function answerText(r: CommandResult): { ok: boolean; text: string } {
-  if (r.outcome === 'accepted') return { ok: true, text: 'The vehicle accepted it' }
+  if (r.outcome === 'accepted') return { ok: true, text: 'Command accepted' }
   if (r.outcome === 'sent') return { ok: true, text: 'Sent. The vehicle does not answer this' }
   return { ok: false, text: r.outcome === 'timeout' ? `The vehicle did not answer\n${r.text}` : `The vehicle refused it: ${r.text}` }
 }

@@ -18,10 +18,14 @@ import { changeAltitude, commandLong, doAction, report } from './run.ts'
 /** `v` is the vehicle when its link can take commands. */
 interface For { v: VehicleInfo | undefined }
 
-/** A button that works until what it was pressed for is done, so that nothing is sent twice by a double click. */
-export function Do({ run, why, tip, ...rest }: Omit<ButtonProps, 'onClick'> & { run: () => Promise<unknown>; why?: string | undefined }) {
+/**
+ * A button of the Actions tab. It works until what it was pressed for is done, so that nothing is sent twice by a double click.
+ * In the accent, as TP's are there (its theme's buttons), unless it warns; one that is on or off (a mode, Alt AMSL) is in it
+ * only while it is on.
+ */
+export function Do({ run, why, tip, variant = 'accent', ...rest }: Omit<ButtonProps, 'onClick'> & { run: () => Promise<unknown>; why?: string | undefined }) {
   const [busy, setBusy] = useState(false)
-  const button = <Button size="small" {...rest} tip={why ? undefined : tip} disabled={rest.disabled || busy || why !== undefined} onClick={() => {
+  const button = <Button size="small" variant={variant} {...rest} tip={why ? undefined : tip} disabled={rest.disabled || busy || why !== undefined} onClick={() => {
     setBusy(true)
     void run().finally(() => setBusy(false))
   }} />
@@ -36,7 +40,8 @@ function Quick({ v }: For) {
   const mode = useField('mode', '')
   const quick = (name: string, tip: string, why?: string) => {
     const on = v !== undefined && mode.toLowerCase() === name.toLowerCase()
-    return <Do variant={on ? 'primary' : 'default'} aria-pressed={on} disabled={!v} tip={tip} why={why} run={async () => v && setMode(v.key, name)}>{name}</Do>
+    // one of a few that are on or off: in the accent only while it is the one
+    return <Do variant={on ? 'accent' : 'default'} aria-pressed={on} disabled={!v} tip={tip} why={why} run={async () => v && setMode(v.key, name)}>{name}</Do>
   }
   return (
     <>
@@ -59,7 +64,7 @@ export function Flight({ v }: For) {
   return (
     <Card title="Flight">
       <Line>
-        <Do variant={v && armed ? 'danger-text' : 'default'} disabled={!v} tip="Arm the vehicle, or disarm it" run={arm}>{v && armed ? 'Disarm' : 'Arm'}</Do>
+        <Do variant={v && armed ? 'danger-text' : 'accent'} disabled={!v} tip="Arm the vehicle, or disarm it" run={arm}>{v && armed ? 'Disarm' : 'Arm'}</Do>
         <Quick v={v} />
       </Line>
       {v ? <Modes v={v} mode={mode} /> : <Line><Select small label="Mode" value={undefined} options={[]} disabled /><Do disabled run={async () => undefined}>Set Mode</Do></Line>}
@@ -215,7 +220,7 @@ export function More({ v, mount }: For & { mount: boolean }) {
       <Line>
         <Do tip="Clear the path flown from the map" run={async () => clearTrack()}>Clear Track</Do>
         <Do
-          tip="Show the height above sea level in place of above home" aria-pressed={amsl} variant={amsl ? 'primary' : 'default'}
+          tip="Show the height above sea level in place of above home" aria-pressed={amsl} variant={amsl ? 'accent' : 'default'}
           run={async () => setAmsl(!amsl)}
         >
           Alt AMSL

@@ -24,8 +24,10 @@ export default function Actions() {
           <div className="col g4"><Flight key={key} v={to} /><Changes key={`${key} changes`} v={to} circles={shown.circles} /></div>
           <div className="col g4"><Mission key={key} v={to} lands={shown.lands} /><More key={`${key} more`} v={to} mount={shown.mount} /></div>
         </div>
-        <Servos key={`${key} servos`} v={to} />
-        <div className="actions-cols outs"><Relays key={`${key} relays`} v={to} relays={shown.relays} /><Aux key={`${key} aux`} v={to} /></div>
+        <div className="actions-outs">
+          <Servos key={`${key} servos`} v={to} />
+          <div className="actions-cols outs"><Relays key={`${key} relays`} v={to} relays={shown.relays} /><Aux key={`${key} aux`} v={to} /></div>
+        </div>
       </div>
     </div>
   )
