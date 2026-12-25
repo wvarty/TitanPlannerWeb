@@ -24,9 +24,10 @@ test('each style has TP\u2019s items in TP\u2019s order, with the GPS where the 
   expect(texts('legacy')).toEqual(['Heading', 'Speed', 'WP Distance', 'Wind', 'Altitude', 'Connection', 'X-Track', 'Roll/Pitch', 'GPS', 'Battery', 'EKF', 'Vibration', 'Prearm Status', 'AOA'])
   // TP: the Titan HUD has no GPS, the main bar has it
   expect(texts('titan')).toEqual(texts('legacy').filter((t) => t !== 'GPS'))
-  // Snipes' cross-track error has a switch of its own, and Recon leaves nothing out
-  expect(texts('snipes')).toEqual(texts('legacy').filter((t) => t !== 'X-Track'))
-  expect([texts('recon'), hudItems(view('recon'), 'Wind;GPS', false)]).toEqual([[], { hide: [], menu: [] }])
+  expect(texts('snipes')).toEqual(texts('legacy'))
+  // Recon has no angle of attack
+  expect(texts('recon')).toEqual(texts('legacy').filter((t) => t !== 'AOA'))
+  expect(hudItems(view('recon'), 'Wind;GPS;AOA', false).hide).toEqual(['wind', 'gps'])
 })
 test('the Titan HUD\u2019s wind is off until it is ticked, and the others\u2019 on until it is unticked', () => {
   expect(hudItems(view('titan'), '', false).hide).toEqual(['wind'])
@@ -42,6 +43,7 @@ test('the Titan HUD\u2019s wind is off until it is ticked, and the others\u2019 
 test('what is unticked is hidden, in TP\u2019s setting', () => {
   writeSetting(ITEMS, 'GPS;X-Track')
   expect(hudItems(view('legacy'), 'GPS;X-Track', false).hide).toEqual(['xtrack', 'gps'])
+  expect(hudItems(view('snipes'), 'GPS;X-Track', false).hide).toEqual(['xtrack', 'gps'])
   // the Titan HUD has no GPS to hide
   expect(hudItems(view('titan'), 'GPS;X-Track', true).hide).toEqual(['xtrack'])
   choose('legacy', 'WP Distance')

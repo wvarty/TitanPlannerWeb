@@ -49,6 +49,15 @@ export function project(g: ReconGeometry, to: { bearing: number; elevation: numb
   return x === undefined || y === undefined ? undefined : turned(g, x, y, roll)
 }
 
+/** The waypoint's mark, from its middle: the corners and their arms, the point, and the texts beside it. */
+export const HELD = { half: 17, arm: 8, dot: 2, text: 24, room: 60 }
+/** Where the mark is, none once all of its square is off the picture; `side`: its texts are at its left where a scale is at its right. */
+export function heldAt(g: ReconGeometry, to: { bearing: number; elevation: number }, d: Attitude): { x: number; y: number; side: 1 | -1 } | undefined {
+  const at = project(g, to, d)
+  if (!at || at.x < -HELD.half || at.x > g.W + HELD.half || at.y < -HELD.half || at.y > g.H + HELD.half) return undefined
+  return { ...at, side: at.x + HELD.text + HELD.room > g.W - SCALE.in - 20 ? -1 : 1 }
+}
+
 /** the lines of the ground's grid are gone where they would be nearer to each other than `from` px, and whole from `to` on */
 const APART = { from: 3, to: 10 }
 /** no nearer to the horizon than this is anything drawn, in px */

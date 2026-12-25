@@ -157,17 +157,39 @@ test.describe('one of files', () => {
 })
 test.describe('a theme that is chosen', () => {
   test.use({ settings: { HUD_Style: 'Titan' } })
-  test('brings its HUD, whatever style was chosen before', async ({ started: { page, userData } }) => {
+  test('sets its HUD, which can be changed after and stays so until the next theme', async ({ started: { page, userData } }) => {
     const style = async () => (JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>)['HUD_Style']
+    const theme = async (name: string) => {
+      await go(page, 'SETTINGS')
+      await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
+      await page.getByRole('option', { name, exact: true }).click()
+      await go(page, 'FLY')
+    }
+    const styles = page.getByRole('menu').last().getByRole('menuitemcheckbox')
+    const menu = async () => {
+      await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
+      await page.getByRole('menuitem', { name: 'HUD Style' }).click()
+      await expect(styles).toHaveText(['Titan', 'Snipes', 'Recon', 'Legacy'])
+    }
+    const item = (name: string) => page.getByRole('menuitemcheckbox', { name, exact: true })
+    const close = async () => {
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toHaveCount(0)
+    }
     await resize(page, 1440, 900)
-    await go(page, 'SETTINGS')
-    await page.getByRole('combobox', { name: 'Theme', exact: true }).click()
-    await page.getByRole('option', { name: 'Snipes', exact: true }).click()
-    await expect.poll(style).toBeUndefined()
-    await go(page, 'FLY')
-    await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'HUD Style' }).hover()
-    await expect(page.getByRole('menuitemcheckbox', { name: 'Snipes', exact: true })).toHaveAttribute('aria-checked', 'true')
+    await theme('Snipes')
+    await expect.poll(style).toBe('Snipes')
+    await menu()
+    await expect(item('Snipes')).toBeChecked()
+    await item('Legacy').click()
+    await expect.poll(style).toBe('Legacy')
+    await close()
+    await theme('Recon')
+    await expect.poll(style).toBe('Recon')
+    await menu()
+    await expect(item('Recon')).toBeChecked()
+    await expect(item('Legacy')).not.toBeChecked()
   })
 })
 test.describe('Auto hide left panel when connected', () => {
@@ -201,6 +223,42 @@ test.describe('Auto hide left panel when connected', () => {
     await expect.poll(kept).toBe('False')
   })
 })
+test.describe('Recon’s HUD', () => {
+  test.use({ settings: { ui_theme_id: 'recon' } })
+  test('holds the waypoint flown to in its picture, and in Auto alone', async ({ started: { page } }) => {
+    await resize(page, 1440, 900)
+    const be = (state: object) => page.evaluate((s) => { (globalThis as { fakeState?: object }).fakeState = s }, state)
+    // the accent under the tape and between the scales, where nothing else has it
+    const marked = () => page.getByRole('main', { name: 'FLY' }).locator('.hud canvas').first().evaluate((el) => {
+      const c = el as HTMLCanvasElement, { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
+      let on = 0
+      for (let y = Math.floor(c.height * 0.2); y < c.height * 0.85; y++) for (let x = Math.floor(c.width * 0.2); x < c.width * 0.8; x++) { const i = (y * c.width + x) * 4; if (data[i]! > 170 && data[i + 1]! > 210 && data[i + 2]! < 90) on++ }
+      return on
+    })
+    // it circles, and has this one before it some ten seconds from the start
+    await be({ wpno: 3 })
+    await expect.poll(marked, { timeout: 25_000, intervals: [100] }).toBeGreaterThan(150)
+    await page.waitForTimeout(1500)
+    await shot(page, 'hud-recon-waypoint')
+    // HUD Items takes it away and brings it back
+    const flip = async () => {
+      await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
+      await expect(page.getByRole('menuitemcheckbox', { name: 'Alt Ground Color' })).toHaveCount(0)
+      await page.getByRole('menuitem', { name: 'HUD Items' }).click()
+      await page.getByRole('menuitemcheckbox', { name: 'WP Distance', exact: true }).click()
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toHaveCount(0)
+    }
+    await flip()
+    await expect.poll(marked).toBe(0)
+    await shot(page, 'hud-recon-items')
+    await flip()
+    await expect.poll(marked).toBeGreaterThan(150)
+    await be({ mode: 'Loiter' })
+    await expect.poll(marked).toBe(0)
+  })
+})
 test.describe('a dashboard tile’s color', () => {
   const kept = [{ Value: 'alt', Color: '#FF80FF' }, { Value: 'wp_dist', Color: 'Orange' }, { Value: 'DistToHome', Color: 'LimeGreen' }]
   test.use({ settings: { ui_theme_id: 'recon', Dashboard_Tiles: JSON.stringify(kept) } })
@@ -228,28 +286,14 @@ test.describe('a dashboard tile’s color', () => {
       await expect(tiles).toHaveCount(15)
     }
     await reset()
-    await expect.poll(async () => (await saved()).filter((t) => t.Color).map((t) => [t.Value, t.Color])).toEqual([['wp_dist', '#C8F031']])
+    await expect.poll(async () => (await saved()).filter((t) => t.Color).map((t) => [t.Value, t.Color])).toEqual([])
     await shot(page, 'tiles-reset')
     const written = JSON.stringify(await saved())
     await theme('Snipes')
-    await expect.poll(async () => (await colors())[7]).toBe('rgb(200, 240, 49)')
+    // the text's color, Dist to WP's as Altitude's
+    await expect.poll(async () => { const c = await colors(); return c.length === 15 && c[7] === c[0] }).toBe(true)
     expect(JSON.stringify(await saved())).toBe(written)
     await reset()
     await expect.poll(async () => (await saved()).find((t) => t.Value === 'alt')?.Color).toBe('#0080C0')
-  })
-})
-test.describe('the HUD', () => {
-  test.use({ settings: { ui_theme_id: 'snipes', HUD_Style: 'Titan' } })
-  test('is the person’s choice, and the theme’s again when that is given up', async ({ started: { page } }) => {
-    const menu = async () => {
-      await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
-      await page.getByRole('menuitem', { name: 'HUD Style' }).hover()
-    }
-    const item = (name: string) => page.getByRole('menuitemcheckbox', { name, exact: true })
-    await menu()
-    await expect(item('Titan')).toHaveAttribute('aria-checked', 'true')
-    await item('From Theme').click()
-    await menu()
-    await expect(item('Snipes')).toHaveAttribute('aria-checked', 'true')
   })
 })

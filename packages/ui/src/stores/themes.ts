@@ -12,8 +12,10 @@ import { onSettings, readSetting, writeSetting } from './settings.ts'
 export const themeKey = 'ui_theme_id'
 /** dark, light or the system's */
 export const modeKey = 'ui_theme'
-/** TP's: the HUD's style, by its label; none is the theme's */
+/** TP's: the HUD's style, by its label. A theme that is chosen writes its own here; none, before any was, is the theme's */
 export const hudStyleKey = 'HUD_Style'
+/** The HUDs' labels by the ids a theme names them by */
+export const hudStyles = { titan: 'Titan', snipes: 'Snipes', recon: 'Recon', legacy: 'Legacy' } as const
 
 export interface Entry { id: string; name: string; /** why it can't be shown */ problem?: string }
 /** Reads each, so that one that is wrong says so before it is chosen. */
@@ -51,7 +53,9 @@ export const chosenTheme = (setting: string, list: readonly Entry[] = useThemes.
 /** A theme that is chosen brings its HUD, and whether the left panel hides; what is chosen after that stays until the next theme. */
 export function chooseTheme(id: string): void {
   writeSetting(themeKey, id)
-  writeSetting(hudStyleKey, null)
+  const { list, sources } = useThemes.getState()
+  // one that can't be shown leaves the HUD as it is too
+  if (!list.find((t) => t.id === id)?.problem) writeSetting(hudStyleKey, hudStyles[resolveTheme(id, sources).hud as keyof typeof hudStyles] ?? null)
   writeSetting(autoHideKey, null)
 }
 

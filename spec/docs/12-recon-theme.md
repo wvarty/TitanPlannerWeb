@@ -174,12 +174,12 @@ strip's and the zoom's styles: E4, E5 and E8 to E10 are as much a part of this b
 | # | Token (base's value) | Recon | Where |
 |---|---|---|---|
 | E1 | `status.armed` (`{status.warning}`), `text.onArmed` (`{text.onStatus}`), `status.disarmed` (`{status.warning}`), `status.connected` (`{status.good}`); in `dark` and `light` | `{accent.color}`, `{accent.text}`, `{text.tertiary}`, `{accent.color}` | `shell/Shell.css`: `.top .armed`, its `:hover`, and `.top .disarmed` have `var(--rd)` and `var(--on)`. The Armed tag in the Connection panel (`Tag tone="bad"`). The dot in the vehicle's chip (`shell/TopBar.tsx`, `<Dot tone="good">`) and the links' dots in the Connection panel. Add `['text.onArmed', 'status.armed', 3]` and `['status.disarmed', 'surface.window', 3]` to `LEGIBLE` in `core/src/theme/resolve.ts` |
-| E2 | `dashboard.resetColors` (none) | `default` `""`, `wp_dist` `{accent.color}` | what the dashboard's Reset writes into its tiles. A theme never changes a tile's color as it is drawn: the person's stays in every theme |
+| E2 | `dashboard.resetColors` (none) | `default` `""` | what the dashboard's Reset writes into its tiles. A theme never changes a tile's color as it is drawn: the person's stays in every theme |
 | E3 | `font.figures` (`{font.body}`) | `'Barlow Semi Condensed', 'Barlow', sans-serif` | the tile's figure (`.dash .num`); `widthOf` in `fly/dashboard/arrange.ts` for `'number'`, which measures in the body's face today; the Recon HUD |
 | E4 | **The desaturated map.** `map.imagery.saturation` (`0`), `map.imagery.contrast` (`0`), `map.imagery.brightness` (`1`) | `-0.55`, `0.1`, `0.8`, in dark and in light | `map/MapView.tsx`, `providerStyle`: the raster layers' paint has only `raster-fade-duration`. These are MapLibre's `raster-saturation`, `raster-contrast` and `raster-brightness-max` on every imagery layer of every provider, set again with `setPaintProperty` when the theme changes, so that the map is not loaded anew. It is done on the tiles' own layer and not by a layer or a filter over the map: the route, the fences and the marks are drawn in the same canvas and must keep their colors. Every map of the app that `providerStyle` makes has it (FLY, PLAN, the windows' maps). The 3D map is not toned in this build. The pictures were made with these values |
 | E5 | `map.waypoint.radius` (`50%`) | `2px` | **The waypoints' shape.** `map/MapView.css`, `.wpm`; the number on a waypoint's card, `.wp-card .num` in `plan/plan.css` (10 px today); the terrain profile's marks |
 | E6 | `map.route.done` (`{map.route.line}`) | `{palette.mist}` | the legs before the active waypoint, on FLY's map |
-| E7 | dropped | | the active target's color is in E2's `wp_dist` |
+| E7 | dropped | | Dist to WP is in the text's color, as the other tiles (E2) |
 | E8 | **The vehicle's picture.** In the theme's file, beside `tile` and `hud`: `"map": { "vehicle": "picture" }`, or `"arrow"`. Tokens `map.vehicle.arrow` (`#FFFFFF`), `map.vehicle.arrowEdge` (`#000000`), `map.vehicle.arrowSize` (`40`) | `"vehicle": "arrow"` | `core/src/theme/format.ts` (the schema, as `tileSchema`), `resolve.ts` and `useLook` in `theme/theme.ts` (as `tile` and `hud` are carried); `map/VehicleLayer.tsx` and `map/vehicle-markers.ts`, which draw a frame's PNG today: with `arrow` they draw the path of "The map" in the tokens' colors, for every frame, turned as the picture is. The person's own picture comes first. The 3D map's vehicle is not changed |
 | E9 | **The mission strip's parts.** `data-part="mission-strip"` on `.fly-progress`, `mission-line` on its `.line`, `mission-mark` on each `b` with `data-state="done"`, `"next"` or `"ahead"`, `mission-vehicle` on its `em` | rules in `theme.css` | `fly/fly.css` and the component that draws `.fly-progress`. Add the names to the list in `docs/themes.md`. Its marks' corners are E5's |
 | E10 | **The zoom's parts.** `data-part="map-zoom"` on `.map .zoom`, `map-zoom-knob` on its knob (`.rail i`); the rail's line as wide as `map.zoom.line` (`4px`) | rules in `theme.css`; `2px` | `map/MapView.css`, which has a corner of 18 px and a round knob written in |
@@ -200,7 +200,7 @@ the one the Recon theme starts with (`"hud": { "view": "recon" }`). Drawn on the
   a canvas, as Snipes has.
 - `reconColors()` in `hud/look.ts`, from `hud.recon.*`.
 - The view: `id: 'recon'`, `label: 'Recon'`, `View: Hud`, its options as Snipes' entry with `style: 'recon'` and `reconColors()`,
-  and a menu with the 3D Ground Mesh item alone. No Alt Ground Color, no Font Size, no Cross-Track item.
+  and a menu with the 3D Ground Mesh item and HUD Items (all but AOA, which it doesn't draw). No Alt Ground Color, no Font Size.
 - Tests beside `packages/ui/test/hud-snipes.test.ts`.
 
 It is the same in dark and in light: it is an instrument.
@@ -210,10 +210,11 @@ signal color are the Recon theme's, and under Titan Dynamics, Snipes or any othe
 and that theme's sky and ground. So `base` has `hud.recon.*` as references to the theme's own HUD tokens, and the Recon theme's file has
 the values below.
 
-**Not in this build: the waypoint in the picture.** The mock's HUD has the active waypoint held in the scene (the green corners,
-`WP 3`, `664 m`). Waypoints in the HUD are being built separately, for every HUD. `drawRecon` draws none; it exports the projection
-below so that work can use it, and the mock is that mark's look in Recon: four corners of a square 17 from its middle with arms of
-8, 2 px, a point of r 2, and `WP n` (14 px, 700) over the range (14 px, 600) at 24 to its right, all in `hud.recon.target`.
+**The waypoint in the picture.** What the vehicle flies to is held in the scene, as in the mock: the waypoint in Auto (`WP 3`), where
+Guided was sent, and home on the way back; `fly/hud/destination.ts` says where it is from the vehicle. Four corners of a square 17 from
+its middle with arms of 8, 2 px, a point of r 2, and its name (14 px, 700) over the range (14 px, 600) at 24 to its right, or left where
+the scale is, all in `hud.recon.target`. It stays until it is off the picture, 5 m away, or no longer what is flown to. Over video it lies right only as far as
+the camera looks along the nose and sees 52 degrees across. The other styles have none.
 
 ### Tokens, under `hud.recon`
 
@@ -249,7 +250,7 @@ behind it without changing a mark.
 The reference frame is 650 x 366, with `cx = W / 2`, `cy = H / 2`. `s = clamp(min(width / 650, height / 366), 0.55, 2.2)`, and the
 frame is `width / s` by `height / s`: the corners' texts stay 16 from their own edges, and what is about the center stays about it.
 
-Marks of the world (the horizon, the ladder, and a waypoint when that comes) are projected as a camera sees them, so that they lie
+Marks of the world (the horizon, the ladder, and the waypoint) are projected as a camera sees them, so that they lie
 on a picture: `F = (W / 2) / tan(fov / 2)` with `fov` 52 degrees, or the camera's own where the video says it; an elevation `e`
 above the nose is at `y = -F * tan(e - pitch)` from the center, turned by `-roll` about it; a bearing `b` is at
 `x = F * tan(b - heading)`. Export this from `hud/recon/geometry.ts`. The heading tape and the two scales are linear.
@@ -334,7 +335,7 @@ Done when:
 - The map's imagery is desaturated in Recon, on FLY and on PLAN, and as it was in `td` and `snipes`; the route and the fences keep their colors.
 - On the map the vehicle is the arrow, the waypoints and the mission strip's marks are squares, and the zoom is a rail with a bar.
 - Armed is signal in the top bar and in the Connection panel.
-- The HUD agrees with `recon-hud.svg` mark for mark at 650 x 366, but for the waypoint.
+- The HUD agrees with `recon-hud.svg` mark for mark at 650 x 366.
 - `td` and `snipes` look as they did.
 
 ## Open

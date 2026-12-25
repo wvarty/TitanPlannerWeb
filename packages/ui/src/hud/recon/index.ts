@@ -4,7 +4,7 @@ import type { Zone } from '../look.ts'
 import { distance } from '../snipes/geometry.ts'
 import { titanFrame } from '../titan/frame.ts'
 import { itemLabel, time } from '../titan/rules.ts'
-import { BANK, RUNG, SCALE, TAPE, bankAt, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, linkTone, rungs, scaleBug, scaleTicks, stepOf, three, turned, type ReconGeometry, type Tone } from './geometry.ts'
+import { BANK, HELD, RUNG, SCALE, TAPE, bankAt, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, heldAt, linkTone, rungs, scaleBug, scaleTicks, stepOf, three, turned, type ReconGeometry, type Tone } from './geometry.ts'
 
 export { project } from './geometry.ts'
 
@@ -28,6 +28,7 @@ export function drawRecon(ctx: CanvasRenderingContext2D, width: number, height: 
   const v = bad ? { ...d, roll: 0, pitch: 0, heading: 0 } : d
   if (o.background === 'horizon') ground(p, v, o)
   if (!o.hide.has('attitude')) attitude(p, v)
+  if (!bad && !o.hide.has('wp')) held(p, v)
   if (!o.hide.has('heading')) heading(p, v)
   if (!o.hide.has('speed')) speed(p, v)
   if (!o.hide.has('altitude')) altitude(p, v)
@@ -74,18 +75,27 @@ class Painter {
     return Math.min(size, (size * room) / Math.max(1, this.ctx.measureText(s).width))
   }
   /** Lines over their casing; `dash` is the lines' alone. */
-  lines(paths: readonly (readonly Point[])[], { width = 1.5, dash = [] }: { width?: number; dash?: number[] } = {}): void {
+  lines(paths: readonly (readonly Point[])[], { width = 1.5, dash = [], color = this.color }: { width?: number; dash?: number[]; color?: string } = {}): void {
     const { ctx } = this, path = new Path2D()
     for (const points of paths) points.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)))
     ctx.lineJoin = 'miter'
     ctx.strokeStyle = this.#casing
     ctx.lineWidth = width + 1.6
     ctx.stroke(path)
-    ctx.strokeStyle = this.#lost ?? this.color
+    ctx.strokeStyle = this.#lost ?? color
     ctx.lineWidth = width
     ctx.setLineDash(dash)
     ctx.stroke(path)
     ctx.setLineDash([])
+  }
+  dot(x: number, y: number, radius: number, color: string): void {
+    const { ctx } = this
+    for (const [r, fill] of [[radius + 0.8, this.#casing], [radius, this.#lost ?? color]] as const) {
+      ctx.fillStyle = fill
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, 2 * Math.PI)
+      ctx.fill()
+    }
   }
   /** A filled mark over its casing. */
   shape(points: readonly Point[], color: string, width: number): void {
@@ -163,6 +173,18 @@ function attitude(p: Painter, d: HudData) {
   p.lines(BANK.ticks.flatMap((deg) => (deg ? [-deg, deg] : [0]).map((a) => [about(a, BANK.radius), about(a, BANK.radius + (deg % 30 ? 5 : 9))])))
   const roll = Math.max(-BANK.most, Math.min(BANK.most, d.roll))
   p.shape([about(roll, 109), about(roll - 3.2, 100), about(roll + 3.2, 100)], p.color, 1)
+}
+
+/** What the vehicle flies to, held where it is in the picture: upright, whatever the roll, for as long as it is flown to: not gone about there, as Titan's target is. */
+function held(p: Painter, d: HudData) {
+  const at = d.connected && d.destination ? heldAt(p.g, d.destination, d) : undefined
+  if (!at || !d.destination) return
+  const { x, y, side } = at, { half, arm, dot, text } = HELD, color = p.target
+  p.lines([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([h, v]) => [[x + h! * half, y + v! * (half - arm)], [x + h! * half, y + v! * half], [x + h! * (half - arm), y + v! * half]]), { width: 2, color })
+  p.dot(x, y, dot, color)
+  const align = side < 0 ? 'right' : 'left'
+  p.text(d.destination.label, x + side * text, y - 3, { size: 14, weight: 700, color, align })
+  p.text(distance(d.wpDist, d.distUnit), x + side * text, y + 13, { size: 14, color, align })
 }
 
 function heading(p: Painter, d: HudData) {

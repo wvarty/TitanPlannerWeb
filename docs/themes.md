@@ -78,7 +78,8 @@ what is behind the vehicle of its own leg. `dashboard.numberMax`: the largest a 
 until the mouse or the keyboard asks for it. `when` has other values for while something is so: `connected`, `armed`, `narrow` (a window under
 1200 px). Where several are so, the later in that order wins. A window under 900 px has the screens along its foot whatever the theme says.
 
-**The HUD.** Choosing a theme shows its HUD. A style chosen afterwards in the HUD's menu stays until another theme is chosen.
+**The HUD.** Choosing a theme sets the HUD's style to its `view`. A style chosen afterwards in the HUD's menu stays until a theme is chosen again; so does the one that
+was set, when `view` is changed in the theme's file.
 
 ## theme.css
 

@@ -347,8 +347,7 @@
   },
   "dashboard": {
     "resetColors": {
-      "default": "",
-      "wp_dist": "{accent.color}"
+      "default": ""
     }
   },
   "map": {

@@ -22,11 +22,10 @@ export const switches: readonly { saved: string; text: string; part: HudPart }[]
 export const readList = (text: string | undefined): string[] => (text ? text.split(';').map((s) => decodeURIComponent(s.replaceAll('+', ' '))) : [])
 export const writeList = (list: readonly string[]): string | null => (list.length ? [...new Set(list)].map((s) => encodeURIComponent(s).replaceAll('%20', '+')).join(';') : null)
 
-/** `without`: what of them a style has no switch for; 'all': it has no HUD Items */
-export interface ItemsOf { id: string; without?: readonly HudPart[] | 'all' }
+/** `without`: what of them a style has no switch for, as it doesn't draw it */
+export interface ItemsOf { id: string; without?: readonly HudPart[] }
 /** Whether a style shows each of its items now. */
 export function shownItems(view: ItemsOf, list: string, titanWind: boolean): { saved: string; text: string; part: HudPart; shown: boolean; own: boolean }[] {
-  if (view.without === 'all') return []
   const hidden = new Set(readList(list)), without = new Set(view.without)
   return switches.filter((s) => !without.has(s.part)).map((s) => {
     const own = view.id === 'titan' && s.part === 'wind'

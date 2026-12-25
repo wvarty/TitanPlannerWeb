@@ -144,7 +144,7 @@ test('the HUD: its three styles, the marks that open their windows, its menu and
   // TP's two styles, and Snipes between them
   await open()
   await page.getByRole('menuitem', { name: 'HUD Style', exact: true }).click()
-  await expect(page.getByRole('menu').last().getByRole('menuitemcheckbox')).toHaveText(['From Theme', 'Titan', 'Snipes', 'Recon', 'Legacy'])
+  await expect(page.getByRole('menu').last().getByRole('menuitemcheckbox')).toHaveText(['Titan', 'Snipes', 'Recon', 'Legacy'])
   await expect(page.getByRole('menuitemcheckbox', { name: 'Titan', exact: true })).toBeChecked()
   await page.getByRole('menuitemcheckbox', { name: 'Snipes', exact: true }).click()
   await expect.poll(style).toBe('Snipes')
@@ -162,12 +162,12 @@ test('the HUD: its three styles, the marks that open their windows, its menu and
     await w.getByRole('button', { name: 'Close' }).first().click()
     await expect(w).toHaveCount(0)
   }
-  // its own ground, brown, and its own two switches; Titan's Font Size is not for it
+  // its own ground, brown, and its own switch; Titan's Font Size is not for it
   const snipesBrown = [138, 90, 42] as const, snipesGreen = [155, 184, 36] as const
   await expect.poll(() => pixels(page, hud, snipesBrown, 14)).toBeGreaterThan(200)
   await open()
   await expect(page.getByRole('menuitemcheckbox', { name: '3D Ground Mesh', exact: true })).toBeChecked()
-  await expect(page.getByRole('menuitemcheckbox', { name: 'Cross-Track and Turn Rate', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Cross-Track and Turn Rate', exact: true })).toHaveCount(0)
   await expect(page.getByRole('menuitem', { name: 'Font Size', exact: true })).toHaveCount(0)
   await choose(page, 'Alt Ground Color')
   await expect.poll(() => pixels(page, hud, snipesGreen, 14)).toBeGreaterThan(200)
@@ -176,6 +176,18 @@ test('the HUD: its three styles, the marks that open their windows, its menu and
   await expect(page.getByRole('menu')).toHaveCount(0)
   expect(await pixels(page, hud, snipesBrown, 14)).toBeLessThan(50)
   await shot(page, 'hud-snipes')
+  // its cross-track error is one of HUD Items
+  await open()
+  await page.getByRole('menuitem', { name: 'HUD Items', exact: true }).click()
+  const xtrack = page.getByRole('menuitemcheckbox', { name: 'X-Track', exact: true })
+  await expect(xtrack).toBeChecked()
+  await xtrack.click()
+  await expect.poll(async () => (await settings(userData))['HudItems']).toBe('X-Track')
+  await expect(xtrack).not.toBeChecked()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await shot(page, 'hud-snipes-no-xtrack')
   await expect.poll(async () => (await settings(userData))['groundColorToolStripMenuItem']).toBe('False')
 
   await menu('HUD Style', 'Legacy')

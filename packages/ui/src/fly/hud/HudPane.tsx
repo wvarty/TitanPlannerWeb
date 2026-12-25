@@ -13,8 +13,9 @@ import { pluginMenu, usePluginHud } from '../../plugins/parts.tsx'
 import { GpsDetails } from '../../shell/Gps.tsx'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { hudData, itemText } from './data.ts'
+import { useDestination } from './destination.ts'
 import { hudItems, ITEMS, TITAN_WIND } from './items.ts'
-import { hudView, hudViews, isAltGround, MESH, STYLE, TEXT, textSizes, TRACK, type HudChoices } from './views.ts'
+import { hudView, hudViews, isAltGround, MESH, STYLE, TEXT, textSizes, type HudChoices } from './views.ts'
 
 const ITEM = 'hud1_useritem_'
 const ALT = 'groundColorToolStripMenuItem'
@@ -50,7 +51,6 @@ export function useHud(clear = false) {
   const [cellCount] = useSetting('HUD_batterycellcount', 4)
   const [showCells] = useSetting('HUD_showbatterycell', false)
   const [mesh] = useSetting(MESH, true)
-  const [track] = useSetting(TRACK, false)
   const [styleName] = useSetting(STYLE, '')
   const view = hudView(styleName, useLook((s) => s.hud))
   const [ground] = useSetting(ALT, '')
@@ -81,19 +81,20 @@ export function useHud(clear = false) {
   const target = useRef(true)
   target.current = targetShown(target.current, data.wpDist / units.dist.multiplier, data.wpRadius)
   const atTarget = !target.current
-  const shown = useMemo(() => (lost || atTarget ? { ...data, lost, atTarget } : data), [data, lost, atTarget])
-  const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, mesh, track, color }), [textName, brown, mesh, track, color])
+  const destination = useDestination(state, fast)
+  const shown = useMemo(() => ({ ...data, lost, atTarget, ...(connected && { destination }) }), [data, lost, atTarget, connected, destination])
+  const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, mesh, color }), [textName, brown, mesh, color])
   const options = useMemo<HudOptions>(() => {
     const own = view.options(choices)
     return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide]) }
   }, [view, choices, clear, tokens, parts])
-  return { data: shown, options, aspect, showCells, view, choices, themed: styleName === '', itemsMenu: parts.menu }
+  return { data: shown, options, aspect, showCells, view, choices, itemsMenu: parts.menu }
 }
 
 /** The HUD of the selected vehicle with TP's right-click menu; a double click opens it in a window of its own. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
 export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: () => void; popOut?: boolean; overlay?: boolean }) {
   const video = useHudVideo() && !overlay
-  const { data, options, aspect, showCells, view, choices, themed, itemsMenu } = useHud(overlay || video)
+  const { data, options, aspect, showCells, view, choices, itemsMenu } = useHud(overlay || video)
   const [marks] = useSetting(OVERLAY, true)
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   const [picking, setPicking] = useState(false)
@@ -103,14 +104,12 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
   const plugins = usePluginHud(options)
 
   const { View } = view
-  if (overlay) return <View data={data} options={plugins.options} onPaint={plugins.onPaint} />
+  // the 3D map has the waypoints in its own scene, which its camera sees and not the vehicle
+  if (overlay) return <View data={{ ...data, destination: undefined }} options={plugins.options} onPaint={plugins.onPaint} />
 
   // TP's, in its order: contextMenuStripHud
   const entries: MenuEntry[] = [
-    { label: 'HUD Style', items: [
-      { label: 'From Theme', checked: themed, onSelect: () => writeSetting(STYLE, null) }, 'divider',
-      ...hudViews.map((v): MenuEntry => ({ label: v.label, checked: view === v, onSelect: () => writeSetting(STYLE, v.label) })),
-    ] },
+    { label: 'HUD Style', items: hudViews.map((v) => ({ label: v.label, checked: view === v, onSelect: () => writeSetting(STYLE, v.label) })) },
     ...(view.menu?.(choices) ?? []),
     { label: 'Aspect Ratio', items: aspects.map((a) => ({ label: a.label, checked: aspect === a.id, onSelect: () => setAspect(a.id) })) },
     ...itemsMenu,
