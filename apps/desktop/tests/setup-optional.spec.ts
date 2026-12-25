@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, go, resize, shot, test } from './app.ts'
+import { expect, go, rail, resize, shot, test } from './app.ts'
 
 const open = async (page: Page, title: string) => {
   await page.getByRole('navigation', { name: 'Setup pages' }).getByRole('button', { name: title, exact: true }).click()
@@ -33,6 +33,12 @@ const pad = (page: Page, change: { axes?: Record<number, number>; button?: numbe
   if (c.button !== undefined) g.pad!.buttons[c.button] = { pressed: c.down ?? true, value: c.down === false ? 0 : 1 }
   navigator.getGamepads = () => [g.pad as unknown as Gamepad]
 }, change)
+/** A controller that is plugged in, with nothing on it pressed yet: HID lists it, and Chromium has not heard from it. */
+const plug = (page: Page, name: string) => page.evaluate((name) => {
+  const hid = (navigator as unknown as { hid: EventTarget & { getDevices: () => Promise<unknown[]> } }).hid
+  hid.getDevices = () => Promise.resolve([{ productName: name, vendorId: 0x045e, productId: 0x02e0, collections: [{ usagePage: 1, usage: 5 }] }, { productName: 'A keyboard', vendorId: 1, productId: 2, collections: [{ usagePage: 1, usage: 6 }] }])
+  hid.dispatchEvent(new Event('connect'))
+}, name)
 
 for (const [craft, query] of [['a quad', 'fake=1'], ['a plane', 'fake=3']] as const) {
   test.describe(craft, () => {
@@ -75,8 +81,10 @@ test.describe('the joystick', () => {
   test('is found, set up, saved, enabled, and lost', async ({ started: { page } }) => {
     await setup(page)
     const view = await open(page, 'Joystick')
-    await expect(view.getByRole('status')).toContainText('None found')
+    await expect(view.getByRole('combobox', { name: 'Joystick', exact: true })).toContainText('No joystick found')
     await expect(view.getByRole('button', { name: 'Enable', exact: true })).toBeDisabled()
+    // nothing of it to show till it is found
+    await expect(view.getByRole('region', { name: 'Raw values' })).toHaveCount(0)
     await pad(page)
     await expect(view.getByRole('combobox', { name: 'Joystick', exact: true })).toContainText('Test Stick')
     await expect(page.getByRole('button', { name: 'Joystick, disabled' })).toBeVisible()
@@ -93,7 +101,8 @@ test.describe('the joystick', () => {
     // a button by pressing it, and its settings
     await view.getByRole('button', { name: 'Detect the button of row 1', exact: true }).click()
     await pad(page, { button: 2 })
-    await expect(view.getByRole('combobox', { name: 'Row 1 button', exact: true })).toContainText('3')
+    // counted from 0, as TP's
+    await expect(view.getByRole('combobox', { name: 'Row 1 button', exact: true })).toContainText('2')
     await pad(page, { button: 2, down: false })
     await view.getByRole('combobox', { name: 'Row 1 function', exact: true }).click()
     await page.getByRole('option', { name: 'Move a servo', exact: true }).click()
@@ -103,21 +112,23 @@ test.describe('the joystick', () => {
     await dialog.getByRole('button', { name: 'OK' }).click()
     await expect(view.getByRole('row', { name: 'Button row 1', exact: true })).toContainText('Servo 9 to 1500')
 
-    await expect(view).toContainText('Changed, and not saved yet')
-    await view.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(view).not.toContainText('Changed, and not saved yet')
+    // Save is lit while there are changes to keep
+    const save = view.getByRole('button', { name: 'Save', exact: true })
+    await expect(save).toHaveAttribute('aria-pressed', 'true')
+    await save.click()
+    await expect(save).toHaveAttribute('aria-pressed', 'false')
     if (process.env['TPN_SHOTS']) {
       await shot(page, 'optional-joystick')
       await resize(page, 1000, 760)
       await shot(page, 'optional-joystick-narrow')
-      await page.getByRole('button', { name: 'Use the light theme' }).click()
+      await (await rail(page)).getByRole('button', { name: 'Use the light theme' }).click()
       await shot(page, 'optional-joystick-light')
-      await page.getByRole('button', { name: 'Use the dark theme' }).click()
+      await (await rail(page)).getByRole('button', { name: 'Use the dark theme' }).click()
     }
 
     expect((await calls(page)).filter((n) => n.startsWith('joystick.'))).toEqual([])
     await view.getByRole('button', { name: 'Enable', exact: true }).click()
-    await expect(view.getByRole('status')).toContainText('it flies the vehicle, 50 times a second')
+    await expect(view.getByRole('button', { name: 'Disable', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Joystick, enabled' })).toBeVisible()
     await expect(view.getByRole('row', { name: 'Channel 1', exact: true })).toContainText('1000')
     await pad(page, { button: 2 })
@@ -133,16 +144,70 @@ test.describe('the joystick', () => {
     await page.waitForTimeout(300)
     expect((await calls(page)).filter((n) => n === 'joystick.reading')).toEqual([])
   })
-  test('the chip and Ctrl+J', async ({ started: { page } }) => {
+  test('the chip, and its window: its own, which the joystick flies on without', async ({ started: { app, page } }) => {
     await pad(page)
     await page.getByRole('button', { name: 'Joystick, disabled' }).click({ timeout: 5000 })
     await page.getByRole('menuitem', { name: 'Enable' }).click()
     await page.getByRole('button', { name: 'Joystick, enabled' }).click()
     await page.getByRole('menuitem', { name: 'Disable' }).click()
     await expect(page.getByRole('button', { name: 'Joystick, disabled' })).toBeVisible()
+
+    // TP JoystickSetup.Open: a window of its own
+    const opened = app.waitForEvent('window')
     await page.keyboard.press('ControlOrMeta+j')
-    await expect(page.getByRole('dialog', { name: 'Joystick' })).toContainText('What it reads')
-    if (process.env['TPN_SHOTS']) await shot(page, 'optional-joystick-window')
+    const own = await opened
+    await expect(page.getByRole('dialog', { name: 'Joystick' })).toHaveCount(0)
+    await pad(own)
+    await expect(own.getByRole('combobox', { name: 'Joystick', exact: true })).toContainText('Test Stick')
+    await expect(own.getByRole('region', { name: 'Raw values' })).toContainText('12 buttons')
+    // the title is the window's
+    await expect(own.getByRole('heading', { name: 'Joystick', exact: true })).toHaveCount(0)
+    if (process.env['TPN_SHOTS']) await shot(own, 'optional-joystick-window')
+
+    // enabled there, the main window flies
+    await clear(page)
+    await own.getByRole('button', { name: 'Enable', exact: true }).click()
+    await expect(own.getByRole('button', { name: 'Disable', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Joystick, enabled' })).toBeVisible()
+    await expect.poll(async () => (await calls(page)).filter((n) => n === 'joystick.reading').length).toBeGreaterThan(5)
+    expect((await calls(page)).filter((n) => n === 'joystick.run')).toHaveLength(1)
+    // a change there is what flies
+    await own.getByRole('combobox', { name: 'Channel 3 axis', exact: true }).click()
+    await own.getByRole('option', { name: 'Y', exact: true }).click()
+    await expect.poll(async () => (await calls(page)).filter((n) => n === 'joystick.change').length).toBeGreaterThan(0)
+    // and goes on with the window closed, as TP's does
+    await own.close()
+    await clear(page)
+    await expect.poll(async () => (await calls(page)).filter((n) => n === 'joystick.reading').length).toBeGreaterThan(5)
+    await page.getByRole('button', { name: 'Joystick, enabled' }).click()
+    await page.getByRole('menuitem', { name: 'Disable' }).click()
+    await expect(page.getByRole('button', { name: 'Joystick, disabled' })).toBeVisible()
+  })
+  test('one that is plugged in is listed at once, and read once something on it was pressed', async ({ started: { page } }) => {
+    // TP lists a joystick as it is plugged in, and has its icon on the bar then
+    await expect(page.getByRole('button', { name: /^Joystick, / })).toHaveCount(0)
+    await plug(page, 'Xbox Bluetooth Gamepad')
+    await expect(page.getByRole('button', { name: 'Joystick, disabled' })).toBeVisible()
+    await setup(page)
+    const view = await open(page, 'Joystick'), which = view.getByRole('combobox', { name: 'Joystick', exact: true })
+    await expect(which).toContainText('Xbox Bluetooth Gamepad')
+    await expect(view.getByRole('region', { name: 'Raw values' })).toContainText('Press any button on it')
+    // it can't fly yet, and says how it can
+    await view.getByRole('button', { name: 'Enable', exact: true }).click()
+    await expect(page.locator('dialog[open]')).toContainText('Press any button on Xbox Bluetooth Gamepad')
+    await page.locator('dialog[open]').getByRole('button').first().click()
+    expect((await calls(page)).filter((n) => n.startsWith('joystick.'))).toEqual([])
+    // a button is pressed: Chromium has it now, and it is the same one
+    await page.evaluate(() => {
+      navigator.getGamepads = () => [{ id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02e0)', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) } as unknown as Gamepad]
+    })
+    await expect(view.getByRole('region', { name: 'Raw values' })).toContainText('Left X')
+    await which.click()
+    await expect(page.getByRole('option')).toHaveText(['Xbox Bluetooth Gamepad'])
+    await page.keyboard.press('Escape')
+    await view.getByRole('button', { name: 'Enable', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Joystick, enabled' })).toBeVisible()
+    await view.getByRole('button', { name: 'Disable', exact: true }).click()
   })
   test('Raw Sensors', async ({ started: { page } }) => {
     await clear(page)

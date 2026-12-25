@@ -10,10 +10,11 @@ Proofs, by their short names here:
 - **sitl**: `apps/desktop/test/setup-optional.sitl.test.ts`, the real link host against ArduPlane and ArduCopter, with readings made by the test
 - **e2e**: `apps/desktop/tests/setup-optional.spec.ts`, the built app with a made-up gamepad and a made-up vehicle
 
-**No real joystick has been tried, on any system.**
+**A real joystick, 2026-12-25:** an Xbox controller on Bluetooth on Windows was listed, and read once a button on it was pressed (the maintainer's window; `docs/adr/0008-joystick-input.md`). No vehicle has been flown with one.
 
 | What | TP source | Proof |
 |---|---|---|
+| Listed as it is plugged in, before anything on it was pressed: by HID (ADR 0008). Found and not read yet, it says to press a button | JoystickDevices.cs | unit `joysticks`; e2e "one that is plugged in is listed at once ..." |
 | Devices by name; one found while the page is open; one not plugged in | JoystickDevices.cs | unit: names; e2e: found and lost |
 | Axes: X to Rz, sliders, hat, trim, Custom 1 and 2, Ignored | JoystickBase.cs `pickchannel` | unit `engine` |
 | Expo, reverse, the channel's least, most and trim | JoystickBase.cs `pickchannel`, `Expo` | unit `engine`; e2e: reverse |
@@ -27,7 +28,8 @@ Proofs, by their short names here:
 | Settings for each joystick and type of vehicle, under TP's file names and in its XML | JoystickBase.cs, JoystickSetup.cs | unit `config`: TP's `JoystickConfigFileTests`, under their names, and round trips |
 | Import and Export of `.joycfg` | JoystickSetup.cs | unit `config`. The file windows not tried, nor a file exported by a real TP |
 | Saving asked about on leaving | JoystickSetup.cs | e2e |
-| Chip: green while enabled, gray otherwise, menu Enable or Disable and Settings; Ctrl+J | ToolStripJoystickButton.cs, MainV2.cs | e2e |
+| On the top bar while one is plugged in, in the text's color, and in the accent while enabled; menu Enable or Disable and Settings; Ctrl+J | ToolStripJoystickButton.cs, MainV2.cs | e2e |
+| Its window: a window of its own, which the joystick flies on without (Open, Window); the page in TP's layout: the head on one line, then Raw values, the channels and the buttons side by side; bars in the accent with their values on them; buttons counted from 0 | JoystickSetup.cs, JoystickSetup.Layout.cs | e2e "the chip, and its window ..."; the look by eye against TP's |
 | Works without focus | JoystickWindows.cs | measured without a joystick; see the ADR |
 
 TP has no deadzone, though the matrix lists one: nothing in its joystick code makes one. There is none here either.

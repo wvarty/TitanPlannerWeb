@@ -92,7 +92,7 @@ export async function mount(root: HTMLElement): Promise<void> {
   followLinkHost()
   if (view === null) {
     followRadios()
-    startJoysticks()
+    startJoysticks(true)
     followDrops()
     followAutoConnect()
     followVideo()

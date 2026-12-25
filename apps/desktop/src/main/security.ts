@@ -13,6 +13,9 @@ async function systemAllows(types: readonly string[]): Promise<boolean> {
   return true
 }
 
+/** HID's generic desktop page (1): a joystick (4), a gamepad (5) or a multi-axis controller (8). USB HID Usage Tables 1.4, section 4. */
+export const isController = (d: { collections?: readonly { usagePage?: number; usage?: number }[] }): boolean => d.collections?.some((c) => c.usagePage === 1 && (c.usage === 4 || c.usage === 5 || c.usage === 8)) === true
+
 /** No page leaves the app, opens a window or is granted anything but the above. */
 export function lockDown(): void {
   const s = session.defaultSession
@@ -24,9 +27,12 @@ export function lockDown(): void {
     if (underTest) return done(app.commandLine.hasSwitch('use-fake-device-for-media-stream'))
     void systemAllows('mediaTypes' in details ? details.mediaTypes ?? [] : []).then(done, () => done(false))
   })
-  s.setPermissionCheckHandler((_contents, permission, requester) => (allowed.has(permission) || (permission as string) === 'usb') && ours(requester.replace(/\/$/, '')))
-  // WinUSB telemetry devices (ui/src/connection/radios.ts): Windows only, as in TP
-  s.setDevicePermissionHandler((d) => process.platform === 'win32' && d.deviceType === 'usb' && ours(d.origin.replace(/\/$/, '')))
+  // A test finds no controller of the computer it runs on: it makes its own
+  const hid = (permission: string): boolean => permission === 'hid' && !underTest
+  s.setPermissionCheckHandler((_contents, permission, requester) => (allowed.has(permission) || (permission as string) === 'usb' || hid(permission)) && ours(requester.replace(/\/$/, '')))
+  // WinUSB telemetry devices (ui/src/connection/radios.ts): Windows only, as in TP. And game controllers by HID, which lists one as
+  // soon as it is plugged in (ui/src/joystick/devices.ts): of all HID devices only those, and they are listed, not opened
+  s.setDevicePermissionHandler((d) => ours(d.origin.replace(/\/$/, '')) && (d.deviceType === 'hid' ? !underTest && isController(d.device as { collections?: { usagePage?: number; usage?: number }[] }) : process.platform === 'win32' && d.deviceType === 'usb'))
   app.on('web-contents-created', (_e, contents) => {
     contents.on('will-attach-webview', (e) => e.preventDefault())
     if (contents.session !== s) return

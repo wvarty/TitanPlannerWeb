@@ -1,13 +1,44 @@
-.joy .which{display:flex;flex-flow:row wrap;align-items:center;gap:10px 14px;padding:10px 12px}
+/* TP JoystickSetup.Layout.cs: the head on one line, which wraps where it is too narrow for that, and under it what the joystick
+   reads, the channels and the buttons side by side in TP's shares of the width (232, 538, 446), one under the other where the three
+   don't fit */
+.joy{container-type:inline-size}
+.joy .which{display:flex;flex-flow:row wrap;align-items:center;gap:8px 10px;padding:10px 12px}
 .joy .which .lab{color:var(--t2)}
 .joy .which label{display:flex;align-items:center;gap:8px}
 .joy .maps{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-@container (min-width:1050px){.joy .maps{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr)}}
-.joy .pulse{width:38px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* what it reads is a narrow card wherever it is not beside the tables */
+.joy .maps>.reads{max-width:420px}
+/* the tables side by side from where both have their least widths (542 and 408), what it reads over them */
+@container (min-width:980px){.joy .maps{grid-template-columns:minmax(0,538fr) minmax(0,446fr)}.joy .maps>.reads{grid-column:1 / -1}}
+/* and all three from where what it reads has room beside them */
+@container (min-width:1160px){.joy .maps{grid-template-columns:minmax(190px,232fr) minmax(542px,538fr) minmax(408px,446fr)}.joy .maps>.reads{grid-column:auto;max-width:none}
+  /* without the joystick's readings the two tables have the width */
+  .joy .maps:not(:has(>.reads)){grid-template-columns:minmax(0,538fr) minmax(0,446fr)}}
+/* In its own window always all three side by side, as TP's page is no narrower than that: a window made narrower scrolls */
+.joy.own{overflow-x:auto}
+.joy.own>*{min-width:1160px}
+.joy.own .maps{grid-template-columns:minmax(190px,232fr) minmax(542px,538fr) minmax(408px,446fr)}
+.joy.own .maps>.reads{grid-column:auto;max-width:none}
+.joy.own .maps:not(:has(>.reads)){grid-template-columns:minmax(0,538fr) minmax(0,446fr)}
 .joy .no{width:20px;flex:none;font-weight:var(--w6)}
-.joy .reads{max-width:420px}
-.joy .reads .st>.nm{flex:0 0 120px}
-.joy .reads .st>.ctl{flex:1}
-.joy .lamps{display:flex;flex-wrap:wrap;gap:6px}
-.joy .lamps>i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:var(--w6);background:var(--p3)}
-.joy .lamps>i.on{background:var(--t1);color:var(--on)}
+/* TP's BarCell: a bar in the accent with its value on it */
+.joy .vb{position:relative;display:block;flex:1;min-width:0;height:20px;border-radius:var(--r1);background:var(--p3);overflow:hidden}
+.joy .vb>i{position:absolute;inset:0 auto 0 0;background:var(--cy)}
+.joy .vb>b{position:relative;display:block;text-align:center;line-height:20px;font-size:12px;font-weight:var(--w6);font-variant-numeric:tabular-nums}
+/* its rows are TP's: lower than a page's, a line between them, and what is chosen in them written without a box round it */
+.joy .gt [role=row]{min-height:32px;padding:2px 12px}
+.joy .gt [role=row]:not(.th) .fld{background:none;box-shadow:none;padding-left:0}
+.joy .gt [role=row]:not(.th) .fld:hover{background:var(--p2)}
+.joy .gt .btn.sm{height:24px}
+/* an input: its name, and a bar of where it is, a fixed width that leaves the names room in the narrow card, as TP's */
+.joy .reads{gap:0;padding-bottom:12px}
+.joy .reads>.ct{margin-bottom:6px}
+.joy .reads .rv{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;min-height:36px;border-bottom:1px solid var(--sep)}
+.joy .reads .rv>.hat{text-align:right}
+.joy .reads span.rv{display:flex;border-bottom:0}
+/* a lamp for each button, six in a row, lit in the accent while it is pressed */
+.joy .lamps{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;max-width:190px}
+.joy .lamps>i{height:20px;border-radius:var(--r1);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:var(--w6);background:var(--p3);color:var(--t2)}
+.joy .lamps>i.on{background:var(--cy);color:var(--on-cy)}
+/* what a button is set to, which opens its settings */
+.joy .btn.set{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}

@@ -28,7 +28,40 @@ export function padsByName<P extends Pad>(pads: readonly (P | null)[]): Map<stri
   return out
 }
 
-const STANDARD: readonly [Axis, string][] = [['X', 'Left stick, across'], ['Y', 'Left stick, up and down'], ['Rx', 'Right stick, across'], ['Ry', 'Right stick, up and down'], ['Slider1', 'Left trigger'], ['Slider2', 'Right trigger'], ['Z', 'Both triggers']]
+/** A game controller as HID lists it (devices.ts): there as soon as it is plugged in, before Chromium has heard from it. */
+export interface Found { name: string; vendor: number; product: number }
+/** `pad`: Chromium reads it; without one it is found and not heard yet. `alias`: the name it had while Chromium alone named it. */
+export interface Joystick<P extends Pad = Pad> { pad?: P; alias?: string }
+const usbIds = (id: string): [number, number] | undefined => {
+  const m = /Vendor: ([0-9a-f]{1,4}) Product: ([0-9a-f]{1,4})/i.exec(id)
+  return m ? [Number.parseInt(m[1]!, 16), Number.parseInt(m[2]!, 16)] : undefined
+}
+const MICROSOFT = 0x045e
+/**
+ * The joysticks there are, by name: those HID lists, each with the gamepad of Chromium's that is the same device once there is
+ * one, and after them the gamepads HID has not. A gamepad is the one HID lists with its vendor and product; one that Chromium names
+ * without them (XInput's "Xbox 360 Controller") is the Xbox controller of the list, or the only one in it.
+ */
+export function joysticks<P extends Pad>(pads: readonly (P | null)[], found: readonly Found[]): Map<string, Joystick<P>> {
+  const out = new Map<string, Joystick<P>>(), free = (name: string): string => {
+    let n = name
+    for (let i = 2; out.has(n); i++) n = `${name} (${i})`
+    return n
+  }
+  const listed = found.map((f) => { const name = free(f.name), j: Joystick<P> = {}; out.set(name, j); return { f, j } })
+  const loose = pads.filter((p): p is P => p !== null)
+  for (const p of loose) {
+    const ids = usbIds(p.id), open = listed.filter((l) => !l.j.pad)
+    const same = ids ? open.find((l) => l.f.vendor === ids[0] && l.f.product === ids[1])
+      : open.find((l) => l.f.vendor === MICROSOFT || /xbox|x-box|xinput/i.test(l.f.name)) ?? (open.length === 1 && loose.length === 1 ? open[0] : undefined)
+    if (same) Object.assign(same.j, { pad: p, alias: padName(p.id) })
+    else out.set(free(padName(p.id)), { pad: p })
+  }
+  return out
+}
+
+/** short, as a pad's own markings are: they are read at a glance beside their bars, and fit the list of a channel's axis */
+const STANDARD: readonly [Axis, string][] = [['X', 'Left X'], ['Y', 'Left Y'], ['Rx', 'Right X'], ['Ry', 'Right Y'], ['Slider1', 'LT'], ['Slider2', 'RT'], ['Z', 'Triggers']]
 const RAW: readonly [Axis, string][] = [
   ['X', 'X'], ['Y', 'Y'], ['Z', 'Z'], ['Rx', 'X rotation'], ['Ry', 'Y rotation'], ['Rz', 'Z rotation'], ['Slider1', 'Slider'], ['Slider2', 'Dial'],
   ['VX', 'Wheel'], ['VY', 'Axis 10'], ['VZ', 'Axis 11'], ['VRx', 'Axis 12'], ['VRy', 'Axis 13'], ['VRz', 'Axis 14'], ['AX', 'Axis 15'], ['AY', 'Axis 16'],

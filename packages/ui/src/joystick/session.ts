@@ -1,9 +1,10 @@
 /**
- * The joystick of this window: it is read here, for the link host to fly with. TP Joystick/JoystickSetup.cs,
- * JoystickDevices.cs, and the start and stop of JoystickBase.cs. docs/adr has why the browser's Gamepad API.
+ * The joystick: found, shown and set up in any window, and read to fly with in the main one, for the link host. TP
+ * Joystick/JoystickSetup.cs, JoystickDevices.cs, and the start and stop of JoystickBase.cs. docs/adr has why the browser's
+ * Gamepad API, and why HID lists them.
  */
 import {
-  configTypeName, defaultConfigType, emptyConfig, exportConfigs, importConfigs, loadConfig, saveConfig, type ConfigStore, type ConfigType, type JoyConfig,
+  configFileDevice, configTypeName, defaultConfigType, emptyConfig, exportConfigs, importConfigs, loadConfig, saveConfig, type ConfigStore, type ConfigType, type JoyConfig,
 } from '@tpn/core/joystick/config.ts'
 import { clampRate, DEFAULT_RATE, JoystickEngine, type Param } from '@tpn/core/joystick/engine.ts'
 import type { JoystickSetup } from '@tpn/core/api/joystick.ts'
@@ -12,7 +13,8 @@ import { toast } from '../components/toasts.ts'
 import { desktop, link } from '../stores/clients.ts'
 import { useJoystick as state, useJoystickLive as live, type JoystickState } from '../stores/joystick.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
-import { padAxes, padsByName, readPad } from './gamepad.ts'
+import { controllers, onControllers } from './devices.ts'
+import { joysticks, padAxes, readPad, type Found, type Joystick } from './gamepad.ts'
 
 const linux = typeof navigator !== 'undefined' && navigator.platform.startsWith('Linux')
 const now = () => state.getState()
@@ -20,12 +22,34 @@ const set = (s: Partial<JoystickState>) => state.setState(s)
 
 /** TP keeps files in its folder; here they are settings under the files' names, and this setting has them in the order they were saved. */
 const FILES = 'joystick_files'
+const listed = (): string[] => readSetting(FILES, '').split('\n').filter(Boolean)
+/**
+ * A joystick's name from before HID listed it, by its name now: Chromium's for it, which only Chromium knew then. What was saved
+ * under that one is the joystick's own until it is saved again.
+ */
+const aliases = new Map<string, string>()
+const renamed = (file: string, from: string, to: string): string | undefined => {
+  const end = `-${configFileDevice(from)}.xml`
+  return file.endsWith(end) ? `${file.slice(0, -end.length)}-${configFileDevice(to)}.xml` : undefined
+}
 export const configStore: ConfigStore = {
-  read: (file) => readSetting(file, '') || undefined,
-  files: () => readSetting(FILES, '').split('\n').filter(Boolean),
+  read: (file) => {
+    const own = readSetting(file, '')
+    if (own) return own
+    for (const [name, was] of aliases) {
+      const old = renamed(file, name, was)
+      if (old) return readSetting(old, '') || undefined
+    }
+    return undefined
+  },
+  files: () => {
+    const own = listed()
+    const old = [...aliases].flatMap(([name, was]) => own.flatMap((f) => renamed(f, was, name) ?? []))
+    return [...old.filter((f) => !own.includes(f)), ...own]
+  },
   write(files) {
     for (const [name, text] of Object.entries(files)) writeSetting(name, text)
-    writeSetting(FILES, [...this.files().filter((f) => !(f in files)), ...Object.keys(files)].join('\n'))
+    writeSetting(FILES, [...listed().filter((f) => !(f in files)), ...Object.keys(files)].join('\n'))
   },
 }
 
@@ -45,32 +69,125 @@ export const previewWith = (p: Param): void => {
 }
 const IDLE = 1000
 
-/** Starts looking for joysticks; again does nothing. */
-export function startJoysticks(): void {
+/**
+ * The main window reads the joystick and flies with it. The joystick's own window (TP JoystickSetup.Window) shows and changes it,
+ * and asks the main one for what flies: closed, it leaves the joystick flying, as TP's does.
+ */
+let owner = false
+type Flying = Pick<JoystickState, 'chosen' | 'type' | 'config' | 'elevons' | 'manual' | 'rate'>
+/** why it can't be enabled, for the window that asked */
+interface Problem { title: string; text: string }
+type Wire =
+  | { t: 'ask' }
+  | ({ t: 'flying'; enabled: boolean } & Flying)
+  | ({ t: 'enable'; id: string } & Flying)
+  | { t: 'answer'; id: string; problem?: Problem | undefined }
+  | { t: 'disable' }
+  | ({ t: 'change' } & Flying)
+const wire = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel('tpn:joystick')
+const say = (m: Wire): void => wire?.postMessage(m)
+const flying = (): Flying => {
+  const { chosen, type, config, elevons, manual, rate } = now()
+  return { chosen, type, config, elevons, manual, rate }
+}
+const answers = new Map<string, (p: Problem | undefined) => void>()
+
+/** what HID lists, heard from or not */
+let found: readonly Found[] = []
+async function list(): Promise<void> {
+  found = await controllers()
+  tick()
+}
+
+/** Starts looking for joysticks; again does nothing. `mine`: this is the main window. */
+export function startJoysticks(mine = false): void {
   if (timer !== undefined) return
+  owner = mine
   set({ rate: clampRate(readSetting('joystick_rate_hz', DEFAULT_RATE)), elevons: readSetting('joy_elevons', false), manual: readSetting('joy_manual_control', false) })
-  link.on('joystickButton', ({ action, ok, text }) => toast({ key: `joystick ${action}`, tone: ok ? 'success' : 'error', title: ok ? action : `${action} failed`, text: ok ? undefined : text }))
+  if (owner) link.on('joystickButton', ({ action, ok, text }) => toast({ key: `joystick ${action}`, tone: ok ? 'success' : 'error', title: ok ? action : `${action} failed`, text: ok ? undefined : text }))
   window.addEventListener('gamepadconnected', tick)
   window.addEventListener('gamepaddisconnected', tick)
+  // TP JoystickDevices: listed as one comes or goes, and again a little later, as a system can list one a moment after it arrives
+  onControllers(() => {
+    void list()
+    setTimeout(() => void list(), 2500)
+  })
+  void list()
+  wire?.addEventListener('message', (e: MessageEvent<Wire>) => void hear(e.data))
+  if (!owner) say({ t: 'ask' })
   tick()
   pace()
 }
+/** What another window says. */
+async function hear(m: Wire): Promise<void> {
+  if (owner) {
+    if (m.t === 'ask') say({ t: 'flying', enabled: now().enabled, ...flying() })
+    else if (m.t === 'disable') disable()
+    else if (m.t === 'change') {
+      if (!now().enabled) return
+      const { chosen: _, type: __, ...rest } = m
+      set(rest)
+      pace()
+      apply()
+    } else if (m.t === 'enable') {
+      // with what that window shows, saved or not, as TP enables through its page
+      const { t: _, id, ...with_ } = m
+      set({ ...with_, dirty: false })
+      preview = undefined
+      say({ t: 'answer', id, problem: now().enabled ? undefined : enable() })
+    }
+    return
+  }
+  if (m.t === 'answer') {
+    answers.get(m.id)?.(m.problem)
+    answers.delete(m.id)
+  } else if (m.t === 'flying') {
+    const s = now()
+    if (!m.enabled) {
+      if (s.enabled) set({ enabled: false, connected: s.devices.length > 0 })
+      preview = undefined
+      return pace()
+    }
+    const { t: _, enabled: __, ...with_ } = m
+    // what is changed here and not saved goes on flying: it is what the page shows
+    if (s.dirty && s.chosen === m.chosen && s.type === m.type) say({ t: 'change', ...flying() })
+    else set({ ...with_, dirty: false })
+    set({ enabled: true, connected: true })
+    preview = undefined
+    pace()
+  }
+}
 function pace(): void {
   const { enabled, rate } = now()
-  const next = enabled || watching > 0 ? Math.round(1000 / rate) : IDLE
+  const next = (owner && enabled) || watching > 0 ? Math.round(1000 / rate) : IDLE
   if (next === period) return
   period = next
   clearInterval(timer)
   timer = setInterval(tick, next)
 }
 
-function tick(): void {
-  const pads = padsByName(navigator.getGamepads().filter((p) => p?.connected))
+/** A joystick heard for the first time has the name Chromium gives it too: what was saved under that one is its own. */
+function know(all: ReadonlyMap<string, Joystick>): void {
+  let mine = false
+  for (const [name, { alias }] of all) {
+    if (!alias || alias === name || aliases.get(name) === alias) continue
+    aliases.set(name, alias)
+    mine ||= name === now().chosen
+  }
   const s = now()
-  const devices = [...pads.keys()]
-  if (devices.join('\n') !== s.devices.join('\n')) set({ devices, connected: devices.length > 0 || s.enabled })
-  const pad = pads.get(s.chosen)
-  if (s.enabled && !pad) return lose()
+  if (mine && watching > 0 && !s.enabled && !s.dirty) load(defaultType(s.chosen), s.chosen)
+}
+
+function tick(): void {
+  const all = joysticks(navigator.getGamepads().filter((p) => p?.connected), found)
+  let s = now()
+  const devices = [...all.keys()], silent = devices.filter((d) => !all.get(d)!.pad)
+  if (devices.join('\n') !== s.devices.join('\n') || silent.join('\n') !== s.silent.join('\n')) set({ devices, silent, connected: devices.length > 0 || s.enabled })
+  know(all)
+  s = now()
+  const pad = all.get(s.chosen)?.pad
+  const fly = owner && s.enabled
+  if (fly && !pad) return lose()
   if (!pad) {
     if (s.axes.length) set({ axes: [] })
     if (live.getState().reading) live.setState({ reading: undefined, channels: [] })
@@ -78,11 +195,12 @@ function tick(): void {
     if (watching > 0 && s.chosen === '' && devices.length > 0) void choose(firstOf(devices))
     return
   }
-  if (!s.enabled && watching === 0) return
+  if (!fly && watching === 0) return
   const axes = padAxes(pad, linux)
   if (axes.length !== s.axes.length || axes.some((a, i) => a.name !== s.axes[i]!.name)) set({ axes })
   const reading = readPad(pad, linux)
-  if (!s.enabled) {
+  // another window's page shows what it reads itself: the main one flies
+  if (!fly) {
     preview ??= new JoystickEngine(s.config, s)
     Object.assign(preview, { config: s.config, options: s })
     const channels = preview.channels(reading, params)
@@ -161,7 +279,9 @@ const setup = (): JoystickSetup => {
   return { config, options: { elevons, manual }, rate }
 }
 const apply = () => {
-  if (now().enabled) link.call('joystick.change', setup()).catch((e: unknown) => showError('Joystick', e))
+  if (!now().enabled) return
+  if (owner) link.call('joystick.change', setup()).catch((e: unknown) => showError('Joystick', e))
+  else say({ t: 'change', ...flying() })
 }
 /** The person changes something, which is used at once and kept once it is saved. */
 export function change(s: Partial<Pick<JoystickState, 'elevons' | 'manual'>> | ((c: JoyConfig) => JoyConfig)): void {
@@ -210,37 +330,64 @@ export async function importAll(): Promise<void> {
 
 // ---- flying with it
 
+const noJoystick: Problem = { title: 'No joystick', text: 'No joystick detected. Connect one to list it.' }
+/** Chromium reads one only after something on it was pressed. */
+const pressFirst = (name: string): Problem => ({ title: 'Joystick', text: `Press any button on ${name}, then enable it. It is found, and read once something on it was pressed.` })
+/** Why the chosen one can't fly, if it can't. */
+function unable(): Problem | undefined {
+  const s = now()
+  if (!s.chosen || !s.devices.includes(s.chosen)) return noJoystick
+  return s.silent.includes(s.chosen) ? pressFirst(s.chosen) : undefined
+}
+/** In the main window: flies with the chosen one, or says why not. What ends it later is said there. */
+function enable(): Problem | undefined {
+  tick()
+  const no = unable()
+  if (no) return no
+  const s = now()
+  writeSetting('joystick_name', s.chosen)
+  const mine = new AbortController()
+  flight = mine
+  set({ enabled: true, connected: true })
+  say({ t: 'flying', enabled: true, ...flying() })
+  pace()
+  const gone = (text: string) => void showMessage('Lost Joystick', text)
+  link.call('joystick.run', setup(), { signal: mine.signal }).then(({ ended }) => {
+    if (mine.signal.reason === 'lost') gone(`${s.chosen} disconnected. RC override released.`)
+    else if (ended === 'silent') gone('No joystick input for 1 s. RC override released.')
+  }, (e: unknown) => {
+    if (mine.signal.reason === 'lost') gone(`${s.chosen} disconnected.`)
+    else void showError('Joystick disabled', e)
+  }).finally(() => {
+    if (flight !== mine) return
+    flight = undefined
+    set({ enabled: false, connected: now().devices.length > 0 })
+    say({ t: 'flying', enabled: false, ...flying() })
+    preview = undefined
+    pace()
+  })
+  return undefined
+}
 /** TP JoystickSetup.ToggleEnabled: without a page, the joystick last used if it is plugged in, else the first. */
 export async function toggleEnabled(): Promise<void> {
-  if (now().enabled) return disable()
+  if (now().enabled) return owner ? disable() : say({ t: 'disable' })
   tick()
   if (watching === 0) {
     const device = firstOf(now().devices)
     if (device) load(defaultType(device), device)
   }
-  const s = now()
-  if (!s.chosen || !s.devices.includes(s.chosen)) return showMessage('No joystick', 'No joystick detected. Connect one and press any button on it to list it.')
-  writeSetting('joystick_name', s.chosen)
-  const mine = new AbortController()
-  flight = mine
-  set({ enabled: true, connected: true })
-  pace()
-  const gone = (text: string) => void showMessage('Lost Joystick', text)
-  try {
-    const { ended } = await link.call('joystick.run', setup(), { signal: mine.signal })
-    if (mine.signal.reason === 'lost') gone(`${s.chosen} disconnected. RC override released.`)
-    else if (ended === 'silent') gone('No joystick input for 1 s. RC override released.')
-  } catch (e) {
-    if (mine.signal.reason === 'lost') gone(`${s.chosen} disconnected.`)
-    else await showError('Joystick disabled', e)
-  } finally {
-    if (flight === mine) {
-      flight = undefined
-      set({ enabled: false, connected: now().devices.length > 0 })
-      preview = undefined
-      pace()
-    }
-  }
+  const said = (p: Problem | undefined): Promise<void> | undefined => p && showMessage(p.title, p.text)
+  if (owner) return said(enable())
+  // the main window flies: what this one shows is what it flies with
+  const no = unable()
+  if (no) return said(no)
+  const id = crypto.randomUUID()
+  const answer = new Promise<Problem | undefined>((resolve) => {
+    answers.set(id, resolve)
+    setTimeout(() => { if (answers.delete(id)) resolve({ title: 'Joystick', text: "The main window didn't answer." }) }, 5000)
+  })
+  say({ t: 'enable', id, ...flying() })
+  return said(await answer)
 }
 function disable(): void {
   flight?.abort('stopped')

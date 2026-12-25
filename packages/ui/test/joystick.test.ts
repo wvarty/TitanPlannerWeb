@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { padAxes, padName, padsByName, readPad, type Pad } from '../src/joystick/gamepad.ts'
+import { joysticks, padAxes, padName, padsByName, readPad, type Pad } from '../src/joystick/gamepad.ts'
 import { axisOptions, hatName } from '../src/joystick/names.ts'
 
 const up = { pressed: false, value: 0 }, down = { pressed: true, value: 1 }
@@ -43,4 +43,35 @@ it('the axes to choose from are this joystick\'s, then the rest, each once', () 
   expect(o.slice(0, 5).map((x) => [x.value, x.label])).toEqual([['None', 'None'], ['X', 'X'], ['Hatud1', 'Hat, up/down'], ['Hatlr2', 'Hat, left/right'], ['Pass', 'Trim']])
   expect(new Set(o.map((x) => x.value)).size).toBe(o.length)
   expect([-1, 0, 45, 270, 315].map(hatName)).toEqual(['Centered', 'Up', 'Up right', 'Left', 'Up left'])
+})
+
+describe('the joysticks there are', () => {
+  // what Electron lists on a computer with an Xbox controller on Bluetooth, before anything on it was pressed
+  const xbox = { name: 'Xbox Bluetooth Gamepad', vendor: 0x045e, product: 0x02e0 }
+  const names = <T,>(m: Map<string, T>) => [...m.keys()]
+  it('one that is plugged in is listed before Chromium has heard from it, as TP lists it', () => {
+    const all = joysticks([], [xbox])
+    expect(names(all)).toEqual(['Xbox Bluetooth Gamepad'])
+    expect(all.get('Xbox Bluetooth Gamepad')).toEqual({})
+  })
+  it('and is the same one once a button was pressed, under the name it was listed by', () => {
+    const heard = pad({ id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 02e0)', mapping: 'standard' })
+    const all = joysticks([heard], [xbox])
+    expect(names(all)).toEqual(['Xbox Bluetooth Gamepad'])
+    // its settings may have been saved under Chromium's name for it
+    expect(all.get('Xbox Bluetooth Gamepad')).toEqual({ pad: heard, alias: 'Xbox Wireless Controller' })
+    // XInput's has no vendor and product in its name: it is the Xbox controller of the list
+    const xinput = pad({ id: 'Xbox 360 Controller (XInput STANDARD GAMEPAD)', mapping: 'standard' })
+    expect(joysticks([xinput], [{ name: 'Stick', vendor: 0x044f, product: 0xb108 }, xbox]).get('Xbox Bluetooth Gamepad')?.pad).toBe(xinput)
+    // or the only one in it
+    expect(names(joysticks([pad({ id: 'Stick' })], [{ name: 'T-Flight Hotas X', vendor: 0x044f, product: 0xb108 }]))).toEqual(['T-Flight Hotas X'])
+  })
+  it('one that HID does not list is there as Chromium names it, and two of a name are told apart', () => {
+    const stick = pad({ id: 'T-Flight Hotas X (Vendor: 044f Product: b108)' })
+    const all = joysticks([stick, null, pad({ id: 'T-Flight Hotas X (Vendor: 044f Product: b108)', index: 2 })], [xbox, xbox])
+    expect(names(all)).toEqual(['Xbox Bluetooth Gamepad', 'Xbox Bluetooth Gamepad (2)', 'T-Flight Hotas X', 'T-Flight Hotas X (2)'])
+    expect([all.get('T-Flight Hotas X')?.pad, all.get('T-Flight Hotas X')?.alias]).toEqual([stick, undefined])
+    // none of either: none
+    expect(names(joysticks([null], []))).toEqual([])
+  })
 })

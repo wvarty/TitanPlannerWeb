@@ -27,13 +27,20 @@ const press = async (page: Page, where: string, keys: string, as = keys) => {
   await page.keyboard.press(as.replace('Ctrl', 'ControlOrMeta'))
 }
 
-test('those that work everywhere', async ({ started: { page } }) => {
+test('those that work everywhere', async ({ started: { app, page } }) => {
   const all = (keys: string) => press(page, 'Everywhere', keys)
   for (const [keys, name] of [['F3', 'PLAN'], ['F4', 'SETUP'], ['F2', 'FLY']] as const) {
     await all(keys)
     await expect(page.getByRole('main', { name })).toBeVisible()
   }
-  for (const [keys, title] of [['Ctrl+J', 'Joystick'], ['Ctrl+F', 'Tools'], ['Ctrl+G', 'NMEA'], ['Ctrl+L', 'LRH Dashboard'], ['Ctrl+Shift+L', 'Spectrogram'], ['Ctrl+X', 'Map Cache'], ['Ctrl+W', 'Propagation'], ['Ctrl+P', 'Plugins']] as const) {
+  // the joystick has a window of its own, as TP's
+  const joystick = app.waitForEvent('window')
+  await all('Ctrl+J')
+  const own = await joystick
+  await expect(own.getByRole('combobox', { name: 'Joystick', exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Joystick', exact: true })).toHaveCount(0)
+  await own.close()
+  for (const [keys, title] of [['Ctrl+F', 'Tools'], ['Ctrl+G', 'NMEA'], ['Ctrl+L', 'LRH Dashboard'], ['Ctrl+Shift+L', 'Spectrogram'], ['Ctrl+X', 'Map Cache'], ['Ctrl+W', 'Propagation'], ['Ctrl+P', 'Plugins']] as const) {
     await all(keys)
     const w = page.getByRole('dialog', { name: title, exact: true })
     await expect(w, keys).toBeVisible()

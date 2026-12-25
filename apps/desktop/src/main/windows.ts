@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, MessageChannelMain, ipcMain, nativeTheme, screen, type BrowserWindowConstructorOptions, type Rectangle } from 'electron'
 import type { DesktopEvents } from '@tpn/core/api/desktop.ts'
@@ -39,6 +40,12 @@ function sized(win: BrowserWindow, width: number, height: number): void {
   const got = win.getBounds()
   if (got.width !== width || got.height !== height) win.setBounds({ width: 2 * width - got.width, height: 2 * height - got.height })
 }
+
+/**
+ * The app's icon for a window's title bar and the taskbar. Packaged, the program's own is every window's already; run from source
+ * (`pnpm dev`) a window would have Electron's.
+ */
+const icon = app.isPackaged ? undefined : ['..', '../..'].map((up) => join(import.meta.dirname, up, 'resources', process.platform === 'win32' ? 'icon.ico' : 'icon.png')).find((f) => existsSync(f))
 
 export class Windows {
   readonly #settings: Settings
@@ -102,7 +109,7 @@ export class Windows {
 
   #create(query: Record<string, string>, bounds: Partial<Rectangle>, title: string, bar: BrowserWindowConstructorOptions = {}): BrowserWindow {
     const win = new BrowserWindow({
-      ...bounds, ...bar, title, show: false,
+      ...bounds, ...bar, title, show: false, ...(icon && { icon }),
       minWidth: query['view'] ? 320 : 800, minHeight: query['view'] ? 240 : 600,
       backgroundColor: colors(this.#settings).ground,
       webPreferences: {
