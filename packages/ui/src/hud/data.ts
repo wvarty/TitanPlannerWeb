@@ -53,8 +53,6 @@ export interface HudData {
   wpRadius: number
   /** it is about there: Titan leaves the target and its ETA out (titan/rules.ts targetShown) */
   atTarget: boolean
-  /** where the place it flies to is from the vehicle, in degrees, and what it is called: Recon holds a mark there */
-  destination?: { bearing: number; elevation: number; label: string } | undefined
   windDir: number
   windSpeed: number
   xtrackError: number

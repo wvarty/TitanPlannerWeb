@@ -210,11 +210,8 @@ signal color are the Recon theme's, and under Titan Dynamics, Snipes or any othe
 and that theme's sky and ground. So `base` has `hud.recon.*` as references to the theme's own HUD tokens, and the Recon theme's file has
 the values below.
 
-**The waypoint in the picture.** What the vehicle flies to is held in the scene, as in the mock: the waypoint in Auto (`WP 3`), where
-Guided was sent, and home on the way back; `fly/hud/destination.ts` says where it is from the vehicle. Four corners of a square 17 from
-its middle with arms of 8, 2 px, a point of r 2, and its name (14 px, 700) over the range (14 px, 600) at 24 to its right, or left where
-the scale is, all in `hud.recon.target`. It stays until it is off the picture, 5 m away, or no longer what is flown to. Over video it lies right only as far as
-the camera looks along the nose and sees 52 degrees across. The other styles have none.
+**No waypoint in the picture** (by the maintainer), though the mock has one: over video it would lie right only with the camera's own field of
+view, which no stream tells.
 
 ### Tokens, under `hud.recon`
 
@@ -250,7 +247,7 @@ behind it without changing a mark.
 The reference frame is 650 x 366, with `cx = W / 2`, `cy = H / 2`. `s = clamp(min(width / 650, height / 366), 0.55, 2.2)`, and the
 frame is `width / s` by `height / s`: the corners' texts stay 16 from their own edges, and what is about the center stays about it.
 
-Marks of the world (the horizon, the ladder, and the waypoint) are projected as a camera sees them, so that they lie
+Marks of the world (the horizon and the ladder) are projected as a camera sees them, so that they lie
 on a picture: `F = (W / 2) / tan(fov / 2)` with `fov` 52 degrees, or the camera's own where the video says it; an elevation `e`
 above the nose is at `y = -F * tan(e - pitch)` from the center, turned by `-roll` about it; a bearing `b` is at
 `x = F * tan(b - heading)`. Export this from `hud/recon/geometry.ts`. The heading tape and the two scales are linear.

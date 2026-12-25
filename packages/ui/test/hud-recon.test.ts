@@ -5,7 +5,7 @@ import { hudView } from '../src/fly/hud/views.ts'
 import { hudColors } from '../src/hud/look.ts'
 import { builtin, standard } from '../src/theme/builtin.ts'
 import { useTokens } from '../src/theme/tokens.ts'
-import { bankAt, bearingX, elevationY, geometry, gpsRow, groundLines, heldAt, headingBug, headingTicks, health, linkTone, project, rungs, scaleBug, scaleTicks, stepOf, three } from '../src/hud/recon/geometry.ts'
+import { bankAt, bearingX, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, linkTone, project, rungs, scaleBug, scaleTicks, stepOf, three } from '../src/hud/recon/geometry.ts'
 
 const g = geometry(650, 366)
 /** the drawing's */
@@ -38,14 +38,6 @@ describe('what is of the world is where a camera has it', () => {
     const right = project(g, { bearing: 132, elevation: 0 }, { roll: 30, pitch: 0, heading: 122 })!
     expect(right.y).toBeLessThan(183)
     expect(project(g, { bearing: 302, elevation: 0 }, mock)).toBeUndefined()
-  })
-  test('the waypoint’s mark is held there, its texts clear of the scale, and gone off the picture', () => {
-    const level = { roll: 0, pitch: 0, heading: 122 }
-    expect(heldAt(g, { bearing: 122, elevation: 0 }, level)).toEqual({ x: 325, y: 183, side: 1 })
-    expect(heldAt(g, { bearing: 140, elevation: -5 }, level)).toMatchObject({ side: -1 })
-    // it slides off the edge: 26 degrees are the picture's
-    expect(heldAt(g, { bearing: 149, elevation: 0 }, level)?.x).toBeGreaterThan(g.W)
-    expect([heldAt(g, { bearing: 150, elevation: 0 }, level), heldAt(g, { bearing: 122, elevation: -30 }, level), heldAt(g, { bearing: 302, elevation: 0 }, level)]).toEqual([undefined, undefined, undefined])
   })
   test('a line of the ladder that its edge would cut is left out whole', () => {
     expect(rungs(g, mock).map((r) => [r.deg, r.side])).toEqual([[-10, -1], [-10, 1]])

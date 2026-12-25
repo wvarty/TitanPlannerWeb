@@ -13,7 +13,6 @@ import { pluginMenu, usePluginHud } from '../../plugins/parts.tsx'
 import { GpsDetails } from '../../shell/Gps.tsx'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { hudData, itemText } from './data.ts'
-import { useDestination } from './destination.ts'
 import { hudItems, ITEMS, TITAN_WIND } from './items.ts'
 import { hudView, hudViews, isAltGround, MESH, STYLE, TEXT, textSizes, type HudChoices } from './views.ts'
 
@@ -81,8 +80,7 @@ export function useHud(clear = false) {
   const target = useRef(true)
   target.current = targetShown(target.current, data.wpDist / units.dist.multiplier, data.wpRadius)
   const atTarget = !target.current
-  const destination = useDestination(state, fast)
-  const shown = useMemo(() => ({ ...data, lost, atTarget, ...(connected && { destination }) }), [data, lost, atTarget, connected, destination])
+  const shown = useMemo(() => ({ ...data, lost, atTarget }), [data, lost, atTarget])
   const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, mesh, color }), [textName, brown, mesh, color])
   const options = useMemo<HudOptions>(() => {
     const own = view.options(choices)
@@ -104,8 +102,7 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
   const plugins = usePluginHud(options)
 
   const { View } = view
-  // the 3D map has the waypoints in its own scene, which its camera sees and not the vehicle
-  if (overlay) return <View data={{ ...data, destination: undefined }} options={plugins.options} onPaint={plugins.onPaint} />
+  if (overlay) return <View data={data} options={plugins.options} onPaint={plugins.onPaint} />
 
   // TP's, in its order: contextMenuStripHud
   const entries: MenuEntry[] = [

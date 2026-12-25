@@ -225,38 +225,31 @@ test.describe('Auto hide left panel when connected', () => {
 })
 test.describe('Recon’s HUD', () => {
   test.use({ settings: { ui_theme_id: 'recon' } })
-  test('holds the waypoint flown to in its picture, and in Auto alone', async ({ started: { page } }) => {
+  test('has HUD Items, which take a mark away and bring it back, and no Alt Ground Color', async ({ started: { page } }) => {
     await resize(page, 1440, 900)
-    const be = (state: object) => page.evaluate((s) => { (globalThis as { fakeState?: object }).fakeState = s }, state)
-    // the accent under the tape and between the scales, where nothing else has it
-    const marked = () => page.getByRole('main', { name: 'FLY' }).locator('.hud canvas').first().evaluate((el) => {
+    const hud = page.getByRole('main', { name: 'FLY' }).locator('.hud').first()
+    // the airspeed at the left margin, white on the dark picture
+    const speed = () => hud.locator('canvas').first().evaluate((el) => {
       const c = el as HTMLCanvasElement, { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height)
       let on = 0
-      for (let y = Math.floor(c.height * 0.2); y < c.height * 0.85; y++) for (let x = Math.floor(c.width * 0.2); x < c.width * 0.8; x++) { const i = (y * c.width + x) * 4; if (data[i]! > 170 && data[i + 1]! > 210 && data[i + 2]! < 90) on++ }
+      for (let y = Math.floor(c.height * 0.42); y < c.height * 0.6; y++) for (let x = 0; x < c.width * 0.12; x++) { const i = (y * c.width + x) * 4; if (Math.min(data[i]!, data[i + 1]!, data[i + 2]!) > 200) on++ }
       return on
     })
-    // it circles, and has this one before it some ten seconds from the start
-    await be({ wpno: 3 })
-    await expect.poll(marked, { timeout: 25_000, intervals: [100] }).toBeGreaterThan(150)
-    await page.waitForTimeout(1500)
-    await shot(page, 'hud-recon-waypoint')
-    // HUD Items takes it away and brings it back
     const flip = async () => {
-      await page.getByRole('main', { name: 'FLY' }).locator('.hud').first().click({ button: 'right' })
+      await hud.click({ button: 'right' })
       await expect(page.getByRole('menuitemcheckbox', { name: 'Alt Ground Color' })).toHaveCount(0)
       await page.getByRole('menuitem', { name: 'HUD Items' }).click()
-      await page.getByRole('menuitemcheckbox', { name: 'WP Distance', exact: true }).click()
+      await page.getByRole('menuitemcheckbox', { name: 'Speed', exact: true }).click()
       await page.keyboard.press('Escape')
       await page.keyboard.press('Escape')
       await expect(page.getByRole('menu')).toHaveCount(0)
     }
+    await expect.poll(speed).toBeGreaterThan(50)
     await flip()
-    await expect.poll(marked).toBe(0)
+    await expect.poll(speed).toBe(0)
+    await flip()
+    await expect.poll(speed).toBeGreaterThan(50)
     await shot(page, 'hud-recon-items')
-    await flip()
-    await expect.poll(marked).toBeGreaterThan(150)
-    await be({ mode: 'Loiter' })
-    await expect.poll(marked).toBe(0)
   })
 })
 test.describe('a dashboard tile’s color', () => {
