@@ -16,7 +16,9 @@ const CLEAR = 0.3
 /** how far the map is drawn, and how far ahead of a camera that looks level the middle of MapLibre's view is, in meters */
 const FAR = 300_000, AHEAD = 600
 /** a change of view takes this long, in ms; the map that follows a vehicle closes a gap to it with this time constant, in s */
-const FLIGHT = 1100, CLOSES = 0.22
+/** how long the camera takes from one view to another, in ms */
+export const FLIGHT = 1100
+const CLOSES = 0.22
 /** FPV looks at a point this far before the vehicle's nose, in meters: near, so that the way there from behind it is short */
 const NOSE = 2
 /**
