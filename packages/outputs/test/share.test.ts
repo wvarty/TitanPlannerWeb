@@ -12,7 +12,7 @@ import { answerTo } from '@tpn/core/share/access.ts'
 import { deviceKey, readJoinLink, type JoinCode, type Note, type Role } from '@tpn/core/share/session.ts'
 import { linkMethods as methods } from '@tpn/core/api/link.ts'
 import { dial, LaptopPort, Refused, type OpenSocket, type Session } from '../../ui/src/connection/laptop-link.ts'
-import { shareWith } from '../src/share.ts'
+import { shareWith, reachable } from '../src/share.ts'
 import { host, rest, until } from './host.ts'
 
 type LinkClient = Client<typeof linkMethods, LinkEvents>
@@ -251,4 +251,13 @@ describe('what a device may ask', () => {
     expect(answerTo('control', '', 'vehicle.reboot', { bootloader: true })).toHaveProperty('refuse')
     expect(c(MAV_CMD.PREFLIGHT_REBOOT_SHUTDOWN, [1])).toEqual({ pass: true })
   })
+})
+
+it('a browser’s link names a network that the phone can be on, not one of a virtual machine or a VPN', () => {
+  const at = (address: string, mac: string, more = {}) => ({ address, mac, family: 'IPv4' as const, internal: false, ...more })
+  expect(reachable([
+    at('192.168.56.1', '0a:00:27:00:00:0b'), at('172.20.0.1', '00:15:5d:12:34:56'), at('10.8.0.2', '00:00:00:00:00:00'), at('169.254.3.4', '3c:22:fb:00:00:01'),
+    at('127.0.0.1', '00:00:00:00:00:00', { internal: true }), at('192.168.4.84', '3c:22:fb:00:00:02'),
+  ])).toEqual(['192.168.4.84', '192.168.56.1', '172.20.0.1', '10.8.0.2'])
+  expect(reachable([at('192.168.56.1', '0a:00:27:00:00:0b')])).toEqual(['192.168.56.1'])
 })

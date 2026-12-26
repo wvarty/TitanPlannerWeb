@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer, type RequestListener, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { hostname, networkInterfaces } from 'node:os'
+import { hostname, networkInterfaces, type NetworkInterfaceInfo } from 'node:os'
 import { dirname } from 'node:path'
 import { WebSocketServer, type WebSocket } from 'ws'
 import { z } from 'zod'
@@ -18,6 +18,13 @@ export const SHARE_PORT = 14590
 /** Video waits while more than this does: about a third of a second of a good Wi-Fi. */
 const BEHIND = 1024 * 1024
 const CODE_MS = 10 * 60_000, HELLO_MS = 5000, MOST = 16
+/** The adapters that VirtualBox, VMware, Hyper-V, Parallels and Docker make for their machines, and a VPN's, which has no address of its own. */
+const VIRTUAL = /^(0a:00:27|08:00:27|00:50:56|00:0c:29|00:15:5d|00:1c:42|02:42|00:ff|00:00:00:00:00:00)/i
+/** This computer's addresses for a phone, the ones on a real network first: a browser's link can name only the first. */
+export function reachable(all: readonly Pick<NetworkInterfaceInfo, 'address' | 'family' | 'internal' | 'mac'>[]): string[] {
+  const own = all.filter((a) => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.'))
+  return [...own.filter((a) => !VIRTUAL.test(a.mac)), ...own.filter((a) => VIRTUAL.test(a.mac))].map((a) => a.address)
+}
 const hello = z.object({ device: z.string().min(8).max(64), name: z.string().min(1).max(60), token: z.string().max(32).optional(), nonce: z.string().min(32).max(64), want: z.enum(['view', 'control']), proof: z.string() })
 
 interface Known { id: string; name: string; key: string }
@@ -74,7 +81,7 @@ export function shareWith(o: ShareOptions): { feature: FeatureFactory<typeof sha
     else say()
   }
   const fresh = () => { code = { token: Uint8Array.from(randomBytes(16)), until: Date.now() + CODE_MS } }
-  const hosts = () => Object.values(networkInterfaces()).flat().filter((a) => a !== undefined && a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.')).map((a) => a!.address)
+  const hosts = () => reachable(Object.values(networkInterfaces()).flat().filter((a) => a !== undefined))
     // a module's own network leads to nobody else
     .sort((a, b) => Number(a.startsWith('10.73.')) - Number(b.startsWith('10.73.')))
   const state = (): ShareState => {

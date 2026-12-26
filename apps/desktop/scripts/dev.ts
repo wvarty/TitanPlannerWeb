@@ -1,5 +1,6 @@
 // Vite serves the interface and updates it in place; a change to the other processes rebuilds them and restarts Electron.
 import { spawn, type ChildProcess } from 'node:child_process'
+import { join } from 'node:path'
 import { context } from 'esbuild'
 import { createServer } from 'vite'
 import { copyNative, copyPython, nodeBuilds, renderer, root, type NativeSystem } from './build.ts'
@@ -45,6 +46,11 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal
   process.exit(0)
 })
 process.on('exit', () => app?.kill())
+
+// The page that a phone opens by the code in Connection, which Vite does not serve: built beside the app, as it starts
+const page = spawn(process.execPath, [join(root, '../web/scripts/build.ts')], { stdio: ['ignore', 'ignore', 'inherit'] })
+page.on('exit', (code) => console.log(code === 0 ? 'The page for phones is built.' : 'The page for phones could not be built: a code in Connection opens only in the Android app.'))
+process.on('exit', () => page.kill())
 
 await copyPython()
 // serial ports and USB, for this computer only
