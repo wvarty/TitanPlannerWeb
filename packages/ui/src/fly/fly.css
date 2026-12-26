@@ -20,6 +20,9 @@
 .fly-progress .line>em{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tk-progress-flown);box-shadow:0 0 0 2px var(--float)}
 .fly-left{position:absolute;left:12px;top:12px}
 .fly-view{position:absolute;left:58px;top:56px;height:36px;display:flex;align-items:center;gap:10px}
+/* without the mission's strip beside the first of them, they are all in one line */
+.over:not(:has(>.fly-progress))>.fly-left{flex-direction:row}
+.over:not(:has(>.fly-progress))>.fly-view{left:100px;top:12px}
 .fly-wind{width:54px;height:54px;border-radius:50%;background:var(--glass-dark);pointer-events:none}
 /* the map takes the clicks between and beside them */
 .fly-where{position:absolute;left:12px;bottom:12px;align-items:flex-start;pointer-events:none}

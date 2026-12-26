@@ -105,6 +105,14 @@ export function MapMarker({ at, children, draggable = false, onDragStart, onDrag
   }, [m, el, at.lng, at.lat, draggable, z])
   // apart from the place: putting it on the map again would end a drag whose own place is drawn as it goes
   useEffect(() => { m.addTo(map) }, [m, map])
+  // MapLibre dims a marker whose place on the ground is behind a hill, and fades it there and back: one at a height is over
+  // that place, and always as it is. Set once, and not with each place it moves to, which would start the fade every time.
+  const lifted = alt !== undefined
+  useEffect(() => {
+    if (!lifted) return
+    m.setOpacity('1', '1')
+    return () => { m.setOpacity() }
+  }, [m, lifted])
   // Lifted to its height by as many pixels as that is on the screen now, with each picture the map draws. The marker's own
   // place stays the one on the ground, so a drag moves that.
   useEffect(() => {

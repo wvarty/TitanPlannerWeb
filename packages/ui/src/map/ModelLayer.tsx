@@ -114,12 +114,18 @@ const sheetFragment = `precision highp float;
 in vec2 vUv;
 in float vLight;
 uniform sampler2D map;
+uniform float opacity;
 out vec4 color;
 void main() {
   vec4 c = texture(map, vUv);
   if (c.a < 0.5) discard;
-  color = vec4(c.rgb * vLight, 1.0);
+  color = vec4(c.rgb * vLight, opacity);
 }`
+/**
+ * An aircraft's own shape is there up to this tilt, in degrees, and past it only its light is. It comes and goes over this
+ * long, in ms, once the tilt has gone over that line or back: by the clock, and not by how far the map is tilted.
+ */
+const SHAPE_TO = 75, SHAPE_MS = 350
 /** half an aircraft's picture is no smaller than this in the air, in meters */
 const SHEET_REAL = 30
 /** an aircraft's circle is TP's ADSB Size across, a fifth of it on the ground, and no smaller than this on the screen, in pixels */
@@ -146,6 +152,8 @@ class Models implements CustomLayerInterface {
   readonly #sheetPool: Mesh<BufferGeometry, RawShaderMaterial>[] = []
   readonly #textures = new Map<string, CanvasTexture>()
   readonly #solids = new Map<string, BufferGeometry>()
+  /** how much of the aircraft's shapes is there, 0 to 1, and when that was */
+  #shapes = { level: 1, at: 0 }
   #square: BufferGeometry | undefined
   #gone = false
   options: ModelOptions = { scale: defaults.scale, color: defaults.color, stlPath: '', selected: undefined, hide: undefined, flat: false }
@@ -231,7 +239,7 @@ class Models implements CustomLayerInterface {
     let m = this.#sheetPool[i]
     if (!m) {
       // among what is seen through, so that it is drawn after the lights, and over its own: it hides what is behind it all the same
-      const material = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: sheetVertex, fragmentShader: sheetFragment, side: DoubleSide, transparent: true, depthWrite: true, uniforms: { place: { value: new Matrix4() }, turn: { value: new Matrix3() }, map: { value: null } } })
+      const material = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: sheetVertex, fragmentShader: sheetFragment, side: DoubleSide, transparent: true, depthWrite: true, uniforms: { place: { value: new Matrix4() }, turn: { value: new Matrix3() }, map: { value: null }, opacity: { value: 1 } } })
       m = this.#sheetPool[i] = Object.assign(new Mesh<BufferGeometry, RawShaderMaterial>(undefined, material), { matrixAutoUpdate: false, frustumCulled: false, renderOrder: 2 })
     }
     return m
@@ -288,6 +296,11 @@ class Models implements CustomLayerInterface {
     }
     // 0 from above to 1 at a tilt, slow at both ends
     const tilt = Math.min(1, Math.max(0, this.#map.getPitch() / GLOW_FROM)), grown = tilt * tilt * (3 - 2 * tilt)
+    // the aircraft's shapes go once the tilt is past the line, and come back once it is under it again
+    const clock = performance.now(), want = this.#map.getPitch() <= SHAPE_TO ? 1 : 0, by = this.#shapes.at ? Math.min(0.15, (clock - this.#shapes.at) / SHAPE_MS) : 1
+    this.#shapes = { level: want > this.#shapes.level ? Math.min(1, this.#shapes.level + by) : Math.max(0, this.#shapes.level - by), at: clock }
+    const shape = this.#shapes.level
+    if (shape !== want) this.#map.triggerRepaint()
     const traffic = this.#traffic(), sheets: Mesh[] = []
     let glows = 0
     traffic.forEach((g, i) => {
@@ -295,10 +308,11 @@ class Models implements CustomLayerInterface {
       const meter = at.meterInMercatorCoordinateUnits()
       const world = multiply(main, [meter, 0, 0, 0, 0, -meter, 0, 0, 0, 0, meter, 0, at.x, at.y, at.z, 1])
       // itself: as large as its picture on the 2D map from afar, and its own size up close
-      const solid = g.picture && world[15]! > args.nearZ ? this.#solid(g.name) : undefined
+      const solid = shape > 0 && g.picture && world[15]! > args.nearZ ? this.#solid(g.name) : undefined
       if (solid && g.picture) {
         const half = Math.max(SHEET_REAL * g.scale * 2, (SIZE * g.scale) / 2 / pixelsPerMeter(this.#map, g)), heads = rot('z', -g.heading)
-        const sheet = this.#sheet(i), u = sheet.material.uniforms as { place: { value: Matrix4 }; turn: { value: Matrix3 }; map: { value: CanvasTexture | null } }
+        const sheet = this.#sheet(i), u = sheet.material.uniforms as { place: { value: Matrix4 }; turn: { value: Matrix3 }; map: { value: CanvasTexture | null }; opacity: { value: number } }
+        u.opacity.value = shape
         u.place.value.fromArray(multiply(world, multiply(heads, [half, 0, 0, 0, 0, half, 0, 0, 0, 0, half, 0, 0, 0, 0, 1])))
         u.turn.value.set(heads[0]!, heads[4]!, heads[8]!, heads[1]!, heads[5]!, heads[9]!, heads[2]!, heads[6]!, heads[10]!)
         u.map.value = this.#texture(g.key, g.picture)

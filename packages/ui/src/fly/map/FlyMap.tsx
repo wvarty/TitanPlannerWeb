@@ -106,19 +106,15 @@ export function FlyMap() {
 /** From above, from the side, behind the vehicle and from it: the one map's views. The last two go with a vehicle. */
 function ViewSwitch({ vehicle }: { vehicle: boolean }) {
   const [mode, setMode] = useMapMode()
-  const rig = mode === 'chase' || mode === 'fpv'
-  // the free view it had last: what the one button for 2D and 3D says, and goes back to, while the camera goes with the vehicle
-  const [free, setFree] = useState<'2d' | '3d'>('2d')
-  useEffect(() => { if (mode === '2d' || mode === '3d') setFree(mode) }, [mode])
   // TP's key of its 3D map
   useShortcut('Alt+F', 'Look from the vehicle, and back', () => { if (vehicle) setMode(mode === 'fpv' ? 'chase' : 'fpv') })
   return (
     <div className="fly-view">
       <NorthButton />
-      {/* 2D and 3D are one button, which says the one it is in: a press on it swaps them */}
-      <Segmented<'free' | 'chase' | 'fpv'> look="accent" label="View" value={rig ? mode : 'free'}
-        onChange={(v) => setMode(v !== 'free' ? v : mode === '2d' ? '3d' : mode === '3d' ? '2d' : free)} options={[
-          { value: 'free', label: (rig ? free : mode) === '3d' ? '3D' : '2D', tip: 'Press to swap 2D and 3D, or drag with the middle button' },
+      {/* 3D is lit while the map is tilted, and a press on it then levels the map again: from above none of them is chosen */}
+      <Segmented<'2d' | '3d' | 'chase' | 'fpv'> look="accent" label="View" value={mode}
+        onChange={(v) => setMode(v === '3d' && mode === '3d' ? '2d' : v)} options={[
+          { value: '3d', label: '3D', tip: 'Tilts the map, and levels it again. Or drag with the middle button' },
           { value: 'chase', label: 'Chase', disabled: !vehicle, tip: 'Behind the vehicle. Drag to go round it, scroll to come closer' }, { value: 'fpv', label: 'FPV', disabled: !vehicle, tip: `From the vehicle (${keysText('Alt+F')})` },
         ]} />
     </div>

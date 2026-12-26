@@ -29,6 +29,11 @@ const BEHIND = 3.4, ABOVE = 5.7, NEAREST = 0.9, FARTHEST = 60, NOTCH_BY = 1.1, R
 const LOWEST = -25, HIGHEST = 85
 /** Where the chase camera is from the vehicle: how far, how far round from behind it, and how high, in degrees. */
 interface Place { range: number; angle: number; lift: number }
+/**
+ * Follow turned on from further out than this zoom goes in to that one, over this long, in ms: the zooms as the map's bar has
+ * them, one more than MapLibre's. From so far out the vehicle is a dot.
+ */
+const FOLLOW_UNDER = 14, FOLLOW_TO = 16, FOLLOW_MS = 1200
 const rigged = (m: MapMode): boolean => m === 'chase' || m === 'fpv'
 /** an angle as -180 to 180 degrees */
 const signed = (deg: number): number => ((((deg + 180) % 360) + 360) % 360) - 180
@@ -63,6 +68,8 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
     let shown: View | undefined, driven = false
     /** how far the middle of the free view is from the vehicle, which goes to nothing; whether it is held to it */
     let gap = { lat: 0, lng: 0, alt: 0 }, held = false, last = 0
+    /** whether Follow was on at the last look, so that it is known when a press turns it on; and a zoom on its way in */
+    let followed = latest.current.follow, nearing: { from: number; start: number } | undefined
 
     /** The wheel and two fingers zoom about the middle, where the vehicle is, while it is followed (F-60). */
     const about = (middle: boolean) => {
@@ -178,6 +185,8 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
       if (rigged(m)) return show(target(m, p))
       // a free view: held to the vehicle while Follow is on
       if (!latest.current.follow) {
+        followed = false
+        nearing = undefined
         if (held) {
           held = false
           map.setCenterClampedToGround(true)
@@ -186,21 +195,35 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
         return
       }
       const c = map.getCenter(), at = { lat: c.lat - p.lat, lng: c.lng - p.lng, alt: map.getCenterElevation() - p.alt }
+      // just turned on, by its button
+      if (!followed) {
+        followed = true
+        if (map.getZoom() + 1 < FOLLOW_UNDER) nearing = { from: map.getZoom(), start: now }
+      }
       if (!held) {
         held = true
         map.setCenterClampedToGround(false)
         about(true)
         gap = at
       }
-      // in the hand it goes where it is taken; let go, it comes back
-      if (map.dragPan.isActive() || map.isZooming()) return void (gap = at)
+      // in the hand it goes where it is taken; let go, it comes back. A zoom of the person's own ends the one on its way in
+      if (map.dragPan.isActive() || map.isZooming()) {
+        if (map.isZooming()) nearing = undefined
+        return void (gap = at)
+      }
+      let zoom: number | undefined
+      if (nearing) {
+        const k = Math.min(1, (now - nearing.start) / FOLLOW_MS)
+        zoom = nearing.from + (FOLLOW_TO - 1 - nearing.from) * ease(k)
+        if (k >= 1) nearing = undefined
+      }
       const keeps = Math.exp(-dt / CLOSES)
       gap = { lat: gap.lat * keeps, lng: gap.lng * keeps, alt: gap.alt * keeps }
       // from more than a few screens away it is there at once: a first fix far from where the map was left is not flown to
       const pixels = (Math.hypot(gap.lat, gap.lng * Math.cos(p.lat * RAD)) * 111_320 * 512 * 2 ** map.getZoom()) / (40075016.686 * Math.cos(p.lat * RAD))
       if (pixels > 3 * Math.max(map.getContainer().clientWidth, height()) || (Math.hypot(gap.lat, gap.lng) < 1e-8 && Math.abs(gap.alt) < 0.02)) gap = { lat: 0, lng: 0, alt: 0 }
-      if (Math.abs(gap.lat - at.lat) > 1e-9 || Math.abs(gap.lng - at.lng) > 1e-9 || Math.abs(gap.alt - at.alt) > 0.01)
-        map.jumpTo({ center: [p.lng + gap.lng, p.lat + gap.lat], elevation: p.alt + gap.alt })
+      if (zoom !== undefined || Math.abs(gap.lat - at.lat) > 1e-9 || Math.abs(gap.lng - at.lng) > 1e-9 || Math.abs(gap.alt - at.alt) > 0.01)
+        map.jumpTo({ center: [p.lng + gap.lng, p.lat + gap.lat], elevation: p.alt + gap.alt, ...(zoom !== undefined && { zoom }) })
     })
 
     // Chase: a drag with the left or the middle button goes round the vehicle, the wheel comes closer, a double click goes behind
