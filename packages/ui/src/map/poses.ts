@@ -48,6 +48,8 @@ export class Poses {
   #drawn = ''
   #raf = 0
   scenes: readonly SceneVehicle[] = []
+  /** how long each vehicle's model is at its longest, in meters, once it is drawn: the chase camera's distance is by it */
+  readonly spans = new Map<string, number>()
 
   constructor(map: GlMap) {
     this.#map = map

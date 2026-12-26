@@ -10,19 +10,27 @@ import { readSetting } from '../stores/index.ts'
 import { rgbOf, type TokenName } from '../theme/tokens.ts'
 import { useMap } from './MapView.tsx'
 import { setTerrain } from './terrain.ts'
+import { ease } from './views.ts'
 
 /** from above; from the side, free; behind the vehicle; from the vehicle */
 export type MapMode = '2d' | '3d' | 'chase' | 'fpv'
 /** where the 3D button tilts the map to, and how far a person can, in degrees from straight down */
-export const TILT = 60, MAX_PITCH = 80
+export const TILT = 50, MAX_PITCH = 80
 /** the camera's angle of view from above, MapLibre's own at a tilt, and the tilt by which it has gone from the one to the other */
 const FLAT_FOV = 2, FOV = 36.87, FULL = 25
 /** degrees for a pixel dragged with the middle button, and for one of two fingers */
 const TURN = 0.3, FINGERS = 0.25
-/** the setting that has two fingers on a trackpad turn the map, as in Blender: on until turned off */
-export const TRACKPAD = 'Map_BlenderTrackpad'
+/** the setting that has two fingers on a trackpad turn the map: on until turned off */
+export const TRACKPAD = 'Map_TrackpadControls'
 
-interface Camera { mode: MapMode; heard: Set<() => void>; /** the zoom it had before it went with a vehicle, to which it comes back */ zoom?: number }
+interface Camera {
+  mode: MapMode
+  heard: Set<() => void>
+  /** the zoom it had before it went with a vehicle, to which it comes back */
+  zoom?: number
+  /** something else puts the camera where it is, every frame: a flight from one view into another */
+  driven?: boolean
+}
 const cameras = new WeakMap<GlMap, Camera>()
 const cameraOf = (map: GlMap): Camera => {
   let c = cameras.get(map)
@@ -64,9 +72,12 @@ export function depthRange(map: GlMap, range: { near: number; far: number } | un
  * The camera's angle of view for its tilt: all but none from above, MapLibre's own from FULL degrees on, the scale at the
  * middle staying as it is. From above the picture then starts well before the ground and ends well behind it.
  */
+/** While a camera is driven its angle of view and depth are the driver's. */
+export const setDriven = (map: GlMap, on: boolean): void => { cameraOf(map).driven = on }
+export const fovFor = (pitch: number): number => FLAT_FOV + (FOV - FLAT_FOV) * Math.min(1, Math.max(0, pitch) / FULL)
 export function fit(map: GlMap): void {
-  if (!free(map)) return
-  const pitch = map.getPitch(), fov = FLAT_FOV + (FOV - FLAT_FOV) * Math.min(1, pitch / FULL)
+  if (!free(map) || cameraOf(map).driven) return
+  const pitch = map.getPitch(), fov = fovFor(pitch)
   if (Math.abs(map.getVerticalFieldOfView() - fov) > 0.01) map.setVerticalFieldOfView(fov)
   const away = map.getContainer().clientHeight / 2 / Math.tan((fov * Math.PI) / 360)
   depthPixels(map, pitch < FULL ? { near: away * 0.3, far: away * 4 } : undefined)
@@ -86,13 +97,17 @@ function note(map: GlMap, mode: MapMode): void {
   for (const h of c.heard) h()
 }
 
-/** `level`: the map is turned north up on its way to 2D, which it is not while it turns with the vehicle. */
-export function setMapMode(map: GlMap, mode: MapMode, level = true): void {
+/**
+ * Between the two free views the map tilts here. A change to or from a camera that goes with a vehicle is flown by what drives
+ * that one (fly/map/Director.tsx), from the view as it is into the other.
+ */
+export function setMapMode(map: GlMap, mode: MapMode): void {
   const was = mapMode(map)
   if (was === mode) return
-  if (free(map) && (mode === 'chase' || mode === 'fpv')) cameraOf(map).zoom = map.getZoom()
+  const rig = (m: MapMode) => m === 'chase' || m === 'fpv'
+  if (!rig(was) && rig(mode)) cameraOf(map).zoom = map.getZoom()
   note(map, mode)
-  settle(map, was === '2d', level)
+  if (!rig(was) && !rig(mode)) settle(map)
 }
 /** The zoom the map had before its camera went with a vehicle. */
 export const freeZoom = (map: GlMap): number | undefined => cameraOf(map).zoom
@@ -105,30 +120,28 @@ const halt = (map: GlMap): void => {
  * Tilts and turns the map over a while. Not MapLibre's own easing: the map that follows a vehicle is put in its place every
  * frame, which ends that one.
  */
-function glide(map: GlMap, to: { pitch: number; bearing?: number; zoom?: number | undefined }, ms: number): void {
+function glide(map: GlMap, to: { pitch: number; bearing?: number }, ms: number): void {
   halt(map)
-  const from = { pitch: map.getPitch(), bearing: map.getBearing(), roll: map.getRoll(), zoom: map.getZoom() }
+  const from = { pitch: map.getPitch(), bearing: map.getBearing(), roll: map.getRoll() }
   const turn = to.bearing === undefined ? 0 : ((to.bearing - from.bearing + 540) % 360) - 180
   const start = performance.now()
   const step = (now: number) => {
-    const t = Math.min(1, Math.max(0, (now - start) / ms)), k = 1 - (1 - t) ** 3
-    try {
-      map.jumpTo({ pitch: from.pitch + (to.pitch - from.pitch) * k, bearing: from.bearing + turn * k, roll: from.roll * (1 - k), ...(to.zoom !== undefined && { zoom: from.zoom + (to.zoom - from.zoom) * k }) })
-    } catch { return }
+    const t = Math.min(1, Math.max(0, (now - start) / ms)), k = ease(t)
+    try { map.jumpTo({ pitch: from.pitch + (to.pitch - from.pitch) * k, bearing: from.bearing + turn * k, roll: from.roll * (1 - k) }) } catch { return }
     if (t < 1) return void glides.set(map, requestAnimationFrame(step))
     glides.delete(map)
   }
   glides.set(map, requestAnimationFrame(step))
 }
-/**
- * Brings the camera to where its mode has it at rest. Also after a camera that went with a vehicle has let go: `zoom` is the
- * one to come back to then, which MapLibre has changed where the camera would have been inside a hill on its way.
- */
-export function settle(map: GlMap, tilt = false, level = true, zoom?: number): void {
-  const mode = mapMode(map)
+/** Turns a free view north up, at the tilt it has. */
+export function faceNorth(map: GlMap): void {
+  if (free(map)) glide(map, { pitch: map.getPitch(), bearing: 0 }, 700)
+}
+/** Tilts the map to where its free view has it at rest: level and north up for 2D, at a tilt for 3D. */
+export function settle(map: GlMap): void {
   fit(map)
-  if (mode === '2d') return glide(map, { pitch: 0, zoom, ...(level && { bearing: 0 }) }, 400)
-  if (mode === '3d' && (tilt || zoom !== undefined || map.getPitch() > MAX_PITCH)) glide(map, { pitch: Math.min(map.getPitch(), TILT), zoom }, 500)
+  if (mapMode(map) === '2d') glide(map, { pitch: 0, bearing: 0 }, 900)
+  else if (mapMode(map) === '3d') glide(map, { pitch: TILT }, 900)
 }
 
 /** Turns the map about its middle; from above, that makes it the 3D view. */
@@ -201,12 +214,12 @@ export function blenderControls(map: GlMap): () => void {
 }
 
 /** How the map around this component is looked at, and the way to change it. */
-export function useMapMode(): [MapMode, (mode: MapMode, level?: boolean) => void] {
+export function useMapMode(): [MapMode, (mode: MapMode) => void] {
   const map = useMap()
   const mode = useSyncExternalStore((heard) => {
     const c = cameraOf(map)
     c.heard.add(heard)
     return () => { c.heard.delete(heard) }
   }, () => mapMode(map))
-  return [mode, (m, level) => setMapMode(map, m, level)]
+  return [mode, (m) => setMapMode(map, m)]
 }

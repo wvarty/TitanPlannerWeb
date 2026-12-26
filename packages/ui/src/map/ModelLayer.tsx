@@ -125,7 +125,10 @@ class Models implements CustomLayerInterface {
       // not the one that is looked from, whose model would be all around the eye
       if (p.key === hide || (!own && others === 'Hidden')) continue
       const geometry = this.#geometry(p.name)
-      if (geometry) out.push({ lat: p.lat, lng: p.lng, alt: p.alt, turn: turned(p.model), geometry, color, opacity: own || others === 'Normal' ? 1 : 0.5, k: scale / 1000, least: LEAST })
+      if (!geometry) continue
+      const box = geometry.boundingBox!
+      poses.spans.set(p.key, (Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z) * scale) / 1000)
+      out.push({ lat: p.lat, lng: p.lng, alt: p.alt, turn: turned(p.model), geometry, color, opacity: own || others === 'Normal' ? 1 : 0.5, k: scale / 1000, least: LEAST })
     }
     const { planes } = useTraffic.getState()
     const now = Date.now()

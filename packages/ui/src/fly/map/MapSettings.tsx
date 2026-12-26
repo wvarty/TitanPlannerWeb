@@ -22,13 +22,15 @@ const lines = [
 const tooltipDefault = '{alt}{altunit} {airspeed}{speedunit} id:{sysid} Sats:{satcount} HDOP:{gpshdop} Volts:{battery_voltage}'
 const keys = [
   ...lines.map(([, key]) => key), 'GMapMarkerBase_length', 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'DoubleClickFlyToHere', 'Map2D_ClickWaypointGoThere',
-  'Map2D_ShowWind', 'Map2D_ShowMissionProgress', 'Map2D_ShowPosition', 'Map2D_CoordinateSystem', 'NUM_tracklength', 'CHK_disttohomeflightdata', 'mapCache',
-  'CHK_maprotation', 'showairports', 'ShowNoFly', 'showtfr', 'enableadsb',
-  keys3D.cameraDist, keys3D.cameraHeight, keys3D.cameraAngle, keys3D.fov, keys3D.scale, keys3D.stlPath, keys3D.smooth, COLOR, TRACKPAD,
+  'Map2D_ShowWind', 'Map2D_ShowMissionProgress', 'Map2D_ShowPosition', 'Map2D_CoordinateSystem', 'NUM_tracklength', 'mapCache',
+  'showairports', 'ShowNoFly', 'showtfr', 'enableadsb',
+  keys3D.fov, keys3D.scale, keys3D.stlPath, keys3D.smooth, COLOR, TRACKPAD,
 ]
-/** TP Map3DSettingsDialog.cs: what the tilted map takes of the 3D map's settings, under TP's keys */
+/**
+ * TP Map3DSettingsDialog.cs: what the map takes of the 3D map's settings, under TP's keys. Not its Camera Dist and Camera
+ * Height, by the maintainer: the chase camera starts behind the vehicle by the model's size, and is moved by dragging and the wheel.
+ */
 const amounts = [
-  ['Camera Dist', keys3D.cameraDist, in3D.cameraDist, { min: 0.1, max: 100, step: 0.05, decimals: 2, unit: 'm' }], ['Camera Height', keys3D.cameraHeight, in3D.cameraHeight, { min: -100, max: 100, step: 0.05, decimals: 2, unit: 'm' }],
   ['Camera FoV', keys3D.fov, in3D.fov, { min: 30, max: 120, step: 5, decimals: 0, unit: '°' }], ['Model Scale', keys3D.scale, in3D.scale, { min: 0.1, max: 10, step: 0.1, decimals: 2, unit: 'm' }],
 ] as const
 
@@ -76,14 +78,12 @@ export function MapSettings({ onClose }: { onClose(): void }) {
             <Line label="Model Color"><ModelColor /></Line>
             <Line label="STL File"><ModelFile /></Line>
             <Toggle label="Smooth Movement" setting={keys3D.smooth} />
-            <Toggle label="Trackpad as Blender" setting={TRACKPAD} />
+            <Toggle label="Trackpad controls" setting={TRACKPAD} />
           </Group>
         </div>
         <div className="col g16">
           <Group title="Map">
             <Line label="Type"><ProviderPicker /></Line>
-            <Toggle label="Rotate the map to follow the vehicle" setting="CHK_maprotation" off />
-            <Toggle label="Show the distance to home" setting="CHK_disttohomeflightdata" off />
             <Line label="Track Length"><NumberField value={track} onChange={setTrack} min={100} max={200000} step={100} width={110} aria-label="Track Length" /></Line>
             <Line label="Map Access"><Select label="Map Access" value={access} onChange={setAccess} width={150} options={['ServerAndCache', 'ServerOnly', 'CacheOnly'].map((v) => ({ value: v, label: v }))} /></Line>
             <Line label=""><Button size="small" onClick={() => void openCache()}>Open Map Cache Folder</Button></Line>

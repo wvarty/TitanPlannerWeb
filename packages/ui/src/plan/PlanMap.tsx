@@ -3,6 +3,7 @@ import type { MapMouseEvent } from 'maplibre-gl'
 import { Button, Disc, Icon, IconButton, Menu, Pill, type IconName, type MenuEntry } from '../components/index.ts'
 import { useT } from '../components/text.ts'
 import { ModelLayer } from '../map/ModelLayer.tsx'
+import { NorthButton } from '../map/NorthButton.tsx'
 import { TiltButton } from '../map/TiltButton.tsx'
 import { AreaSelect, MapView, PropagationLayer, Scale, useMap, VehicleLayer, ZoomRail, type LngLat } from '../map/index.ts'
 import { pickProvider, useProviders } from '../map/MapView.tsx'
@@ -150,6 +151,7 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
             <Disc icon="tgt" label="Zoom to" onClick={show('Zoom to', zoomEntries)} />
             <Disc icon="layers" label="Map" onClick={show('Map', () => [{ label: 'Grid', checked: grid, onSelect: () => setGrid(!grid) }, 'divider', { label: 'Inject Custom Map', onSelect: () => void injectCustomMap() }])} />
             <TiltButton />
+            <NorthButton />
             <Parts />
           </div>
           <ZoomRail />
