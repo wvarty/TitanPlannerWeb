@@ -1,6 +1,5 @@
 import './ModeMenu.css'
 import { useId, useState } from 'react'
-import { Tick } from '../components/Checkbox.tsx'
 import { Field } from '../components/Field.tsx'
 import { Popover } from '../components/Popover.tsx'
 import { cx } from '../components/cx.ts'
@@ -33,7 +32,8 @@ export function ModeMenu({ anchor, modes, configured, current, pins, onPick, onC
         ref={mode === at ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
       >
         <span className={cx('txt', mode === current && 'bb')}>{mode}</span>
-        {!(own && pins.pinAll) && (
+        {/* a configured mode is in the top bar as it is */}
+        {!own && (
           <button type="button" tabIndex={-1} aria-label={`Pin ${mode}`} data-tip="Pin to the top bar" aria-pressed={pins.pinned.includes(mode)} onClick={(e) => {
             e.stopPropagation()
             pins.togglePin(mode)
@@ -61,10 +61,7 @@ export function ModeMenu({ anchor, modes, configured, current, pins, onPick, onC
           e.preventDefault()
         }}
       />
-      {configured.length > 0 && first.length > 0 && <>
-        <div className="cap mh">Configured modes</div>
-        <button type="button" className="mi" role="checkbox" aria-checked={pins.pinAll} onClick={() => pins.setPinAll(!pins.pinAll)}><Tick on={pins.pinAll} /><span className="txt">Pin All</span></button>
-      </>}
+      {configured.length > 0 && first.length > 0 && <div className="cap mh">Configured modes</div>}
       <div role="listbox" id={id} aria-label="Flight modes">
         {first.map(line)}
         {first.length > 0 && rest.length > 0 && <div className="ms" />}

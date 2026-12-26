@@ -17,10 +17,13 @@ export function configuredModes(params: ReadonlyMap<string, Pick<Param, 'value'>
   }
   return [...found]
 }
-/** TP ToolbarModes: with Pin All the configured modes, then the person's own pins; pins this vehicle does not have stay saved and do not show. */
-export function toolbarModes(configured: readonly string[], pinned: readonly string[], modes: readonly Mode[], pinAll: boolean): { configured: string[]; own: string[] } {
+/**
+ * TP ToolbarModes with its Pin All on, which by the maintainer it always is here (`ModeSelectorPinAll` is not read): the configured
+ * modes, then the person's own pins; pins this vehicle does not have stay saved and do not show.
+ */
+export function toolbarModes(configured: readonly string[], pinned: readonly string[], modes: readonly Mode[]): { configured: string[]; own: string[] } {
   const has = new Set(modes.map((m) => m.name.toUpperCase()))
-  const first = pinAll ? [...new Set(configured.slice(0, 6))] : []
+  const first = [...new Set(configured.slice(0, 6))]
   return { configured: first, own: [...new Set(pinned.filter((p) => has.has(p.toUpperCase()) && !first.includes(p)))] }
 }
 
@@ -45,10 +48,9 @@ const split = (s: string) => [...new Set(s.split(',').filter((x) => x.trim() !==
 export function usePins() {
   const [pinned, setPinned] = useSetting('ModeSelectorPinned', '')
   const [favorites, setFavorites] = useSetting('ModeSelectorFavorites', '')
-  const [pinAll, setPinAll] = useSetting('ModeSelectorPinAll', false)
   const toggle = (list: string[], mode: string) => (list.includes(mode) ? list.filter((m) => m !== mode) : [...list, mode]).join(',')
   return {
-    pinned: split(pinned), favorites: split(favorites), pinAll, setPinAll,
+    pinned: split(pinned), favorites: split(favorites),
     togglePin: (mode: string) => setPinned(toggle(split(pinned), mode)),
     toggleFavorite: (mode: string) => setFavorites(toggle(split(favorites), mode)),
   }

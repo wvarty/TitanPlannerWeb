@@ -399,7 +399,7 @@ test.describe('looks', () => {
   for (const [fake, name] of [['0', 'none'], ['1', 'one'], ['3', 'three']] as const) {
     for (const theme of ['dark', 'light'] as const) {
       test.describe(() => {
-        test.use({ query: `fake=${fake}`, settings: { ui_theme: theme, ModeSelectorPinAll: 'True', ModeSelectorPinned: 'Land,Brake' } })
+        test.use({ query: `fake=${fake}`, settings: { ui_theme: theme, ModeSelectorPinned: 'Land,Brake' } })
         test(`shell, ${name}, ${theme}`, async ({ started: { page } }) => {
           await resize(page, 1440, 900)
           await expect(page.getByRole('main')).toBeVisible()

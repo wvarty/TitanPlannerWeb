@@ -9,9 +9,9 @@ const params = (...values: number[]) => new Map(values.map((value, i) => [`FLTMO
 describe('modes', () => {
   it('lists the switch once each, in order', () => expect(configuredModes(params(5, 3, 5, 6, 99, 0), modes, 'ArduCopter2')).toEqual(['Loiter', 'Auto', 'RTL', 'Stabilize']))
   it('reads MODE1 on a rover', () => expect(configuredModes(new Map([['MODE1', { value: 3 }], ['FLTMODE1', { value: 5 }]]), modes, 'ArduRover')).toEqual(['Auto']))
-  it('pins all, then the rest, and only what the vehicle has', () => {
-    expect(toolbarModes(['Loiter', 'Auto'], ['Auto', 'Land', 'QHOVER'], modes, true)).toEqual({ configured: ['Loiter', 'Auto'], own: ['Land'] })
-    expect(toolbarModes(['Loiter', 'Auto'], ['Auto', 'Land', 'QHOVER'], modes, false)).toEqual({ configured: [], own: ['Auto', 'Land'] })
+  it('has the configured modes, then the pins, and only what the vehicle has', () => {
+    expect(toolbarModes(['Loiter', 'Auto'], ['Auto', 'Land', 'QHOVER'], modes)).toEqual({ configured: ['Loiter', 'Auto'], own: ['Land'] })
+    expect(toolbarModes([], ['Auto', 'Land', 'QHOVER'], modes)).toEqual({ configured: [], own: ['Auto', 'Land'] })
   })
 })
 

@@ -43,7 +43,7 @@ function VehicleState({ vehicle }: { vehicle: VehicleInfo }) {
   const modes = useModes(vehicle)
   const configured = useConfiguredModes(vehicle, modes)
   const pins = usePins()
-  const bar = toolbarModes(configured, pins.pinned, modes, pins.pinAll)
+  const bar = toolbarModes(configured, pins.pinned, modes)
   const [list, setList] = useState<Element>()
   const pin = (m: string) => <button key={m} type="button" className={cx('sg', m === mode && 'sel')} aria-pressed={m === mode} onClick={() => void setMode(vehicle.key, m)}>{m}</button>
   return (
