@@ -254,7 +254,7 @@ export class Sitl {
     }
     const kind = await programFor(vehicle, model, o)
     const image = await simulatorImage(kind, release, o)
-    return { image, defaults: await defaultParams(kind, model, o, image), options: o }
+    return { image, defaults: await defaultParams(kind, model, o), options: o }
   }
 
   /** The first of `count` instances in a row whose ports nothing else has: someone may be running their own SITL. */
@@ -325,7 +325,7 @@ export class Sitl {
     const until = Date.now() + READY_MS
     for (let i = 1; !v.ready; i++) {
       signal.throwIfAborted()
-      if (gone) throw new Error(`SITL did not start: ${v.printed.lines.slice(-4, -1).join(' ') || 'it ended at once'}`)
+      if (gone) throw new Error(`SITL did not start: ${v.printed.lines.slice(1).slice(-4).join(' ') || 'it ended at once'}`)
       if (Date.now() > until) throw new Error('SITL did not start in 30 seconds')
       await new Promise((r) => setTimeout(r, 50))
       // builds that don't say so; looking doesn't use up the one connection it takes

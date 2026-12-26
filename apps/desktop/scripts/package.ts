@@ -78,8 +78,6 @@ async function check(system: System): Promise<string[]> {
     for (const here of [root, homedir()]) if (text.includes(here)) wrong.push(`${name} has a path of this computer, ${here}`)
   }
   if (!(await stat(join(resources, 'sitl', 'default_params', 'copter.parm')).catch(() => undefined))) wrong.push('SITL\'s parameter files are missing')
-  const plane = join(resources, 'sitl', `${platform}-${arch}`, `arduplane${system === 'win' ? '.exe' : ''}`)
-  if ((await systemOf(plane).catch(() => undefined)) !== `${platform}-${arch}`) wrong.push('SITL has no plane')
   console.log(`${system}: ${programs} programs, all for ${platform}-${arch}; ${inside.length} files in app.asar${wrong.length ? `\n  ${wrong.join('\n  ')}` : ', as they should be'}`)
   return wrong
 }

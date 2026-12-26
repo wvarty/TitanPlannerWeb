@@ -41,7 +41,7 @@ mac:
   gatekeeperAssess: false
   target: [dmg, zip]
   extraResources:
-    - { from: resources/sitl, to: sitl, filter: ['**/*', '!{linux,win32}-*/**'] }
+    - { from: resources/sitl, to: sitl }
   extendInfo:
     NSBluetoothAlwaysUsageDescription: TitanGCS connects to telemetry radios over Bluetooth.
     NSCameraUsageDescription: TitanGCS shows video from a capture device behind the HUD.

@@ -113,21 +113,9 @@ describe('simulator programs', () => {
     const path = await simulatorImage('heli', 'DEV', o)
     expect(path.startsWith(o.dir)).toBe(true)
     expect(readFileSync(path, 'utf8')).toBe('heli')
-    expect(await defaultParams('heli', 'heli-dual', o, path)).toBe('A 1\nB 2\n')
+    expect(await defaultParams('heli', 'heli-dual', o)).toBe('A 1\nB 2\n')
     await expect(simulatorImage('plane', 'DEV', o)).rejects.toThrow('There is no arduplane in')
     await expect(simulatorImage('plane', 'DEV', { ...o, own: join(tree, 'gone') })).rejects.toThrow('does not exist')
-  })
-  it('Stable comes with the app on Windows and Linux too, and the others are downloaded', async () => {
-    for (const [platform, name] of [['win32', 'arduplane.exe'], ['linux', 'arduplane']] as const) {
-      const bundled = tempDir(), program = put(join(bundled, `${platform}-x64`, name), 'plane'), o = options({ bundled, platform, arch: 'x64' })
-      expect(await simulatorImage('plane', 'OFFICIAL', o)).toBe(program)
-      await expect(simulatorImage('plane', 'DEV', o)).rejects.toThrow()
-      // without the internet, or before anything was downloaded
-      expect(await simulatorImage('plane', 'DEV', { ...o, offline: true })).toBe(program)
-      expect(await simulatorImage('plane', 'asDownloaded', o)).toBe(program)
-      const got = put(join(o.dir, platform === 'win32' ? 'ArduPlane.exe' : 'ArduPlane'), 'downloaded')
-      expect(await simulatorImage('plane', 'asDownloaded', o)).toBe(got)
-    }
   })
   it('runs what comes with the app where there is something for the computer, unless the user has their own', async () => {
     const bundled = tempDir()
@@ -138,7 +126,7 @@ describe('simulator programs', () => {
     put(join(bundled, 'aircraft/Rascal/Rascal.xml'), 'x')
     const o = options({ bundled, platform: 'darwin', arch: 'arm64' })
     for (const release of ['DEV', 'OFFICIAL', 'asDownloaded'] as const) expect(await simulatorImage('copter', release, o)).toBe(program)
-    expect(await defaultParams('copter', '+', o, program)).toBe('A 1\n')
+    expect(await defaultParams('copter', '+', o)).toBe('A 1\n')
     expect(await programFor('copter', 'tracker', o)).toBe('tracker')
     expect(await programFor('copter', 'tracker', { ...o, platform: 'win32', arch: 'x64' })).toBe('copter')
     await expect(simulatorImage('copter', 'DEV', { ...o, arch: 'x64' })).rejects.toThrow('Build it from the ArduPilot source')

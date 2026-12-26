@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../components/index.ts'
 import { ask, showError } from '../components/dialogs.tsx'
 import { showLayer } from '../components/layer.ts'
 import { useT } from '../components/text.ts'
+import { navigate } from '../shell/navigation.ts'
 import { link, services } from '../stores/clients.ts'
 import { readField, useField, useSelectedVehicle, useVehicles } from '../stores/vehicles.ts'
 import { demoHome, withHome } from './demo.ts'
@@ -47,6 +48,8 @@ async function stayInAuto(vehicle: string): Promise<void> {
 async function flyDemo(): Promise<void> {
   track('demo_flight_started')
   useDemo.setState({ vehicle: undefined })
+  // it shows how the download and the start go; the plane's own screen follows once it runs
+  navigate('sitl')
   await startVehicle('Demo Flight', {
     vehicle: 'plane', model: '', home: demoHome, folder: 'demo', wipe: true, speedup: 1, extra: '', release: 'OFFICIAL', wind: { speed: 0, direction: 0, turbulence: 0 },
     logging: false, camera: { on: false, ...cameraDefaults }, radio: undefined,
