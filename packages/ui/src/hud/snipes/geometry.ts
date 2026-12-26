@@ -2,7 +2,12 @@ import { angleDiff } from '../geometry.ts'
 
 /**
  * Snipes, the HUD of the mocks, which was the only one until Titan Planner's two came (titan/, legacy/).
- * Where things go, from the HUD's width and height. The constants are the mocks', checked at all four of their sizes.
+ * Where things go, from the HUD's width and height. The sizes of its parts are the mocks'; where they are is the maintainer's,
+ * who has it laid out as an aircraft's flight display is: a tape down each side from the top to the strip, with a box at each
+ * of its ends (what it is of, or the height that is flown to, over it; the ground speed and the climb under it), a scale of
+ * the climb at the right of the altitude's, the heading's
+ * scale between them at the top and the strip between them at the bottom, and the middle, the roll scale with the ladder and
+ * the aircraft, a share of the view and not a size of its own.
  */
 export interface HudGeometry {
   W: number
@@ -13,10 +18,14 @@ export interface HudGeometry {
   cy: number
   /** roll scale radius */
   R: number
+  /** how much larger than the mocks' the middle is drawn: the ladder and the aircraft, by the roll scale's radius to the mocks' 100 */
+  mid: number
   /** pixels per degree of pitch */
   ppd: number
   ladder: { x: number; y: number; w: number; h: number }
   tape: { top: number; height: number; left: number; right: number; width: number }
+  /** the scale of the climb, at the right of the altitude's tape and as high */
+  climb: { x: number; width: number }
   /** top of the status strip */
   strip: number
 }
@@ -24,28 +33,44 @@ export interface HudGeometry {
 export const HEADING_PX = 4.6
 export const BAND = 26
 export const STRIP = 44
+/** how wide a tape is */
+export const TAPE = 72
+/** how wide the scale of the climb is */
+export const CLIMB = 18
+/** the roll scale's radius, as a share of the height between the heading's scale and the strip: three quarters of what fills it */
+export const SHARE = 0.42 * 0.75
 
 export function geometry(width: number, height: number): HudGeometry {
   let scale = Math.max(1, Math.min(width / 960, height / 540))
   if (width < 400 || height < 225) scale = Math.max(0.25, Math.min(width / 400, height / 225))
   const W = width / scale, H = height / scale
-  const cx = W / 2, cy = (H - BAND) / 2
-  const R = Math.max(20, Math.min(116, cy - 56))
+  // the middle of what is between the heading's scale and the strip, which is the tapes' middle too
+  const cx = W / 2, cy = (H - STRIP + BAND) / 2
+  // The middle is a share of the view: the roll scale's radius is SHARE of the height between the heading's scale and the
+  // strip, and no more than leaves its marks under the heading's box, nor than 39% of the width that is free both sides of it
+  const between = W - 2 * (TAPE + CLIMB)
+  const R = Math.max(20, Math.min(SHARE * (H - STRIP - BAND), cy - 50, 0.39 * between - 8))
+  // the ladder and the aircraft go with it, and are never under 7/8 of the mocks'
+  const mid = Math.max(0.875, R / 100)
   const top = cy - R + 30
+  // the ladder's window ends short of the tapes
+  const wide = Math.max(0, Math.min(256 * mid, between - 20))
   return {
-    W, H, scale, cx, cy, R,
-    ppd: 6 * Math.min(1, Math.max(0.7, R / 100)),
-    ladder: { x: cx - 128, y: top, w: 256, h: Math.max(0, Math.min(cy + 112, H - 86) - top) },
-    tape: { top: 42, height: Math.max(0, H - 110), left: 14, right: W - 76, width: 62 },
+    W, H, scale, cx, cy, R, mid,
+    ppd: 6 * mid,
+    // it ends over the cross-track's scale and the ball, which are in the middle just over the strip
+    ladder: { x: cx - wide / 2, y: top, w: wide, h: Math.max(0, Math.min(cy + 112 * mid, H - STRIP - 66) - top) },
+    tape: { top: BAND, height: Math.max(0, H - STRIP - BAND), left: 0, right: W - TAPE - CLIMB, width: TAPE },
+    climb: { x: W - CLIMB, width: CLIMB },
     strip: H - STRIP,
   }
 }
 
-/** x of a bearing on the heading scale; `off` when it is past an end, where it is held. */
+/** x of a bearing on the heading scale, which is between the tapes; `off` when it is past an end, where it is held. */
 export function headingX(g: HudGeometry, bearing: number, heading: number): { x: number; off: boolean } {
   const x = g.cx + angleDiff(bearing, heading) * HEADING_PX
-  const edge = 8
-  return x < edge ? { x: edge, off: true } : x > g.W - edge ? { x: g.W - edge, off: true } : { x, off: false }
+  const from = g.tape.left + g.tape.width + 8, to = g.tape.right - 8
+  return x < from ? { x: from, off: true } : x > to ? { x: to, off: true } : { x, off: false }
 }
 
 export interface TapeScale { px: number; minor: number; major: number }

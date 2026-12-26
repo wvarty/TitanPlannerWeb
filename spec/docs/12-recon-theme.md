@@ -200,7 +200,7 @@ the one the Recon theme starts with (`"hud": { "view": "recon" }`). Drawn on the
   a canvas, as Snipes has.
 - `reconColors()` in `hud/look.ts`, from `hud.recon.*`.
 - The view: `id: 'recon'`, `label: 'Recon'`, `View: Hud`, its options as Snipes' entry with `style: 'recon'` and `reconColors()`,
-  and a menu with the 3D Ground Mesh item and HUD Items (all but AOA, which it doesn't draw). No Alt Ground Color, no Font Size.
+  and a menu with the Vignette item and HUD Items (all but AOA, which it doesn't draw). No Alt Ground Color, no Font Size.
 - Tests beside `packages/ui/test/hud-snipes.test.ts`.
 
 It is the same in dark and in light: it is an instrument.

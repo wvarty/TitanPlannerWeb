@@ -38,7 +38,7 @@ Titan Planner (TP) files are under its root; `FlightData.cs` is `GCSViews/Flight
 | Vibration, limits 30 and 60 (`Controls/Vibration.cs`) | `windows/vibration.tsx`, `thresholds.ts` | windows.test; looked at |
 | Prearm status (`Controls/PrearmStatus.cs`) | `windows/prearm.tsx` | windows.test; looked at |
 | Link Stats as TP's at `eb0ba7f0d` (`Controls/ConnectionStats.cs` BuildPage): Download and Upload cards, 3 to 2, over the graph; five times a second; each line's least, most and mean in view; in the page, with a button that moves it to a window of its own (F-61) | `windows/linkstats.tsx`, `link-stats.ts` | windows.test "Link Stats"; looked at with a made-up vehicle; `link-tools.sitl.spec.ts`, which does not run on this computer |
-| Not TP's: a radio's own report, `MLRS_RADIO_LINK_STATS` and `_INFORMATION` (TitanLRS `src/tx_mavlink.cpp`), as dashboard tiles and in Status (F-92) | `core/src/state/handlers.ts`, `core/src/dashboard/values.ts` | handlers.test, dashboard.test, `fly-screen.spec.ts` with a made-up vehicle, `sitl-screen.sitl.spec.ts` with a simulated radio; not with a radio |
+| Not TP's: a radio's own report, `MLRS_RADIO_LINK_STATS` and `_INFORMATION` (TitanLRS `src/tx_mavlink.cpp`), as dashboard tiles and in Status (F-93) | `core/src/state/handlers.ts`, `core/src/dashboard/values.ts` | handlers.test, dashboard.test, `fly-screen.spec.ts` with a made-up vehicle, `sitl-screen.sitl.spec.ts` with a simulated radio; not with a radio |
 
 The long-run test P-FLY-21 asks for has not been made.
 

@@ -2,12 +2,14 @@
  * The vehicles as models at their height, from whatever side the map is looked at, and the aircraft around in the views from
  * the side. TP Map3D.Vehicles.cs, VehicleOverlay.DrawModel and Overlays/AdsbOverlay.cs: a model for each type or the person's
  * own STL file, the selected vehicle in the chosen color, the others half transparent; an aircraft red near the vehicle,
- * then yellow, then green, and gray on the ground. Drawn by MapLibre in its own picture, so the ground hides what is behind
- * it. From afar a model is as large as the 2D map's picture of it was, so that it can be found.
+ * then yellow, then green, and gray on the ground. The aircraft are drawn by MapLibre in its own picture, so the ground hides
+ * what is behind it. The vehicles are drawn with the same camera in a picture of their own over the map's markers, which
+ * are over MapLibre's: a vehicle is never under a waypoint, nor behind a hill. From afar a model is as large as the 2D map's
+ * picture of it was, so that it can be found.
  */
 import { useEffect, useRef } from 'react'
 import { MercatorCoordinate, type CustomLayerInterface, type CustomRenderMethodInput, type Map as GlMap } from 'maplibre-gl'
-import { BufferAttribute, BufferGeometry, Camera, CanvasTexture, DoubleSide, GLSL3, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, RawShaderMaterial, Scene, Vector2, Vector3, Vector4 } from 'three'
+import { BufferAttribute, BufferGeometry, Camera, CanvasTexture, DoubleSide, GLSL3, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, RawShaderMaterial, Scene, Vector2, Vector3, Vector4, WebGLRenderer } from 'three'
 import { multiply, type Mat4 } from '@tpn/core/map3d/matrix.ts'
 import type { ModelName } from '@tpn/core/map3d/model.ts'
 import { trafficColor } from '@tpn/core/map3d/traffic.ts'
@@ -31,8 +33,8 @@ import { lineColors, useFlatVehicles } from './VehicleLayer.tsx'
 const RAD = Math.PI / 180
 /** TP's setting for how long the vehicle's lines are, in pixels, and what it is until it is changed: by the maintainer 300, where TP has 500 */
 export const LENGTH = 'GMapMarkerBase_length', LINES = 300
-/** the least a vehicle's model is on the screen, in pixels */
-const LEAST = 44
+/** the least a vehicle's model is on the screen, in pixels: what it is from above and from far, its own size taking over near it */
+export const LEAST = 88
 const vertex = `precision highp float;
 in vec3 position;
 in vec3 normal;
@@ -147,6 +149,10 @@ class Models implements CustomLayerInterface {
   readonly renderingMode = '3d'
   readonly #map: GlMap
   readonly #scene = Object.assign(new Scene(), { matrixWorldAutoUpdate: false })
+  /** the vehicles, which have a picture of their own over the map's markers */
+  readonly #vehicles = Object.assign(new Scene(), { matrixWorldAutoUpdate: false })
+  readonly #over: HTMLCanvasElement
+  #above: WebGLRenderer | undefined
   readonly #camera = new Camera()
   readonly #pool: Mesh<BufferGeometry, RawShaderMaterial>[] = []
   readonly #geometries = new Map<string, BufferGeometry | 'loading'>()
@@ -160,11 +166,15 @@ class Models implements CustomLayerInterface {
   #gone = false
   options: ModelOptions = { scale: defaults.scale, color: defaults.color, stlPath: '', selected: undefined, hide: undefined, flat: false }
 
-  constructor(map: GlMap) {
+  /** `over`: a canvas over the map and its markers, as large as the map */
+  constructor(map: GlMap, over: HTMLCanvasElement) {
     this.#map = map
+    this.#over = over
   }
   onRemove(): void {
     this.#gone = true
+    this.#above?.dispose()
+    this.#above?.forceContextLoss()
     for (const g of new Set(this.#geometries.values())) if (g !== 'loading') g.dispose()
     for (const m of [...this.#pool, ...this.#glowPool, ...this.#sheetPool]) m.material.dispose()
     for (const t of this.#textures.values()) t.dispose()
@@ -283,10 +293,21 @@ class Models implements CustomLayerInterface {
     }
     return m
   }
+  /** The vehicles into their own picture, which is as many pixels as the map's and is drawn in the same frame, with its camera. */
+  #drawOver(vehicles: Mesh[], width: number, height: number): void {
+    // nothing was ever there: no picture is made for it
+    if (!vehicles.length && !this.#above) return
+    try {
+      const r = (this.#above ??= Object.assign(new WebGLRenderer({ canvas: this.#over, ...overOptions }), { autoClear: true }))
+      if (this.#over.width !== width || this.#over.height !== height) r.setSize(width, height, false)
+      this.#vehicles.children = vehicles
+      r.render(this.#vehicles, this.#camera)
+    } catch { /* no second picture on this computer: the vehicles are not drawn rather than the map not at all */ }
+  }
   render(gl: WebGL2RenderingContext | WebGLRenderingContext, args: CustomRenderMethodInput): void {
     const main = Array.from(args.defaultProjectionData.mainMatrix)
     const { drawingBufferWidth: width, drawingBufferHeight: height } = gl
-    const shown: Mesh[] = []
+    const shown: Mesh[] = [], vehicles: Mesh[] = []
     for (const d of this.#list()) {
       const at = MercatorCoordinate.fromLngLat([d.lng, d.lat], d.alt)
       const meter = at.meterInMercatorCoordinateUnits()
@@ -296,15 +317,16 @@ class Models implements CustomLayerInterface {
       if (!(each > 0)) continue
       const box = d.geometry.boundingBox!, span = Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z)
       const k = Math.max(d.k, d.least / (each * span))
-      const mesh = this.#mesh(shown.length)
+      const mesh = this.#mesh(vehicles.length)
       const { place, turn, base } = mesh.material.uniforms as { place: { value: Matrix4 }; turn: { value: Matrix3 }; base: { value: Vector4 } }
       place.value.fromArray(multiply(world, multiply(d.turn, [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1])))
       turn.value.set(d.turn[0]!, d.turn[4]!, d.turn[8]!, d.turn[1]!, d.turn[5]!, d.turn[9]!, d.turn[2]!, d.turn[6]!, d.turn[10]!)
       base.value.set(d.color[0]!, d.color[1]!, d.color[2]!, d.opacity)
       mesh.material.transparent = d.opacity < 1
       mesh.geometry = d.geometry
-      shown.push(mesh)
+      vehicles.push(mesh)
     }
+    this.#drawOver(vehicles, width, height)
     // 0 from above to 1 at a tilt, slow at both ends
     const tilt = Math.min(1, Math.max(0, this.#map.getPitch() / GLOW_FROM)), grown = tilt * tilt * (3 - 2 * tilt)
     // the aircraft's shapes go once the tilt is past the line, and come back once it is under it again
@@ -353,6 +375,8 @@ class Models implements CustomLayerInterface {
     if (shown.length) rendererOf(this.#map, gl).render(this.#scene, this.#camera)
   }
 }
+/** The picture over the map's markers has no ground in it: nothing is in front of a vehicle but another. */
+const overOptions = { alpha: true, antialias: true, premultipliedAlpha: true } as const
 /** How large a length of `meters` at a place is on the screen at most, in the picture's pixels; 0 behind the eye. */
 function pixels(world: Mat4, meters: number, width: number, height: number): number {
   const to = (x: number, y: number, z: number) => {
@@ -405,13 +429,14 @@ function avoidRings(map: GlMap, p: Pose): Line3[] {
 /** `hide`: the vehicle that is looked from: its model fades out as the camera comes to it, and its lines are not drawn. */
 export function ModelLayer({ hide }: { hide?: string | undefined }) {
   const map = useMap()
+  const over = useRef<HTMLCanvasElement>(null)
   const scenes = useSceneVehicles()
   const { scale, color, stlPath } = useMap3D()
   const selected = useSelectedKey()
   const flat = useFlatVehicles()
   const layer = useRef<Models>(undefined)
   useEffect(() => {
-    const l = new Models(map)
+    const l = new Models(map, over.current!)
     layer.current = l
     map.addLayer(l)
     return () => {
@@ -445,5 +470,6 @@ export function ModelLayer({ hide }: { hide?: string | undefined }) {
       scene.set('vehicle-lines', undefined)
     }
   }, [map, selected, hide])
-  return null
+  // over the markers and under their texts, as the vehicles' numbers are (VehicleLayer.tsx); the mouse goes through it
+  return <canvas ref={over} className="canvas" style={{ zIndex: 2 }} aria-hidden="true" />
 }

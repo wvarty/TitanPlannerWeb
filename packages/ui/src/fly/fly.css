@@ -9,7 +9,7 @@
 .letterbox>div{width:min(100cqw,177.78cqh);aspect-ratio:16/9}
 .letterbox.narrow>div{width:min(100cqw,133.33cqh);aspect-ratio:4/3}
 .letterbox.free>div{width:min(100cqw,200cqh);height:min(100cqh,100cqw);aspect-ratio:auto}
-.fly-progress{position:absolute;left:60px;right:64px;top:12px;height:36px;padding:0 24px;gap:12px;pointer-events:none;border-radius:18px}
+.fly-progress{height:36px;padding:0 24px;gap:12px;border-radius:18px}
 .fly-progress .line{container-type:inline-size;flex:1 1 0;min-width:40px;height:4px;border-radius:2px;background:var(--p4);position:relative}
 .fly-progress .line>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--tk-progress-flown)}
 .fly-progress .line>b{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:var(--tk-map-waypoint-radius);background:var(--t3);box-shadow:0 0 0 2px var(--float)}
@@ -18,8 +18,15 @@
 .fly-progress .line>b.next{background:var(--tk-progress-flown);color:var(--tk-progress-next)}
 @container (max-width:240px){.fly-progress .line>b.num{width:8px;height:8px;margin:-4px 0 0 -4px;font-size:0}}
 .fly-progress .line>em{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tk-progress-flown);box-shadow:0 0 0 2px var(--float)}
-.fly-left{position:absolute;left:12px;top:12px}
-.fly-view{position:absolute;left:58px;top:56px;height:36px;display:flex;align-items:center;gap:10px}
+/* The map's own controls at its top left: the settings and the mission's strip in one line, Follow and the views in the next,
+   each line's parts on its middle whatever their sizes; the map has the mouse between them. Up to the zoom's rail. */
+.map>.over>.fly-top{position:absolute;left:12px;top:12px;right:64px;display:grid;grid-template:"tool strip" auto "follow view" auto/auto minmax(0,1fr);gap:8px 10px;align-items:center;justify-items:start;pointer-events:none}
+.fly-top>*{pointer-events:auto}
+.fly-top>.tool{grid-area:tool}
+.fly-top>.follow{grid-area:follow}
+.fly-top>.fly-view{grid-area:view}
+.fly-top>.fly-progress{grid-area:strip;justify-self:stretch;pointer-events:none}
+.fly-view{display:flex;align-items:center;gap:10px}
 /* the HUD's tick beside it, on the map as its buttons are */
 .fly-view>.ckl{height:36px;padding:0 12px 0 10px;border-radius:var(--r3);background:var(--tk-mapButton-background);box-shadow:var(--line-glass);font-weight:var(--w6)}
 /* the HUD's marks over the view from the vehicle: under the map's controls, and the map has the mouse */
@@ -28,8 +35,7 @@
 @starting-style{.fly-hudover.on{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fly-hudover{transition:none}}
 /* without the mission's strip beside the first of them, they are all in one line */
-.over:not(:has(>.fly-progress))>.fly-left{flex-direction:row}
-.over:not(:has(>.fly-progress))>.fly-view{left:100px;top:12px}
+.map>.over>.fly-top:not(:has(>.fly-progress)){grid-template:"tool follow view" auto/auto auto minmax(0,1fr);column-gap:8px}
 .fly-wind{width:54px;height:54px;border-radius:50%;background:var(--glass-dark);pointer-events:none}
 /* the map takes the clicks between and beside them */
 .fly-where{position:absolute;left:12px;bottom:12px;align-items:flex-start;pointer-events:none}

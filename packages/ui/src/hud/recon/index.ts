@@ -1,4 +1,4 @@
-import { amount, token } from '../../theme/tokens.ts'
+import { amount, faded, token } from '../../theme/tokens.ts'
 import { byName, type HudData, type HudOptions } from '../data.ts'
 import type { Zone } from '../look.ts'
 import { distance } from '../snipes/geometry.ts'
@@ -27,6 +27,8 @@ export function drawRecon(ctx: CanvasRenderingContext2D, width: number, height: 
   const bad = [d.roll, d.pitch, d.heading].some((v) => !Number.isFinite(v))
   const v = bad ? { ...d, roll: 0, pitch: 0, heading: 0 } : d
   if (o.background === 'horizon') ground(p, v, o)
+  // where it is turned on: over its own ground and over a video's picture; the map's is left as it is
+  if (o.vignette && !o.overMap) vignette(p)
   if (!o.hide.has('attitude')) attitude(p, v)
   if (!o.hide.has('heading')) heading(p, v)
   if (!o.hide.has('speed')) speed(p, v)
@@ -104,7 +106,28 @@ class Painter {
 }
 
 /** The plain picture: sky and ground, and the grid on it. Nothing else asks what is behind the marks. */
-function ground({ ctx, g, color }: Painter, d: HudData, { sky, ground: earth, mesh }: HudOptions) {
+/**
+ * A shade round the picture, as a lens darkens what is off its middle: none in the middle, most in the corners, and at the
+ * middle of a side two fifths of that. As dark as the theme has it (hud.recon.vignette).
+ */
+function vignette({ ctx, g }: Painter) {
+  const most = amount('hud.recon.vignette')
+  if (!(most > 0)) return
+  const dark = token('hud.recon.casing')
+  ctx.save()
+  // a circle that touches the sides' middles, as wide and as high as the picture
+  ctx.translate(g.W / 2, g.H / 2)
+  ctx.scale(g.W / 2, g.H / 2)
+  const shade = ctx.createRadialGradient(0, 0, 0.5, 0, 0, Math.SQRT2)
+  shade.addColorStop(0, faded(dark, 0))
+  shade.addColorStop(0.55, faded(dark, most * 0.4))
+  shade.addColorStop(1, faded(dark, most))
+  ctx.fillStyle = shade
+  ctx.fillRect(-1, -1, 2, 2)
+  ctx.restore()
+}
+
+function ground({ ctx, g, color }: Painter, d: HudData, { sky, ground: earth }: HudOptions) {
   const reach = Math.hypot(g.W, g.H)
   const y = Math.max(-reach, Math.min(reach, elevationY(g, 0, d.pitch) ?? Math.sign(d.pitch) * reach))
   ctx.save()
@@ -119,7 +142,7 @@ function ground({ ctx, g, color }: Painter, d: HudData, { sky, ground: earth, me
   }
   fill(-reach * 2, y, -g.H / 2, [sky[1], sky[0]])
   fill(y, reach * 2, g.H / 2, earth)
-  if (mesh !== false) {
+  {
     const steps = 32, paths: Path2D[] = []
     for (const l of groundLines(g, d.around ? { ...d, ...d.around } : d)) {
       const path = (paths[Math.ceil(l.strength * steps)] ??= new Path2D())
@@ -205,9 +228,11 @@ const altitude = (p: Painter, d: HudData) => {
 /** The top row, the link, the heading and the battery, is in the accent while nothing is wrong with it. */
 function corners(p: Painter, d: HudData, o: HudOptions): Zone[] {
   const { W, H } = p.g, zones: Zone[] = []
-  const row = (text: string, right: boolean, y: number, color = p.color, id?: Zone['id']) => {
+  /** Returns its width. */
+  const row = (text: string, right: boolean, y: number, color = p.color, id?: Zone['id']): number => {
     const x = right ? W - MARGIN : MARGIN, w = p.text(text, x, y, { size: 13, align: right ? 'right' : 'left', color })
     if (id) zones.push({ id, x: (right ? x - w : x) - 4, y: y - 12, w: w + 8, h: ROW - 1 })
+    return w
   }
   let y = 29
   const next = () => (y += ROW) - ROW
@@ -230,14 +255,36 @@ function corners(p: Painter, d: HudData, o: HudOptions): Zone[] {
     if (battery.remaining >= 0) row(`${battery.remaining.toFixed(0)}%`, true, next(), p.tone(tone))
   }
 
-  const foot = [H - 14, H - 14 - ROW] as const
-  if (!o.hide.has('xtrack')) row(`XTE ${zero(d.xtrackError.toFixed(1))} m`, false, foot[0])
+  // each foot from the bottom up: what is not shown leaves no row empty under what is
+  const foot = { left: H - 14, right: H - 14 }
+  const up = (side: 'left' | 'right') => (foot[side] -= ROW) + ROW
+  if (!o.hide.has('xtrack')) {
+    // where the course is, and at its right how far off it: the picture says what the number is of
+    const y = up('left'), wide = offCourse(p, MARGIN + 5, y - 4.5, d.xtrackError)
+    p.text(`${zero(d.xtrackError.toFixed(1))} m`, MARGIN + 5 + wide + 12, y, { size: 13 })
+  }
   const { target, home } = titanFrame(d, o)
-  if (target?.eta !== undefined) row(`ETA ${time(target.eta)}`, false, foot[1])
-  byName(d.items).slice(0, 3).forEach((i, n) => row(i.name === 'string' ? i.label.trim() : `${itemLabel(i.label, i.name)} ${i.value}`, false, foot[1] - (n + 1) * ROW))
-  if (!o.hide.has('wind')) row(`WIND ${three(Math.round(d.windDir))} / ${tenths(d.windSpeed)}`, true, foot[0])
-  if (home || d.homeAlt !== 0 || d.distToHome > 0) row(`HOME ${distance(d.distToHome, d.distUnit)}`, true, foot[1])
+  if (target?.eta !== undefined) row(`ETA ${time(target.eta)}`, false, up('left'))
+  for (const i of byName(d.items).slice(0, 3)) row(i.name === 'string' ? i.label.trim() : `${itemLabel(i.label, i.name)} ${i.value}`, false, up('left'))
+  if (!o.hide.has('wind')) row(`WIND ${three(Math.round(d.windDir))} / ${tenths(d.windSpeed)}`, true, up('right'))
+  if (home || d.homeAlt !== 0 || d.distToHome > 0) row(`HOME ${distance(d.distToHome, d.distUnit)}`, true, up('right'))
   return zones
+}
+
+/**
+ * How far off its course it is, drawn beside the number: the course in the middle of a scale with a mark each 20 m, and a
+ * diamond where the vehicle is of it, held at 40 m in the color of a caution. As high as the text, and four marks wide: how
+ * wide comes back.
+ */
+function offCourse(p: Painter, x: number, middle: number, error: number): number {
+  const step = 9, cx = x + 2 * step
+  p.lines([
+    [[cx, middle - 7], [cx, middle + 7]],
+    ...[-2, -1, 1, 2].map((i): Point[] => [[cx + i * step, middle - 3.5], [cx + i * step, middle + 3.5]]),
+  ])
+  const off = Math.max(-40, Math.min(40, error)), at = cx + (off / 20) * step
+  p.shape([[at, middle - 5.5], [at + 4.5, middle], [at, middle + 5.5], [at - 4.5, middle]], Math.abs(off) === 40 ? p.tone('caution') : p.target, 1)
+  return 4 * step
 }
 
 /** Over the vehicle's mark, from the lowest up. */

@@ -60,6 +60,8 @@ export interface HudData {
   aoa: number
   ssa: number
   critAoa: number
+  /** degrees the way down as it is felt leans to the right of the vehicle's own: where the ball of a turn indicator rolls to. Snipes' */
+  slip: number
   batteries: { voltage: number; current: number; remaining: number; cells?: number | undefined }[]
   batteryLevel: 'ok' | 'low' | 'critical'
   gps: number
@@ -97,14 +99,16 @@ export interface HudOptions {
   textSize: HudTextSize
   /** what is behind the symbols: the horizon, or nothing (video or the 3D map shows through) */
   background: 'horizon' | 'none'
+  /** it is the map that shows through: its picture is left as it is, with no shade of the HUD's over it */
+  overMap?: boolean
+  /** Recon's: a shade round the picture */
+  vignette?: boolean
   /** of the marks and texts, and of where the autopilot is going */
   color: string
   target: string
   /** each from its top to its bottom */
   sky: HudColors['sky']
   ground: HudColors['ground']
-  /** Snipes' and Recon's grid on the ground, there unless it is turned off; Titan's is always there */
-  mesh?: boolean
   hide: ReadonlySet<HudPart>
   /** other words in the places of the EKF and the vibration: a plugin's */
   icons?: Partial<Record<'ekf' | 'vibe', { text: string; color: string }>> | undefined
@@ -119,6 +123,6 @@ export const emptyHud: HudData = {
   connected: false, armed: false, roll: 0, pitch: 0, heading: 0, groundcourse: 0, targetHeading: 0, azToMav: 0, distToHome: 0,
   airspeed: 0, groundspeed: 0, targetSpeed: 0, accelAir: 0, lowAirspeed: false, lowGroundspeed: false, alt: 0, targetAlt: 0, homeAlt: 0,
   north: NaN, east: NaN, around: { north: 0, east: 0 }, height: 0, climb: 0, verticalSpeed: 0, speedPerMeter: 1, speedUnit: 'm/s', altUnit: 'm', distUnit: 'm', mode: '', wpno: 0, wpDist: 0, targetBearing: 0, wpRadius: 0, atTarget: false, windDir: 0, windSpeed: 0,
-  xtrackError: 0, turnRate: 0, aoa: 0, ssa: 0, critAoa: 25, batteries: [], batteryLevel: 'ok', gps: 0, gps2: 0, satellites: 0, ekf: 0, vibe: [0, 0, 0],
+  xtrackError: 0, turnRate: 0, aoa: 0, ssa: 0, critAoa: 25, slip: 0, batteries: [], batteryLevel: 'ok', gps: 0, gps2: 0, satellites: 0, ekf: 0, vibe: [0, 0, 0],
   load: 0, linkQuality: 0, prearmOk: false, safety: false, failsafe: false, message: '', severity: 6, items: [],
 }

@@ -28,7 +28,7 @@ Not in Titan Planner. By the maintainer: the HUD of the mocks, which was the onl
 | HUD Style: Titan, Snipes, Legacy; `HUD_Style` is `Snipes` | `fly/hud/HudPane.tsx` | fly-screen.spec |
 | A mark for each GPS, which says what the receiver has, beside the EKF's and the vibration's | `hud/Hud.tsx`, `shell/Gps.tsx` | HS; fly-screen.spec |
 | Its own colors in every theme, white marks unless `hudcolor` says another. The ground is brown with Alt Ground Color, as TP's two, and green without; here it is on until it is turned off | `fly/hud/HudPane.tsx` | fly-screen.spec |
-| 3D Ground Mesh (`HUD_GroundMesh`, on) in the menu while it is the style. Its cross-track error and turn rate marks are X-Track in HUD Items, on until unticked | `fly/hud/views.ts`, `items.ts` | fly-screen.spec; `hud-items.test.ts`; the mesh's switch not pressed |
+| Its grid on the ground is always drawn: the menu has no switch for it. Its cross-track error and turn rate marks are X-Track in HUD Items, on until unticked | `fly/hud/views.ts`, `items.ts` | fly-screen.spec; `hud-items.test.ts` |
 | Its grid is there before home is set, from the nearest whole degrees; TP's two have none until then | `fly/hud/data.ts` `around` | HD |
 | The lowest safe airspeed on its tape, and the climb in feet a minute with feet | `fly/hud/data.ts` | HD |
 | Dim while nothing is connected; nothing of it flashes | `hud/Hud.tsx` | HS "nothing of it flashes"; the dimming looked at |
@@ -45,7 +45,7 @@ Not in Titan Planner. The HUD of the Recon theme, `spec/docs/12-recon-theme.md`,
 | The horizon and the ladder stay over video; only the fills go | `hud/recon/index.ts` | `video.spec.ts` "the picture is behind its marks, and its horizon and ladder stay" |
 | The EKF's and the vibration's marks only once they are not fine; the GPS's, theirs and DISARMED open what the other styles' do | `hud/recon/index.ts` | HR for when they show; the zones looked at |
 | The ground's grid as a camera sees it, up to the horizon, where it fades out | `hud/recon/geometry.ts` `groundLines` | HR "the grid on the ground" |
-| 3D Ground Mesh and HUD Items in the menu, and no Alt Ground Color | `fly/hud/views.ts`, `items.ts` | HR; `hud-items.test.ts`; `themes.spec.ts` "Recon", "Recon’s HUD" |
+| Vignette (`HUD_Vignette`, off) and HUD Items in the menu, and no Alt Ground Color; its grid on the ground is always drawn | `fly/hud/views.ts`, `items.ts` | HR; `hud-items.test.ts`; `themes.spec.ts` "Recon", "Recon’s HUD" |
 
 ## Bugs in TP fixed here
 

@@ -29,6 +29,6 @@
 [data-part="waypoint"]{width:auto;min-width:22px;height:22px;line-height:19px;font-size:13px;border-color:var(--tk-map-waypoint-border)}
 /* what is on the map: squares of one size */
 [data-part="map-button"]{width:34px;height:34px}
-[data-part="map-zoom"]{width:34px;max-height:300px;border-radius:var(--tk-radius-medium)}
+[data-part="map-zoom"]{width:34px;border-radius:var(--tk-radius-medium)}
 [data-part="map-zoom"] [role="slider"]::before{background:var(--tk-glass-strong)}
 [data-part="map-zoom-knob"]{border-radius:1px;height:6px;margin-top:-3px}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { LEAST } from './ModelLayer.tsx'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import { fastRef, useSelectedKey, useSetting, useVehicleList } from '../stores/index.ts'
 import { useMap } from './MapView.tsx'
@@ -82,8 +83,9 @@ export function VehicleLayer() {
         ctx.lineWidth = 3
         ctx.strokeStyle = token('map.halo')
         ctx.fillStyle = token(on ? 'map.vehicle.numberActive' : 'map.vehicle.number')
-        ctx.strokeText(String(v.sysid), 0, 48)
-        ctx.fillText(String(v.sysid), 0, 48)
+        // under the model, which is LEAST across from above
+        ctx.strokeText(String(v.sysid), 0, LEAST / 2 + 18)
+        ctx.fillText(String(v.sysid), 0, LEAST / 2 + 18)
       }
       ctx.restore()
     }

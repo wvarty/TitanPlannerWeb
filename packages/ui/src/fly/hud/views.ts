@@ -13,9 +13,9 @@ import { hudStyles } from '../../stores/themes.ts'
 
 export { hudStyleKey as STYLE } from '../../stores/themes.ts'
 export const TEXT = 'HUD_TitanTextSize'
-/** Snipes' and Recon's grid on the ground, on until turned off */
-export const MESH = 'HUD_GroundMesh'
-export interface HudChoices { textSize: HudTextSize; /** the brown ground */ altGround: boolean; mesh: boolean; /** the person's, or none */ color: string }
+/** Recon's shade round the picture, off until turned on. Ours */
+export const VIGNETTE = 'HUD_Vignette'
+export interface HudChoices { textSize: HudTextSize; /** the brown ground */ altGround: boolean; vignette: boolean; /** the person's, or none */ color: string }
 export interface HudView {
   id: string
   /** in the menu, and as TP's setting has it */
@@ -33,7 +33,7 @@ export interface HudView {
 
 const drawn = (own: string, { text, target, sky, ground }: HudColors) => ({ color: own || text, target, sky, ground })
 export const textSizes: { id: HudTextSize; label: string }[] = [{ id: 'large', label: 'Large' }, { id: 'medium', label: 'Medium' }, { id: 'small', label: 'Small' }]
-const meshItem = (c: HudChoices): MenuEntry => ({ label: '3D Ground Mesh', checked: c.mesh, onSelect: () => writeSetting(MESH, !c.mesh) })
+const vignetteItem = (c: HudChoices): MenuEntry => ({ label: 'Vignette', checked: c.vignette, onSelect: () => writeSetting(VIGNETTE, !c.vignette) })
 export const hudViews: readonly HudView[] = [
   {
     // TP AddHudItemsMenu: GPS is there with the Legacy style only, as the Titan HUD has none (the main bar has the GPS)
@@ -44,10 +44,9 @@ export const hudViews: readonly HudView[] = [
   {
     // an instrument of its own colors
     id: 'snipes', label: hudStyles.snipes, View: Hud, brown: true,
-    options: (c) => ({ style: 'snipes', ...drawn(c.color, snipesColors(c.altGround)), mesh: c.mesh }),
-    menu: (c) => [meshItem(c)],
+    options: (c) => ({ style: 'snipes', ...drawn(c.color, snipesColors(c.altGround)) }),
   },
-  { id: 'recon', label: hudStyles.recon, View: Hud, oneGround: true, without: ['aoa'], options: (c) => ({ style: 'recon', ...drawn(c.color, reconColors()), mesh: c.mesh }), menu: (c) => [meshItem(c)] },
+  { id: 'recon', label: hudStyles.recon, View: Hud, oneGround: true, without: ['aoa'], options: (c) => ({ style: 'recon', ...drawn(c.color, reconColors()), vignette: c.vignette }), menu: (c) => [vignetteItem(c)] },
   { id: 'legacy', label: hudStyles.legacy, View: Hud, options: (c) => ({ style: 'legacy', ...drawn(c.color, hudColors(c.altGround)) }) },
 ]
 /** Whether a view has the brown ground: the person's choice, and the view's own until there is one. */

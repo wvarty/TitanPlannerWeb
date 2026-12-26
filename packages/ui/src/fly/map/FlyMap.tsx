@@ -6,14 +6,14 @@ import type { CurrentState } from '@tpn/core/state/current-state.ts'
 import { Checkbox, Disc, Icon, Menu, Segmented, type MenuEntry } from '../../components/index.ts'
 import { useMapMode, type MapMode } from '../../map/camera.ts'
 import { NorthButton } from '../../map/NorthButton.tsx'
-import { ModelLayer } from '../../map/ModelLayer.tsx'
+import { LEAST, ModelLayer } from '../../map/ModelLayer.tsx'
 import { baseOf, posesOf } from '../../map/poses.ts'
 import { smoothTrack } from '../../map/track-math.ts'
 import { project3, sceneOf } from '../../map/scene3d.ts'
 import { Hold } from '../touch/Hold.tsx'
-import { Director } from './Director.tsx'
+import { Director, FLIGHT } from './Director.tsx'
 import { HudPane } from '../hud/HudPane.tsx'
-import { keys as keys3D } from '../../map3d/settings.ts'
+import { defaults as in3D, keys as keys3D } from '../../map3d/settings.ts'
 import { isShown, toggleOverlay, useVideo } from '../../video/store.ts'
 import { keysText } from '../../shell/shortcut-list.ts'
 import { useShortcut } from '../../shell/shortcuts.ts'
@@ -83,7 +83,8 @@ export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the 
         <VehicleLayer />
         <Vehicles />
         <Views vehicle={vehicle} following={following} />
-        <FpvHud />
+        {/* touch has the HUD on the screen already */}
+        {!touch && <FpvHud />}
         {touch && <Hold onHold={touch.onHold} />}
         {touch?.children}
         {touch ? <div className="over"><div className="tmap-right col g8">
@@ -91,12 +92,14 @@ export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the 
           <button type="button" className="tmap" aria-pressed={follows} onClick={() => setFollows(!follows)}><Icon name="follow" size={22} />Follow</button>
           <TouchViews vehicle={vehicle !== undefined} />
         </div></div> : <div className="over">
-          <div className="fly-left col g8">
-            <Disc icon="wrench" label="Map Settings" onClick={() => setSettings(true)} />
-            <Disc icon="follow" label="Follow" pressed={following} className={following ? 'on' : ''} onClick={() => setFollows(!follows)} />
+          {/* Two lines, the mission's strip beside the first, or one line without it: laid out, so that they are in line
+              whatever sizes a theme gives the buttons (fly.css) */}
+          <div className="fly-top">
+            <Disc icon="wrench" label="Map Settings" className="tool" onClick={() => setSettings(true)} />
+            <MissionProgressBar />
+            <Disc icon="follow" label="Follow" pressed={following} className={following ? 'follow on' : 'follow'} onClick={() => setFollows(!following)} />
+            <ViewSwitch vehicle={vehicle !== undefined} />
           </div>
-          <ViewSwitch vehicle={vehicle !== undefined} />
-          <MissionProgressBar />
           <Free><ZoomRail /></Free>
           <div className="fly-where col g6">
             {wind && <Wind />}
@@ -116,7 +119,7 @@ export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the 
 /** From above, from the side, behind the vehicle and from it: the one map's views. The last two go with a vehicle. */
 function ViewSwitch({ vehicle }: { vehicle: boolean }) {
   const [mode, setMode] = useMapMode()
-  const [hud, setHud] = useSetting(keys3D.hud, false)
+  const [hud, setHud] = useSetting(keys3D.hud, in3D.hud)
   // TP's key of its 3D map
   useShortcut('Alt+F', 'Look from the vehicle, and back', () => { if (vehicle) setMode(mode === 'fpv' ? 'chase' : 'fpv') })
   // TP's key is the video's, where the HUD has it, and of the HUD over the view from the vehicle otherwise
@@ -150,8 +153,22 @@ function TouchViews({ vehicle }: { vehicle: boolean }) {
 /** TP's HUD Overlay of its 3D map (Map3D.cs:527, map3d_hud_overlay): the HUD's marks over the view from the vehicle, which is where they are of it. */
 function FpvHud() {
   const [mode] = useMapMode()
-  const [hud] = useSetting(keys3D.hud, false)
-  const on = mode === 'fpv' && hud
+  const [hud] = useSetting(keys3D.hud, in3D.hud)
+  // With the view it comes as the camera arrives: its fade ends when the flight to the view does. Ticked while the camera is
+  // there already, it comes at once; and it goes at once, with its tick or with the view
+  const [was, setWas] = useState(mode)
+  const [arrived, setArrived] = useState(true)
+  const fresh = was !== mode
+  if (fresh) {
+    setWas(mode)
+    setArrived(false)
+  }
+  useEffect(() => {
+    if (mode !== 'fpv' || arrived) return
+    const timer = setTimeout(() => setArrived(true), FLIGHT - HUD_FADE)
+    return () => clearTimeout(timer)
+  }, [mode, arrived])
+  const on = mode === 'fpv' && hud && arrived && !fresh
   // it fades in and out, and is there until it is out of sight
   const [there, setThere] = useState(on)
   if (on && !there) setThere(true)
@@ -288,7 +305,7 @@ function Vehicles() {
       // where each is drawn: at its height
       const hit = list.map((v) => ({ v, f: fastRef(v.key).current })).filter(({ f }) => f && (f.lat !== 0 || f.lng !== 0))
         .map(({ v, f }) => ({ v, p: project3(map, { lat: f!.lat, lng: f!.lng, alt: baseOf(v.key) + f!.alt }) })).map(({ v, p }) => ({ v, away: p ? Math.hypot(p.x - e.point.x, p.y - e.point.y) : Infinity }))
-        .filter((h) => h.away <= 26).sort((a, b) => a.away - b.away)[0]
+        .filter((h) => h.away <= LEAST / 2 + 4).sort((a, b) => a.away - b.away)[0]
       if (hit) void selectVehicle(hit.v.key)
     }
     map.on('click', click)

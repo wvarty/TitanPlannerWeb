@@ -99,16 +99,19 @@ test('what is fine is white, and the EKF and the vibration show only when they a
   expect(health({ ekf: 0.2, vibe: [5, 5, 5] })).toEqual([])
   expect(health({ ekf: 0.6, vibe: [5, 61, 5] })).toEqual([{ id: 'ekf', text: 'EKF', tone: 'caution' }, { id: 'vibe', text: 'VIBE', tone: 'warning' }])
 })
-test('it is in the HUD’s menu under every theme, with the grid alone for its own', () => {
-  const choices = { textSize: 'medium', altGround: true, mesh: true, color: '' } as const
+test('it is in the HUD’s menu under every theme, with the vignette for its own', () => {
+  const choices = { textSize: 'medium', altGround: true, vignette: false, color: '' } as const
   const view = hudView('Recon', 'titan')
   expect(view.id).toBe('recon')
   expect(view.oneGround).toBe(true)
-  expect(view.menu?.(choices).map((e) => (typeof e === 'object' && 'label' in e ? e.label : e))).toEqual(['3D Ground Mesh'])
+  expect(view.menu?.(choices).map((e) => (typeof e === 'object' && 'label' in e ? e.label : e))).toEqual(['Vignette'])
   expect(view.options({ ...choices, altGround: false })).toEqual(view.options(choices))
+  // the vignette is the person's to turn on
+  expect(view.options(choices).vignette).toBe(false)
+  expect(view.options({ ...choices, vignette: true }).vignette).toBe(true)
 })
 describe('its colors', () => {
-  const choices = { textSize: 'medium', altGround: false, mesh: true, color: '' } as const
+  const choices = { textSize: 'medium', altGround: false, vignette: false, color: '' } as const
   const options = () => hudView('Recon', 'titan').options(choices)
   afterEach(() => useTokens.setState({ all: standard.dark }))
   test('are the theme’s HUD colors under another theme', () => {

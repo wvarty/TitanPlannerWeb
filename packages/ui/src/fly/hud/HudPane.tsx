@@ -15,7 +15,7 @@ import { GpsDetails } from '../../shell/Gps.tsx'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { hudData, itemText } from './data.ts'
 import { hudItems, ITEMS, TITAN_WIND } from './items.ts'
-import { hudView, hudViews, isAltGround, MESH, STYLE, TEXT, textSizes, type HudChoices } from './views.ts'
+import { hudView, hudViews, isAltGround, STYLE, TEXT, textSizes, VIGNETTE, type HudChoices } from './views.ts'
 
 const ITEM = 'hud1_useritem_'
 const ALT = 'groundColorToolStripMenuItem'
@@ -34,7 +34,8 @@ function useFast(key: string | undefined) {
 }
 
 /** What the HUD shows now, with the settings that go into it. `clear`: without the horizon, for over a picture. */
-export function useHud(clear = false) {
+/** `clear`: with nothing of its own behind the marks. `overMap`: what shows through then is the map, and not a video. */
+export function useHud(clear = false, overMap = false) {
   const vehicle = useSelectedVehicle()
   const link = useLinks((s) => (vehicle ? s.links[vehicle.linkId] : undefined))
   const connected = link?.state === 'open' || link?.state === 'playback'
@@ -52,7 +53,7 @@ export function useHud(clear = false) {
   const [warnPercent] = useSetting('speechbatterypercent', 0)
   const [cellCount] = useSetting('HUD_batterycellcount', 4)
   const [showCells] = useSetting('HUD_showbatterycell', false)
-  const [mesh] = useSetting(MESH, true)
+  const [vignette] = useSetting(VIGNETTE, false)
   const [styleName] = useSetting(STYLE, '')
   const view = hudView(styleName, useLook((s) => s.hud))
   const [ground] = useSetting(ALT, '')
@@ -84,18 +85,18 @@ export function useHud(clear = false) {
   target.current = targetShown(target.current, data.wpDist / units.dist.multiplier, data.wpRadius)
   const atTarget = !target.current
   const shown = useMemo(() => ({ ...data, lost, atTarget }), [data, lost, atTarget])
-  const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, mesh, color }), [textName, brown, mesh, color])
+  const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, vignette, color }), [textName, brown, vignette, color])
   const options = useMemo<HudOptions>(() => {
     const own = view.options(choices)
-    return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide, ...(phone ? ['battery', 'link'] as const : [])]) }
-  }, [view, choices, clear, tokens, parts, phone])
+    return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...(overMap && { overMap }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide, ...(phone ? ['battery', 'link'] as const : [])]) }
+  }, [view, choices, clear, overMap, tokens, parts, phone])
   return { data: shown, options, aspect, showCells, view, choices, itemsMenu: parts.menu }
 }
 
 /** The HUD of the selected vehicle with TP's right-click menu; a double click opens it in a window of its own. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
 export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: () => void; popOut?: boolean; overlay?: boolean }) {
   const video = useHudVideo() && !overlay
-  const { data, options, aspect, showCells, view, choices, itemsMenu } = useHud(overlay || video)
+  const { data, options, aspect, showCells, view, choices, itemsMenu } = useHud(overlay || video, overlay)
   const [marks] = useSetting(OVERLAY, true)
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   const [picking, setPicking] = useState(false)

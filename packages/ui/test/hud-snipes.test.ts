@@ -5,18 +5,33 @@ import { defaultHudOptions, emptyHud } from '../src/hud/data.ts'
 import { flashes } from '../src/hud/titan/frame.ts'
 import { distance, ekfLevel, geometry, gpsText, headingX, indicators, ladderBars, tapeMarks, tapeScale, vibeLevel, wpLabel } from '../src/hud/snipes/geometry.ts'
 
-describe('geometry matches the mocks', () => {
-  // size -> center, roll radius, pixels per degree, ladder window, tape height: read out of the mocks' drawings
+describe('geometry at the mocks\' sizes', () => {
+  // size -> center, roll radius, how much larger the middle is, ladder window, tape height. The mocks' sizes, laid out as a
+  // flight display is, which is the maintainer's: a tape down each side from the heading's scale to the strip, and the middle
+  // a share of the view: its radius 31.5% of the height between the scale and the strip
   test.each([
-    ['Size1024', 480, 270, 122, 66, 4.2, { x: 112, y: 86, w: 256, h: 98 }, 160],
-    ['Main', 600, 338, 156, 100, 6, { x: 172, y: 86, w: 256, h: 166 }, 228],
-    ['Size1920', 720, 405, 189.5, 116, 6, { x: 232, y: 103.5, w: 256, h: 198 }, 295],
-    ['Size800', 800, 300, 137, 81, 4.86, { x: 272, y: 86, w: 256, h: 128 }, 190],
-  ])('%s', (_, w, h, cy, R, ppd, ladder, tape) => {
+    ['Size1024', 480, 270, 126, 63, 0.875, { x: 128, y: 93, w: 224, h: 67 }, 200],
+    ['Main', 600, 338, 160, 84.42, 0.875, { x: 188, y: 105.58, w: 224, h: 122.42 }, 268],
+    ['Size1920', 720, 405, 193.5, 105.525, 1.05525, { x: 224.928, y: 117.975, w: 270.144, h: 177.025 }, 335],
+    ['Size800', 800, 300, 141, 72.45, 0.875, { x: 288, y: 98.55, w: 224, h: 91.45 }, 230],
+  ])('%s', (_, w, h, cy, R, mid, ladder, tape) => {
     const g = geometry(w, h)
-    expect(g).toMatchObject({ scale: 1, cx: w / 2, cy, R, ladder, strip: h - 44 })
-    expect(g.ppd).toBeCloseTo(ppd, 9)
-    expect(g.tape).toEqual({ top: 42, height: tape, left: 14, right: w - 76, width: 62 })
+    expect(g).toMatchObject({ scale: 1, cx: w / 2, cy, strip: h - 44 })
+    expect(g.R).toBeCloseTo(R, 9)
+    expect(g.mid).toBeCloseTo(mid, 9)
+    expect(g.ppd).toBeCloseTo(6 * mid, 9)
+    for (const k of ['x', 'y', 'w', 'h'] as const) expect(g.ladder[k]).toBeCloseTo(ladder[k], 9)
+    // the altitude's tape has the scale of the climb at its right
+    expect(g.tape).toEqual({ top: 26, height: tape, left: 0, right: w - 90, width: 72 })
+    expect(g.climb).toEqual({ x: w - 18, width: 18 })
+    // the tapes' middle is the picture's
+    expect(g.tape.top + g.tape.height / 2).toBe(cy)
+  })
+  test('the middle grows with the view, and a narrow one holds it between the tapes', () => {
+    expect(geometry(900, 520).R).toBeCloseTo(0.315 * 450, 9)
+    // high and narrow: by the width that is free
+    expect(geometry(420, 700).R).toBeCloseTo(0.39 * 240 - 8, 9)
+    expect(geometry(400, 300).ladder).toMatchObject({ x: 100, w: 200 })
   })
   test('a large window scales everything up', () => {
     expect(geometry(1920, 1080)).toMatchObject({ scale: 2, W: 960, H: 540 })
@@ -36,8 +51,9 @@ test('bearings on the heading scale, held at its ends', () => {
   // the mock: heading 205, waypoint bearing 215 at x 346, home drawn at 166.6
   expect(headingX(g, 215, 205)).toEqual({ x: 346, off: false })
   expect(headingX(g, 176, 205).x).toBeCloseTo(166.6)
-  expect(headingX(g, 350, 205)).toEqual({ x: 592, off: true })
-  expect(headingX(g, 30, 205)).toEqual({ x: 8, off: true })
+  // held at the ends of the scale, which is between the tapes
+  expect(headingX(g, 350, 205)).toEqual({ x: 502, off: true })
+  expect(headingX(g, 30, 205)).toEqual({ x: 80, off: true })
 })
 
 test('tape marks', () => {
@@ -52,7 +68,7 @@ test('the ladder ends at 90 degrees and leaves the horizon to the horizon', () =
   const g = geometry(600, 338)
   expect(Math.max(...ladderBars(g, 88).map((b) => b.deg))).toBe(90)
   expect(ladderBars(g, 3).some((b) => b.deg === 0)).toBe(false)
-  expect(ladderBars(g, 3).find((b) => b.deg === 10)!.y).toBe(-42)
+  expect(ladderBars(g, 3).find((b) => b.deg === 10)!.y).toBeCloseTo(-36.75)
 })
 
 test('texts as TP writes them', () => {

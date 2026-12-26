@@ -3,9 +3,10 @@ import { useMemo } from 'react'
 import { readSetting, useSettingsFrom } from '../stores/index.ts'
 
 export type CameraMode = 'chase' | 'fpv'
+/** TP's, but for `hud`: by the maintainer the HUD is over the view from the vehicle until it is turned off, where TP has it off */
 export const defaults = {
   cameraDist: 0.8, cameraHeight: 0.2, cameraAngle: 0, scale: 1, fov: 60, stlPath: '', heading: true, navBearing: true, gpsHeading: true, turnRadius: true, trail: false,
-  fpv: false, smooth: true, clouds: 50, nerds: false, hud: false, markerSize: 40, adsbSize: 500, color: '#FF0000',
+  fpv: false, smooth: true, clouds: 50, nerds: false, hud: true, markerSize: 40, adsbSize: 500, color: '#FF0000',
 }
 export type Map3DSettings = typeof defaults
 export const keys: Record<Exclude<keyof Map3DSettings, 'color'>, string> = {

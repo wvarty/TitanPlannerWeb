@@ -76,6 +76,9 @@ export function hudData(state: Fields, fast: FastState | undefined, params: Para
     wpRadius: waypointRadius(params, s.plane === true, mode), atTarget: false,
     windDir: n('wind_dir'), windSpeed: n('wind_vel') * speed, xtrackError: n('xtrack_error'), turnRate: n('turnrate'),
     aoa: n('AOA'), ssa: n('SSA'), critAoa: n('crit_AOA') || 25,
+    // the accelerometer has what holds the vehicle up, the other way from what is felt as down: to the left and up of it at rest
+    // with the right wing low, where the ball is at the right. Nothing without a reading
+    slip: n('az') === 0 ? 0 : (Math.atan2(-n('ay'), -n('az')) * 180) / Math.PI,
     batteries, batteryLevel: batteryLevel(n('battery_voltage'), n('battery_remaining'), params, s),
     gps: n('gpsstatus'), gps2: n('gpsstatus2'), satellites: n('satcount'), ekf: n('ekfstatus'), vibe: [n('vibex'), n('vibey'), n('vibez')],
     load: n('load'), linkQuality: n('linkqualitygcs'), prearmOk: on('prearmstatus'), safety: on('safetyactive'), failsafe: on('failsafe'),
