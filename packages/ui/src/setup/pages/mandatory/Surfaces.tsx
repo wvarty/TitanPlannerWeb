@@ -4,7 +4,7 @@ import { isReceived, sticksOf } from '@tgcs/core/setup/channels.ts'
 import { checksOf, stepsOf, stickOf, surfacesOf, type Check, type Step, type Surface, type SurfaceKind, type Way } from '@tgcs/core/setup/surfaces.ts'
 import { say } from '../../../speech/speaker.ts'
 import { useTouch } from '../../../stores/form.ts'
-import { Button, Card, Checkbox, cx, IconButton, LinkButton, Tag } from '../../../components/index.ts'
+import { Button, Card, Checkbox, cx, Icon, IconButton, LinkButton, Tag } from '../../../components/index.ts'
 import { useParamValue } from '../../../params/index.ts'
 import { useField, useParams, useSelectedKey, useSetting } from '../../../stores/index.ts'
 import { Stick } from './Radio.tsx'
@@ -20,6 +20,8 @@ function Checks() {
   const [at, setAt] = useState<string>(), [answers, setAnswers] = useState<Readonly<Record<string, boolean>>>({})
   /** the sides of outputs whose function doesn't tell, as they are found out */
   const [known, setKnown] = useState<ReadonlyMap<number, 'left' | 'right'>>(new Map())
+  // the last one was answered Yes with all the others: until a step is opened again, there is no question
+  const [finished, setFinished] = useState(false)
   const [picking, setPicking] = useState(false), [reversed, setReversed] = useState<{ step: string; servo: number; undid: boolean }>()
   const ins = usePulses('in', 16), outs = usePulses('out', 32), mode = useField('mode', ''), armed = useField('armed', false), roll = useField('roll', 0), pitch = useField('pitch', 0)
   if (checks.length === 0) return <SetupPage title="Check the control surfaces"><About>No output is set to a control surface. Choose their functions on Servo Output first.</About></SetupPage>
@@ -33,6 +35,7 @@ function Checks() {
   /** A tilt says nothing until the same surfaces go the right way with their stick: what it waits for. */
   const waitsFor = (c: Check, given = answers) => checks.find((x) => x.motion === (c.motion === 'tilt-roll' ? 'roll' : c.motion === 'tilt-nose' ? 'pitch' : undefined) && steps.some((s) => s.check === x && given[s.id] !== true))
   const go = (id: string | undefined) => {
+    setFinished(false)
     setPicking(false)
     setAt(id)
   }
@@ -50,6 +53,7 @@ function Checks() {
     // it went right after this output was reversed, so it is the one it is on
     if (last && step.side) setKnown(new Map([...known, [last.servo, step.side]]))
     go((steps.slice(n + 1).find(open) ?? steps.find(open) ?? step).id)
+    if (steps.every((x) => next[x.id] === true)) setFinished(true)
   }
   /** Another answer about the output no longer holds. One of two that may be on it does: it is this surface's, or it is put back. */
   const onReversed = (servo: number, back?: number) => {
@@ -91,12 +95,12 @@ function Checks() {
   const reading = (label: string, value: string | number, unit = '', tone = '', key = label) => <Card key={key}><span className="cap el">{label}</span><span className={cx('big nw', tone)}>{value} <small className="t2">{unit}</small></span></Card>
   return (
     <SetupPage title="Check the control surfaces">
-      {armed && <Said tone="bad">The vehicle is armed. Disarm it before you come near it.</Said>}
+      {armed && <Said tone="bad">Recommend disarming before checking surfaces</Said>}
       <div className="two surf">
         <div className="col g8">
           <Card aria-label="The aircraft" className="view"><Plane surfaces={surfaces} step={step} />
             {!tilt ? <div className="sticks">{([[sticks.yaw, sticks.throttle, 'Yaw', 'Throttle'], [sticks.roll, sticks.pitch, 'Roll', 'Pitch']] as const).map(([x, y, a, b]) => <div key={a} className={cx(a === moves && 'on')}><Stick axes={[[x, a, false], [y, b, b === 'Pitch']].map(([c, label, flip]) => ({ name: label as string, value: ins[(c as number) - 1] ?? 0, min: 0, trim: 0, max: 0, falls: (params.get(`RC${c as number}_REVERSED`)?.value === 1) !== flip }))} /></div>)}</div>
-              : <div className="sticks"><Behind roll={check.motion === 'tilt-roll' ? roll : 0} /></div>}
+              : <div className="sticks">{check.motion === 'tilt-nose' ? <Beside pitch={pitch} /> : <Behind roll={check.motion === 'tilt-roll' ? roll : 0} />}</div>}
           </Card>
           <div className="readings">
             {reading(what, now[0] || '–', now[1])}
@@ -107,24 +111,30 @@ function Checks() {
         <div className="col g8">
           <div className="tb">{list('With the sticks', 'MANUAL')}{list('Tilting the aircraft', 'FBWA')}</div>
           <Card aria-label="Question" className="ask">
-            <div className="fx g4 nav">
-              {(picking || before) && <IconButton icon="left" iconSize={14} label="Back" onClick={() => go(picking ? step.id : before!.id)} />}
-              <span className="cap grow">{n + 1} of {steps.length}</span>
-              {Object.keys(answers).length > 0 && <LinkButton className="s12" data-tip="Clears the answers. Outputs that were reversed stay reversed." onClick={startOver}>Start Over</LinkButton>}
-            </div>
-            <span className="t2">{check.action}{check.motion === 'flaps' ? '.' : ' and hold it there.'}</span>
-            {wrongMode && <span className="yl">Switch to {check.mode} first.</span>}
-            <h3 className="h2">{picking ? `Which output is the ${step.name} on?` : step.question}</h3>
-            <div className="answers">
-              {picking ? step.servos.map((s) => <Reverse key={s} servo={s} onDone={onReversed}>{`Reverse Output ${s}`}</Reverse>) : <>
-                <Button variant="primary" onClick={yes}>Yes</Button>
-                {!check.canReverse || fixed ? <Button onClick={() => setAnswers({ ...answers, [step.id]: false })}>No</Button>
-                  : instead !== undefined ? <Reverse key={instead} servo={instead} back={last!.servo} tip={`Puts ${param(last!.servo)} back and writes ${param(instead)}`} onDone={onReversed}>No, Reverse It</Reverse>
-                    : many ? <Button onClick={() => setPicking(true)}>No, Reverse It</Button>
-                      : <Reverse key={guess} servo={guess} tip={`Writes ${param(guess)}`} onDone={onReversed}>No, Reverse It</Reverse>}
-              </>}
-            </div>
-            {note()}
+            {finished && steps.every((x) => answers[x.id] === true) ? <>
+              {/* all of it was checked: that is said, and the one thing left to do is to check again */}
+              <div className="fx g8 gn"><Icon name="check" size={20} /><h3 className="h2 grow">Every surface goes the right way.</h3></div>
+              <div className="answers"><Button variant="primary" data-tip="Clears the answers. Outputs that were reversed stay reversed." onClick={startOver}>Start Over</Button></div>
+            </> : <>
+              <div className="fx g4 nav">
+                {(picking || before) && <IconButton icon="left" iconSize={14} label="Back" onClick={() => go(picking ? step.id : before!.id)} />}
+                <span className="cap grow">{n + 1} of {steps.length}</span>
+                {Object.keys(answers).length > 0 && <LinkButton className="s12" data-tip="Clears the answers. Outputs that were reversed stay reversed." onClick={startOver}>Start Over</LinkButton>}
+              </div>
+              <span className="t2">{check.action}{check.motion === 'flaps' ? '.' : ' and hold it there.'}</span>
+              {wrongMode && <span className="yl">Switch to {check.mode} first.</span>}
+              <h3 className="h2">{picking ? `Which output is the ${step.name} on?` : step.question}</h3>
+              <div className="answers">
+                {picking ? step.servos.map((s) => <Reverse key={s} servo={s} onDone={onReversed}>{`Reverse Output ${s}`}</Reverse>) : <>
+                  <Button variant="primary" onClick={yes}>Yes</Button>
+                  {!check.canReverse || fixed ? <Button onClick={() => setAnswers({ ...answers, [step.id]: false })}>No</Button>
+                    : instead !== undefined ? <Reverse key={instead} servo={instead} back={last!.servo} tip={`Puts ${param(last!.servo)} back and writes ${param(instead)}`} onDone={onReversed}>No, Reverse It</Reverse>
+                      : many ? <Button onClick={() => setPicking(true)}>No, Reverse It</Button>
+                        : <Reverse key={guess} servo={guess} tip={`Writes ${param(guess)}`} onDone={onReversed}>No, Reverse It</Reverse>}
+                </>}
+              </div>
+              {note()}
+            </>}
             <ReadOut text={`${check.action}${check.motion === 'flaps' ? '' : ' and hold it there'}. ${wrongMode ? `Switch to ${check.mode} first. ` : ''}${step.question}`} />
           </Card>
         </div>
@@ -147,19 +157,46 @@ function Reverse({ servo, back, tip, onDone, children }: { servo: number; back?:
   }
   return <Button data-tip={tip} disabled={!p.param || p.writing || b.writing} onClick={() => void press()}>{children}</Button>
 }
-/** Where each is on the aircraft seen from above, of 640 by 454: its outline, the middle of the mark under it and its name's place. */
+/**
+ * The aircraft seen from above, of 640 by 454, by how far out from its middle line (`v`) and how far down. It has the proportions of
+ * the plane the map draws (core/data/models/plane.stl): as long as 0.69 of its span, a broad wing that begins 0.29 of the way back,
+ * and a tailplane, 0.36 as wide, that ends with the body. By the maintainer its trailing edges run straight across, where the
+ * model's wing narrows from behind: the taper is all in the leading edges, and every surface is a strip along a trailing edge.
+ */
+type Place = [x: number, y: number]
+type Edge = (v: number) => number
+const MID = 320
+const edge = (from: Place, to: Place): Edge => (v) => from[1] + ((v - from[0]) / (to[0] - from[0])) * (to[1] - from[1])
+/** Where each ends, how far down its trailing edge is, and how deep the surfaces along that are. */
+const WING = { root: 18, tip: 273, back: 246, deep: 26 }, TAIL = { root: 0, tip: 98, back: 398, deep: 20 }
+const wingFront = edge([WING.root, 131], [WING.tip, 154]), tailFront = edge([TAIL.root, 334], [TAIL.tip, 372])
+const n = (v: number) => String(Math.round(v * 10) / 10)
+/** One side's wing or tailplane: its tip's corners are rounded, the leading one by `r` and the trailing one by `rb`. */
+const panel = (side: -1 | 1, { root, tip, back }: { root: number; tip: number; back: number }, front: Edge, r: number, rb: number): string => {
+  const x = (v: number) => n(MID + side * v)
+  return `M${x(root)} ${n(front(root))}L${x(tip - r)} ${n(front(tip - r))}Q${x(tip)} ${n(front(tip))} ${x(tip)} ${n(front(tip) + r)}V${n(back - rb)}Q${x(tip)} ${n(back)} ${x(tip - rb)} ${n(back)}H${x(root)}Z`
+}
+/** The body: blunt at the nose, 31 to each side as far as the wing, then narrowing to the tailplane's trailing edge. */
+const BODY = 'M320 22C330 22 338 26 342 36C346 45 349 58 350 73C351 87 351 97 351 109V146C351 196 346 234 343 256L329 392Q328 398 323 398H317Q312 398 311 392L297 256C294 234 289 196 289 146V109C289 97 289 87 290 73C291 58 294 45 298 36C302 26 310 22 320 22Z'
+/** Each a shape of its own: as one path, a left panel, which runs round the other way, would cut a hole where it lies on the body. */
+const outline = [BODY, ...([-1, 1] as const).flatMap((side) => [panel(side, WING, wingFront, 16, 6), panel(side, TAIL, tailFront, 8, 4)])]
+/** A strip from station `from` to `to`, `deep` wide, its rear edge at `back`. */
+const strip = (from: number, to: number, back: number, deep: number): Place[] => [[from, back - deep], [to, back - deep], [to, back], [from, back]]
+/** Where each is: its outline, the middle of the mark under it and its name's place. */
 interface Shape { side: 'left' | 'right'; points: string; x: number; y: number; name: { text: string; x: number; y: number; anchor: 'middle' | 'start' | 'end' } }
 const shapes: Record<SurfaceKind, Shape[]> = (() => {
-  type Place = [x: number, y: number]
   const both = (noun: string, points: Place[], [x, y]: Place, [nx, ny]: Place, beside = false) => (['left', 'right'] as const).map((side): Shape => {
-    const at = (v: number) => 320 + (side === 'left' ? -v : v)
-    return { side, points: points.map(([a, b]) => `${at(a)},${b}`).join(' '), x: at(x), y, name: { text: `${side === 'left' ? 'Left' : 'Right'} ${noun}`, x: at(nx), y: ny, anchor: !beside ? 'middle' : side === 'left' ? 'end' : 'start' } }
+    const at = (v: number) => MID + (side === 'left' ? -v : v)
+    return { side, points: points.map(([a, b]) => `${n(at(a))},${n(b)}`).join(' '), x: at(x), y, name: { text: `${side === 'left' ? 'Left' : 'Right'} ${noun}`, x: at(nx), y: ny, anchor: !beside ? 'middle' : side === 'left' ? 'end' : 'start' } }
   })
-  const outer: Place[] = [[130, 182], [276, 176], [276, 196], [130, 204]], inner: Place[] = [[28, 186], [122, 182], [122, 204], [28, 208]], tail: Place[] = [[14, 368], [96, 362], [96, 380], [14, 386]]
-  const wing = (noun: string) => both(noun, outer, [203, 222], [203, 138]), stern = (noun: string) => both(noun, tail, [62, 402], [112, 375], true)
+  // along the wing's trailing edge: the flap from the body out, then the aileron to where the tip turns; a spoiler on top, before them
+  const outer = strip(150, 262, WING.back, WING.deep), inner = strip(36, 142, WING.back, WING.deep), top = strip(120, 230, 186, 14)
+  const tail = strip(14, 92, TAIL.back, TAIL.deep)
+  const wing = (noun: string) => both(noun, outer, [206, 256], [206, 122]), stern = (noun: string) => both(noun, tail, [64, 406], [110, 392], true)
   return {
-    aileron: wing('aileron'), elevon: wing('elevon'), flaperon: wing('flaperon'), spoiler: both('spoiler', [[130, 154], [250, 154], [250, 166], [130, 166]], [190, 92], [190, 122]), flap: both('flap', inner, [75, 226], [78, 138]),
-    elevator: stern('elevator'), vtail: stern('V-tail'), rudder: [{ side: 'right', points: '316,352 324,352 324,408 316,408', x: 320, y: 429, name: { text: 'Rudder', x: 320, y: 423, anchor: 'middle' } }],
+    aileron: wing('aileron'), elevon: wing('elevon'), flaperon: wing('flaperon'), spoiler: both('spoiler', top, [175, 76], [175, 106]), flap: both('flap', inner, [89, 256], [89, 122]),
+    // from above it is the line of the fin's rear part, which ends with the body
+    elevator: stern('elevator'), vtail: stern('V-tail'), rudder: [{ side: 'right', points: '317,366 323,366 323,398 317,398', x: MID, y: 424, name: { text: 'Rudder', x: MID, y: 418, anchor: 'middle' } }],
   }
 })()
 const marks: Record<Way, { text: string; width: number; fill: string; arrow: string }> = {
@@ -172,8 +209,8 @@ function Plane({ surfaces, step }: { surfaces: Surface[]; step: Step }) {
   const unique = [...new Map(drawn.map((d) => [d.key, d])).values()].sort((a, b) => Number(a.on) - Number(b.on))
   return (
     <svg className="plane" viewBox="0 0 640 454" role="img" aria-label={`The aircraft from above: ${step.name} ${step.way === 'still' ? 'closed' : step.way}`}>
-      <text x={320} y={14} textAnchor="middle" fontSize={10} fontWeight={600} letterSpacing=".06em" fill="var(--t2)">NOSE</text>
-      <path d="M320 22C302 22 298 60 298 104V250L310 400H330L342 250V104C342 60 338 22 320 22Z M298 142L40 160V196L298 212Z M342 142L600 160V196L342 212Z M308 350L218 358V384L310 388Z M332 350L330 388L422 384V358Z" fill="var(--p4)" />
+      <text x={MID} y={14} textAnchor="middle" fontSize={10} fontWeight={600} letterSpacing=".06em" fill="var(--t2)">NOSE</text>
+      {outline.map((d) => <path key={d} d={d} fill="var(--p4)" />)}
       {unique.map(({ key, on, points, x, y, name }) => {
         const mark = on ? marks[step.way] : undefined
         return (
@@ -188,6 +225,11 @@ function Plane({ surfaces, step }: { surfaces: Surface[]; step: Step }) {
     </svg>
   )
 }
+/** From its left side, the nose to the right: how far the nose is lifted. */
+const Beside = ({ pitch }: { pitch: number }) => (
+  <div className="col g4" style={{ width: 130, alignItems: 'center' }}><svg viewBox="-60 -34 120 68" width={130} role="img" aria-label={`From the side, the nose ${Math.round(Math.abs(pitch))} degrees ${pitch < 0 ? 'down' : 'up'}`}><g transform={`rotate(${-pitch})`}>
+    <path d="M-52 -2L-49 -22H-41L-33 -2Z" fill="var(--t2)" /><path d="M-52 -3H42Q54 0 42 3H-52Z" fill="var(--t2)" /><rect x={-14} y={-1.5} width={30} height={3} rx={1.5} fill="var(--t1)" /></g></svg><small className="t2">From the side</small></div>
+)
 const Behind = ({ roll }: { roll: number }) => (
   <div className="col g4" style={{ width: 130, alignItems: 'center' }}><svg viewBox="-60 -34 120 68" width={130} role="img" aria-label={`From behind, rolled ${Math.round(roll)} degrees`}><g transform={`rotate(${roll})`}><rect x={-54} y={-2} width={108} height={5} rx={2} fill="var(--t2)" /><circle r={8} fill="var(--t1)" /><rect x={-1.5} y={-26} width={3} height={20} fill="var(--t2)" /></g></svg><small className="t2">From behind</small></div>
 )
