@@ -100,7 +100,7 @@ export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the 
             <Disc icon="follow" label="Follow" pressed={following} className={following ? 'follow on' : 'follow'} onClick={() => setFollows(!following)} />
             <ViewSwitch vehicle={vehicle !== undefined} />
           </div>
-          <Free><ZoomRail /></Free>
+          <Free over><ZoomRail /></Free>
           <div className="fly-where col g6">
             {wind && <Wind />}
             <RemoteIdStatus />
@@ -181,10 +181,36 @@ function FpvHud() {
 }
 /** how long the HUD over the map takes to come and to go, in ms */
 const HUD_FADE = 250
-/** What is of the map's own zoom: not there while the camera goes with a vehicle, whose distance is another. */
-function Free({ children }: { children: ReactNode }) {
+/**
+ * What is of the map's own zoom: not there while the camera goes with a vehicle, whose distance is another, nor while it
+ * is on its way from that to a view of the map's own, when the zoom is the flight's and not the one it lands at. It fades
+ * in once the camera is there, and out with the view. `over`: it has the whole map to lay itself out in, as its controls do.
+ */
+function Free({ children, over = false }: { children: ReactNode; over?: boolean }) {
   const [mode] = useMapMode()
-  return mode === 'chase' || mode === 'fpv' ? null : children
+  const rig = (m: string) => m === 'chase' || m === 'fpv'
+  const [was, setWas] = useState(mode)
+  const [arrived, setArrived] = useState(true)
+  const fresh = was !== mode
+  if (fresh) {
+    setWas(mode)
+    // between two of the map's own views it tilts where it is, unless it was still on its way to the first
+    setArrived(arrived && !rig(was) && !rig(mode))
+  }
+  useEffect(() => {
+    if (arrived) return
+    const timer = setTimeout(() => setArrived(true), FLIGHT + 150)
+    return () => clearTimeout(timer)
+  }, [arrived, mode])
+  const on = !rig(mode) && arrived && !fresh
+  const [there, setThere] = useState(on)
+  if (on && !there) setThere(true)
+  useEffect(() => {
+    if (on || !there) return
+    const timer = setTimeout(() => setThere(false), HUD_FADE)
+    return () => clearTimeout(timer)
+  }, [on, there])
+  return there ? <div className={`fly-free${over ? ' over' : ''}${on ? ' on' : ''}`}>{children}</div> : null
 }
 /** how long the camera takes out of the view from the vehicle, and a little more, in ms */
 const LEAVES = 1500

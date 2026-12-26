@@ -29,6 +29,17 @@
 .fly-view{display:flex;align-items:center;gap:10px}
 /* the HUD's tick beside it, on the map as its buttons are */
 .fly-view>.ckl{height:36px;padding:0 12px 0 10px;border-radius:var(--r3);background:var(--tk-mapButton-background);box-shadow:var(--line-glass);font-weight:var(--w6)}
+/* what is of the map's own zoom fades in and out, and takes no press on its way out; the zoom's rail has the whole map to be
+   placed in, as it had, and leaves it the mouse */
+/* it is what is in it that fades, and not the box round it: the zoom's rail is glass, and a parent with an opacity would
+   take what is behind it away for as long as it fades (glass.css) */
+.fly-free>*{opacity:0;transition:opacity 250ms ease}
+.fly-free.on>*{opacity:1}
+@starting-style{.fly-free.on>*{opacity:0}}
+.fly-free:not(.on)>*{pointer-events:none}
+.map>.over>.fly-free.over{position:absolute;inset:0;pointer-events:none}
+.map>.over>.fly-free.over.on>*{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.fly-free>*{transition:none}}
 /* the HUD's marks over the view from the vehicle: under the map's controls, and the map has the mouse */
 .fly-hudover{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity 0s ease}
 .fly-hudover.on{opacity:1}
@@ -36,6 +47,10 @@
 @media (prefers-reduced-motion:reduce){.fly-hudover{transition:none}}
 /* without the mission's strip beside the first of them, they are all in one line */
 .map>.over>.fly-top:not(:has(>.fly-progress)){grid-template:"tool follow view" auto/auto auto minmax(0,1fr);column-gap:8px}
+/* with the mission's strip the top line is as wide as the map, and the zoom's rail starts under it; without it the rail is
+   as high as the map */
+.map>.over>.fly-top:has(>.fly-progress){right:12px}
+.map>.over:has(>.fly-top>.fly-progress) .zoom{top:56px}
 .fly-wind{width:54px;height:54px;border-radius:50%;background:var(--glass-dark);pointer-events:none}
 /* the map takes the clicks between and beside them */
 .fly-where{position:absolute;left:12px;bottom:12px;align-items:flex-start;pointer-events:none}
