@@ -35,7 +35,7 @@ Building went ahead on the recommended options. None of these has been confirmed
 | D-02 | "Titan GCS" (named so by the maintainer 2026-12-26; it was "Titan Planner Web" until 0.4.0), `com.titandynamics.titangcs`, own settings and data folders, installs beside TP | `apps/desktop/electron-builder.yml` |
 | D-03 | A, TypeScript plugins | built: JS modules in workers, TP's samples ported (docs/adr/0013-plugins.md) |
 | D-04 | A, Pyodide | built: bundled, offline, in a thread of the link process (docs/adr/0012-python-scripts.md) |
-| D-05 | Every provider carried; those with restrictive terms are marked. The default is Google Hybrid, as the maintainer decided (2026-12-18) | `packages/services/src/tiles` |
+| D-05 | Every provider carried; those with restrictive terms are marked. The default is Google Satellite, as TP's is and as the maintainer decided (2026-12-26; Google Hybrid from 2026-12-18 until then) | `packages/services/src/tiles` |
 | D-06 | A, three.js | not built yet |
 | D-07 | MP4 where the platform encodes it, else WebM | not built yet |
 | D-08 | A on Windows and macOS, C on Linux | not built yet |
@@ -78,7 +78,7 @@ TP inherits GMap.NET's provider list (Google, Bing, Yandex, OpenStreetMap, ArcGI
 
 - **Recommended:** carry every provider over; default to sources whose terms allow the use; require the user's own key or URL for the rest; keep custom, WMS and WMTS first-class so customers can point at their own imagery servers.
 
-**Decided by the maintainer (2026-12-18):** a new install starts on Google Hybrid. TP starts on Google Satellite. No map is
+**Decided by the maintainer:** a new install starts on Google Satellite, as TP does (2026-12-26; on Google Hybrid from 2026-12-18 until then). No map is
 marked as restricted in the interface, nor is its choice commented on (2026-12-20); `terms` in the provider list keeps the reading.
 
 The Queensland Government imagery used in the mocks is sample imagery for the drawings only. Its licence terms were not reviewed. Do not ship it as a default provider without checking.

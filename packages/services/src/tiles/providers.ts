@@ -182,9 +182,9 @@ export const providers: readonly ProviderDef[] = [
   amap('AMap', 'webrd04', 7),
   amap('AMapSatellite', 'webst04', 6),
   google('GoogleMap', 'm', 'm@354000000', (t) => `https://mts${server(t, 4)}.google.com/vt`, 'lyrs'),
-  google('GoogleSatelliteMap', 'k', '955', (t) => `https://khms${server(t, 4)}.google.com/kh`),
-  // the default, as the maintainer decided (D-05)
-  google('GoogleHybridMap', 'h', 'h@333000000', (t) => `https://mts${server(t, 4)}.google.com/maps/vt`, 'lyrs', { layers: ['GoogleSatelliteMap', 'GoogleHybridMap'], default: true }),
+  // the default, as TP's is and as the maintainer decided (D-05)
+  google('GoogleSatelliteMap', 'k', '955', (t) => `https://khms${server(t, 4)}.google.com/kh`, undefined, { default: true }),
+  google('GoogleHybridMap', 'h', 'h@333000000', (t) => `https://mts${server(t, 4)}.google.com/maps/vt`, 'lyrs', { layers: ['GoogleSatelliteMap', 'GoogleHybridMap'] }),
   google('GoogleTerrainMap', 't', 't@354,r@354000000', (t) => `https://mts${server(t, 4)}.google.com/maps/vt`, 'lyrs'),
   china('GoogleChinaMap', 'm', 'm@218'),
   china('GoogleChinaSatelliteMap', 'k', 's@165'),

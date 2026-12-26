@@ -12,8 +12,8 @@ describe('map providers', () => {
     // GMapProviders.List has 66 in this build and Program.cs adds 25 with GDAL's
     expect(ids).toHaveLength(91)
   })
-  it('starts with Google Hybrid (D-05), and marks the maps whose terms restrict their use', () => {
-    expect(providers.filter((p) => p.default).map((p) => p.id)).toEqual(['GoogleHybridMap'])
+  it('starts with Google Satellite (D-05), and marks the maps whose terms restrict their use', () => {
+    expect(providers.filter((p) => p.default).map((p) => p.id)).toEqual(['GoogleSatelliteMap'])
     for (const p of providers) {
       if (/Google|Bing|ArcGIS|Ovi|Near/.test(p.id)) expect(p.terms).toBe('restricted')
     }
