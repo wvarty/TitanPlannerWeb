@@ -69,7 +69,7 @@ TP paths are in the Titan Planner source; "Where" is under `packages/services/sr
 
 Maps:
 
-- The default is GoogleHybridMap, the maintainer's choice, where TP's is GoogleSatelliteMap (D-05). `terms` is this project's cautious reading: only OpenStreetMap, OpenSeaMap and the Japanese survey's maps are `open`. It is not legal advice.
+- The default is GoogleSatelliteMap, as TP's is (D-05). `terms` is this project's cautious reading: only OpenStreetMap, OpenSeaMap and the Japanese survey's maps are `open`. It is not legal advice.
 - A hybrid is not put together here. `tile()` gives one provider's own layer and `layers` says what to draw, bottom first.
 - The 26 providers on other grids are turned into Web Mercator tiles (`tiles/grids.ts`, `tiles/image.ts`); see `maps.md`.
 - Two more are fetched for the simulated vehicles' cameras alone, and are on no list of maps: Esri's World Imagery (`restricted`, as Esri's others) and the Terrarium heights on AWS (open data).
