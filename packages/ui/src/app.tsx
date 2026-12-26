@@ -43,7 +43,7 @@ import { followVideo } from './video/store.ts'
 import { followCameras } from './sitl/camera/index.ts'
 import { startPlugins } from './plugins/store.ts'
 import { PluginShortcuts } from './plugins/parts.tsx'
-import { WindowHost } from './windows/WindowHost.tsx'
+import { showWindow, WindowHost } from './windows/WindowHost.tsx'
 import { followWarnings } from './windows/warnings/follow.ts'
 import { followFlights } from './fly/summary/index.tsx'
 
@@ -112,6 +112,8 @@ export async function mount(root: HTMLElement, host?: BrowserHost): Promise<void
     loadOthers()
   }
   followLinkHost()
+  // one of the app's windows, asked for from a window of its own (the Tools window)
+  if (view === null) desktop.on('show', (e) => { showWindow(e.window) })
   if (view === null) {
     followRadios()
     followNative()

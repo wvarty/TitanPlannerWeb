@@ -53,6 +53,8 @@ export const desktopMethods = {
   /** As choosePath, for as many files as are picked; none when it is closed. */
   'file.choosePaths': method(z.object({ title: z.string(), filters, folder: z.string().optional() })).returns<string[]>(),
   'window.popOut': method(z.object({ view: z.string(), title: z.string(), width: z.number(), height: z.number() })).returns<void>(),
+  /** From a window of its own: shows one of the app's windows (ui windows/registry.ts) in the main window, which comes to the front. */
+  'window.inMain': method(z.object({ id: z.string() })).returns<void>(),
   'window.fullScreen': method(z.object({ on: z.boolean().optional() })).returns<boolean>(),
   'shell.openExternal': method(z.object({ url: z.url({ protocol: /^https?$/ }) })).returns<void>(),
   'shell.showItem': method(z.object({ path: z.string() })).returns<void>(),
@@ -67,6 +69,8 @@ export const desktopMethods = {
 export interface DesktopEvents extends WebViewEvents {
   /** there is something to take: `app.takeLaunches` */
   launch: Record<string, never>
+  /** to the main window: another window asks for one of the app's windows, `window.inMain` */
+  show: { window: string }
   /** the Bluetooth radios a search has found so far */
   bluetooth: { devices: { id: string; name: string }[] }
   settings: Record<string, string | null>

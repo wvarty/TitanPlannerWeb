@@ -89,6 +89,7 @@ export function serveDesktop(port: Port, win: BrowserWindow, settings: Settings,
     'file.choosePaths': async ({ title, filters, folder }) =>
       (await dialog.showOpenDialog(win, { title, filters, ...(folder && { defaultPath: folder }), properties: ['openFile', 'multiSelections'] })).filePaths,
     'window.popOut': ({ view, title, width, height }) => windows.popOut(view, title, width, height),
+    'window.inMain': ({ id }) => windows.showInMain(id),
     'window.fullScreen': ({ on }) => {
       const next = on ?? !win.isFullScreen()
       win.setFullScreen(next)

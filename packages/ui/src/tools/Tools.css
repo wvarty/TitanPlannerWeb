@@ -1,4 +1,6 @@
 :is(.wb,.popped)>.tools { display: flex; gap: 12px; height: min(720px, calc(100vh - 150px)); min-height: 260px; }
+/* all of a window of its own */
+.popped>.tools { flex: 1; height: auto; min-height: 0; }
 .tools-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .tools-scroll { flex: 1; min-height: 0; overflow: auto; }
 .tools-groups { columns: 3 220px; column-gap: 8px; }

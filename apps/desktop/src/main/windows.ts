@@ -174,6 +174,12 @@ export class Windows {
     this.#main = win
   }
 
+  /** One of the app's windows, asked for from a window of its own, is shown by the main window's page. */
+  showInMain(id: string): void {
+    if (this.#main) this.#served.get(this.#main)?.emit('show', { window: id })
+    this.focusMain()
+  }
+
   focusMain(): void {
     if (underTest) return
     if (this.#main?.isMinimized()) this.#main.restore()

@@ -4,7 +4,7 @@ import type { SensorValues } from '@tgcs/core/state/sensors.ts'
 import { Button, cx, EmptyState, Field, Icon, showError } from '../components/index.ts'
 import { isTouch, useTouch } from '../stores/form.ts'
 import { useField, useSelectedKey } from '../stores/index.ts'
-import { appWindows } from '../windows/registry.ts'
+import { appWindows, inOwnWindow } from '../windows/registry.ts'
 import { closeWindow, showWindow } from '../windows/WindowHost.tsx'
 import { toolList, type ToolRow } from './list.ts'
 import { focusSearch, SEARCH_ID } from './open.ts'
@@ -31,6 +31,7 @@ export default function Tools() {
               e.stopPropagation()
               // the first press clears the search, the next closes the window
               if (search) setSearch('')
+              else if (inOwnWindow) window.close()
               else closeWindow('tools')
             }}
           />

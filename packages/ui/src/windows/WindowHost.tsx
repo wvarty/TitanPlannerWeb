@@ -4,8 +4,9 @@ import { Dialog, RAISE } from '../components/Dialog.tsx'
 import { idOf, named } from '../analytics/events.ts'
 import { track } from '../analytics/track.ts'
 import { inBrowser } from '../stores/browser.ts'
+import { desktop } from '../stores/clients.ts'
 import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
-import { appWindows, popOutWindow, type AppWindow } from './registry.ts'
+import { appWindows, inOwnWindow, popOutWindow, type AppWindow } from './registry.ts'
 
 interface Open { id: string; at: { x: number; y: number }; node: ReactNode }
 /** The last one is in front. */
@@ -34,8 +35,11 @@ export function showWindow(id: string): void {
   if (!w) throw new Error(`There is no window ${id}`)
   track(named(idOf(id), 'tool_opened'))
   if (w.run) void w.run()
-  // asked for again, its window comes to the front (main's popOut). A browser may make it a tab, so there it opens in the page
-  else if (w.own && w.popOut && !inBrowser) popOutWindow(w)
+  // In a window of its own where it can be (registry.ts): asked for again, that comes to the front (main's popOut). A browser
+  // may make it a tab, so there it opens in the page
+  else if (w.popOut && !inBrowser) popOutWindow(w)
+  // one that can't, asked for from a window of its own, as the Tools window is: in the app's, not over what asked for it
+  else if (inOwnWindow && !inBrowser) desktop.call('window.inMain', { id }).catch(console.error)
   else showNode(id, (at) => <Shown w={w} at={at} />)
 }
 const Shown = ({ w, at }: { w: AppWindow; at: { x: number; y: number } }) => (

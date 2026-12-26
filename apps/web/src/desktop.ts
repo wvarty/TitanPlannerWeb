@@ -107,6 +107,8 @@ export function serveDesktop(port: Port, win: Window, { settings, mounts, lines,
       if (!opened) throw new Error('The browser blocked the window. Allow pop-ups for this site.')
       opened.focus()
     },
+    // a browser's windows show what they are asked for themselves (ui windows/WindowHost.tsx)
+    'window.inMain': () => undefined,
     'window.fullScreen': async ({ on }) => {
       const next = on ?? win.document.fullscreenElement === null
       if (next) await win.document.documentElement.requestFullscreen()

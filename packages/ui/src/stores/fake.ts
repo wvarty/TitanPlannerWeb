@@ -448,6 +448,7 @@ export function startFakeDesktop(port: Port): void {
     'file.choosePath': () => null,
     'file.choosePaths': () => [],
     'window.popOut': ({ view, width, height }) => void window.open(`?${new URLSearchParams({ fake: '1', view }).toString()}`, view, `width=${width},height=${height}`),
+    'window.inMain': () => undefined,
     'window.fullScreen': () => false,
     'shell.openExternal': ({ url }) => void window.open(url, '_blank', 'noopener'),
     'shell.showItem': () => undefined,

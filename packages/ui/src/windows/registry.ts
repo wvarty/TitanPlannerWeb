@@ -15,10 +15,12 @@ export interface AppWindow {
   title: string
   View: ComponentType
   width?: number | string
-  /** the size of its own window when popped out; without it the window can't be */
+  /**
+   * The size of its own window. With one it opens there in the desktop app and is never in the page, as TP's are all windows
+   * of their own: in the page it lies under the websites HELP and SETUP show, which Electron draws over the page. In a
+   * browser it opens in the page, with a button that moves it out. Without one it is in the page everywhere.
+   */
   popOut?: { width: number; height: number }
-  /** it opens in that window of its own from the start, and is never in the page; in a browser it is as the others */
-  own?: boolean
   /** where the Tools window lists it, and what it says about it there */
   tool?: {
     group: ToolGroup
@@ -38,6 +40,9 @@ export interface AppWindow {
 }
 const found = import.meta.glob<{ windows: AppWindow[] }>('../**/*.windows.ts', { eager: true })
 export const appWindows: readonly AppWindow[] = Object.values(found).flatMap((m) => m.windows).filter((w) => !(inBrowser && w.desktopOnly))
+
+/** This page is one of the app's windows of its own (`?view=`), and not the app's main window. */
+export const inOwnWindow = typeof location !== 'undefined' && new URLSearchParams(location.search).has('view')
 
 export const popOutWindow = (w: AppWindow): void => {
   if (w.popOut) desktop.call('window.popOut', { view: `window:${w.id}`, title: w.title, ...w.popOut }).catch(console.error)
