@@ -80,7 +80,10 @@ export function MapMarker({ at, children, draggable = false, onDragStart, onDrag
   const marker = useRef<{ m: Marker; el: HTMLElement }>(undefined)
   if (!marker.current) {
     const el = document.createElement('div')
-    marker.current = { el, m: new Marker({ element: el, anchor }) }
+    // At its place to the part of a pixel. MapLibre has a marker on whole pixels but while the map moves, and a map that
+    // follows a vehicle is put a part of a pixel on with every frame and has stopped again at once: the markers would step
+    // while the ground under them glides
+    marker.current = { el, m: new Marker({ element: el, anchor, subpixelPositioning: true }) }
   }
   const { m, el } = marker.current
   const calls = useRef({ onDragStart, onDrag, onDrop })
@@ -122,7 +125,8 @@ export function MapMarker({ at, children, draggable = false, onDragStart, onDrag
     const lift = () => {
       const up = project3(map, { lat: at.lat, lng: at.lng, alt })
       const down = up && map.project([at.lng, at.lat])
-      const by: [number, number] = up && down ? [Math.round((up.x - down.x) * 2) / 2, Math.round((up.y - down.y) * 2) / 2] : [0, 0]
+      // to the hundredth of a pixel, as its place is: no steps of its own
+      const by: [number, number] = up && down ? [Math.round((up.x - down.x) * 100) / 100, Math.round((up.y - down.y) * 100) / 100] : [0, 0]
       if (was !== (was = by.join())) m.setOffset(by)
     }
     lift()
