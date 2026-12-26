@@ -134,7 +134,7 @@ function ViewSwitch({ vehicle }: { vehicle: boolean }) {
           { value: '2d', label: '2D', tip: 'From above' }, { value: '3d', label: '3D', tip: 'Or drag with the middle button' },
           { value: 'chase', label: 'Chase', disabled: !vehicle, tip: 'Behind the vehicle. Drag to go round it, scroll to come closer' }, { value: 'fpv', label: 'FPV', disabled: !vehicle, tip: `From the vehicle (${keysText('Alt+F')})` },
         ]} />
-      {mode === 'fpv' && <Checkbox checked={hud} onChange={setHud} tip={`HUD Overlay (${keysText('Alt+H')})`}>HUD</Checkbox>}
+      {mode === 'fpv' && <Checkbox checked={hud} onChange={setHud}>HUD</Checkbox>}
     </div>
   )
 }
