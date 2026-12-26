@@ -24,6 +24,8 @@ corepack pnpm dev       # the app from source, reloading the interface as it cha
 | `corepack pnpm dev` | The app from source; main, link host and services restart the app when they change |
 | `corepack pnpm build` | Builds main, preload, link process and renderer into `apps/desktop/dist` |
 | `corepack pnpm package` | Installers for this machine's system in `apps/desktop/release`; or name the systems: `package mac win linux` |
+| `corepack pnpm web` / `web:build` / `web:start` | The app for a browser at http://localhost:5180: from source, built, or the build served |
+| `corepack pnpm test:web` | The browser app in this computer's Chrome, hidden |
 | `corepack pnpm check` | Types, lint and unit tests |
 | `corepack pnpm test` | Unit tests |
 | `corepack pnpm test:sitl` | The link host and services against ArduPilot's simulator |
@@ -84,6 +86,7 @@ renderer (packages/ui)  ──MessagePort──  link host (apps/desktop/src/lin
 
 ```
 apps/desktop/          Electron main, preload, link host and services processes, packaging, the app's tests
+apps/web/              The app as a page in Chrome: workers, shims for Node's modules, its server (docs/adr/0015-browser.md)
 packages/core/         MAVLink codec, links and vehicles, state, params, missions, logs. No Electron, Node or DOM imports.
 packages/transports/   Node transports: serial, TCP, UDP, WebSocket, BLE, WinUSB, file
 packages/services/     Services: video, SITL, firmware, tile cache, elevation, HTTP server, updater
@@ -98,6 +101,9 @@ docs/                  docs/adr (decisions), docs/parity (proof of each parity a
 
 - `packages/core` must run in Node, in a browser and in a web worker (lint enforces no `node:*`, `electron` or DOM
   imports). That is what keeps a later tablet build possible.
+- What needs TCP, UDP or a program of the computer is hidden in a browser: `inBrowser` in `packages/ui/src/stores/browser.ts`,
+  `desktopOnly` on a window. A new `node:*` import in `packages/services`, `outputs` or `transports` needs a shim in
+  `apps/web/src/shims`, or `web:build` fails.
 - Every call between processes goes through `core/src/rpc`: a method map with a zod schema for each method's parameters
   (`core/src/api/*.ts`), `serve()` on one side and `createClient()` on the other. There is no generic channel.
 - Link, parsing, logging and file work run outside the renderer. The renderer receives state; it does not poll sockets.

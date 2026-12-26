@@ -1,13 +1,14 @@
-import type { ServicesConfig } from '../shared/ports.ts'
-import type { Settings } from './settings.ts'
+import type { ParamsOf } from '../rpc/index.ts'
+import type { servicesMethods } from './services.ts'
 
+export type ServicesConfig = ParamsOf<(typeof servicesMethods)['services.configure']>
 const opacity = (text: string): number => (text.trim() && Number(text) >= 0 && Number(text) <= 1 ? Number(text) : 1)
 
 /**
  * `services.configure` from the settings. TP's keys where TP has the setting (FlightPlanner.cs, Mapbox.cs, Program.cs); those
  * with a lower case name are this project's: TP keeps its WMTS layer as a place in a list, and has nothing like the others.
  */
-export function servicesConfig(settings: Pick<Settings, 'get'>): ServicesConfig {
+export function servicesConfig(settings: { get(key: string): string | undefined }): ServicesConfig {
   const text = (key: string) => settings.get(key) ?? ''
   const cache = text('mapCache')
   return {

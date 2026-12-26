@@ -1,7 +1,9 @@
 import type { servicesMethods, ServicesEvents } from '@tpn/core/api/services.ts'
+import type { ServicesConfig } from '@tpn/core/api/services-config.ts'
 import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { portPair } from '@tpn/core/rpc/pair.ts'
 import { ServicesHost } from '@tpn/services/index.ts'
-import { portPair, type ServicesConfig, type Tile } from '../shared/ports.ts'
+import type { Tile } from '../shared/ports.ts'
 
 // main starts this process with the folders: TP's data and log directories
 const [dataDir, logDir, resourcesDir] = process.argv.slice(2)

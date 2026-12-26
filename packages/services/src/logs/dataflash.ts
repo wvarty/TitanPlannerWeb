@@ -25,7 +25,7 @@ export async function readFacts(path: string, text: boolean, signal: AbortSignal
     }
     return facts
   }
-  const source = new FileSource(path)
+  const source = await FileSource.open(path)
   try {
     const log = await BinLog.open(source, { signal, pause: () => new Promise((r) => void setImmediate(r)) })
     facts.simulated = log.counts.has('SIM')
@@ -36,6 +36,6 @@ export async function readFacts(path: string, text: boolean, signal: AbortSignal
     }
     return facts
   } finally {
-    source.close()
+    await source.close()
   }
 }

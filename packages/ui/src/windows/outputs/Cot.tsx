@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { CotRow } from '@tpn/core/outputs/cot.ts'
 import { Card, Checkbox, Field, NumberField, Select } from '../../components/index.ts'
+import { AllowPort } from '../../connection/AllowPort.tsx'
 import { portName } from '../../connection/format.ts'
+import { inBrowser } from '../../stores/browser.ts'
 import { link, readSetting, useSetting, useSettingsFrom, useVehicleList } from '../../stores/index.ts'
 import { cotModes, cotSettingsOf, cotTarget, readRows } from './cot-settings.ts'
 import { Last, OutputBar, Row, serialBauds, useOutput, useSerialPorts } from './parts.tsx'
@@ -10,17 +12,19 @@ import { Last, OutputBar, Row, serialBauds, useOutput, useSerialPorts } from './
 export default function Cot() {
   const state = useOutput('cot'), ports = useSerialPorts()
   const settings = useSettingsFrom('CoT')
-  const [mode, setMode] = useSetting('CoT_mode', 'TakMulticast')
+  const [saved, setMode] = useSetting('CoT_mode', 'TakMulticast')
+  const mode = inBrowser && cotModes.some((m) => m.value === saved) ? '' : saved
   const [adapters, setAdapters] = useState<{ name: string; address: string }[]>([])
   useEffect(() => { void link.call('output.adapters', {}).then(setAdapters, () => {}) }, [])
   useEffect(() => { if (state.running) void link.call('output.set', { id: 'cot', settings: cotSettingsOf(readSetting) }) }, [settings, state.running])
-  const to = cotTarget(readSetting), off = state.running
+  const to = mode ? cotTarget(readSetting) : 'Choose a serial port.', off = state.running
   const serial = !cotModes.some((m) => m.value === mode)
-  const options = [...cotModes, ...ports.map((p) => ({ value: p.path, label: portName(p) })), ...(serial && !ports.some((p) => p.path === mode) ? [{ value: mode, label: `${mode} (not there)` }] : [])]
+  const options = [...(inBrowser ? [] : cotModes), ...ports.map((p) => ({ value: p.path, label: portName(p) })), ...(serial && mode && !ports.some((p) => p.path === mode) ? [{ value: mode, label: `${mode} (not there)` }] : [])]
   return (
     <div className="col g8">
       <Card title="Connection">
-        <Row name="Send over"><Select onCard label="Send over" width={230} value={mode} options={options as { value: string; label: string }[]} onChange={setMode} disabled={off} /></Row>
+        <Row name="Send over"><Select onCard label="Send over" width={230} value={mode || undefined} placeholder="Choose one" options={options as { value: string; label: string }[]} onChange={setMode} disabled={off} /></Row>
+        {inBrowser && !off && <Row name=""><AllowPort /></Row>}
         {mode === 'TakMulticast' && <>
           <Text name="Group" setting="CoT_mcast_group" start="239.2.3.1" off={off} /><Port setting="CoT_mcast_port" start={6969} off={off} />
           <Pick name="Adapter" setting="CoT_mcast_adapter" off={off} options={[{ value: '', label: 'The one the internet is on' }, ...adapters.map((a) => ({ value: a.address, label: `${a.name}, ${a.address}` })), { value: '*', label: 'All adapters' }]} />
@@ -28,7 +32,7 @@ export default function Cot() {
         {mode === 'UdpClient' && <><Text name="Host" setting="CoT_udp_host" start="" off={off} /><Port setting="CoT_udp_port" start={4242} off={off} /></>}
         {mode === 'TcpClient' && <><Text name="Host" setting="CoT_tcp_host" start="" off={off} /><Port setting="CoT_tcp_port" start={8087} off={off} /></>}
         {mode === 'TcpHost' && <><Port setting="CoT_tcphost_port" start={14551} off={off} /><Row name="Listen on"><Tick setting="CoT_tcphost_local" start={false} disabled={off}>This PC only</Tick></Row></>}
-        {serial && <Baud off={off} />}
+        {serial && mode && <Baud off={off} />}
         {typeof to === 'string' && <p className="s12 yl" role="status">{to}</p>}
       </Card>
       <Card title="What is sent">

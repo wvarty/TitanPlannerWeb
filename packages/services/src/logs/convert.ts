@@ -83,12 +83,12 @@ class TextSink implements Sink {
 
 /** Opens a log for one job. */
 export async function withLog<T>(path: string, ctx: Ctx, text: string, share: number, use: (log: DataLog, size: number) => Generator<number, T>): Promise<T> {
-  const source = new FileSource(path)
+  const source = await FileSource.open(path)
   try {
     const log = await openLog(source, basename(path), { signal: ctx.signal, pause, onProgress: (d) => ctx.progress({ percent: d * 100 * share, text }) })
     return await drive(use(log, source.size), { signal: ctx.signal, pause, onProgress: (d) => ctx.progress({ percent: 100 * (share + d * (1 - share)), text }) })
   } finally {
-    source.close()
+    await source.close()
   }
 }
 

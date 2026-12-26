@@ -20,7 +20,7 @@ Things this spec cannot settle. Each decision has the options, a recommendation 
 | D-12 | Interface Size setting | Phase 2 |
 | D-13 | Brand assets | Phase 2 |
 | D-14 | Data folders, updates, release hosting | Phase 10 |
-| D-15 | Tablets | after this project |
+| D-15 | Phone and tablet | `13-mobile.md` |
 | D-16 | Test data and reference hardware | Phase 0 |
 | D-17 | HUD details the mock leaves open | Phase 2 |
 | D-18 | Customer security requirements | Phase 0 |
@@ -140,9 +140,18 @@ Needed from Titan Dynamics: the official logo as vector (the mark in `design/ico
 - Accept Electron-style whole-bundle updates in place of TP's changed-files-only updates (recommended), or build file-level updates?
 - Where are releases hosted; who holds the Windows signing certificate and the Apple developer account?
 
-### D-15. Tablets
+### D-15. Phone and tablet
 
-The brief mentions Android "maybe". Electron cannot produce it. When wanted: a separate shell (for example Capacitor or a native WebView host) reusing `core` and `ui`, with platform transports (USB serial through the Android USB host API, UDP and TCP through native sockets, Bluetooth). Video needs a native decoder path. Keep the door open by obeying the `core` import rule; do no other work now.
+It was: the brief mentions Android "maybe", Electron cannot produce it, and nothing was to be done but to keep `core` free of Node, Electron and the DOM.
+
+**Answered by the maintainer, 2026-12-26: it is built, Android first.** `13-mobile.md` has the design (the 42 screens in `reference/mobile/`), the rules of touch, the links and the order of work; the rows are P-MOB in the parity matrix.
+
+- On its own, with a TitanLRS TX module on the device's USB, or joined to a laptop that runs Titan Planner Web.
+- It starts from the browser app (`apps/web`, `docs/adr/0015-browser.md`): the same interface, link host and services, with native parts where a browser has none.
+- Mouse and keyboard keep today's layout and behavior. Disarming is the one thing that behaves differently on touch.
+- Not in it: iPhone, and SITL, Python scripts, firmware upload and plugins on a phone.
+
+Still open, in `13-mobile.md` under Open: the shell and the USB library (Capacitor and `usb-serial-for-android` are the recommendation, to be checked and recorded in an ADR in Phase 1), the lowest Android version, how the app is given out, and what only a real device can tell.
 
 ### D-16. Test data and reference hardware
 
@@ -278,3 +287,7 @@ Things in Titan Planner, or between it and ArduPilot, that the port had to take 
 | F-77 | **Finding a joystick.** ADR 0008 has them read by Chromium's Gamepad API, which lists one only after something on it was pressed. TP lists one as it is plugged in, and has its icon on the bar then. | With a real one (an Xbox controller on Bluetooth) it was not listed, and so not recognized. HID lists them now, at once, and the Gamepad API reads them still: read by HID, a joystick that sends nothing at rest would have no known state (ADR 0008, the addition of 2026-12-25). One that is found and not read yet says to press a button. Its name is HID's; settings saved under Chromium's name for it are still its own. |
 | F-78 | **The 3D map's markers.** TP's 3D map has pictures of its own for waypoints, home and where Guided goes (`wp_3d`, `wp_3d_alt`: a ring that turns, a yellow reticle), and only its rally points and POIs as the 2D map's. | By the maintainer: all of them as the 2D map's, so that the two maps match: a waypoint's disc in the color of its kind or the theme's, with its number; home's square; the one flown to larger, in the active color where markers are not colored by kind; those before it done; Guided's G in the active color (`map3d/engine.ts`, `gl/atlas.ts`). As on the 2D map, only in Auto is a waypoint flown to. |
 | F-79 | **Home on the Titan HUD.** TP writes HOME before its arrow and distance (`HudPainter.cs` DrawNavigation). | By the maintainer: H. |
+| F-80 | **In a browser** (`apps/web`) there is no TCP, no UDP and no way to start programs. | Not offered there, and the desktop app is named where a link or video would be: UDP and TCP links, network discovery, RTSP, UDP, MJPEG and GStreamer video, SITL, Python scripts, SSH, the web server, Support Proxy, GPS Serial Passthrough, Dowding, NTRIP and network RTK sources, network outputs (serial ones work), Custom GDAL Imagery, the import of Titan Planner's settings, and updates. The Web Tools open in a tab of their own. |
+| F-81 | **Go here's altitude on touch.** TP asks for one number above home. | The panel starts at the present altitude and also offers Absolute and Terrain, as TP's Fly To Here Alt does with its frames. To be confirmed. |
+| F-82 | **A joined phone or tablet** (`docs/adr/0017-joined-devices.md`). TP has nothing like it. What is sent over the network is signed and not encrypted: another computer on the same Wi-Fi can read the telemetry, and can't send or change anything. | Built so, as neither side has a certificate the other knows. To be confirmed, or encrypted with a library. |
+| F-83 | **Video for a joined device.** `13-mobile.md` has the laptop's video on the phone. | Not there yet: a joined device gets the map, HUD, messages, parameters and plan. |

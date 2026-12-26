@@ -18,7 +18,9 @@ import { followAutoConnect } from './connection/auto-connect.ts'
 import { followRadios } from './connection/radios.ts'
 import { followDrops } from './shell/files.ts'
 import { startPlatform } from './shell/platform.tsx'
-import { connectPorts, desktop, link, portOf } from './stores/clients.ts'
+import { inBrowser } from './stores/browser.ts'
+import type { BrowserHost } from './stores/browser-host.ts'
+import { channels, connectPorts, desktop, link, portOf } from './stores/clients.ts'
 import { loadOthers } from './stores/after-connect.ts'
 import { reopenLinks } from './stores/connect.ts'
 import { configureLinkHost } from './stores/host-config.ts'
@@ -36,16 +38,19 @@ import { WindowHost } from './windows/WindowHost.tsx'
 import { followWarnings } from './windows/warnings/follow.ts'
 import { followFlights } from './fly/summary/index.tsx'
 
-/** Starts the interface. `?view=` makes it one pop-out; `?fake=` puts made-up vehicles behind it (stores/fake.ts). */
-export async function mount(root: HTMLElement): Promise<void> {
+/**
+ * Starts the interface. `?view=` makes it one pop-out; `?fake=` puts made-up vehicles behind it (stores/fake.ts). In the desktop app
+ * its processes are behind it, in a browser `host`; a browser without one gets made-up settings and files, to look at the interface.
+ */
+export async function mount(root: HTMLElement, host?: BrowserHost): Promise<void> {
   const query = new URLSearchParams(location.search)
   const view = query.get('view')
   const fake = query.get('fake')
   const title = query.get('title')
   if (title) document.title = title
 
-  const inElectron = navigator.userAgent.includes('Electron')
-  const faked = [...(fake !== null ? ['link' as const] : []), ...(inElectron ? [] : ['desktop' as const])]
+  const fakeDesktop = inBrowser && !host
+  const faked: (keyof typeof channels)[] = [...(fake !== null ? ['link' as const] : []), ...(fakeDesktop ? ['desktop' as const] : [])]
   if (faked.length) {
     const { startFakeLink, startFakeDesktop } = await import('./stores/fake.ts')
     const behind = (start: (port: ReturnType<typeof portOf>) => void) => {
@@ -58,9 +63,12 @@ export async function mount(root: HTMLElement): Promise<void> {
       if (fake === '3') sessionStorage.setItem('tpn:selected', 'serial:COM7/1/1')
       link.attach(behind((p) => startFakeLink(p, fake === '3' ? 3 : fake === '0' ? 0 : 1)))
     }
-    if (!inElectron) desktop.attach(behind(startFakeDesktop))
+    if (fakeDesktop) desktop.attach(behind(startFakeDesktop))
   }
-  connectPorts({
+  host?.connect((name, port) => {
+    if (!faked.includes(name)) channels[name].attach(port)
+  })
+  if (!host) connectPorts({
     except: faked,
     onRestart(name) {
       if (view !== null) return // the main window says it, and opens the links

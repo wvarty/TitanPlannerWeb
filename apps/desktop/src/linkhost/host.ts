@@ -1,13 +1,13 @@
 import { linkMethods, type LinkEvents } from '@tpn/core/api/link.ts'
 import { LinkHost } from '@tpn/core/host/link-host.ts'
 import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { portPair } from '@tpn/core/rpc/pair.ts'
 import { nodeFeatures } from '@tpn/outputs'
+import { debug } from '@tpn/outputs/debug.ts'
 import { terrainWith } from '@tpn/outputs/terrain.ts'
 import { Elevation } from '@tpn/services/elevation/elevation.ts'
 import { join } from 'node:path'
 import { connectFeature, serialGate } from '@tpn/transports/index.ts'
-import { portPair } from '../shared/ports.ts'
-import { debug } from './debug.ts'
 import { nodePlatform } from './platform.ts'
 
 export type { LinkEvents }

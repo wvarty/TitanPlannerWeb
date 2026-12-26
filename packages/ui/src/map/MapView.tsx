@@ -6,6 +6,7 @@ import { createContext, use, useEffect, useRef, useState, type MouseEvent as Rea
 import { AJAXError, Map as GlMap, type MapMouseEvent, type StyleSpecification } from 'maplibre-gl'
 import type { MapProvider } from '@tpn/core/api/services.ts'
 import { IconButton, Pill } from '../components/index.ts'
+import { tileUrl } from '../stores/browser.ts'
 import { readSetting, services, writeSetting } from '../stores/index.ts'
 import { scaleBar } from './scale.ts'
 import { amount, token, useTokens } from '../theme/tokens.ts'
@@ -56,7 +57,7 @@ export function providerStyle(p: MapProvider | undefined): StyleSpecification {
   return {
     version: 8,
     sources: Object.fromEntries(ids.map((id) => [`base:${id}`, {
-      type: 'raster' as const, tiles: [`tile://${encodeURIComponent(id)}/{z}/{x}/{y}`], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom: p?.maxZoom ?? 19,
+      type: 'raster' as const, tiles: [tileUrl(id, '{z}', '{x}', '{y}')], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom: p?.maxZoom ?? 19,
       ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
     }])),
     layers: [

@@ -1,5 +1,6 @@
 /** Which parts of the interface are shown: Basic, Advanced, or a layout of one's own. TP ExtLibs/Utilities/DisplayView.cs, under its key `displayview`. */
 import { useMemo } from 'react'
+import { inBrowser } from './browser.ts'
 import { readSetting, useSetting, writeSetting } from './settings.ts'
 
 /** Every flag of TP's, in its order, with what a layout that does not name it has (DisplayView's own defaults). */
@@ -60,11 +61,16 @@ export const formatLayout = ({ name, display }: Layout): string => JSON.stringif
 /** Without a layout kept, TP starts in Advanced. One that can't be read is Advanced too. */
 const layoutOf = (text: string): Layout => (text && parseLayout(text)) || { name: 'Advanced', display: advanced }
 
-export const readDisplay = (): Display => layoutOf(readSetting('displayview', '')).display
+/** What a browser can't do is not shown whatever the layout says, and the layout keeps what it says. SITL and Python start programs. */
+const possible = (d: Display): Display => (inBrowser ? { ...d, displaySimulation: false, displayScriptsTab: false } : d)
+export const readDisplay = (): Display => possible(layoutOf(readSetting('displayview', '')).display)
 export const writeLayout = (layout: Layout): void => writeSetting('displayview', formatLayout(layout))
 export function useLayout(): Layout {
   const [text] = useSetting('displayview', '')
   return useMemo(() => layoutOf(text), [text])
 }
 /** Every flag: `useDisplay().displayJoystick`. */
-export const useDisplay = (): Display => useLayout().display
+export function useDisplay(): Display {
+  const { display } = useLayout()
+  return useMemo(() => possible(display), [display])
+}

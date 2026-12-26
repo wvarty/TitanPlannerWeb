@@ -83,7 +83,7 @@ export function portOf(port: MessagePort): Port {
   }
 }
 
-const channels = { link, services, desktop }
+export const channels = { link, services, desktop }
 type Name = keyof typeof channels
 export interface ConnectOptions {
   /** channels something else answers: the fake */

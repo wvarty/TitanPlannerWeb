@@ -1,6 +1,7 @@
 /** Geotag Photos: where each photo of a flight was taken, from its log, and copies of them that say so. TP GeoRef/georefimage.cs and .Layout.cs. */
 import { useEffect, useRef, useState } from 'react'
 import { Button, Card } from '../../components/index.ts'
+import { inBrowser } from '../../stores/browser.ts'
 import { services } from '../../stores/index.ts'
 import { Cell, NumberCell, SelectCell, TickCell } from '../../plan/survey/cells.tsx'
 import { GeotagMap } from './GeotagMap.tsx'
@@ -119,7 +120,7 @@ export default function Geotag() {
         </div>
         <div className="foot">
           <Button variant={matched ? 'default' : 'primary'} tip="Finds where each photo was taken, and puts them on the map and in files beside them" onClick={() => void matchPhotos()}>Match Photos</Button>
-          <Button disabled={!matched} tip="Shows the photos matched in Google Earth" onClick={() => void openKml()}>Open KML</Button>
+          {!inBrowser && <Button disabled={!matched} tip="Shows the photos matched in Google Earth" onClick={() => void openKml()}>Open KML</Button>}
           <Button variant={matched ? 'primary' : 'default'} disabled={!matched} tip="Copies the photos matched to a folder called geotagged, with where they were taken in each" onClick={() => void tagPhotos()}>Tag Photos</Button>
         </div>
       </div>

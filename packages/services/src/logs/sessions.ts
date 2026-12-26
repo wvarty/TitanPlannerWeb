@@ -29,7 +29,7 @@ export class LogSessions {
   async open(path: string, ctx: Ctx): Promise<OpenLogInfo> {
     const file = resolve(path)
     const name = basename(file)
-    const source = new FileSource(file)
+    const source = await FileSource.open(file)
     try {
       const log = await openLog(source, name, { signal: ctx.signal, pause, onProgress: (d) => ctx.progress({ percent: d * 100, text: `Reading ${name}` }) })
       if (log.count === 0) throw new Error(`${name} has no log messages`)
@@ -41,20 +41,21 @@ export class LogSessions {
       this.#open.set(info.id, { info, log, source, series: new Map(), lines: new Map() })
       return info
     } catch (e) {
-      source.close()
+      await source.close()
       throw e
     }
   }
-  close(id: string): void {
-    this.#open.get(id)?.source.close()
+  async close(id: string): Promise<void> {
+    const open = this.#open.get(id)
     this.#open.delete(id)
+    await open?.source.close()
   }
   /** Before it is deleted: Windows keeps a file that is open. */
-  closePath(path: string): void {
-    for (const [id, o] of [...this.#open]) if (o.info.path === resolve(path)) this.close(id)
+  async closePath(path: string): Promise<void> {
+    for (const [id, o] of [...this.#open]) if (o.info.path === resolve(path)) await this.close(id)
   }
-  closeAll(): void {
-    for (const id of [...this.#open.keys()]) this.close(id)
+  async closeAll(): Promise<void> {
+    await Promise.all([...this.#open.keys()].map((id) => this.close(id)))
   }
   #get(id: string): Open {
     const o = this.#open.get(id)
