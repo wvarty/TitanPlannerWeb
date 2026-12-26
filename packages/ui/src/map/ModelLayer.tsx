@@ -22,7 +22,7 @@ import { desktop, fastRef, readField, readParam, readSetting, useSelectedKey } f
 import { token } from '../theme/tokens.ts'
 import { SIZE, spritePicture, spriteSolid } from './airspace/sprites.ts'
 import { planeColor, sprite, useTraffic } from './airspace/traffic.ts'
-import { pixelsPerMeter } from './camera.ts'
+import { cameraEye, pixelsPerMeter } from './camera.ts'
 import { useMap } from './MapView.tsx'
 import { posesOf, type Pose } from './poses.ts'
 import { rendererOf, sceneOf, type Line3 } from './scene3d.ts'
@@ -212,13 +212,22 @@ class Models implements CustomLayerInterface {
     const others = readSetting('GMapMarkerBase_InactiveStyle', 'Transparent')
     for (const p of flat ? [] : poses.all().sort((a, b) => Number(a.key === selected) - Number(b.key === selected))) {
       const own = p.key === selected
-      // not the one that is looked from, whose model would be all around the eye
-      if (p.key === hide || (!own && others === 'Hidden')) continue
+      if (!own && others === 'Hidden') continue
       const geometry = this.#geometry(p.name)
       if (!geometry) continue
       const box = geometry.boundingBox!
-      poses.spans.set(p.key, (Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z) * scale) / 1000)
-      out.push({ lat: p.lat, lng: p.lng, alt: p.alt, turn: turned(p.model), geometry, color, opacity: own || others === 'Normal' ? 1 : 0.5, k: scale / 1000, least: LEAST })
+      const span = (Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z) * scale) / 1000
+      poses.spans.set(p.key, span)
+      // The one that is looked from would be all around the eye: it goes as the camera comes to it, whole from a length of
+      // its own outside its bounds and gone within them, and comes back the same way
+      let seen = 1
+      if (p.key === hide) {
+        const eye = cameraEye(this.#map)
+        const far = Math.hypot((p.lat - eye.lat) * 111_320, (p.lng - eye.lng) * 111_320 * Math.cos(p.lat * RAD), p.alt - eye.alt)
+        seen = Math.min(1, Math.max(0, (far - span / 2) / span))
+        if (seen <= 0) continue
+      }
+      out.push({ lat: p.lat, lng: p.lng, alt: p.alt, turn: turned(p.model), geometry, color, opacity: (own || others === 'Normal' ? 1 : 0.5) * seen, k: scale / 1000, least: LEAST })
     }
     return out
   }
@@ -393,7 +402,7 @@ function avoidRings(map: GlMap, p: Pose): Line3[] {
   })
 }
 
-/** `hide`: the vehicle that is looked from, whose model would be all around the eye. */
+/** `hide`: the vehicle that is looked from: its model fades out as the camera comes to it, and its lines are not drawn. */
 export function ModelLayer({ hide }: { hide?: string | undefined }) {
   const map = useMap()
   const scenes = useSceneVehicles()

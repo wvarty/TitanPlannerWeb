@@ -6,6 +6,7 @@ import type { LatLngAlt } from '@tpn/core/state/geo.ts'
 import type { VehicleClass } from '@tpn/core/state/current-state.ts'
 import { cx } from '../../components/cx.ts'
 import { FenceLayer, MapMarker, MissionLayer, RallyLayer, useMap } from '../../map/index.ts'
+import { useMapMode } from '../../map/camera.ts'
 import { useGround } from '../../map/heights.ts'
 import { missionHeights } from '../../map/MissionLayer.tsx'
 import { baseOf, posesOf } from '../../map/poses.ts'
@@ -71,8 +72,10 @@ export function MissionOnMap() {
       guided: target && { lat: target.lat, lng: target.lng, alt: baseOf(vehicle) + target.alt },
     }
   }, [vehicle, flying, overlay, current, ground, target])
+  // Not in the view from the vehicle: they would start at the eye itself, where a line is no line
+  const [view] = useMapMode()
   useEffect(() => {
-    if (!going || vehicle === undefined) return
+    if (!going || vehicle === undefined || view === 'fpv') return
     const poses = posesOf(map), scene = sceneOf(map)
     const off = poses.use(() => {
       const p = poses.get(vehicle)
@@ -85,7 +88,16 @@ export function MissionOnMap() {
       off()
       scene.set('going', undefined)
     }
-  }, [map, vehicle, going])
+  }, [map, vehicle, going, view])
+  // Guided's place stands on the ground under it as a waypoint does (MissionLayer.tsx), in every view
+  const place = going?.guided
+  useEffect(() => {
+    const foot = place && ground(place)
+    if (!place || foot === undefined || place.alt - foot <= 1) return
+    const scene = sceneOf(map)
+    scene.set('guided', { lines: [{ path: [place, { ...place, alt: foot }], color: token('map.guided'), width: 1.5, opacity: 0.45 }] })
+    return () => { scene.set('guided', undefined) }
+  }, [map, place, ground])
   return (
     <>
       <FenceLayer items={fenceItems} home={home} />

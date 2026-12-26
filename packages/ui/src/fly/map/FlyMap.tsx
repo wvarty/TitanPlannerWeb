@@ -133,19 +133,41 @@ function ViewSwitch({ vehicle }: { vehicle: boolean }) {
 function FpvHud() {
   const [mode] = useMapMode()
   const [hud] = useSetting(keys3D.hud, false)
-  return mode === 'fpv' && hud ? <div className="fly-hudover"><HudPane overlay /></div> : null
+  const on = mode === 'fpv' && hud
+  // it fades in and out, and is there until it is out of sight
+  const [there, setThere] = useState(on)
+  if (on && !there) setThere(true)
+  useEffect(() => {
+    if (on || !there) return
+    const timer = setTimeout(() => setThere(false), HUD_FADE)
+    return () => clearTimeout(timer)
+  }, [on, there])
+  return there ? <div className={on ? 'fly-hudover on' : 'fly-hudover'} style={{ transitionDuration: `${HUD_FADE}ms` }}><HudPane overlay /></div> : null
 }
+/** how long the HUD over the map takes to come and to go, in ms */
+const HUD_FADE = 250
 /** What is of the map's own zoom: not there while the camera goes with a vehicle, whose distance is another. */
 function Free({ children }: { children: ReactNode }) {
   const [mode] = useMapMode()
   return mode === 'chase' || mode === 'fpv' ? null : children
 }
+/** how long the camera takes out of the view from the vehicle, and a little more, in ms */
+const LEAVES = 1500
 /** The vehicles' models, and what moves the camera with a vehicle. The one looked from has no model: it would be all around the eye. */
 function Views({ vehicle, following }: { vehicle: string | undefined; following: boolean }) {
   const [mode] = useMapMode()
+  // it is still the one looked from on the camera's way out of it
+  const fpv = mode === 'fpv'
+  const [within, setWithin] = useState(fpv)
+  if (fpv && !within) setWithin(true)
+  useEffect(() => {
+    if (fpv || !within) return
+    const timer = setTimeout(() => setWithin(false), LEAVES)
+    return () => clearTimeout(timer)
+  }, [fpv, within])
   return (
     <>
-      <ModelLayer hide={mode === 'fpv' ? vehicle : undefined} />
+      <ModelLayer hide={within ? vehicle : undefined} />
       <Director vehicle={vehicle} follow={following} />
     </>
   )

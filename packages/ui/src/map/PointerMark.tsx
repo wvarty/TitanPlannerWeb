@@ -34,8 +34,9 @@ export function PointerMark() {
     }
     // once a frame, and again as the map moves under a mouse that is still
     const later = () => { frame ||= requestAnimationFrame(place) }
+    // not while a button is held: the map is being dragged or turned, and the mark would stay where the mouse was
     const move = (e: MapMouseEvent) => {
-      point = e.point
+      point = e.originalEvent.buttons ? undefined : e.point
       later()
     }
     const out = () => {
@@ -43,10 +44,12 @@ export function PointerMark() {
       later()
     }
     map.on('mousemove', move)
+    map.on('mousedown', out)
     map.on('mouseout', out)
     map.on('move', later)
     return () => {
       map.off('mousemove', move)
+      map.off('mousedown', out)
       map.off('mouseout', out)
       map.off('move', later)
       cancelAnimationFrame(frame)

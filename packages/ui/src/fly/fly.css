@@ -23,7 +23,10 @@
 /* the HUD's tick beside it, on the map as its buttons are */
 .fly-view>.ckl{height:36px;padding:0 12px 0 10px;border-radius:var(--r3);background:var(--tk-mapButton-background);box-shadow:var(--line-glass);font-weight:var(--w6)}
 /* the HUD's marks over the view from the vehicle: under the map's controls, and the map has the mouse */
-.fly-hudover{position:absolute;inset:0;z-index:9;pointer-events:none}
+.fly-hudover{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity 0s ease}
+.fly-hudover.on{opacity:1}
+@starting-style{.fly-hudover.on{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fly-hudover{transition:none}}
 /* without the mission's strip beside the first of them, they are all in one line */
 .over:not(:has(>.fly-progress))>.fly-left{flex-direction:row}
 .over:not(:has(>.fly-progress))>.fly-view{left:100px;top:12px}
