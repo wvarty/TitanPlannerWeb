@@ -30,13 +30,14 @@ export async function terrainGrid(elevation: Elevation, area: MapArea, columns: 
   const cells = across.length * down.length
   if (cells > MOST_CELLS) return { heights, loading: false, tooWide: true }
   // a cell at a time, so that no more than one needs to be in memory
-  let points = 0
+  let points = 0, unknown = false
   for (const [y1, y2] of down) {
     for (const [x1, x2] of across) {
       for (let y = y1; y < y2; y++) {
         for (let x = x1; x < x2; x++) {
           const a = await elevation.altitude(lats[y]!, lngs[x]!, cells <= FETCH_CELLS ? 'later' : 'never')
           if (a && a.source !== 'Ocean') heights[y * columns + x] = a.alt
+          unknown ||= !a
         }
         if ((points += x2 - x1) > 2000) {
           points = 0
@@ -46,7 +47,9 @@ export async function terrainGrid(elevation: Elevation, area: MapArea, columns: 
       }
     }
   }
-  return { heights, loading: elevation.fetching, tooWide: false }
+  // on its way only where a height of its own is not known: one that has them all is not asked for again every few seconds
+  // for a cell far from it that is being fetched, or that failed
+  return { heights, loading: unknown && elevation.fetching, tooWide: false }
 }
 
 export async function sight(elevation: Elevation, s: Sight, signal: AbortSignal): Promise<Coverage> {

@@ -84,6 +84,20 @@ The folder keeps the tiles and heights. Not measured: Windows, Linux, weaker gra
 - The mock's small 2D map in the corner is not made: FLY has the 2D map beside it.
 - The registry entry that asks Windows for the faster graphics card is not made. The map asks the browser engine for it (`powerPreference`); whether Windows follows was not tried.
 
+## The ground round the camera
+
+TP `Terrain/TerrainQuadtree.cs`, `Map3D.cs` ViewRadius. `packages/ui/src/map/around.ts`, `terrain.ts`; F-102.
+
+- Round the camera, in view or not, a tile is refined until one of its pixels takes no more than 5 of the screen's (TP's 1.25
+  times its PrefetchFactor of 4), from tiles of zoom 9, out to TP's view radius: 30 to 150 km, by the camera's height. A camera
+  60 m up keeps some 520 pictures and 115 tiles of heights, one 2.4 km up 340 and 245. `packages/ui/test/around.test.ts`.
+- No ground is drawn at sea level while its heights are on their way. Measured in the app (hidden window, ground of 500 m,
+  every 15 ms, 2026-12-26): before, some of the ground in view stood at sea level for 120 ms on tilting, 250 ms on tilting
+  further, 1.4 s after a turn of 180 degrees and 100 ms after a jump; after, for none of them, and the ground 8, 20 and 30 km
+  behind the camera had its heights before it was turned to.
+- The service: a grid says it is on its way only where a height of its own is not known, and a cell that is not on disk is
+  looked for once in two seconds, not at each of a tile's 16 384 points (0.6 s a tile before).
+
 ## Bugs in TP fixed here
 
 - `Overlays/MissionOverlay.cs:404`: a marker's number was its place in the list, so every number after a command without a position was wrong. It is the item's number.

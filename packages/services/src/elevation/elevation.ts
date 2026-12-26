@@ -14,6 +14,8 @@ const MEMORY = 256 * 1024 * 1024
 const CELLS_AT_ONCE = 4
 /** after a download fails */
 const RETRY_MS = 30_000
+/** a cell that isn't on disk is not looked for again this long */
+const ABSENT_MS = 2000
 
 export interface Altitude { alt: number; source: 'SRTM' | 'ASCII' | 'DTED' | 'GeoTIFF' | 'Ocean' }
 type Sized = { data: { byteLength: number } }
@@ -62,6 +64,8 @@ export class Elevation {
   readonly #downloads: SrtmDownloads
   readonly #getting = new Map<string, Promise<'file' | 'ocean' | 'missing'>>()
   readonly #failed = new Map<string, number>()
+  /** until when a cell is known not to be on disk. A grid over one asks for thousands of points: two files looked for at each took seconds a tile. */
+  readonly #absent = new Map<string, number>()
   #folders: string[] = []
   #dted: Promise<DtedFile[]> | undefined
   #tiffs: Promise<{ files: GeoFile[]; skipped: { path: string; why: string }[] }> | undefined
@@ -187,15 +191,18 @@ export class Elevation {
       if (alt !== null && alt !== undefined) return { alt, source: 'DTED' }
     }
     if (this.#downloads.isOcean(name)) return { alt: 0, source: 'Ocean' }
-    const cell = await this.#cell(name)
-    if (cell) return found(sampleGrid(cell, lat, lng), 'SRTM')
-    const ascii = ascName(lat, lng)
-    const asc = await this.grids.get<AscGrid>(ascii, async () => {
-      const text = await readFile(join(this.#dir, ascii), 'latin1').catch(() => undefined)
-      return text === undefined ? undefined : parseAsc(text)
-    })
-    if (asc) return found(sampleAsc(asc, lat, lng), 'ASCII')
-    this.grids.drop(ascii)
+    if (!((this.#absent.get(name) ?? 0) > Date.now())) {
+      const cell = await this.#cell(name)
+      if (cell) return found(sampleGrid(cell, lat, lng), 'SRTM')
+      const ascii = ascName(lat, lng)
+      const asc = await this.grids.get<AscGrid>(ascii, async () => {
+        const text = await readFile(join(this.#dir, ascii), 'latin1').catch(() => undefined)
+        return text === undefined ? undefined : parseAsc(text)
+      })
+      if (asc) return found(sampleAsc(asc, lat, lng), 'ASCII')
+      this.grids.drop(ascii)
+      this.#absent.set(name, Date.now() + ABSENT_MS)
+    }
 
     if (fetch === 'never' || this.cacheOnly || (this.#failed.get(name) ?? 0) > Date.now()) return null
     const coming = this.#download(name)
@@ -228,6 +235,7 @@ export class Elevation {
         else this.#failed.delete(name)
         // here, once: every point that waited reading its 26 MB again took gigabytes
         this.grids.drop(name)
+        this.#absent.delete(name)
         return r
       }).finally(() => this.#getting.delete(name))
       this.#getting.set(name, getting)

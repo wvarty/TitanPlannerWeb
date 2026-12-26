@@ -9,8 +9,10 @@ import { track } from '../analytics/track.ts'
 import { useSyncExternalStore } from 'react'
 import type { Map as GlMap, SkySpecification } from 'maplibre-gl'
 import { readSetting } from '../stores/index.ts'
+import { isTouch } from '../stores/form.ts'
 import { onSettings } from '../stores/settings.ts'
 import { rgbOf, type TokenName } from '../theme/tokens.ts'
+import { keepAround, type Eye } from './around.ts'
 import { addClouds } from './clouds.ts'
 import { useMap } from './MapView.tsx'
 import { setTerrain } from './terrain.ts'
@@ -118,9 +120,24 @@ export function fit(map: GlMap): void {
   const away = map.getContainer().clientHeight / 2 / Math.tan((fov * Math.PI) / 360)
   depthPixels(map, pitch < FULL ? { near: away * 0.3, far: away * 4 } : undefined)
 }
+/**
+ * The camera for the ground that is kept loaded round it (around.ts). From above the map's own is all but without perspective
+ * and far up, where everything round it would be as near as what is in view: there it is the camera the tilted view of this
+ * zoom has, which a tilt brings, and the ground is kept four times as far round it as that camera is up: several times what
+ * the tilt of the 3D view shows, and not the hundred kilometers to a horizon that is not looked at, with their heights to
+ * fetch. Not on a phone or a tablet, which have no memory for it.
+ */
+function eyeFor(map: GlMap): Eye | undefined {
+  if (isTouch()) return undefined
+  const c = map.getCenter(), high = map.getContainer().clientHeight || 1, fov = Math.max(map.getVerticalFieldOfView(), FOV)
+  const eye = eyeOf({ lat: c.lat, lng: c.lng, alt: map.getCenterElevation(), d: distanceOf(map.getZoom(), fov, c.lat, high), bearing: map.getBearing(), pitch: map.getPitch(), roll: 0, fov })
+  const height = Math.max(2, eye.alt - (map.queryTerrainElevation([eye.lng, eye.lat]) ?? 0))
+  return { lat: eye.lat, lng: eye.lng, height, scale: high / 2 / Math.tan((fov * Math.PI) / 360), ...(mapMode(map) === '2d' && { within: Math.round(height * 4) }) }
+}
 /** A map that can be tilted has its terrain and sky from the start, and its camera's angle follows its tilt. */
 export function dress(map: GlMap): void {
   setTerrain(map, true)
+  keepAround(map, () => eyeFor(map))
   map.setSky(sky())
   addClouds(map)
   // the haze is a setting
