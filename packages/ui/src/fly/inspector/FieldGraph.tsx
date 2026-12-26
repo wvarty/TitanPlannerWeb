@@ -24,33 +24,62 @@ function samplesOf(k: FieldKey, points: number): Sample[] {
   })
 }
 
+/** What a graph follows: a field of a message, or a status value (fly/status). */
+export interface Series {
+  /** short, over the graph and in its file's name; another one starts the value axis afresh */
+  name: string
+  /** in full: its tip, and what the graph is called */
+  title: string
+  units: string
+  /** what its lines are called, with a number for each element of an array */
+  field: string
+  /** Has at least so many readings kept until the returned function is called. */
+  watch(points: number): () => void
+  samples(points: number): Sample[]
+  /** other than the last time once there is a new reading */
+  stamp(): readonly unknown[]
+}
+const fieldSeries = (k: FieldKey): Series => ({
+  name: fieldKeyName(k), title: fieldKeyTitle(k), units: fieldDef(k)?.units ?? '', field: k.field,
+  watch: (points) => watch(k.vehicle, k.message, points),
+  samples: (points) => samplesOf(k, points),
+  stamp: () => {
+    const list = readings(k.vehicle, k.message)
+    return [list.at(-1), list.length]
+  },
+})
+
 /** A live graph of one field, a line for each element of an array. TP MAVLinkFieldGraph.cs. */
 export function FieldGraph({ k, onPopOut }: { k: FieldKey; onPopOut?: () => void }) {
+  const series = useMemo(() => fieldSeries(k), [k])
+  return <SeriesGraph series={series} onPopOut={onPopOut} />
+}
+/** The graph itself, of whatever it is given to follow. */
+export function SeriesGraph({ series, onPopOut }: { series: Series; onPopOut?: (() => void) | undefined }) {
   const tools = useGraphTools(), { points, smooth, bestFit, derivative } = tools
   const [zoom, setZoom] = useState<[number, number]>()
   const [tick, redraw] = useReducer((n: number) => n + 1, 0)
   const held = useRef<{ of: string; range: [number, number] }>(undefined)
-  const name = fieldKeyName(k)
+  const { name, title } = series
 
-  useEffect(() => watch(k.vehicle, k.message, points), [k.vehicle, k.message, points])
+  useEffect(() => series.watch(points), [series, points])
   useEffect(() => {
-    let drawn: unknown, length = 0
+    let drawn: readonly unknown[] = []
     const timer = setInterval(() => {
-      const list = readings(k.vehicle, k.message)
-      if (list.at(-1) === drawn && list.length === length) return
-      drawn = list.at(-1)
-      length = list.length
+      const now = series.stamp()
+      if (now.length === drawn.length && now.every((v, i) => v === drawn[i])) return
+      drawn = now
       redraw()
     }, REDRAW)
     return () => clearInterval(timer)
-  }, [k.vehicle, k.message])
+  }, [series])
 
   const graph = useMemo(
-    () => makeGraph(k.field, samplesOf(k, points), { window: smoothChoices[smooth]!.window, bestFit, derivative }),
+    () => makeGraph(series.field, series.samples(points), { window: smoothChoices[smooth]!.window, bestFit, derivative }),
     // tick stands for the readings, which React does not see
-    [k, points, smooth, bestFit, derivative, tick],
+    [series, points, smooth, bestFit, derivative, tick],
   )
-  const units = graphUnits(fieldDef(k)?.units ?? '', derivative)
+  const units = graphUnits(series.units, derivative)
   const of = `${name} ${derivative}`
   const [low, high] = roomFor(graph.min, graph.max)
   const y = held.current?.of === of ? holdRange(...held.current.range, low, high) : ([low, high] as [number, number])
@@ -72,7 +101,7 @@ export function FieldGraph({ k, onPopOut }: { k: FieldKey; onPopOut?: () => void
 
   const save = async () => {
     try {
-      const saved = await desktop.call('file.save', { title: 'Save Data', name: csvName(name, Date.now()), filters: [{ name: 'CSV', extensions: ['csv'] }], text: csvOf(k.field, samplesOf(k, points)) })
+      const saved = await desktop.call('file.save', { title: 'Save Data', name: csvName(name, Date.now()), filters: [{ name: 'CSV', extensions: ['csv'] }], text: csvOf(series.field, series.samples(points)) })
       if (saved) toast({ tone: 'success', title: 'Saved', text: saved.path })
     } catch (e) {
       await showError('Save Data As CSV', e)
@@ -81,9 +110,9 @@ export function FieldGraph({ k, onPopOut }: { k: FieldKey; onPopOut?: () => void
   const menu = useContextMenu([{ label: 'Reset', disabled: !zoom, onSelect: () => setZoom(undefined) }, { label: 'Save Data As CSV…', disabled: graph.x.length === 0, onSelect: () => void save() }], 'Graph')
 
   return (
-    <section className="tile grow col g6 field-graph" aria-label={fieldKeyTitle(k)}>
+    <section className="tile grow col g6 field-graph" aria-label={title}>
       <div className="fx g8 wrap">
-        <span className="id s12 el" data-tip={fieldKeyTitle(k)}>{name}</span>
+        <span className="id s12 el" data-tip={title}>{name}</span>
         <span className="t3 s11">{units}</span>
         <span className="grow" />
         <ToolButtons tools={tools} onCard />
@@ -94,7 +123,7 @@ export function FieldGraph({ k, onPopOut }: { k: FieldKey; onPopOut?: () => void
           {graph.lines.map((l, i) => <span key={l.name} className="fx g6"><i className="plot-key" style={{ background: `var(${lineColors[i % lineColors.length]})` }} />{l.name}</span>)}
         </div>
       )}
-      <div className="col grow plot-box" tabIndex={0} role="group" aria-label={`Graph of ${fieldKeyTitle(k)}. Its menu resets the view and saves the data.`} onContextMenu={menu.onContextMenu}>
+      <div className="col grow plot-box" tabIndex={0} role="group" aria-label={`Graph of ${title}. Its menu resets the view and saves the data.`} onContextMenu={menu.onContextMenu}>
         <Plot
           label={`${name}, the last ${graph.x.length} readings`} lines={lines} data={data} x={x} y={y} onZoom={setZoom}
           xText={clockText} yText={graphNumber} xTicks={(a, b) => timeTicks(a, b, -new Date().getTimezoneOffset() * 60)}
