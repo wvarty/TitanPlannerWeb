@@ -52,7 +52,8 @@ export const defaults: readonly DashboardTile[] = [
   tileOf('alt', { color: '#0080C0', trend: true }), tileOf('groundspeed', { color: '#408080', trend: true }), tileOf('airspeed', { color: '#FF80FF', trend: true }),
   tileOf('verticalspeed', { color: '#FFFF80', bar: true, barFrom: -10, barTo: 10 }), tileOf('yaw', { color: '#8080C0' }), tileOf('timeInAir', { color: 'LightSteelBlue' }),
   tileOf('DistToHome', { color: 'LimeGreen' }), tileOf('wp_dist', { color: 'Orange' }), tileOf('distTraveled', { color: 'YellowGreen' }),
-  tileOf('rxrssi', { color: 'Aqua', bar: true, alert: 'Below', caution: 30, warning: 15 }), tileOf('battery_voltage', { color: '#FFFF80', trend: true }),
+  // of the radio's own report, by the maintainer, where TP has the receiver's rxrssi. Its levels are near the weakest that TitanLRS hears at 200 Hz, -111 dBm
+  tileOf('mlrs_rssi_down1', { label: 'Downlink RSSI', color: 'Aqua', bar: true, barFrom: -110, barTo: -40, alert: 'Below', caution: -95, warning: -105 }), tileOf('battery_voltage', { color: '#FFFF80', trend: true }),
   tileOf('current', { color: '#FF8080' }), tileOf('watts', { color: '#FF8080' }), tileOf('battery_usedmah', { color: 'Violet' }), tileOf('battery_whperkm', { color: 'CornflowerBlue' }),
 ]
 /** What Reset gives: the ones it starts with, in the colors a theme has for that, by their values, `default` for the rest. From then on they are the person's. */

@@ -24,4 +24,10 @@ test('the welcome starts a plane that takes off when it is armed', async ({ star
   await expect.poll(height, { timeout: 60_000 }).toBeGreaterThan(40)
   await expect.poll(async () => Number(await page.getByRole('progressbar', { name: 'Mission progress' }).getAttribute('aria-valuenow')), { timeout: 60_000 }).toBeGreaterThan(500)
   await shot(page, 'demo-flying')
+  // the simulated transmitter tells of its link, as at a start from the SITL screen
+  await page.getByRole('tab', { name: 'Status', exact: true }).click()
+  await page.getByLabel('Search the status values').fill('mlrs_')
+  await expect(page.getByRole('listitem').filter({ hasText: 'mlrs_mode' })).toContainText('200HzF', { timeout: 10_000 })
+  await expect(page.getByRole('listitem').filter({ hasText: 'mlrs_rssi_up1' })).toContainText(/-\d+/)
+  await shot(page, 'demo-link')
 })

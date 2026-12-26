@@ -172,8 +172,8 @@ describe('tiles', () => {
     for (const old of [left(), left('1|0|15|30')]) {
       const tiles = fromOld(old, imperial)!
       expect(tiles.map((t) => ({ ...t, color: '' }))).toEqual(defaults.map((t) => ({ ...t, color: '' })))
-      // white is none, and the new ones have theirs
-      for (const [i, t] of tiles.entries()) expect(t.color, t.value).toBe(t.value === 'rxrssi' ? '' : t.value === 'timeInAir' || t.value === 'battery_whperkm' ? defaults[i]!.color : '#FFFF80')
+      // the ones it did not have before have theirs
+      for (const [i, t] of tiles.entries()) expect(t.color, t.value).toBe(['mlrs_rssi_down1', 'timeInAir', 'battery_whperkm'].includes(t.value) ? defaults[i]!.color : '#FFFF80')
     }
   })
   it('a changed one is kept as it showed', () => {

@@ -305,7 +305,7 @@
       "DistToHome": "{palette.mint}",
       "wp_dist": "{palette.pink}",
       "distTraveled": "{palette.yellow}",
-      "rxrssi": "{palette.cyan}",
+      "mlrs_rssi_down1": "{palette.cyan}",
       "battery_voltage": "{palette.yellow}",
       "current": "{palette.ember}",
       "watts": "{palette.ember}",

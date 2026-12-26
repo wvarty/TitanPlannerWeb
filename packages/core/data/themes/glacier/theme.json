@@ -219,7 +219,7 @@
       "DistToHome": "{palette.mint}",
       "wp_dist": "{palette.lime}",
       "distTraveled": "#8FB8FF",
-      "rxrssi": "{palette.aqua}",
+      "mlrs_rssi_down1": "{palette.aqua}",
       "battery_voltage": "{palette.lime}",
       "current": "#FF9E80",
       "watts": "#FF9E80",

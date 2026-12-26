@@ -12,6 +12,7 @@ import { navigate } from '../shell/navigation.ts'
 import { link, services } from '../stores/clients.ts'
 import { readField, useField, useSelectedVehicle, useVehicles } from '../stores/vehicles.ts'
 import { demoHome, withHome } from './demo.ts'
+import { radioAtStart } from './RadioCard.tsx'
 import { simulated, startVehicle } from './run.ts'
 
 /** the vehicle that is to be armed */
@@ -52,7 +53,7 @@ async function flyDemo(): Promise<void> {
   navigate('sitl')
   await startVehicle('Demo Flight', {
     vehicle: 'plane', model: '', home: demoHome, folder: 'demo', wipe: true, speedup: 1, extra: '', release: 'OFFICIAL', wind: { speed: 0, direction: 0, turbulence: 0 },
-    logging: false, camera: { on: false, ...cameraDefaults }, radio: undefined,
+    logging: false, camera: { on: false, ...cameraDefaults }, radio: radioAtStart(),
   })
   const vehicle = simulated().flatMap((l) => l.vehicles)[0]
   // it did not start, or was canceled, and that was said
