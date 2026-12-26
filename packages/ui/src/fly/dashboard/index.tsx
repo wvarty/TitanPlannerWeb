@@ -4,7 +4,7 @@ import { colorFor, insertTile, moveTile, removeTile, replaceTile, resetTiles, ti
 import { plannerUnits } from '@tpn/core/dashboard/units.ts'
 import { cx, Menu, type Anchor, type MenuEntry } from '../../components/index.ts'
 import { useTouch } from '../../stores/form.ts'
-import { desktop, useLinks, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
+import { useLinks, useSelectedVehicle, useSetting, useSettingsFrom, useUnits, writeSetting } from '../../stores/index.ts'
 import { arrange, BESIDE, roomFor, measure, nearest, widthOf } from './arrange.ts'
 import { EditTile } from './EditTile.tsx'
 import { useKeptTiles } from './kept.ts'
@@ -35,8 +35,6 @@ const onFont = (changed: () => void) => {
   return () => document.fonts.removeEventListener('loadingdone', changed)
 }
 const hasFont = () => [getComputedStyle(document.body).fontFamily, token('font.figures')].map((f) => document.fonts.check(`600 12px ${f}`)).join()
-/** In a window of its own there is nothing to undock it to. */
-const undocked = new URLSearchParams(location.search).has('view')
 /** how far a tile is taken before it is dragged */
 const DRAG = 5
 
@@ -154,17 +152,13 @@ export default function Dashboard() {
     else if (by !== undefined) { if (tiles[at + by]) save(moveTile(saved, at, at + by)) } else return
     e.preventDefault()
   }
-  const entries = (at: number, point: Anchor): MenuEntry[] => {
-    const parts: MenuEntry[][] = [
-      at >= 0 && !locked ? [{ label: 'Edit Tile...', onSelect: () => edit(at) }, { label: 'Remove Tile', onSelect: () => save(removeTile(saved, at)) }] : [],
-      locked ? [] : [{ label: 'Add Tile...', onSelect: () => setAdding(at >= 0 ? { at: at + 1, anchor: cellOn(at) } : { at: tiles.length, anchor: point }) }],
-      [
-        ...(undocked ? [] : [{ label: 'Undock', onSelect: () => void desktop.call('window.popOut', { view: 'fly:tabQuick', title: 'Dashboard', width: 300, height: 450 }).catch(console.error) }]),
-        ...(locked ? [] : [{ label: 'Reset', onSelect: () => (joined ? writeSetting(setting, null) : save(resetTiles(useLook.getState().resetColors))) }]),
-      ],
-    ]
-    return parts.filter((p) => p.length > 0).flatMap((p, i): MenuEntry[] => (i ? ['divider', ...p] : p))
-  }
+  // Add, Edit, Remove and Reset, and no more: a double click on its tab has the dashboard in a window of its own. Nothing
+  // while it is locked
+  const entries = (at: number, point: Anchor): MenuEntry[] => (locked ? [] : [
+    { label: 'Add', onSelect: () => setAdding(at >= 0 ? { at: at + 1, anchor: cellOn(at) } : { at: tiles.length, anchor: point }) },
+    ...(at >= 0 ? [{ label: 'Edit', onSelect: () => edit(at) }, { label: 'Remove', onSelect: () => save(removeTile(saved, at)) }] : []),
+    { label: 'Reset', onSelect: () => (joined ? writeSetting(setting, null) : save(resetTiles(useLook.getState().resetColors))) },
+  ])
   const names = keysOf(tiles), place = drag && cells[order.indexOf(drag.from)]
   return (
     <div

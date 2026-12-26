@@ -97,11 +97,11 @@ test('the dashboard: Titan Planner’s tiles, moved by dragging, edited in their
 
   // the menu is TP's: a tile goes, and another comes after the one pressed
   await tiles.nth(1).click({ button: 'right' })
-  await expect(page.getByRole('menuitem')).toHaveText(['Edit Tile...', 'Remove Tile', 'Add Tile...', 'Undock', 'Reset'])
-  await choose(page, 'Remove Tile')
+  await expect(page.getByRole('menuitem')).toHaveText(['Add', 'Edit', 'Remove', 'Reset'])
+  await choose(page, 'Remove')
   await expect(tiles).toHaveCount(14)
   await tiles.nth(0).click({ button: 'right' })
-  await choose(page, 'Add Tile...')
+  await choose(page, 'Add')
   await page.getByRole('combobox', { name: 'Search values' }).fill('roll')
   await page.getByRole('dialog', { name: 'Add Tile' }).getByRole('option', { name: /^Roll/ }).first().click()
   await expect(tiles).toHaveCount(15)
@@ -607,7 +607,7 @@ test('the tabs under the HUD keep a part of the height, however the bars are dra
 test('what a radio reports of its link is offered for a tile', async ({ started: { page } }) => {
   await page.getByRole('tab', { name: 'Dashboard' }).waitFor()
   await page.locator('[data-part="tile"]').first().click({ button: 'right' })
-  await choose(page, 'Add Tile...')
+  await choose(page, 'Add')
   const add = page.getByRole('dialog', { name: 'Add Tile' })
   for (const name of ['Uplink LQ', 'Uplink RSSI 1', 'Uplink SNR 1', 'Downlink LQ', 'Radio Mode', 'TX Power']) await expect(add.getByRole('option', { name: new RegExp(`^${name}`) }).first()).toBeAttached()
   await add.getByRole('option', { name: /^Uplink RSSI 1/ }).first().scrollIntoViewIfNeeded()
