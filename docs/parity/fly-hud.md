@@ -45,7 +45,7 @@ Not in Titan Planner. The HUD of the Recon theme, `spec/docs/12-recon-theme.md`,
 | The horizon and the ladder stay over video; only the fills go | `hud/recon/index.ts` | `video.spec.ts` "the picture is behind its marks, and its horizon and ladder stay" |
 | The EKF's and the vibration's marks only once they are not fine; the GPS's, theirs and DISARMED open what the other styles' do | `hud/recon/index.ts` | HR for when they show; the zones looked at |
 | The ground's grid as a camera sees it, up to the horizon, where it fades out | `hud/recon/geometry.ts` `groundLines` | HR "the grid on the ground" |
-| Vignette (`HUD_Vignette`, off) and HUD Items in the menu, and no Alt Ground Color; its grid on the ground is always drawn | `fly/hud/views.ts`, `items.ts` | HR; `hud-items.test.ts`; `themes.spec.ts` "Recon", "Recon’s HUD" |
+| Vignette (`HUD_Vignette`, off; over its own ground, a video and the map seen from the vehicle) and HUD Items in the menu, and no Alt Ground Color; its grid on the ground is always drawn | `fly/hud/views.ts`, `items.ts` | HR; `hud-items.test.ts`; `themes.spec.ts` "Recon", "Recon’s HUD" |
 
 ## Bugs in TP fixed here
 

@@ -27,8 +27,8 @@ export function drawRecon(ctx: CanvasRenderingContext2D, width: number, height: 
   const bad = [d.roll, d.pitch, d.heading].some((v) => !Number.isFinite(v))
   const v = bad ? { ...d, roll: 0, pitch: 0, heading: 0 } : d
   if (o.background === 'horizon') ground(p, v, o)
-  // where it is turned on: over its own ground and over a video's picture; the map's is left as it is
-  if (o.vignette && !o.overMap) vignette(p)
+  // where it is turned on: over its own ground, over a video's picture and over the map seen from the vehicle
+  if (o.vignette) vignette(p)
   if (!o.hide.has('attitude')) attitude(p, v)
   if (!o.hide.has('heading')) heading(p, v)
   if (!o.hide.has('speed')) speed(p, v)

@@ -36,8 +36,8 @@ function useFast(key: string | undefined) {
 /** What the HUD shows now, with the settings that go into it. `clear`: without the horizon, for over a picture. */
 /** The setting for the HUD's easing between reports, in every style: on until it is turned off. Ours */
 export const SMOOTH = 'HUD_SmoothMovement'
-/** `clear`: with nothing of its own behind the marks. `overMap`: what shows through then is the map, and not a video. */
-export function useHud(clear = false, overMap = false) {
+/** `clear`: with nothing of its own behind the marks: a video's picture or the map shows through. */
+export function useHud(clear = false) {
   const vehicle = useSelectedVehicle()
   const link = useLinks((s) => (vehicle ? s.links[vehicle.linkId] : undefined))
   const connected = link?.state === 'open' || link?.state === 'playback'
@@ -90,15 +90,15 @@ export function useHud(clear = false, overMap = false) {
   const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, vignette, color }), [textName, brown, vignette, color])
   const options = useMemo<HudOptions>(() => {
     const own = view.options(choices)
-    return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...(overMap && { overMap }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide, ...(phone ? ['battery', 'link'] as const : [])]) }
-  }, [view, choices, clear, overMap, tokens, parts, phone])
+    return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide, ...(phone ? ['battery', 'link'] as const : [])]) }
+  }, [view, choices, clear, tokens, parts, phone])
   return { data: shown, options, aspect, showCells, view, choices, itemsMenu: parts.menu }
 }
 
 /** The HUD of the selected vehicle with TP's right-click menu; a double click opens it in a window of its own. `onSwap` is left out where there is no map to swap it with. `overlay`: the marks alone, over the 3D map. */
 export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: () => void; popOut?: boolean; overlay?: boolean }) {
   const video = useHudVideo() && !overlay
-  const { data, options, aspect, showCells, view, choices, itemsMenu } = useHud(overlay || video, overlay)
+  const { data, options, aspect, showCells, view, choices, itemsMenu } = useHud(overlay || video)
   const [marks] = useSetting(OVERLAY, true)
   // ours: the HUD eased between the vehicle's reports, as its model on the map is, until it is turned off
   const [smooth] = useSetting(SMOOTH, true)

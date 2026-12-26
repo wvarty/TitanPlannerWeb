@@ -99,8 +99,6 @@ export interface HudOptions {
   textSize: HudTextSize
   /** what is behind the symbols: the horizon, or nothing (video or the 3D map shows through) */
   background: 'horizon' | 'none'
-  /** it is the map that shows through: its picture is left as it is, with no shade of the HUD's over it */
-  overMap?: boolean
   /** Recon's: a shade round the picture */
   vignette?: boolean
   /** of the marks and texts, and of where the autopilot is going */
