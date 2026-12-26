@@ -119,7 +119,7 @@ test('a vehicle by WebSocket: its log, a window of its own, and the link when it
     await page.getByRole('button', { name: 'Connect by WebSocket' }).click()
     await expect(page.locator('.lcard').getByRole('button', { name: 'Disconnect' })).toBeVisible({ timeout: 20_000 })
 
-    // in the page, where the desktop app gives it a window of its own; and out of it when asked
+    // in the page, and out of it when asked
     await page.getByRole('button', { name: 'Link Stats' }).click()
     const stats = page.getByRole('dialog', { name: 'Link Stats' })
     await expect(stats.getByText('Packets/s').first()).toBeVisible()
