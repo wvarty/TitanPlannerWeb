@@ -63,6 +63,26 @@ test('only what a browser can do is offered', async ({ app: { page, errors } }) 
   expect(errors).toEqual([])
 })
 
+test('the first visit says what the browser version can’t do, once', async ({ app: { page, url, errors } }) => {
+  // the installer's address is GitHub's to say: not asked for in a test
+  await page.route('https://api.github.com/**', (r) => r.fulfill({ json: { assets: ['-mac-arm64.dmg', '-win-x64-setup.exe', '-linux-x86_64.AppImage'].map((end) => ({ name: `T${end}`, browser_download_url: `https://example.com/T${end}` })) } }))
+  await page.goto(url)
+  const notice = page.getByRole('dialog', { name: 'Welcome to Titan Planner Web' })
+  await expect(notice.getByText('SITL', { exact: true })).toBeVisible()
+  await expect(notice.getByRole('link', { name: /^Download/ })).toHaveAttribute('href', /example\.com\/T-|releases\/tag\/development-build/)
+  await page.waitForTimeout(400) // it has come in
+  await shot(page, 'browser-notice')
+  // left alone it comes again; dismissed it doesn't
+  await page.reload()
+  await notice.getByRole('button', { name: 'Continue in Browser' }).click()
+  await expect(notice).toHaveCount(0)
+  await page.reload()
+  await page.getByRole('navigation', { name: 'Screens' }).waitFor()
+  await page.waitForTimeout(500)
+  await expect(notice).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('tiles are answered by the page, not the server', async ({ app: { page, url } }) => {
   // no such provider: the services say so, and the server has no /tile at all
   const r = await page.evaluate(async () => {

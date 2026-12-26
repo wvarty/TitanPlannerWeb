@@ -15,6 +15,7 @@ import { startJoysticks } from './joystick/session.ts'
 import './search/register.ts'
 import { PopOut, Shell } from './shell/Shell.tsx'
 import { followAutoConnect } from './connection/auto-connect.ts'
+import { BrowserNotice } from './connection/BrowserNotice.tsx'
 import { JoinOffer } from './connection/JoinLaptop.tsx'
 import { followJoinLink, ownLinkHost } from './connection/laptop.ts'
 import { followShare } from './connection/ShareCard.tsx'
@@ -135,6 +136,7 @@ export async function mount(root: HTMLElement, host?: BrowserHost): Promise<void
       {view === null && <VideoHost />}
       <WindowHost />
       {view === null && inBrowser && <JoinOffer />}
+      {view === null && host && <BrowserNotice />}
       {view === null && <PluginShortcuts />}
       <DialogHost />
       <ToastHost />

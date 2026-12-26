@@ -36,8 +36,9 @@ async function otherProcessor(system: System): Promise<boolean> {
 /** Whether the desktop app can be offered: in a browser, on a computer. */
 export const offersDesktop = (): boolean => can.askPorts && systemOf(navigator.userAgent, navigator.maxTouchPoints) !== undefined
 
-export function DesktopDownload() {
-  const t = useT(), [system] = useState(() => systemOf(navigator.userAgent, navigator.maxTouchPoints))
+/** The installer for this system, or the page with them all until it is known and where there is none. */
+export function useDesktopDownload(): { system: System | undefined; href: string; label: string } {
+  const [system] = useState(() => systemOf(navigator.userAgent, navigator.maxTouchPoints))
   const [installer, setInstaller] = useState<string>()
   useEffect(() => {
     if (!system) return
@@ -46,6 +47,11 @@ export function DesktopDownload() {
     void Promise.all([assets(), otherProcessor(system)]).then(([list, other]) => { if (here && !other) setInstaller(installerOf(list, system)) }).catch((e: unknown) => console.warn('The desktop app’s installer was not found', e))
     return () => { here = false }
   }, [system])
+  return { system, href: installer ?? releasePage, label: installer ? `Download for ${system}` : 'Download the desktop app' }
+}
+
+export function DesktopDownload() {
+  const t = useT(), { system, href, label } = useDesktopDownload()
   if (!system) return null
-  return <a className="lk s12" href={installer ?? releasePage} target="_blank" rel="noopener noreferrer">{installer ? t(`Download for ${system}`) : t('Download the desktop app')}</a>
+  return <a className="lk s12" href={href} target="_blank" rel="noopener noreferrer">{t(label)}</a>
 }
