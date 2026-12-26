@@ -1,4 +1,8 @@
-.gauges{display:grid;gap:8px;padding:8px;place-content:center;place-items:center;min-height:0;overflow:hidden;container-type:size}
+.gauges{position:relative;display:grid;gap:8px;padding:8px;place-content:center;place-items:center;min-height:0;overflow:hidden;container-type:size}
+/* in its corner, over nothing */
+.gauges>.gauges-add{position:absolute;right:6px;top:6px;color:var(--t3)}
+.gauges>.gauges-add:hover{color:var(--t1)}
+.gauges>.empty{grid-column:1/-1}
 .dial{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(100%,calc((100cqh - 16px)/var(--rows) - 34px));max-width:340px}
 .dial svg{width:100%;height:auto}
 .dial .face{fill:var(--p1);stroke:var(--p4);stroke-width:2}
