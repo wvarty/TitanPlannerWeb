@@ -80,3 +80,15 @@ test('a file is read and written here and there', async () => {
   await w.close()
   expect(await readFile('/a', 'utf8')).toBe('0123xx6789')
 })
+
+test('a file in memory is not copied for each look at it, and keeps what was read of it before a change', async () => {
+  const f = new FakeFile('a.bin', Uint8Array.of(1, 2))
+  const before = await f.getFile()
+  expect(await f.getFile()).toBe(before)
+  const out = await f.createWritable({ keepExistingData: true })
+  for (const b of [3, 4, 5, 6, 7]) await out.write({ position: b - 1, data: Uint8Array.of(b) })
+  await out.write({ position: 0, data: Uint8Array.of(9) })
+  await out.close()
+  expect([...new Uint8Array(await (await f.getFile()).arrayBuffer())]).toEqual([9, 2, 3, 4, 5, 6, 7])
+  expect([...new Uint8Array(await before.arrayBuffer())]).toEqual([1, 2])
+})

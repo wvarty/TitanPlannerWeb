@@ -5,20 +5,27 @@ const no = (name: string) => new DOMException(name, name)
 export class MemoryFile {
   readonly kind = 'file'
   readonly name: string
-  data: Uint8Array<ArrayBuffer>
+  /** the one copy there is: a File made anew for each reader would copy all of it */
+  #file: File
   constructor(name: string, data: Uint8Array = new Uint8Array()) {
     this.name = name
-    this.data = Uint8Array.from(data)
+    this.#file = new File([data as Uint8Array<ArrayBuffer>], name)
   }
-  getFile = async () => new File([this.data], this.name)
+  getFile = async () => this.#file
   createWritable = async ({ keepExistingData = false } = {}) => {
-    let next = keepExistingData ? this.data : new Uint8Array(), at = 0
+    let bytes = keepExistingData ? new Uint8Array(await this.#file.arrayBuffer()) : new Uint8Array()
+    let size = bytes.length, at = 0
     const put = (b: Uint8Array, to: number) => {
-      const all = new Uint8Array(Math.max(next.length, to + b.length))
-      all.set(next)
-      all.set(b, to)
-      next = all
-      at = to + b.length
+      const end = to + b.length
+      if (end > bytes.length) {
+        // room for more than this: a log is written in many small pieces
+        const all = new Uint8Array(size === 0 ? end : Math.max(end, bytes.length * 2))
+        all.set(bytes.subarray(0, size))
+        bytes = all
+      }
+      bytes.set(b, to)
+      size = Math.max(size, end)
+      at = end
     }
     return {
       seek: async (to: number) => void (at = to),
@@ -27,7 +34,7 @@ export class MemoryFile {
         else if (d instanceof Uint8Array) put(d, at)
         else put(d.data, d.position)
       },
-      close: async () => void (this.data = next),
+      close: async () => void (this.#file = new File([bytes.subarray(0, size)], this.name)),
       abort: async () => undefined,
     }
   }
