@@ -1729,6 +1729,13 @@
                     "number"
                   ],
                   "default": 0.3
+                },
+                "vignette": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "default": 0.55
                 }
               }
             }

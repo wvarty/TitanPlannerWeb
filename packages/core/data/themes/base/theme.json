@@ -243,7 +243,8 @@
         "skyBottom": "{hud.skyBottom}",
         "groundTop": "{hud.groundTop}",
         "groundBottom": "{hud.groundBottom}",
-        "grid": 0.3
+        "grid": 0.3,
+        "vignette": 0.55
       }
     },
     "map": {

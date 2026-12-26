@@ -162,11 +162,11 @@ test('the HUD: its three styles, the marks that open their windows, its menu and
     await w.getByRole('button', { name: 'Close' }).first().click()
     await expect(w).toHaveCount(0)
   }
-  // its own ground, brown, and its own switch; Titan's Font Size is not for it
+  // its own ground, brown; the grid on it has no switch, and Titan's Font Size is not for it
   const snipesBrown = [138, 90, 42] as const, snipesGreen = [155, 184, 36] as const
   await expect.poll(() => pixels(page, hud, snipesBrown, 14)).toBeGreaterThan(200)
   await open()
-  await expect(page.getByRole('menuitemcheckbox', { name: '3D Ground Mesh', exact: true })).toBeChecked()
+  await expect(page.getByRole('menuitemcheckbox', { name: '3D Ground Mesh', exact: true })).toHaveCount(0)
   await expect(page.getByRole('menuitemcheckbox', { name: 'Cross-Track and Turn Rate', exact: true })).toHaveCount(0)
   await expect(page.getByRole('menuitem', { name: 'Font Size', exact: true })).toHaveCount(0)
   await choose(page, 'Alt Ground Color')

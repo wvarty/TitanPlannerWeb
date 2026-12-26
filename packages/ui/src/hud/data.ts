@@ -99,14 +99,16 @@ export interface HudOptions {
   textSize: HudTextSize
   /** what is behind the symbols: the horizon, or nothing (video or the 3D map shows through) */
   background: 'horizon' | 'none'
+  /** it is the map that shows through: its picture is left as it is, with no shade of the HUD's over it */
+  overMap?: boolean
+  /** Recon's: a shade round the picture */
+  vignette?: boolean
   /** of the marks and texts, and of where the autopilot is going */
   color: string
   target: string
   /** each from its top to its bottom */
   sky: HudColors['sky']
   ground: HudColors['ground']
-  /** Snipes' and Recon's grid on the ground, there unless it is turned off; Titan's is always there */
-  mesh?: boolean
   hide: ReadonlySet<HudPart>
   /** other words in the places of the EKF and the vibration: a plugin's */
   icons?: Partial<Record<'ekf' | 'vibe', { text: string; color: string }>> | undefined

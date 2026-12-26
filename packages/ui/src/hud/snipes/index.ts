@@ -168,7 +168,7 @@ const line = (path: Path2D, x1: number, y1: number, x2: number, y2: number) => {
   path.lineTo(x2, y2)
 }
 
-function horizon(p: Painter, d: HudData, { sky, ground, mesh }: HudOptions) {
+function horizon(p: Painter, d: HudData, { sky, ground }: HudOptions) {
   const { ctx, g } = p
   // turned with the roll, the corners can be half the diagonal away in any direction; the center is above the middle
   const reach = Math.hypot(g.W, g.H)
@@ -184,7 +184,7 @@ function horizon(p: Painter, d: HudData, { sky, ground, mesh }: HudOptions) {
     fill(-reach - 1, y, y - Math.max(956, reach), y, sky)
     fill(y, reach + 1, y, y + Math.max(800, reach), ground)
     // its grid is there before home is set too: from the nearest whole degrees until then
-    if (mesh !== false) grid(p, d.around ? { ...d, ...d.around } : d)
+    grid(p, d.around ? { ...d, ...d.around } : d)
     p.lines((path) => line(path, -reach, y, reach, y))
   })
 }
