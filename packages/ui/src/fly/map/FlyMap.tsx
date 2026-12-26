@@ -14,7 +14,7 @@ import { Director } from './Director.tsx'
 import { keysText } from '../../shell/shortcut-list.ts'
 import { useShortcut } from '../../shell/shortcuts.ts'
 import { AreaSelect, MapView, PropagationLayer, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat } from '../../map/index.ts'
-import { desktop, fastRef, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
+import { desktop, fastRef, readField, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
 import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
 import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
 import { MapSettings, TRACK } from './MapSettings.tsx'
@@ -199,7 +199,8 @@ function Track() {
     const poses = posesOf(map), scene = sceneOf(map)
     let was = ''
     const off = poses.use(() => {
-      const p = poses.get(vehicle), from = end.current
+      // to the vehicle while it is armed, as the path is of then: disarmed and carried off, no line goes after it
+      const p = readField<boolean>('armed', vehicle) === true ? poses.get(vehicle) : undefined, from = end.current
       const now = p && from ? `${from.lat} ${from.lng} ${p.lat.toFixed(7)} ${p.lng.toFixed(7)} ${p.alt.toFixed(1)}` : ''
       if (now === was) return
       was = now

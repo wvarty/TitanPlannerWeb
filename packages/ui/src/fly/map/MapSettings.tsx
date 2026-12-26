@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { Button, Checkbox, Dialog, NumberField, prompt, Select, showError } from '../../components/index.ts'
 import { lineColors } from '../../map/index.ts'
+import { LENGTH, LINES } from '../../map/ModelLayer.tsx'
 import { ProviderPicker } from '../../map/ProviderPicker.tsx'
 import { desktop, readSetting, useSetting, useSettingsFrom, writeSetting } from '../../stores/index.ts'
 import { HAZE, HAZE_DEFAULT, TRACKPAD } from '../../map/camera.ts'
@@ -23,7 +24,7 @@ const lines = [
 ] as const
 const tooltipDefault = '{alt}{altunit} {airspeed}{speedunit} id:{sysid} Sats:{satcount} HDOP:{gpshdop} Volts:{battery_voltage}'
 const keys = [
-  ...lines.map(([, key]) => key), 'GMapMarkerBase_length', 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'DoubleClickFlyToHere', 'Map2D_ClickWaypointGoThere',
+  ...lines.map(([, key]) => key), LENGTH, 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'DoubleClickFlyToHere', 'Map2D_ClickWaypointGoThere',
   'Map2D_ShowWind', 'Map2D_ShowMissionProgress', 'Map2D_ShowPosition', 'Map2D_CoordinateSystem', 'NUM_tracklength', 'mapCache',
   'showairports', 'ShowNoFly', 'showtfr', 'enableadsb',
   keys3D.fov, keys3D.clouds, HAZE, keys3D.scale, keys3D.stlPath, keys3D.smooth, COLOR, TRACKPAD,
@@ -43,7 +44,7 @@ const amounts = [
  * (F-80). A change shows at once, where TP applies them as the window closes; Reset puts back the defaults.
  */
 export function MapSettings({ onClose }: { onClose(): void }) {
-  const [length, setLength] = useSetting('GMapMarkerBase_length', 500)
+  const [length, setLength] = useSetting(LENGTH, LINES)
   const [others, setOthers] = useSetting('GMapMarkerBase_InactiveStyle', 'Transparent')
   const [tip, setTip] = useSetting('mapicondesc', '')
   const [system, setSystem] = useSetting('Map2D_CoordinateSystem', 'GEO')

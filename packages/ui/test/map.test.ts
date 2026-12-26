@@ -9,8 +9,16 @@ test('the track skips no-fix and repeated positions and keeps the latest', () =>
   expect(addPoint([], { lat: 0, lng: 0 }, 5)).toBeUndefined()
   let t = addPoint([], { lat: 1, lng: 1 }, 3)!
   expect(addPoint(t, { lat: 1, lng: 1 }, 3)).toBeUndefined()
-  for (const i of [2, 3, 4, 5]) t = addPoint(t, { lat: i, lng: 1 }, 3)!
-  expect(t.map((p) => p.lat)).toEqual([3, 4, 5])
+  for (const i of [2, 3, 4, 5]) t = addPoint(t, { lat: 1 + i / 1000, lng: 1 }, 3)!
+  expect(t.map((p) => p.lat)).toEqual([1.003, 1.004, 1.005])
+})
+test('the track has no line from where a vehicle without a fix says it is', () => {
+  // near 0, 0 and not exactly there: left out
+  expect(addPoint([], { lat: 0.0004, lng: -0.0007 }, 5)).toBeUndefined()
+  // and from a place far off it starts again
+  const t = addPoint([{ lat: 3, lng: -10 }, { lat: 3.001, lng: -10 }], { lat: 34.17, lng: -118.48 }, 5)!
+  expect(t).toEqual([{ lat: 34.17, lng: -118.48 }])
+  expect(addPoint(t, { lat: 34.171, lng: -118.48 }, 5)).toHaveLength(2)
 })
 test('the scale bar has a round length that fits', () => {
   expect(scaleBar(1, false)).toEqual({ width: 100, text: '100 m' })

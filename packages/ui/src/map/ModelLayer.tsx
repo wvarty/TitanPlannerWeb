@@ -29,6 +29,8 @@ import { rendererOf, sceneOf, type Line3 } from './scene3d.ts'
 import { lineColors, useFlatVehicles } from './VehicleLayer.tsx'
 
 const RAD = Math.PI / 180
+/** TP's setting for how long the vehicle's lines are, in pixels, and what it is until it is changed: by the maintainer 300, where TP has 500 */
+export const LENGTH = 'GMapMarkerBase_length', LINES = 300
 /** the least a vehicle's model is on the screen, in pixels */
 const LEAST = 44
 const vertex = `precision highp float;
@@ -365,7 +367,7 @@ function vehicleLines(map: GlMap, p: Pose): Line3[] {
   if (!f) return []
   // as long on the screen as the 2D map's, by how far the vehicle is from the camera: not by where points near it are drawn,
   // which are behind a camera that is close
-  const reach = Math.min(50_000, Math.max(5, readSetting('GMapMarkerBase_length', 500) / pixelsPerMeter(map, p)))
+  const reach = Math.min(50_000, Math.max(5, readSetting(LENGTH, LINES) / pixelsPerMeter(map, p)))
   const on = (key: string) => readSetting(`GMapMarkerBase_${key}`, true)
   const line = (deg: number, name: keyof typeof lineColors): Line3 =>
     ({ path: [p, { ...away(p, deg, reach / 2), alt: p.alt }, { ...away(p, deg, reach), alt: p.alt }], color: token(lineColors[name]), width: 2, fade: true })
