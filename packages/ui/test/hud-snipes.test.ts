@@ -5,18 +5,22 @@ import { defaultHudOptions, emptyHud } from '../src/hud/data.ts'
 import { flashes } from '../src/hud/titan/frame.ts'
 import { distance, ekfLevel, geometry, gpsText, headingX, indicators, ladderBars, tapeMarks, tapeScale, vibeLevel, wpLabel } from '../src/hud/snipes/geometry.ts'
 
-describe('geometry matches the mocks', () => {
-  // size -> center, roll radius, pixels per degree, ladder window, tape height: read out of the mocks' drawings
+describe('geometry at the mocks\' sizes', () => {
+  // size -> center, roll radius, pixels per degree, ladder window, tape height. The mocks' drawings, with the middle a quarter
+  // larger where there is room and the tapes at the sides, which are the maintainer's
   test.each([
-    ['Size1024', 480, 270, 122, 66, 4.2, { x: 112, y: 86, w: 256, h: 98 }, 160],
-    ['Main', 600, 338, 156, 100, 6, { x: 172, y: 86, w: 256, h: 166 }, 228],
-    ['Size1920', 720, 405, 189.5, 116, 6, { x: 232, y: 103.5, w: 256, h: 198 }, 295],
-    ['Size800', 800, 300, 137, 81, 4.86, { x: 272, y: 86, w: 256, h: 128 }, 190],
+    ['Size1024', 480, 270, 122, 72, 5.25, { x: 80, y: 80, w: 320, h: 104 }, 160],
+    ['Main', 600, 338, 156, 106, 6.36, { x: 140, y: 80, w: 320, h: 172 }, 228],
+    ['Size1920', 720, 405, 189.5, 139.5, 7.5, { x: 200, y: 80, w: 320, h: 239 }, 295],
+    ['Size800', 800, 300, 137, 87, 5.25, { x: 240, y: 80, w: 320, h: 134 }, 190],
   ])('%s', (_, w, h, cy, R, ppd, ladder, tape) => {
     const g = geometry(w, h)
     expect(g).toMatchObject({ scale: 1, cx: w / 2, cy, R, ladder, strip: h - 44 })
     expect(g.ppd).toBeCloseTo(ppd, 9)
-    expect(g.tape).toEqual({ top: 42, height: tape, left: 14, right: w - 76, width: 62 })
+    expect(g.tape).toEqual({ top: 42, height: tape, left: 0, right: w - 62, width: 62 })
+  })
+  test('the ladder\'s window stops short of the tapes in a narrow HUD', () => {
+    expect(geometry(400, 300).ladder).toMatchObject({ x: 72, w: 256 })
   })
   test('a large window scales everything up', () => {
     expect(geometry(1920, 1080)).toMatchObject({ scale: 2, W: 960, H: 540 })
@@ -52,7 +56,7 @@ test('the ladder ends at 90 degrees and leaves the horizon to the horizon', () =
   const g = geometry(600, 338)
   expect(Math.max(...ladderBars(g, 88).map((b) => b.deg))).toBe(90)
   expect(ladderBars(g, 3).some((b) => b.deg === 0)).toBe(false)
-  expect(ladderBars(g, 3).find((b) => b.deg === 10)!.y).toBe(-42)
+  expect(ladderBars(g, 3).find((b) => b.deg === 10)!.y).toBeCloseTo(-44.52)
 })
 
 test('texts as TP writes them', () => {

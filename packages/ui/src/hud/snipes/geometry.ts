@@ -2,7 +2,9 @@ import { angleDiff } from '../geometry.ts'
 
 /**
  * Snipes, the HUD of the mocks, which was the only one until Titan Planner's two came (titan/, legacy/).
- * Where things go, from the HUD's width and height. The constants are the mocks', checked at all four of their sizes.
+ * Where things go, from the HUD's width and height. The constants are the mocks', but for two things that are the maintainer's,
+ * who has it as an aircraft's attitude display is: the tapes are at the HUD's very sides, and the middle, the roll scale with
+ * the ladder and the wings, is a quarter larger where there is room for it.
  */
 export interface HudGeometry {
   W: number
@@ -24,19 +26,24 @@ export interface HudGeometry {
 export const HEADING_PX = 4.6
 export const BAND = 26
 export const STRIP = 44
+/** how wide a tape is, and how much larger than the mocks' the middle is drawn */
+export const TAPE = 62, MIDDLE = 1.25
 
 export function geometry(width: number, height: number): HudGeometry {
   let scale = Math.max(1, Math.min(width / 960, height / 540))
   if (width < 400 || height < 225) scale = Math.max(0.25, Math.min(width / 400, height / 225))
   const W = width / scale, H = height / scale
   const cx = W / 2, cy = (H - BAND) / 2
-  const R = Math.max(20, Math.min(116, cy - 56))
+  // the roll scale reaches up to the heading's box, its marks just under it
+  const R = Math.max(20, Math.min(116 * MIDDLE, cy - 50))
   const top = cy - R + 30
+  // the ladder's window ends short of the tapes
+  const wide = Math.max(0, Math.min(256 * MIDDLE, W - 2 * (TAPE + 10)))
   return {
     W, H, scale, cx, cy, R,
-    ppd: 6 * Math.min(1, Math.max(0.7, R / 100)),
-    ladder: { x: cx - 128, y: top, w: 256, h: Math.max(0, Math.min(cy + 112, H - 86) - top) },
-    tape: { top: 42, height: Math.max(0, H - 110), left: 14, right: W - 76, width: 62 },
+    ppd: 6 * MIDDLE * Math.min(1, Math.max(0.7, R / (100 * MIDDLE))),
+    ladder: { x: cx - wide / 2, y: top, w: wide, h: Math.max(0, Math.min(cy + 112 * MIDDLE, H - 86) - top) },
+    tape: { top: 42, height: Math.max(0, H - 110), left: 0, right: W - TAPE, width: TAPE },
     strip: H - STRIP,
   }
 }

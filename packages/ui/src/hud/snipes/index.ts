@@ -2,7 +2,7 @@ import type { HudData, HudOptions } from '../data.ts'
 import { GRID_STEPS, angleDiff, groundGrid } from '../geometry.ts'
 import { token } from '../../theme/tokens.ts'
 import type { Zone } from '../look.ts'
-import { BAND, HEADING_PX, distance, geometry, headingX, indicators, ladderBars, tapeMarks, tapeScale, wpLabel, type HudGeometry, type Level } from './geometry.ts'
+import { MIDDLE, BAND, HEADING_PX, distance, geometry, headingX, indicators, ladderBars, tapeMarks, tapeScale, wpLabel, type HudGeometry, type Level } from './geometry.ts'
 
 const c = {
   get text() { return token('hud.snipes.text') },
@@ -248,7 +248,12 @@ function attitude(p: Painter, d: HudData) {
       path.rect(-9, -R + 17, 18, 4)
     }, steep ? c.red : p.color, steep ? 3 : 1.5)
   })
-  for (const wing of ['M -96 -3.5 h 58 v 16 h -7 v -9 h -51 z', 'M 96 -3.5 h -58 v 16 h 7 v -9 h 51 z', 'M -3.5 -3.5 h 7 v 7 h -7 z']) p.shape(wing, c.ink, c.text, 1.5, cx, cy)
+  // the wings, as much larger as the ladder is, their outline as thin as it was
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.scale(MIDDLE, MIDDLE)
+  for (const wing of ['M -96 -3.5 h 58 v 16 h -7 v -9 h -51 z', 'M 96 -3.5 h -58 v 16 h 7 v -9 h 51 z', 'M -3.5 -3.5 h 7 v 7 h -7 z']) p.shape(wing, c.ink, c.text, 1.5 / MIDDLE)
+  ctx.restore()
 }
 
 /** The flight path marker and the angle-of-attack gauge, for vehicles that measure it. */
