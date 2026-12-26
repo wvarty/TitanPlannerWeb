@@ -2,7 +2,7 @@ import type { HudData, HudOptions } from '../data.ts'
 import { GRID_STEPS, angleDiff, groundGrid } from '../geometry.ts'
 import { token } from '../../theme/tokens.ts'
 import type { Zone } from '../look.ts'
-import { MIDDLE, BAND, HEADING_PX, distance, geometry, headingX, indicators, ladderBars, tapeMarks, tapeScale, wpLabel, type HudGeometry, type Level } from './geometry.ts'
+import { TAPE, BAND, HEADING_PX, distance, geometry, headingX, indicators, ladderBars, tapeMarks, tapeScale, wpLabel, type HudGeometry, type Level } from './geometry.ts'
 
 const c = {
   get text() { return token('hud.snipes.text') },
@@ -34,6 +34,8 @@ const levels: Record<Level, () => string> = { good: () => c.good, plain: () => c
 const family = '"Open Sans", system-ui, sans-serif'
 const compass = ['N', '', '', '', '', '', '', '', '', 'E', '', '', '', '', '', '', '', '', 'S', '', '', '', '', '', '', '', '', 'W']
 const rad = Math.PI / 180
+/** how large the wings in the middle are, to the mocks' */
+const WINGS = 0.75
 
 interface TextOptions { size: number; weight?: number; fill?: string; align?: CanvasTextAlign; casing?: boolean; spacing?: number }
 
@@ -54,14 +56,22 @@ export function drawSnipes(ctx: CanvasRenderingContext2D, width: number, height:
   if (!o.hide.has('aoa')) angles(p, v)
   if (!o.hide.has('heading')) headingScale(p, v)
   if (!o.hide.has('speed')) speedTape(p, v)
-  if (!o.hide.has('altitude')) altitudeTape(p, v)
+  if (!o.hide.has('altitude')) {
+    altitudeTape(p, v)
+    climbScale(p, v)
+  }
+  // where what is in the middle at the foot of the picture begins: the strip, or the cross-track's scale and the ball over it
+  let foot = g.strip
   if (d.connected) {
-    if (!o.hide.has('xtrack')) crossTrack(p, v)
+    // under the warnings in the middle, where there is room left under them
+    const clear = warningsEnd(g, v, o, now) + 2
+    if (!o.hide.has('xtrack')) foot = Math.min(foot, crossTrack(p, v, clear) ?? foot)
+    if (!o.hide.has('attitude')) foot = Math.min(foot, slipBall(p, v, clear) ?? foot)
     if (!o.hide.has('link')) load(p, v)
     items(p, v)
   }
   const zones = strip(p, v, o)
-  const prearm = warnings(p, v, o, now)
+  const prearm = warnings(p, v, o, now, foot)
   if (bad) p.text(`NaN Error ${new Date(now).toLocaleTimeString()}`, g.cx, g.cy - 30, { size: 14, weight: 700, fill: c.red, align: 'center', casing: true })
   ctx.restore()
   return [...zones, ...prearm].map((z) => ({ id: z.id, x: z.x * g.scale, y: z.y * g.scale, w: z.w * g.scale, h: z.h * g.scale }))
@@ -248,11 +258,12 @@ function attitude(p: Painter, d: HudData) {
       path.rect(-9, -R + 17, 18, 4)
     }, steep ? c.red : p.color, steep ? 3 : 1.5)
   })
-  // the wings, as much larger as the ladder is, their outline as thin as it was
+  // the wings, three quarters of the mocks' and larger with the ladder, their outline as thin as it was
+  const k = g.mid * WINGS
   ctx.save()
   ctx.translate(cx, cy)
-  ctx.scale(MIDDLE, MIDDLE)
-  for (const wing of ['M -96 -3.5 h 58 v 16 h -7 v -9 h -51 z', 'M 96 -3.5 h -58 v 16 h 7 v -9 h 51 z', 'M -3.5 -3.5 h 7 v 7 h -7 z']) p.shape(wing, c.ink, c.text, 1.5 / MIDDLE)
+  ctx.scale(k, k)
+  for (const wing of ['M -96 -3.5 h 58 v 16 h -7 v -9 h -51 z', 'M 96 -3.5 h -58 v 16 h 7 v -9 h 51 z', 'M -3.5 -3.5 h 7 v 7 h -7 z']) p.shape(wing, c.ink, c.text, 1.5 / k)
   ctx.restore()
 }
 
@@ -281,9 +292,15 @@ function angles(p: Painter, d: HudData) {
 }
 
 function headingScale(p: Painter, d: HudData) {
-  const { g } = p
-  p.rect(0, 0, g.W, BAND, c.band)
-  const half = g.W / 2 / HEADING_PX
+  const { ctx, g } = p
+  // between the tapes, and nothing of it over them
+  const left = g.tape.left + g.tape.width, right = g.tape.right
+  p.rect(left, 0, right - left, BAND, c.band)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(left, 0, right - left, BAND + 24)
+  ctx.clip()
+  const half = (right - left) / 2 / HEADING_PX
   for (let i = Math.ceil((d.heading - half) / 5); i * 5 <= d.heading + half; i++) {
     const x = g.cx + (i * 5 - d.heading) * HEADING_PX
     if (Math.abs(x - g.cx) < 36) continue
@@ -291,21 +308,25 @@ function headingScale(p: Painter, d: HudData) {
     p.line(x, ten ? 18 : 22, x, BAND)
     if (!ten) continue
     const deg = ((i * 5) % 360 + 360) % 360
-    if (x > 14 && x < g.W - 14) p.text(compass[deg / 10] || String(deg), x, 14, { size: 12, align: 'center' })
+    if (x > left + 14 && x < right - 14) p.text(compass[deg / 10] || String(deg), x, 14, { size: 12, align: 'center' })
   }
-  if (!d.connected) return box()
-  // the track over the ground, which TP marks with a thick line across the scale
-  const track = headingX(g, d.groundcourse, d.heading)
-  if (!track.off && d.groundspeed > 0) p.shape('M 0 0 l 4.5 6 h -9 z', p.color, c.ink, 1, track.x, BAND - 6)
-  if (d.distToHome > 0) {
-    const home = headingX(g, d.azToMav + 180, d.heading)
-    if (!home.off) {
-      p.shape('M 0 0 l 7 5 v 11 h -14 v -11 z', c.ink, c.text, 1.5, home.x, BAND)
-      p.text('H', home.x, BAND + 13.5, { size: 10, weight: 800, align: 'center', fill: c.text })
-    }
-  }
-  p.shape('M 0 -6 l 6 6 -6 6 -6 -6 z', c.magenta, c.ink, 1, headingX(g, d.targetHeading, d.heading).x, BAND)
+  if (d.connected) marks()
+  ctx.restore()
   box()
+
+  function marks() {
+    // the track over the ground, which TP marks with a thick line across the scale
+    const track = headingX(g, d.groundcourse, d.heading)
+    if (!track.off && d.groundspeed > 0) p.shape('M 0 0 l 4.5 6 h -9 z', p.color, c.ink, 1, track.x, BAND - 6)
+    if (d.distToHome > 0) {
+      const home = headingX(g, d.azToMav + 180, d.heading)
+      if (!home.off) {
+        p.shape('M 0 0 l 7 5 v 11 h -14 v -11 z', c.ink, c.text, 1.5, home.x, BAND)
+        p.text('H', home.x, BAND + 13.5, { size: 10, weight: 800, align: 'center', fill: c.text })
+      }
+    }
+    p.shape('M 0 -6 l 6 6 -6 6 -6 -6 z', c.magenta, c.ink, 1, headingX(g, d.targetHeading, d.heading).x, BAND)
+  }
 
   function box() {
     p.shape('M -29 0 h 58 v 27 h -23 l -6 6 -6 -6 h -23 z', c.ink, c.text, 1.5, g.cx, 0)
@@ -314,22 +335,40 @@ function headingScale(p: Painter, d: HudData) {
 }
 
 /** The digits in a tape's window get smaller so that they fit. */
-const digits = (s: string) => (s.length <= 3 ? 21 : s.length === 4 ? 18 : 14.5)
+const digits = (s: string) => (s.length <= 3 ? 22 : s.length === 4 ? 20 : 16.5)
+/** the windows the two tapes' readings are in, each with its point at the tape's scale */
+const WINDOW = TAPE - 10
+const speedWindow = `M -1 -15 h ${WINDOW} v 9 l 9 6 -9 6 v 9 h ${-WINDOW} z`, altWindow = `M ${TAPE + 1} -15 h ${-WINDOW} v 9 l -9 6 9 6 v 9 h ${WINDOW} z`
+/** A box at an end of a tape, over it or under it. */
+function corner(p: Painter, side: 'left' | 'right', end: 'top' | 'bottom'): { x: number; y: number; w: number; h: number } {
+  const { g } = p
+  // the right one over the altitude's tape and the scale of the climb beside it
+  const box = { x: g.tape[side], y: end === 'top' ? 0 : g.strip, w: g.tape.width + (side === 'right' ? g.climb.width : 0), h: end === 'top' ? BAND : g.H - g.strip }
+  p.rect(box.x, box.y, box.w, box.h, c.ink)
+  p.ctx.strokeStyle = c.tapeEdge
+  p.ctx.lineWidth = 1
+  p.ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1)
+  return box
+}
 
-function tape(p: Painter, side: 'left' | 'right', value: number, unit: string, caption: string, fill = c.tape) {
+function tape(p: Painter, side: 'left' | 'right', value: number, unit: string, fill = c.tape) {
   const { g } = p
   const { top, height, width } = g.tape
   const x = g.tape[side], edge = side === 'left' ? x + width : x, dir = side === 'left' ? -1 : 1
   const scale = tapeScale(unit)
   p.rect(x, top, width, height, fill)
   p.line(edge, top, edge, top + height, c.tapeEdge)
-  p.text(`${caption} ${unit.toUpperCase()}`, x + width / 2, top - 5, { size: 9.5, weight: 700, fill: c.label, align: 'center', casing: true, spacing: 0.6 })
   for (const m of tapeMarks(value, scale, height)) {
     if (side === 'left' && m.value < 0) continue
     p.line(edge, g.cy + m.dy, edge + dir * (m.major ? 11 : 6), g.cy + m.dy)
-    if (m.major && Math.abs(m.dy) > 22) p.text(String(m.value), edge + dir * 16, g.cy + m.dy + 4.5, { size: 12.5, align: side === 'left' ? 'right' : 'left' })
+    if (m.major && Math.abs(m.dy) > 24) p.text(String(m.value), edge + dir * 16, g.cy + m.dy + 5, { size: 14, align: side === 'left' ? 'right' : 'left' })
   }
   return { edge, scale }
+}
+/** What a tape is of, in the box over it. */
+function caption(p: Painter, side: 'left' | 'right', text: string) {
+  const box = corner(p, side, 'top')
+  p.text(text.toUpperCase(), box.x + box.w / 2, box.y + 17, { size: 9.5, weight: 700, fill: c.label, align: 'center', spacing: 0.6 })
 }
 
 /** y of a target on a tape, held at the ends. */
@@ -351,7 +390,7 @@ function speedTape(p: Painter, d: HudData) {
   // as TP: the ground speed when there is no airspeed, and the caption says which
   const air = d.airspeed !== 0
   const speed = air ? d.airspeed : d.groundspeed
-  const { edge, scale } = tape(p, 'left', speed, d.speedUnit, air || !d.connected ? 'IAS' : 'GS', low ? c.tapeLow : undefined)
+  const { edge, scale } = tape(p, 'left', speed, d.speedUnit, low ? c.tapeLow : undefined)
   const bottom = g.tape.top + g.tape.height
   if (d.minSpeed && d.armed) {
     const y = Math.max(g.tape.top, g.cy + (speed - d.minSpeed) * scale.px)
@@ -359,45 +398,63 @@ function speedTape(p: Painter, d: HudData) {
   }
   trend(p, edge + 3, d.accelAir, c.accel)
   if (d.targetSpeed !== 0) p.shape('M 1 -8 h 8 v 5 l -5 3 5 3 v 5 h -8 z', c.cyan, c.ink, 1, edge, bugY(g, d.targetSpeed, speed, scale.px))
-  p.shape('M -1 -15 h 52 v 9 l 9 6 -9 6 v 9 h -52 z', c.ink, low ? c.red : c.text, 1.5, g.tape.left, g.cy)
+  p.shape(speedWindow, c.ink, low ? c.red : c.text, 1.5, g.tape.left, g.cy)
   const s = speed.toFixed(0)
-  p.text(s, g.tape.left + 26, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: low ? c.red : c.text })
-  if (d.connected) readout(ctx, p, g.tape.left + 31, bottom + 16, 'GS ', d.groundspeed.toFixed(0), d.lowGroundspeed ? c.red : c.text)
+  p.text(s, g.tape.left + WINDOW / 2, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: low ? c.red : c.text })
+  // over it what it is of, under it the speed over the ground
+  caption(p, 'left', `${air || !d.connected ? 'IAS' : 'GS'} ${d.speedUnit}`)
+  const under = corner(p, 'left', 'bottom')
+  if (d.connected) readout(ctx, p, under.x + under.w / 2, under.y + under.h / 2 + 5.5, 'GS ', d.groundspeed.toFixed(0), d.lowGroundspeed ? c.red : c.text, 16)
 }
 
 function altitudeTape(p: Painter, d: HudData) {
   const { ctx, g } = p
-  const { edge, scale } = tape(p, 'right', d.alt, d.altUnit, 'ALT')
+  const { edge, scale } = tape(p, 'right', d.alt, d.altUnit)
   const bottom = g.tape.top + g.tape.height
   // the ground: 0 is home's height, and shows only once home is set
   const groundY = Math.max(g.tape.top, g.cy + d.alt * scale.px)
   if (d.homeAlt !== 0 && groundY < bottom) p.rect(edge + 1, groundY, g.tape.width - 1, bottom - groundY, c.ground)
-  trend(p, edge - 7, d.climb, c.accel)
   if (d.targetAlt !== 0) p.shape('M -1 -8 h -8 v 5 l 5 3 -5 3 v 5 h 8 z', c.cyan, c.ink, 1, edge, bugY(g, d.targetAlt, d.alt, scale.px))
-  p.shape('M 63 -15 h -52 v 9 l -9 6 9 6 v 9 h 52 z', c.ink, c.text, 1.5, edge, g.cy)
+  p.shape(altWindow, c.ink, c.text, 1.5, edge, g.cy)
   const s = String(Math.trunc(d.alt) || 0)
-  p.text(s, edge + 36, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: c.text })
+  p.text(s, edge + TAPE + 1 - WINDOW / 2, g.cy + 7.5, { size: digits(s), weight: 700, align: 'center', fill: c.text })
+  // over it the height that is flown to, in the color of its mark on the tape, or what the tape is of; under it the climb
+  if (d.connected && d.targetAlt !== 0) {
+    const over = corner(p, 'right', 'top')
+    readout(ctx, p, over.x + over.w / 2, over.y + 18.5, '', `${Math.round(d.targetAlt)} ${d.altUnit}`, c.cyan, 14)
+  } else caption(p, 'right', `ALT ${d.altUnit}`)
+  const under = corner(p, 'right', 'bottom')
   const vs = Math.abs(d.verticalSpeed) < 10 && d.altUnit === 'm' ? d.verticalSpeed.toFixed(1) : d.verticalSpeed.toFixed(0)
-  if (d.connected) readout(ctx, p, edge + 31, bottom + 16, 'VS ', (Number(vs) >= 0 ? '+' : '') + vs.replace(/^-(0(\.0)?)$/, '$1'), c.text)
+  if (d.connected) readout(ctx, p, under.x + under.w / 2, under.y + under.h / 2 + 5.5, 'VS ', (Number(vs) >= 0 ? '+' : '') + vs.replace(/^-(0(\.0)?)$/, '$1'), c.text, 16)
 }
 
 /** "GS 51", centered as a whole. */
-function readout(ctx: CanvasRenderingContext2D, p: Painter, x: number, y: number, label: string, value: string, fill: string) {
+/** A name and its value, about x. */
+function readout(ctx: CanvasRenderingContext2D, p: Painter, x: number, y: number, label: string, value: string, fill: string, size = 12.5) {
   ctx.letterSpacing = '0.6px'
   ctx.font = `700 9.5px ${family}`
   const a = ctx.measureText(label).width
   ctx.letterSpacing = '0px'
-  ctx.font = `700 12.5px ${family}`
+  ctx.font = `700 ${size}px ${family}`
   const left = x - (a + ctx.measureText(value).width) / 2
   p.text(label, left, y, { size: 9.5, weight: 700, fill: c.label, casing: true, spacing: 0.6 })
-  p.text(value, left + a, y, { size: 12.5, weight: 700, fill, casing: true })
+  p.text(value, left + a, y, { size, weight: 700, fill, casing: true })
 }
 
-/** Cross-track error (a mark each 20) and, under it, the rate of turn. */
-function crossTrack(p: Painter, d: HudData) {
-  const { g } = p
-  if (g.W < 560) return
-  const cx = g.tape.left + g.tape.width + 52, y = BAND + 22, step = 13
+/**
+ * Cross-track error (a mark each 20) and, under it, the rate of turn: in the middle at the foot of the picture, where a flight
+ * display has how far off the course it is, just over the ball, on a ground of its own with round corners. Not where the
+ * warnings are: `clear` is where they end. Its top comes back, where it is drawn.
+ */
+function crossTrack(p: Painter, d: HudData, clear: number): number | undefined {
+  const { ctx, g } = p
+  // twice as wide as the mocks' where the tapes leave it the room
+  const cx = g.cx, y = g.strip - 50, step = Math.max(13, Math.min(26, (g.tape.right - g.tape.left - g.tape.width - 40) / 6))
+  if (y - 13 < clear) return undefined
+  ctx.beginPath()
+  ctx.roundRect(cx - 3 * step - 6, y - 13, 6 * step + 12, 37, 8)
+  ctx.fillStyle = c.zone
+  ctx.fill()
   p.lines((path) => {
     for (const i of [-2, -1, 1, 2]) line(path, cx + i * step, y - 4, cx + i * step, y + 4)
     line(path, cx, y - 8, cx, y + 8)
@@ -407,6 +464,52 @@ function crossTrack(p: Painter, d: HudData) {
   const held = (full: boolean) => (full ? c.held : c.magenta)
   p.line(cx + (error / 20) * step, y - 8, cx + (error / 20) * step, y + 8, held(Math.abs(error) === 40), 3)
   p.line(cx + (rate / 6) * 2 * step - 5, y + 18, cx + (rate / 6) * 2 * step + 5, y + 18, held(Math.abs(rate) === 6), 3)
+  return y - 13
+}
+
+/**
+ * The ball of a turn indicator, just over the strip and under the cross-track's scale: in its cage while the turn is clean, and
+ * out to the side the vehicle slips or skids to, all the way at 12 degrees. Not where the warnings are. Its top comes back.
+ */
+function slipBall(p: Painter, d: HudData, clear: number): number | undefined {
+  const { ctx, g } = p
+  const y = g.strip - 13, r = 7, reach = 30
+  if (y - r - 1 < clear) return undefined
+  const x = g.cx + Math.max(-1, Math.min(1, d.slip / 12)) * reach
+  p.lines((path) => {
+    for (const side of [-1, 1]) line(path, g.cx + side * (r + 3), y - r - 1, g.cx + side * (r + 3), y + r + 1)
+  })
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.fillStyle = c.text
+  ctx.fill()
+  ctx.strokeStyle = c.ink
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+  return y - r - 1
+}
+
+/**
+ * How fast it climbs, on a scale of its own at the right of the altitude's tape: level in the middle, a bar from there to
+ * where it is. To 6 m/s each way, or 2000 feet a minute, where it is held.
+ */
+function climbScale(p: Painter, d: HudData) {
+  const { g } = p
+  const { x, width } = g.climb, { top, height } = g.tape
+  const feet = d.altUnit !== 'm'
+  const full = feet ? 2000 : 6, major = feet ? 1000 : 2, minor = feet ? 500 : 1
+  const px = Math.max(0, Math.min(height / 2 - 12, 110)) / full
+  p.rect(x, top, width, height, c.tape)
+  p.line(x, top, x, top + height, c.tapeEdge)
+  for (let v = -full; v <= full; v += minor) {
+    const y = g.cy - v * px, big = v % major === 0
+    p.line(x, y, x + (v === 0 ? 8 : big ? 5 : 3), y)
+    if (big && v !== 0) p.text(String(Math.abs(feet ? v / 1000 : v)), x + width - 2, y + 3.5, { size: 9, align: 'right' })
+  }
+  if (!d.connected) return
+  const at = Math.max(-full, Math.min(full, d.verticalSpeed)) * px
+  if (Math.abs(at) >= 1) p.rect(x + 1, Math.min(g.cy, g.cy - at), 4, Math.abs(at), c.accel)
+  p.shape('M 0 0 l 7 -4.5 v 9 z', c.text, c.ink, 1, x + 1, g.cy - at)
 }
 
 /** TP has the link's bars and quality over this: here the top bar has them. */
@@ -446,13 +549,16 @@ function arrow(p: Painter, x: number, y: number, direction: number, heading: num
 
 function strip(p: Painter, d: HudData, o: HudOptions): Zone[] {
   const { ctx, g } = p
-  p.rect(0, g.strip, g.W, 44, c.strip)
-  p.line(0, g.strip, g.W, g.strip, c.stripEdge, 1)
+  // between the boxes under the tapes, which have their own ground
+  const left = g.tape.left + g.tape.width
+  p.rect(left, g.strip, g.tape.right - left, 44, c.strip)
+  p.line(left, g.strip, g.tape.right, g.strip, c.stripEdge, 1)
   const rows = [g.strip + 18, g.strip + 35] as const
 
   // the right side first: it keeps its place, and the left side stops short of it
   const zones: Zone[] = []
-  const ends: [number, number] = [g.W - 14, g.W - 14]
+  const from = left + 12
+  const ends: [number, number] = [g.tape.right - 12, g.tape.right - 12]
   ctx.letterSpacing = '0px'
   for (const i of indicators(d, o.hide)) {
     const own = i.id === 'ekf' || i.id === 'vibe' ? o.icons?.[i.id] : undefined
@@ -466,7 +572,7 @@ function strip(p: Painter, d: HudData, o: HudOptions): Zone[] {
     ctx.font = `700 12.5px ${family}`
     return x + extra + label.length * 8 + ctx.measureText(value).width < ends[row] - 8
   }
-  let x = 14
+  let x = from
   if (!o.hide.has('wp')) {
     const n = wpLabel(d.mode, d.wpno), far = distance(d.wpDist, d.distUnit)
     x = p.labeled('WP', n ? `${n} › ${far}` : far, x, rows[0], c.magenta)
@@ -483,7 +589,7 @@ function strip(p: Painter, d: HudData, o: HudOptions): Zone[] {
     if (d.windSpeed >= 0.05 && fits(0, x, '', '', 16)) arrow(p, x + 11, rows[0] - 4.5, d.windDir + 180, d.heading, c.text)
   }
   if (o.hide.has('battery')) return zones
-  x = 14
+  x = from
   const fill = d.batteryLevel === 'critical' ? c.red : d.batteryLevel === 'low' ? c.yellow : c.text
   for (const [i, b] of d.batteries.entries()) {
     const volts = b.cells ? `${(b.voltage / b.cells).toFixed(2)} V/cell` : `${b.voltage.toFixed(1)} V`
@@ -495,7 +601,19 @@ function strip(p: Painter, d: HudData, o: HudOptions): Zone[] {
   return zones
 }
 
-function warnings(p: Painter, d: HudData, o: HudOptions, now: number): Zone[] {
+/** How far down the warnings in the middle go, as `warnings` stacks them: a box is as high as its letters and 13 more. */
+function warningsEnd(g: HudGeometry, d: HudData, o: HudOptions, now: number): number {
+  let y = g.cy + 21
+  if (d.failsafe) y += 33
+  if (!d.armed) y += 27.5
+  else if (d.armedAt !== undefined && now - d.armedAt < 8000) y += 33
+  if (d.safety) y += 27.5
+  if (d.connected && !d.armed && !o.hide.has('prearm')) y += 18
+  return y
+}
+
+/** `foot`: where the cross-track's scale and the ball begin, or the strip: a message is over them. */
+function warnings(p: Painter, d: HudData, o: HudOptions, now: number, foot: number): Zone[] {
   const { ctx, g } = p
   const zones: Zone[] = []
   const boxed = (text: string, y: number, size: number) => {
@@ -538,15 +656,17 @@ function warnings(p: Painter, d: HudData, o: HudOptions, now: number): Zone[] {
       w = ctx.measureText(text).width
     }
     const bar = Math.min(room, Math.max(Math.min(260, room), w + 24))
-    p.rect(g.cx - bar / 2, g.strip - 34, bar, 24, color)
+    // 10 over the strip, or 5 over what is in the middle there
+    const top = Math.min(g.strip - 34, foot - 29)
+    p.rect(g.cx - bar / 2, top, bar, 24, color)
     ctx.strokeStyle = c.ink
     ctx.lineWidth = 1
-    ctx.strokeRect(g.cx - bar / 2, g.strip - 34, bar, 24)
+    ctx.strokeRect(g.cx - bar / 2, top, bar, 24)
     ctx.save()
     ctx.beginPath()
-    ctx.rect(g.cx - bar / 2 + 4, g.strip - 34, bar - 8, 24)
+    ctx.rect(g.cx - bar / 2 + 4, top, bar - 8, 24)
     ctx.clip()
-    p.text(text, g.cx, g.strip - 17, { size, weight: 700, fill: c.ink, align: 'center', spacing: 0.26 })
+    p.text(text, g.cx, top + 17, { size, weight: 700, fill: c.ink, align: 'center', spacing: 0.26 })
     ctx.restore()
   }
   return zones
