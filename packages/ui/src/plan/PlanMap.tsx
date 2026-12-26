@@ -21,6 +21,7 @@ import { Estimate, HomePill, PointerCard, PolygonCard, WaypointCard } from './ca
 import { outlineAt, pressWhileDrawing, useDrawing } from './drawing.ts'
 import { addHere } from './edit.ts'
 import { extensions } from './extensions.ts'
+import { Ghost } from './Ghost.tsx'
 import { loadKml, loadPlan, loadShape, savePlan, takeFiles } from './files.ts'
 import { KmlLayer } from './kml-overlay.tsx'
 import { mapEntries, partEntries, polygonEntries, zoomEntries } from './map-menu.ts'
@@ -140,6 +141,7 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
         <Polygons {...handlers} />
         <Mission {...handlers} />
         <RallyPlan {...handlers} />
+        <Ghost />
         <PoiLayer />
         <VehicleLayer />
         <ModelLayer />

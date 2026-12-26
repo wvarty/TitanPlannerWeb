@@ -336,6 +336,12 @@ export class PlanEditor {
 
   /** As a new row at `at`, or the end, and its key. Values in meters and degrees; a waypoint's altitude as the settings have it. */
   add(command: number, values: Partial<MissionItem> = {}, at = this.rows.length, tag?: string): number {
+    const row = this.#makeRow(this.#made(command, values), tag)
+    this.#write(this.rows.toSpliced(at, 0, row))
+    return row.key
+  }
+  /** The item `add` makes of a command and its values. */
+  #made(command: number, values: Partial<MissionItem>): MissionItem {
     const { spline, altMode } = this.#settings
     const shown = command === MAV_CMD.WAYPOINT && spline ? MAV_CMD.SPLINE_WAYPOINT : command
     let item = newItem(shown, { frame: altMode, ...values })
@@ -344,9 +350,7 @@ export class PlanEditor {
       item = { ...newItem(shown, { frame: item.frame }), lat: item.lat, lng: item.lng, alt: item.alt, p1: command === MAV_CMD.WAYPOINT ? Math.max(0, Math.fround(item.p1)) : 0 }
       item = this.#place(item, item, item.alt)
     }
-    const row = this.#makeRow(item, tag)
-    this.#write(this.rows.toSpliced(at, 0, row))
-    return row.key
+    return item
   }
   /** Several rows as they are, in one step. */
   addItems(items: readonly MissionItem[], at = this.rows.length, tag?: string): number[] {
@@ -356,13 +360,17 @@ export class PlanEditor {
   }
   /** A click on the map. TP AddWPToMap. */
   addAt(p: LatLng): number {
-    if (this.#type === 0) return this.add(MAV_CMD.WAYPOINT, p)
+    const row = this.#makeRow(this.previewAt(p))
+    this.#write([...this.rows, row])
+    return row.key
+  }
+  /** What a click on the map there adds, without adding it: for a mark of it under the pointer. */
+  previewAt(p: LatLng): MissionItem {
+    if (this.#type === 0) return this.#made(MAV_CMD.WAYPOINT, p)
     const circle = this.#type === 1
     const item = newItem(circle ? MAV_CMD.FENCE_CIRCLE_EXCLUSION : MAV_CMD.RALLY_POINT,
       { frame: this.#settings.altMode, p1: circle ? this.fenceCircleRadius : 0 })
-    const row = this.#makeRow(this.#place(item, p, 0))
-    this.#write([...this.rows, row])
-    return row.key
+    return this.#place(item, p, 0)
   }
   /** Meters, for a fence circle placed on the map. */
   get fenceCircleRadius(): number {

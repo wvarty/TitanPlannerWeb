@@ -53,6 +53,18 @@ describe('PlanEditor', () => {
     e.type = 2
     expect(e.row(e.addAt(at))).toMatchObject({ command: MAV_CMD.RALLY_POINT })
   })
+  it('says what a click on the map would add, without adding it', () => {
+    const e = editor({ defaultAlt: 80, altMode: 3 })
+    // a waypoint, a spline one, a fence's circle and a rally point: each as the click that follows adds it
+    for (const set of [() => undefined, () => e.configure({ spline: true }), () => { e.type = 1 }, () => { e.type = 2 }]) {
+      set()
+      const before = e.rows.length, would = e.previewAt(at)
+      expect(e.rows).toHaveLength(before)
+      expect(e.row(e.addAt(at))).toMatchObject(would)
+    }
+    e.type = 0
+    expect(e.previewAt(at)).toMatchObject({ command: MAV_CMD.SPLINE_WAYPOINT, frame: 3, alt: 80, lat: at.lat, lng: at.lng })
+  })
   it('puts Default Alt over the terrain with verify height on', () => {
     const e = editor({ verifyHeight: true, defaultAlt: 50, terrain: (p) => (p.lat > 50 ? undefined : 200.4) })
     e.setHome({ ...at, alt: 100 })
