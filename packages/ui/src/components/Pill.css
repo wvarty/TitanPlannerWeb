@@ -8,4 +8,6 @@
 .chip:hover:not(:disabled){background:var(--p3)}
 .chip:disabled{color:var(--dis)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--t3);flex:none;display:inline-block}
+/* a link's quality (LinkBars): the lit ones in the color of how it is, the others dim, as the Titan HUD has them */
+.bars{flex:none}.bars rect{fill:var(--t1);opacity:.35}.bars rect.lit{fill:currentColor;opacity:1}
 .dot.gn{background:var(--gn)}.dot.yl{background:var(--ylf)}.dot.rd{background:var(--rd)}.dot.up{background:var(--tk-status-connected)}

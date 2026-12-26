@@ -135,9 +135,13 @@ export function connectLast(options: ConnectOptions = useConnectOptions.getState
   const last = specOf(readSetting('comport', 'AUTO'))
   return last ? connect(last.transport, last.label, options) : connectAuto(options)
 }
-/** TP MainV2.Connect: asks first when a vehicle on the link is moving. */
+/**
+ * TP MainV2.Connect: asks first when a vehicle on the link is moving, which is a ground speed over 4 m/s. Not of one that
+ * nothing comes from any more, by the maintainer: its speed is the last it reported, and there is nothing to lose.
+ */
 export async function leave(linkId: string): Promise<void> {
-  const moving = Object.values(useVehicles.getState().vehicles).some((v) => v.linkId === linkId && (readField('groundspeed', v.key) ?? 0) > 4)
+  const moving = Object.values(useVehicles.getState().vehicles).some((v) =>
+    v.linkId === linkId && (readField('linkqualitygcs', v.key) ?? 0) > 0 && (readField('groundspeed', v.key) ?? 0) > 4)
   if (moving && !(await confirm({ title: 'Disconnect', text: 'Your model is still moving are you sure you want to disconnect?', action: 'Disconnect', danger: true }))) return
   await disconnect(linkId)
 }

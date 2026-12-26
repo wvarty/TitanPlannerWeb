@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { VehicleInfo } from '@tgcs/core/api/link.ts'
-import { Chip, Dot } from '../components/Pill.tsx'
+import { Chip, LinkBars } from '../components/Pill.tsx'
 import { Tag } from '../components/Tag.tsx'
 import { cx } from '../components/cx.ts'
 import { useT } from '../components/text.ts'
@@ -73,9 +73,11 @@ function ConnectionChip({ vehicle, open, onClick }: { vehicle: VehicleInfo | und
   // counted without the link's own components, which the Connection panel shows with their link
   const aircraft = vehicles.filter((v) => !v.radio)
   const lost = useLinks((s) => vehicle !== undefined && s.links[vehicle.linkId]?.state === 'closed')
+  // what comes over the link, and not that it is open: an open link with nothing on it lights none
+  const quality = useField('linkqualitygcs', 0, vehicle?.key)
   return (
     <Chip className="conn" aria-label={vehicle ? `Connection: ${vehicleName(vehicle)}` : 'Connection'} aria-expanded={open} onClick={onClick}>
-      <Dot tone={vehicle ? (lost ? 'bad' : 'connected') : vehicles.length ? 'caution' : undefined} />
+      <LinkBars quality={vehicle && !lost ? quality : 0} />
       {vehicle ? <span className="bb">{vehicleName(vehicle)}</span> : <span className="t2">{vehicles.length ? 'Choose a vehicle' : 'Not connected'}</span>}
       {vehicle && aircraft.length > 1 && aircraft.includes(vehicle) && <Tag>{aircraft.indexOf(vehicle) + 1} of {aircraft.length}</Tag>}
     </Chip>

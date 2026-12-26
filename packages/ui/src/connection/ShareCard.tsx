@@ -31,7 +31,7 @@ export function ShareCard() {
           {d.role === 'control' && <Button size="small" variant="primary" onClick={() => call(link.call('share.takeBack', {}))}>Take Back Control</Button>}
         </Card>
       ))}
-      {!s.on || !code ? <div><Button size="small" onClick={() => { setCode(true); if (!s.on) call(link.call('share.start', { name: '' })) }}>Add a Phone or Tablet</Button></div>
+      {!s.on || !code ? <div><Button size="small" onClick={() => { setCode(true); if (!s.on) call(link.call('share.start', { name: '' })) }}>Connect a phone or tablet</Button></div>
         : s.link !== undefined && <Card className="lcard share-code"><Code text={s.link} /><span className="s12 t2">Point the phone’s camera at it, on the same Wi-Fi. It opens in the browser, and works once.</span><span className="share-words">{s.words}</span>
           <LinkButton className="s12" onClick={() => void desktop.call('clipboard.write', { text: s.link! }).then(() => toast({ tone: 'success', title: 'Address copied' }), console.error)}>Copy Address</LinkButton></Card>}
     </>

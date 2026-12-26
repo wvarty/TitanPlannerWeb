@@ -30,7 +30,7 @@ test('a phone joins by the code on the screen, and has control while the laptop 
   await page.getByRole('button', { name: 'OK', exact: true }).click()
   await addLink(page, 'TCP', `127.0.0.1:${(craft.address() as AddressInfo).port}`)
   const panel = page.locator('[data-part="connection"]')
-  const add = panel.getByRole('button', { name: 'Add a Phone or Tablet' })
+  const add = panel.getByRole('button', { name: 'Connect a phone or tablet' })
   // a new vehicle puts the panel away
   await page.getByRole('button', { name: /^Connection: / }).waitFor()
   if (!(await add.isVisible())) await page.getByRole('button', { name: /^Connection: / }).click()

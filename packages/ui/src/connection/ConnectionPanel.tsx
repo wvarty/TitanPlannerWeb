@@ -7,7 +7,6 @@ import { Card } from '../components/Card.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { showError } from '../components/dialogs.tsx'
-import { Dot } from '../components/Pill.tsx'
 import { ProgressBar } from '../components/ProgressBar.tsx'
 import { Combobox } from '../components/Select.tsx'
 import { Tag } from '../components/Tag.tsx'
@@ -203,12 +202,12 @@ function LinkCard({ link: l, connecting, port, children }: { link: LinkInfo; con
   return (
     <Card data-flip={l.id} className="lcard" aria-label={l.label}>
       <div className="fx g8" style={{ height: 26 }}>
-        <Dot tone={l.state === 'closed' ? 'bad' : l.state === 'connecting' ? 'caution' : 'connected'} />
         <span className="bb el">{port && portName(port) !== l.label ? `${portName(port)} on ${l.label}` : l.label}</span>
         <span className="grow" />
         {again && <Button size="small" onClick={() => void again()}>Connect</Button>}
         {theirs ? null : connecting ? <Button size="small" disabled={connecting.canceling} onClick={() => connecting.cancel()}>Cancel</Button>
-          : <Button size="small" onClick={() => void (lost ? disconnect(l.id) : leave(l.id))}>{lost ? 'Dismiss' : l.state === 'playback' ? 'Close' : 'Disconnect'}</Button>}
+          // Disconnect is red, by the maintainer: it ends the link to a vehicle that may be flying
+          : <Button size="small" variant={lost || l.state === 'playback' ? 'default' : 'danger'} onClick={() => void (lost ? disconnect(l.id) : leave(l.id))}>{lost ? 'Dismiss' : l.state === 'playback' ? 'Close' : 'Disconnect'}</Button>}
       </div>
       {connecting ? <>
         <span className="s12 t2 el" role="status">{connecting.text}</span>
