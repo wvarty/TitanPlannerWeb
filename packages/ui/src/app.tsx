@@ -30,6 +30,7 @@ import { followLinkHost } from './stores/vehicles.ts'
 import { serveScripts } from './fly/scripts/store.ts'
 import { VideoHost } from './video/VideoHost.tsx'
 import { followVideo } from './video/store.ts'
+import { followCameras } from './sitl/camera/index.ts'
 import { startPlugins } from './plugins/store.ts'
 import { PluginShortcuts } from './plugins/parts.tsx'
 import { WindowHost } from './windows/WindowHost.tsx'
@@ -96,6 +97,7 @@ export async function mount(root: HTMLElement): Promise<void> {
     followDrops()
     followAutoConnect()
     followVideo()
+    followCameras()
     startPlatform()
     followWarnings()
     followAltAmsl()

@@ -6,6 +6,7 @@ import { HomeMark } from '../map/MissionLayer.tsx'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { services, useSetting, useUnits } from '../stores/index.ts'
 import { quadPlanePicture, subPicture } from '../theme/vehicle-pictures.tsx'
+import { cameraAtStart, CameraCard, CameraOptionsCard } from './CameraCard.tsx'
 import { addPlace, checkHeading, checkName, firstPlace, parsePlaces } from './locations.ts'
 import { releases, STABLE, startSwarm, startVehicle, stopSitl, useSitl, type SitlVehicle } from './run.ts'
 import { Terminal } from './Terminal.tsx'
@@ -66,8 +67,8 @@ export default function Sitl() {
     setHeading(p.Heading)
     goTo({ lat: p.Lat, lng: p.Lng })
   }
-  const start = (t: Tile) => void startVehicle(t.name, { vehicle: t.vehicle, model: model.trim() || t.model, home: at, speedup, wipe, extra, release, wind, logging })
-  const swarm = (vehicle: SitlVehicle, oneLink: boolean) => void startSwarm(`Swarm of ${count}`, { vehicle, count, spacing, oneLink, home: at, release, wind, logging })
+  const start = (t: Tile) => void startVehicle(t.name, { vehicle: t.vehicle, model: model.trim() || t.model, home: at, speedup, wipe, extra, release, wind, logging, camera: cameraAtStart() })
+  const swarm = (vehicle: SitlVehicle, oneLink: boolean) => void startSwarm(`Swarm of ${count}`, { vehicle, count, spacing, oneLink, home: at, release, wind, logging, camera: cameraAtStart(true) })
   useShortcut('Ctrl+S', 'Start a swarm of simulated vehicles, each following the one before', () => swarm('copter', true))
   useShortcut('Ctrl+D', 'Start a swarm of separate simulated copters', () => swarm('copter', false))
 
@@ -102,12 +103,15 @@ export default function Sitl() {
   // vehicle's until another is picked
   const text = printed.find((p) => picked.run === status.run && p.vehicle === picked.vehicle) ?? printed[0]
   const nameOf = (n: number) => (n === 0 ? 'Simulator output' : `Vehicle ${n}`)
+  const pick = (vehicle: number) => setPicked({ run: status.run, vehicle })
+  // the camera is that vehicle's too
+  const seen = status.instances?.find((i) => text && (text.vehicle === 0 || i.sysid === text.vehicle))
 
   return (
     <div className="body sitl">
       {text && (
         <div className="pn sitl-printed">
-          {printed.length > 1 && <Tabs label="Simulators" tabs={printed.map((p) => ({ id: String(p.vehicle), label: nameOf(p.vehicle) }))} value={String(text.vehicle)} onChange={(id) => setPicked({ run: status.run, vehicle: Number(id) })} />}
+          {printed.length > 1 && <Tabs label="Simulators" tabs={printed.map((p) => ({ id: String(p.vehicle), label: nameOf(p.vehicle) }))} value={String(text.vehicle)} onChange={(id) => pick(Number(id))} />}
           <Terminal key={`${status.run} ${text.vehicle}`} printed={text} label={nameOf(text.vehicle)} />
         </div>
       )}
@@ -124,7 +128,7 @@ export default function Sitl() {
       <div className="pn side">
         {/* at the top, by the maintainer: how the start goes, then what runs with its Stop, over the options, which are blurred while it does */}
         {(starting ?? (status.running || text)) && (
-          <div style={{ padding: '12px 12px 0' }}>
+          <div className="sitl-now">
             {starting ? (
               <Card role="status" aria-label="Starting the simulator">
                 <div className="fx g12"><span style={{ fontWeight: 700 }}>{starting.what}</span><span className="t2 s12 el grow">{starting.text}</span><LinkButton onClick={starting.cancel}>Cancel</LinkButton></div>
@@ -135,6 +139,11 @@ export default function Sitl() {
                 <div className="fx g12"><span className="grow" style={{ fontWeight: 700 }}>{status.running ? `${status.vehicle ?? 'Simulator'}${status.model ? `, ${status.model}` : ''} is running` : 'The simulator ended'}</span>
                   <Button size="small" variant={status.running ? 'danger-text' : undefined} onClick={() => void stopSitl()}>{status.running ? 'Stop' : 'Close'}</Button></div>
               </Card>
+            )}
+            {!starting && seen && (
+              <CameraCard key={`${status.run} ${seen.instance}`} instance={seen.instance} camera={seen.camera} alone={printed.length === 1}>
+                {printed.length > 1 && <Line name="Vehicle"><Select label="Vehicle" onCard width={168} value={text!.vehicle} onChange={pick} options={printed.map((p) => ({ value: p.vehicle, label: nameOf(p.vehicle) }))} /></Line>}
+              </CameraCard>
             )}
           </div>
         )}
@@ -168,6 +177,7 @@ export default function Sitl() {
             <Line name="Turbulence"><NumberField aria-label="Turbulence" onCard width={96} unit="m/s" min={0} max={20} decimals={0} value={turbulence} onChange={setTurbulence} /></Line>
             <Line name="Extra command line"><Field aria-label="Extra command line" onCard width={200} value={extra} onChange={setExtra} placeholder="--defaults my.parm" /></Line>
           </Card>
+          <CameraOptionsCard />
           <Card title="Swarm">
             <Line name="Count"><NumberField aria-label="Count" onCard width={96} min={1} max={100} decimals={0} value={count} onChange={setCount} /></Line>
             <Line name="Spacing"><NumberField aria-label="Spacing" data-tip="Between vehicles, along the heading" onCard width={96} unit="m" min={1} max={1000} decimals={0} value={spacing} onChange={setSpacing} /></Line>
