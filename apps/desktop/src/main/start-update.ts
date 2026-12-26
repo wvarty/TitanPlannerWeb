@@ -13,16 +13,17 @@ export interface Splash {
 const patience = 5000
 
 /**
+ * `devBuild`: what this one is, which it goes on with unless "Dev updates" says otherwise.
  * True when the app is on its way out, for the new one to start. Anything else opens the app that is there: no internet, a failure,
  * a skip. A version that was installed and isn't the one running is not tried again by itself, or the app would never open.
  */
-export async function updateAtStart(updater: Pick<Updater, 'check' | 'download' | 'install' | 'replaceable'>, settings: Pick<Settings, 'bool' | 'get' | 'set'>, open: () => Splash, wait = patience): Promise<boolean> {
+export async function updateAtStart(updater: Pick<Updater, 'check' | 'download' | 'install' | 'replaceable'>, settings: Pick<Settings, 'bool' | 'get' | 'set'>, open: () => Splash, devBuild: boolean, wait = patience): Promise<boolean> {
   if (settings.bool('offline', false) || !settings.bool('update_at_start', true) || !(await updater.replaceable())) return false
   const splash = open()
   const { skipped } = splash
   try {
     splash.say({ text: 'Checking for updates', percent: -1, skip: true })
-    const checking = updater.check(settings.bool('beta_updates', false))
+    const checking = updater.check(settings.bool('beta_updates', devBuild))
     checking.catch(() => undefined) // it may fail after it was given up
     const offered = (await Promise.race([checking, new Promise<undefined>((done) => {
       setTimeout(done, wait)

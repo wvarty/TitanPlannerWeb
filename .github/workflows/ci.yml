@@ -32,9 +32,9 @@ jobs:
       # where the packaged app looks for its updates: this repository's releases
       TGCS_UPDATE_URL: ${{ github.server_url }}/${{ github.repository }}/releases
       # what the build is for, which the app's window title reads
-      TGCS_CHANNEL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release' || 'development' }}
-      # behind a development build's version (0.5.0.123), so that the app sees each as newer; a release has none
-      TGCS_BUILD: ${{ github.ref != 'refs/heads/main' && github.run_number || '' }}
+      TGCS_CHANNEL: ${{ github.ref == 'refs/heads/main' && 'release' || 'development' }}
+      # behind the version (0.5.0.123), of a release too, so that the app sees every build as newer than those before it
+      TGCS_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -128,7 +128,7 @@ jobs:
         env:
           VERSION: ${{ steps.files.outputs.VERSION }}
         run: |
-          # fails if TitanGCS-$VERSION exists already: raise the version in apps/desktop/package.json first
+          # its number is this run's, so only a run that is started over finds its release there already, and fails
           gh release create "TitanGCS-$VERSION" --target "$GITHUB_SHA" --latest --title "TitanGCS $VERSION" \
             --notes-file notes/release-notes.md \
             dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb \

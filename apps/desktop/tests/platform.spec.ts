@@ -99,7 +99,7 @@ test.describe('beside Titan Planner', () => {
     const userData = await mkdtemp(join(tmpdir(), 'tgcs-e2e-'))
     const theirs = join(userData, 'Mission Planner')
     await mkdir(join(theirs, 'param'), { recursive: true })
-    const config = '<?xml version="1.0"?><Config><distunits>Feet</distunits><beta_updates>True</beta_updates></Config>'
+    const config = '<?xml version="1.0"?><Config><distunits>Feet</distunits><speedunits>knots</speedunits></Config>'
     await writeFile(join(theirs, 'config.xml'), config)
     await writeFile(join(theirs, 'param', 'quad.param'), 'A,1\n')
     await writeFile(join(userData, 'settings.json'), JSON.stringify({ offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal' }))
@@ -154,7 +154,7 @@ test.describe('updates', () => {
     await started.stop()
     const { readFile, writeFile } = await import('node:fs/promises')
     const file = `${started.userData}/settings.json`
-    await writeFile(file, JSON.stringify({ ...(JSON.parse(await readFile(file, 'utf8')) as object), update_url: address }))
+    await writeFile(file, JSON.stringify({ ...(JSON.parse(await readFile(file, 'utf8')) as object), update_url: address, beta_updates: 'False' }))
     const { app, page } = await relaunch()
     await app.evaluate(({ shell }) => { shell.showItemInFolder = () => undefined })
     await go(page, 'SETTINGS')

@@ -11,7 +11,7 @@ const margin = 512 * 1024 * 1024
 /** Set once the person has answered. */
 const answered = 'tp_import'
 /** Ones that mean something only on the computer, or to the program, they came from. */
-const own = /^(MainLocX|MainLocY|MainHeight|MainWidth|MainMaximised|update_check|update_tried|tp_import|.*SplitterDistance)$/
+const own = /^(MainLocX|MainLocY|MainHeight|MainWidth|MainMaximised|update_check|beta_updates|update_tried|tp_import|.*SplitterDistance)$/
 
 /** TP's config.xml in a folder, and its profiles config_<name>.xml. */
 export function lookIn(folder: string, names: readonly string[]): { settings: Record<string, string>; profiles: Map<string, Record<string, string>> } {

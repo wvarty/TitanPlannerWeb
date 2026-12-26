@@ -16,6 +16,7 @@ import { servicesConfig } from '@tgcs/core/api/services-config.ts'
 import { parseTpConfig, Settings } from './settings.ts'
 import { openSplash } from './splash.ts'
 import { updateAtStart } from './start-update.ts'
+import { devBuild } from './version.ts'
 import { colors, Windows } from './windows.ts'
 
 // the tests run beside an installed copy, with settings and logs of their own
@@ -85,7 +86,7 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
     setMenu()
     // not when it was started to open a file: the new one would not know of it
     let splash: ReturnType<typeof openSplash> | undefined
-    if (launches.empty && await updateAtStart(createUpdater(settings), settings, () => (splash = openSplash(colors(settings))))) return
+    if (launches.empty && await updateAtStart(createUpdater(settings), settings, () => (splash = openSplash(colors(settings))), devBuild)) return
     if (quitting) return
     const flashing = new Flashing()
     const windows = new Windows(settings, log, launches, flashing)

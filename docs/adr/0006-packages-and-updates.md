@@ -28,6 +28,6 @@ By the maintainer (2026-12-26), a new version of TitanGCS is put in place as it 
 
 Nothing is installed by itself while the app is open. On Windows nothing is shown while the installer runs, as it is silent.
 
-A development build has CI's run number behind its version (`TGCS_BUILD`: 0.5.0.123, `src/main/version.ts`), so each push to `development` is newer than the one before. The packages' own version stays 0.5.0, as electron-builder takes three numbers.
+Every build of CI has the run's number behind its version (`TGCS_BUILD`: 0.5.0.123, `src/main/version.ts`), a release too, so each push to `development` or `main` is newer than all before it and nobody raises a number for it, as with Titan Planner's `1.3.*`. A build from `development` is offered every later build of `development` and no release, and a release the later releases alone, which are made when `development` is merged into `main`; "Dev updates" (`beta_updates`, ticked by itself in a development build) changes from one to the other. Titan Planner offers a development build the release too. The packages' own version stays 0.5.0, as electron-builder takes three numbers.
 
 Trust rests on https and on who can write to the release host: `checksums.txt` comes from the same place as the package, so it finds damage, not a forger. Signing the releases would close that, and needs the certificates of D-14.

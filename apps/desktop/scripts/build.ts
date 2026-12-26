@@ -67,7 +67,7 @@ const nativeLoader: Plugin = {
   },
 }
 
-/** Behind a development build's version, so that each is newer than the one before: src/main/version.ts */
+/** Behind the version, so that each is newer than the one before: src/main/version.ts */
 export const buildNumber = /^\d+$/.exec(process.env['TGCS_BUILD'] ?? '')?.[0] ?? ''
 
 const node = (entry: string, out: string): BuildOptions => ({

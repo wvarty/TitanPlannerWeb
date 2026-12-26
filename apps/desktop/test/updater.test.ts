@@ -63,13 +63,20 @@ describe('the updater (TP Update.cs)', () => {
     release('latest/download', '0.3.0', {}, 'Titan Planner\n* One (1111111)\n* Two (2222222)\n')
     expect(await updater().check(false)).toEqual({ running: 'Running 0.2.0. The latest release is 0.3.0.', offered: { version: '0.3.0', dev: false, changes: ['Two', 'One'], page: `${address}/latest` } })
   })
-  it('offers a Dev build only when asked to, or to a Dev build', async () => {
-    release('latest/download', '0.2.0')
-    release('download/development-build', '0.2.1')
-    expect(await updater().check(false)).toEqual({ running: 'Running 0.2.0. This is the latest release.' })
-    expect((await updater().check(true)).offered).toMatchObject({ version: '0.2.1', dev: true })
-    release('latest/download', '0.1.0')
-    expect(await updater().check(false)).toMatchObject({ running: 'Running development build 0.2.0. Newer than the latest release.', offered: { version: '0.2.1', dev: true } })
+  it('follows the development builds or the releases, never both', async () => {
+    release('latest/download', '0.5.0.101')
+    release('download/development-build', '0.5.0.100')
+    const offered = async (version: string, dev: boolean) => (await updater({ version }).check(dev)).offered
+    // on development: each new build of it, and not the release that was made of the one it has
+    expect(await offered('0.5.0.99', true)).toMatchObject({ version: '0.5.0.100', dev: true })
+    expect(await offered('0.5.0.100', true)).toBeUndefined()
+    // on releases: the next one, by its run's number alone, whatever development has
+    for (const version of ['0.4.0', '0.5.0', '0.5.0.90']) expect(await offered(version, false)).toMatchObject({ version: '0.5.0.101', dev: false })
+    release('download/development-build', '0.5.0.102')
+    expect(await offered('0.5.0.101', false)).toBeUndefined()
+    expect(await offered('0.5.0.100', true)).toMatchObject({ version: '0.5.0.102', dev: true })
+    served.delete('/releases/download/development-build/version.txt')
+    expect(await offered('0.5.0.100', true)).toBeUndefined()
   })
   it('says so when the host answers something else', async () => {
     release('latest/download', '<html>sign in</html>')

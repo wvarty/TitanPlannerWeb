@@ -62,12 +62,17 @@ export async function importFromFolder(): Promise<void> {
   }
 }
 
+/** 'release' for a build from main: apps/desktop/scripts/build.ts */
+declare const TGCS_CHANNEL: string | undefined
+/** "Dev updates" as long as nobody chose: a development build goes on with development builds, a release with releases. */
+export const devUpdates = typeof TGCS_CHANNEL === 'string' && TGCS_CHANNEL !== 'release'
+
 /** What the last check said: shown by the Updates card. */
 export const useUpdate = create<{ check?: UpdateCheck | undefined; checking: boolean }>(() => ({ checking: false }))
 export async function checkForUpdate(): Promise<UpdateCheck | undefined> {
   useUpdate.setState({ checking: true })
   try {
-    const check = await desktop.call('update.check', { dev: readSetting('beta_updates', false) })
+    const check = await desktop.call('update.check', { dev: readSetting('beta_updates', devUpdates) })
     useUpdate.setState({ check })
     return check
   } finally {
@@ -96,7 +101,7 @@ export async function update(): Promise<void> {
 /** TP Program.cs, Update.CheckForUpdate at startup: once a day, and silent when there is none. */
 async function lookOnceADay(): Promise<void> {
   const today = new Date().toDateString()
-  if (readSetting('offline', false) || (!readSetting('beta_updates', false) && readSetting('update_check', '') === today)) return
+  if (readSetting('offline', false) || (!readSetting('beta_updates', devUpdates) && readSetting('update_check', '') === today)) return
   writeSetting('update_check', today)
   const check = await checkForUpdate().catch((e: unknown) => console.info(`No look for updates: ${e instanceof Error ? e.message : String(e)}`))
   if (check?.offered) toast({

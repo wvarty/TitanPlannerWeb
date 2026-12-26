@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { updateAtStart, type Splash } from '../src/main/start-update.ts'
 
 type U = Parameters<typeof updateAtStart>[0]
-function start(o: Partial<U> = {}, kept: Record<string, string> = {}, onSay?: (text: string, skip: () => void) => void) {
+function start(o: Partial<U> = {}, kept: Record<string, string> = {}, onSay?: (text: string, skip: () => void) => void, devBuild = false) {
   const did: string[] = [], skip = new AbortController()
   const updater: U = {
     replaceable: () => Promise.resolve(true),
@@ -24,13 +24,20 @@ function start(o: Partial<U> = {}, kept: Record<string, string> = {}, onSay?: (t
   return { did, kept, done: updateAtStart(updater, settings, () => {
     did.push('open')
     return splash
-  }, 30) }
+  }, devBuild, 30) }
 }
 
 it('checks, downloads and installs before the app opens', async () => {
   const s = start({}, { beta_updates: 'True' })
   expect(await s.done).toBe(true)
   expect(s.did).toEqual(['open', 'Checking for updates -1', 'check dev', 'Downloading 0.6.0 -1', 'Downloading 0.6.0 5 of 10 MB 50', 'Installing 0.6.0 -1 no skip', 'install'])
+})
+it('goes on with the kind of build it is, unless the person chose', async () => {
+  for (const [devBuild, chosen, asks] of [[true, undefined, 'check dev'], [false, undefined, 'check'], [true, 'False', 'check'], [false, 'True', 'check dev']] as const) {
+    const s = start({}, chosen ? { beta_updates: chosen } : {}, undefined, devBuild)
+    await s.done
+    expect(s.did[2]).toBe(asks)
+  }
 })
 it('shows nothing offline, when it is turned off, and in a copy that cannot replace itself', async () => {
   for (const s of [start({}, { offline: 'True' }), start({}, { update_at_start: 'False' }), start({ replaceable: () => Promise.resolve(false) })]) {

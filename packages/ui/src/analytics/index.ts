@@ -13,7 +13,7 @@ import { onSettings, readSetting } from '../stores/settings.ts'
 import { themeKey } from '../stores/themes.ts'
 import { onFields, readField, readFields, readParam, useLinks, useVehicles } from '../stores/vehicles.ts'
 import { builtin } from '../theme/builtin.ts'
-import { calls, failures, idOf, settings, versionOf, withoutKeys, type Props } from './events.ts'
+import { calls, failures, idOf, named, settings, versionOf, withoutKeys, type Props } from './events.ts'
 import { onTrack, track } from './track.ts'
 
 /** public, and can only add events */
@@ -86,13 +86,13 @@ const now = (): Props => ({ $screen_name: useNavigation.getState().screen, form:
 
 /** What is counted without a call of its own. */
 function follow(): void {
-  track('screen_opened', { screen: useNavigation.getState().screen })
+  track(named(useNavigation.getState().screen, 'opened'))
   useNavigation.subscribe((s, was) => {
-    if (s.screen !== was.screen) track('screen_opened', { screen: s.screen, from: was.screen })
+    if (s.screen !== was.screen) track(named(s.screen, 'opened'), { from: was.screen })
     const page = s.pages[s.screen]
-    if (page !== undefined && page !== was.pages[s.screen]) track('page_opened', { screen: s.screen, page: idOf(page) })
+    if (page !== undefined && page !== was.pages[s.screen]) track(named(s.screen, idOf(page), 'opened'))
   })
-  useTouchState.subscribe((s, was) => { if (s.page && s.page !== was.page) track('panel_opened', { panel: s.page }) })
+  useTouchState.subscribe((s, was) => { if (s.page && s.page !== was.page) track(named(s.page, 'panel_opened')) })
   useLaptop.subscribe((s, was) => { if (s.status === 'joined' && was.status === 'joining') track('laptop_joined', { role: s.role }) })
 
   const read = () => Object.fromEntries(Object.keys(settings).map((k) => [k, readSetting(k, '')]))
@@ -102,9 +102,12 @@ function follow(): void {
     const back = optedOut && !refused()
     optedOut = refused()
     if (chosen !== theme) themed = Date.now()
-    if (chosen !== theme && !back) track('theme_changed', { theme: chosen, from: theme })
+    if (chosen !== theme && !back) track(named('theme', chosen, 'chosen'), { from: theme })
     // the HUD that a theme brings is not chosen
-    for (const [key, setting] of Object.entries(settings)) if (next[key] !== kept[key] && !back && !(key === 'HUD_Style' && Date.now() - themed < 1000)) track('setting_changed', { setting, value: /^[\w .:-]{1,40}$/.test(next[key]!) ? next[key] : 'other' })
+    for (const [key, setting] of Object.entries(settings)) if (next[key] !== kept[key] && !back && !(key === 'HUD_Style' && Date.now() - themed < 1000)) {
+      const value = /^[\w .:-]{1,40}$/.test(next[key]!) ? next[key]! : 'other'
+      track(named(setting, value, 'chosen'), { setting, value })
+    }
     theme = chosen
     kept = next
   })

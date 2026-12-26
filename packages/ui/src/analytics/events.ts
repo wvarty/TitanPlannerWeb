@@ -10,6 +10,11 @@ const count = (v: unknown): number | undefined => (Array.isArray(v) ? v.length :
 
 /** "ArduCopter V4.6.1 (3fc7011a)" is 4.6.1: a build of somebody's own has more in its name */
 export const versionOf = (s: unknown): string | undefined => /\d+\.\d+(?:\.\d+)?/.exec(text(s) ?? '')?.[0]
+/**
+ * What an event is of is in its name (plan_opened), not only in what is said of it: PostHog's lists show the name alone. Only what is one
+ * of a short list of the app's own is put there.
+ */
+export const named = (...parts: (string | undefined)[]): string => parts.filter(Boolean).join('_').toLowerCase().replace(/[^a-z\d]+/g, '_').replace(/^_|_$/g, '')
 /** a plugin's name is its writer's */
 export const idOf = (id: string): string => (/^[\w-]{1,40}$/.test(id) && !id.startsWith('plugin') ? id : 'plugin')
 const missions = ['mission', 'fence', 'rally']
@@ -27,10 +32,10 @@ export const calls: Readonly<Record<string, Tell>> = {
   'plan.write': simply('plan_written', (p) => ({ ...planned(p, p['items']), method: text(p['method']) })),
   'plan.read': simply('plan_read', (p, r) => planned(p, r)),
   'params.write': simply('params_written', (p) => ({ count: count(p['values']) })),
-  'vehicle.setMode': simply('mode_changed', (p, r) => ({ mode: text(p['mode']), outcome: text(of(r)['outcome']) })),
-  'compass.calibrate': (p) => (p['action'] === 'start' ? { name: 'calibration_run', props: { sensor: 'compass' } } : undefined),
-  'accel.calibrate': simply('calibration_run', () => ({ sensor: 'accelerometer' })),
-  'compassmot.run': simply('calibration_run', () => ({ sensor: 'compassmot' })),
+  'vehicle.setMode': (p, r) => ({ name: named('mode', text(p['mode']), 'set'), props: { mode: text(p['mode']), outcome: text(of(r)['outcome']) } }),
+  'compass.calibrate': (p) => (p['action'] === 'start' ? { name: 'compass_calibrated' } : undefined),
+  'accel.calibrate': simply('accelerometer_calibrated'),
+  'compassmot.run': simply('compassmot_run'),
   'motor.test': simply('motor_tested'),
   // TP's name for it
   'firmware.install': simply('firmware_upload', (_, r) => ({ result: text(of(r)['result']), way: 'bootloader' })),
@@ -39,16 +44,16 @@ export const calls: Readonly<Record<string, Tell>> = {
   'logs.analyze': simply('log_analyzed'),
   'dataflash.download': simply('log_downloaded'),
   'playback.open': simply('playback_opened'),
-  'video.start': simply('video_started', (p) => ({ source: text(of(p['source'])['kind']) })),
+  'video.start': (p) => ({ name: named('video', text(of(p['source'])['kind']), 'started') }),
   'offline.download': simply('offline_map_downloaded'),
   'rtk.start': simply('rtk_started'),
-  'swarm.run': simply('swarm_run', (p) => ({ kind: text(p['kind']) })),
+  'swarm.run': (p) => ({ name: named('swarm', text(p['kind']), 'run') }),
   'scripts.run': simply('script_run'),
-  'output.start': simply('output_started', (p) => ({ output: text(p['id']) })),
-  'mirror.add': simply('output_started', () => ({ output: 'mirror' })),
-  'tracker.start': simply('output_started', () => ({ output: 'antenna_tracker' })),
+  'output.start': (p) => ({ name: named(text(p['id']), 'output_started') }),
+  'mirror.add': simply('mirror_output_started'),
+  'tracker.start': simply('antenna_tracker_started'),
   'geotag.tag': simply('photos_geotagged', (p) => ({ count: count(p['photos']) })),
-  'window.popOut': simply('window_popped_out', (p) => ({ window: idOf((text(p['view']) ?? '').replace(/^\w+:/, '')) })),
+  'window.popOut': (p) => ({ name: named(idOf((text(p['view']) ?? '').replace(/^\w+:/, '')), 'popped_out') }),
   // before it: the app closes for it
   'update.download': simply('update_downloaded'),
 }
@@ -64,7 +69,7 @@ export const failures: Readonly<Record<string, (p: Any) => Event>> = {
 
 /** The settings whose change is counted, with the value, which is one of a list of the app's own. */
 export const settings: Readonly<Record<string, string>> = {
-  ui_theme: 'light_or_dark', HUD_Style: 'hud', Interface_Form: 'interface', language: 'language', MapType: 'map', distunits: 'distance_units', speedunits: 'speed_units', altunits: 'altitude_units',
+  ui_theme: 'color_mode', HUD_Style: 'hud', Interface_Form: 'interface', language: 'language', MapType: 'map', distunits: 'distance_units', speedunits: 'speed_units', altunits: 'altitude_units',
 }
 
 /** A joined phone's address has its key to the laptop after the #: docs/adr/0017-joined-devices.md. PostHog's own option for it leaves some of them. */

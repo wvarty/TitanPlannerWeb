@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { calls, failures, idOf, versionOf, withoutKeys } from '../src/analytics/events.ts'
+import { calls, failures, idOf, named, versionOf, withoutKeys } from '../src/analytics/events.ts'
 
 it('what is said of a call is of the app’s own words: no port, address, file, place or name', () => {
   const secret = 'SECRET', at = { lat: -27.123456, lng: 153.654321, alt: 82 }
@@ -21,6 +21,10 @@ it('what is said of a call is of the app’s own words: no port, address, file, 
 it('a plugin’s page has no name, and a version is only its number', () => {
   expect([idOf('failsafe'), idOf('plugin_mine_tab'), idOf('My own page')]).toEqual(['failsafe', 'plugin', 'plugin'])
   expect([versionOf('ArduPlane V4.7.0-dev-smith'), versionOf(''), versionOf(undefined)]).toEqual(['4.7.0', undefined, undefined])
+})
+it('what an event is of is in its name', () => {
+  expect([named('plan', 'opened'), named('setup', 'failsafe', 'opened'), named('mode', 'Alt Hold', 'set'), named('hud', '16:9', 'chosen'), named(undefined, 'output_started')]).toEqual(['plan_opened', 'setup_failsafe_opened', 'mode_alt_hold_set', 'hud_16_9_chosen', 'output_started'])
+  expect(calls['video.start']!({ source: { kind: 'rtsp', url: 'SECRET' } }, undefined)).toEqual({ name: 'video_rtsp_started' })
 })
 it('a joined phone’s key to the laptop, which is in the page’s address, stays here', () => {
   expect(withoutKeys({ $current_url: 'http://192.168.4.84:14590/#join?t=5b11', $session_entry_url: 'https://a.example/?x=1#join?t=5b11', $pathname: '/', $el_text: 'Waypoint #3', $timezone: 'Europe/Paris', $screen_width: 440 }))

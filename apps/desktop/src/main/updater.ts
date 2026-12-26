@@ -65,7 +65,10 @@ export class Updater {
     return v
   }
 
-  /** Update.CheckForUpdate and DescribeRunningBuild. A build newer than the last release is a development one, updated as such. */
+  /**
+   * Update.CheckForUpdate and DescribeRunningBuild. `dev`: development builds are followed, and only those: the release that is made of one
+   * would end it, where Titan Planner offers whichever is newer. Otherwise the releases alone.
+   */
   async check(dev: boolean): Promise<UpdateCheck> {
     const address = this.#address()
     const { version } = this.#o
@@ -74,13 +77,10 @@ export class Updater {
     const release = await this.#version(stable)
     const isDev = compareVersions(version, release) > 0
     const behind = compareVersions(version, release) < 0
-    let offered = behind ? release : undefined
-    let base = stable
-    if (dev || isDev) {
-      // there may be none
-      const build = await this.#version(development).catch(() => undefined)
-      if (build !== undefined && compareVersions(build, offered ?? version) > 0) [offered, base] = [build, development]
-    }
+    const base = dev ? development : stable
+    // there may be no development build
+    const newest = dev ? await this.#version(development).catch(() => undefined) : release
+    const offered = newest !== undefined && compareVersions(newest, version) > 0 ? newest : undefined
     const running = `Running ${isDev ? 'development build ' : ''}${version}. ${isDev ? 'Newer than the latest release.' : behind ? `The latest release is ${release}.` : 'This is the latest release.'}`
     if (offered === undefined) {
       this.#offer = undefined
@@ -89,8 +89,7 @@ export class Updater {
     if (this.#offer?.version !== offered) this.#ready = undefined
     this.#offer = { base, version: offered }
     const changes = parseChangeLog(await this.#text(`${base}/ChangeLog.txt`).catch(() => ''), 5)
-    const onDev = base === development
-    return { running, offered: { version: offered, dev: onDev, changes, page: onDev ? `${address}/tag/development-build` : `${address}/latest` } }
+    return { running, offered: { version: offered, dev, changes, page: dev ? `${address}/tag/development-build` : `${address}/latest` } }
   }
 
   async download(signal: AbortSignal, onProgress: (p: ImportProgress) => void): Promise<{ install: boolean; file: string }> {

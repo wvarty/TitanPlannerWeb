@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { AppInfo } from '@tgcs/core/api/desktop.ts'
 import { Button, Card, Checkbox, LinkButton, showError, showMessage } from '../components/index.ts'
-import { checkForUpdate, update, useUpdate } from '../shell/platform.tsx'
+import { checkForUpdate, devUpdates, update, useUpdate } from '../shell/platform.tsx'
 import { desktop, useSetting } from '../stores/index.ts'
 import { repository } from './links.ts'
 
@@ -16,7 +16,7 @@ export function useAppInfo(): AppInfo | undefined {
 /** The version in use, the kind of updates wanted, and the new one when there is one. TP ConfigPlanner's update buttons, UpdateNotice.cs */
 export function UpdatesCard({ title = <span className="cap">Updates</span> }: { title?: ReactNode }) {
   const info = useAppInfo()
-  const [dev, setDev] = useSetting('beta_updates', false)
+  const [dev, setDev] = useSetting('beta_updates', devUpdates)
   const [atStart, setAtStart] = useSetting('update_at_start', true)
   const { check, checking } = useUpdate()
   const offered = check?.offered
@@ -24,7 +24,7 @@ export function UpdatesCard({ title = <span className="cap">Updates</span> }: { 
   return (
     <Card>
       {title}
-      <div className="col"><span className="n" style={{ fontWeight: 700 }}>{info?.version ?? '-'}</span><span className="s12 t2">{check?.running ?? (dev ? 'Development builds and releases' : 'Releases')}</span></div>
+      <div className="col"><span className="n" style={{ fontWeight: 700 }}>{info?.version ?? '-'}</span><span className="s12 t2">{check?.running ?? (dev ? 'Development builds' : 'Releases')}</span></div>
       {offered && (
         <div className="col g6" role="status">
           <span className="bb">{offered.dev ? 'A new Dev build is available' : `TitanGCS ${offered.version} is available`}</span>
