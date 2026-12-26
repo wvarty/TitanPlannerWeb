@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useT } from '../components/text.ts'
 import { can } from '../stores/browser.ts'
 
-const repository = 'wvarty/TitanPlannerWeb', tag = 'development-build'
+const repository = 'Titan-Dynamics/TitanGCS', tag = 'development-build'
 export const releasePage = `https://github.com/${repository}/releases/tag/${tag}`
 export type System = 'macOS' | 'Windows' | 'Linux'
 /** The end of the installer's name: artifactName in apps/desktop/electron-builder.yml */

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { method } from '../rpc/index.ts'
 
 /** This app's own pages on GitHub. */
-export const repository = 'https://github.com/wvarty/TitanPlannerWeb'
+export const repository = 'https://github.com/Titan-Dynamics/TitanGCS'
 /**
  * The only sites that are shown. TP ConfigAM32.cs, ConfigTitanLRS.cs, ConfigLRSBackpack.cs, ConfigEdgeTXBuddy.cs. Each gets its own storage, and may ask for a device of the
  * kinds named here, which the person then picks. The `guide-` ones are what HELP shows beside its list of guides, by the maintainer: they are given no device.

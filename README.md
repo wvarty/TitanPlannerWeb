@@ -7,10 +7,10 @@
 **A modern ground control station for ArduPilot vehicles.**<br>
 Windows, macOS, Linux, Android and the browser.
 
-[**Download**](https://github.com/wvarty/TitanPlannerWeb/releases/latest) &nbsp;·&nbsp;
-[Development build](https://github.com/wvarty/TitanPlannerWeb/releases/tag/development-build) &nbsp;·&nbsp;
+[**Download**](https://github.com/Titan-Dynamics/TitanGCS/releases/latest) &nbsp;·&nbsp;
+[Development build](https://github.com/Titan-Dynamics/TitanGCS/releases/tag/development-build) &nbsp;·&nbsp;
 [Build it yourself](#build-from-source) &nbsp;·&nbsp;
-[Report a problem](https://github.com/wvarty/TitanPlannerWeb/issues)
+[Report a problem](https://github.com/Titan-Dynamics/TitanGCS/issues)
 
 <img alt="FLY: the HUD, the dashboard and the vehicle followed over 3D terrain" src=".github/screenshots/fly.webp">
 
@@ -76,7 +76,7 @@ with a JSON file: [write your own](docs/themes.md).
 - **Connections:** serial, TCP, UDP, WebSocket, Bluetooth LE and WinUSB, auto-connect, discovery on the network, MAVLink
   signing, and mirrors to other ground stations.
 - **Video:** RTSP, UDP, MJPEG, HLS, capture cards and GStreamer pipelines, with the HUD recorded over it.
-- **Extend it:** [JavaScript plugins](docs/plugins.md) with permissions, and Titan Planner's Python scripts.
+- **Extend it:** [JavaScript plugins](docs/plugins.md) with permissions, and [Titan Planner](https://github.com/Titan-Dynamics/TitanPlanner)'s Python scripts.
 
 ## Install
 
@@ -86,8 +86,8 @@ with a JSON file: [write your own](docs/themes.md).
 | **macOS**, Apple silicon | `TitanGCS-…-mac-arm64.dmg` |
 | **Linux**, x64 | `TitanGCS-…-linux-x86_64.AppImage`, or the `.deb` |
 
-Get them from the [latest release](https://github.com/wvarty/TitanPlannerWeb/releases/latest), or the newest changes from
-the [development build](https://github.com/wvarty/TitanPlannerWeb/releases/tag/development-build). To update,
+Get them from the [latest release](https://github.com/Titan-Dynamics/TitanGCS/releases/latest), or the newest changes from
+the [development build](https://github.com/Titan-Dynamics/TitanGCS/releases/tag/development-build). To update,
 install the newer one over it.
 
 The installers are not signed yet, so the system asks the first time:
@@ -95,7 +95,7 @@ The installers are not signed yet, so the system asks the first time:
 - **Windows:** in SmartScreen choose **More info**, then **Run anyway**.
 - **macOS:** open System Settings > **Privacy & Security** and choose **Open Anyway**.
 
-**Coming from Titan Planner?** TitanGCS installs beside it and offers to import its settings and files on the first start,
+**Coming from [Titan Planner](https://github.com/Titan-Dynamics/TitanPlanner)?** TitanGCS installs beside it and offers to import its settings and files on the first start,
 and later in SETTINGS > **Import from Titan Planner**. Nothing of Titan Planner's is changed.
 
 ### Where it runs
@@ -116,8 +116,8 @@ You need [Node.js](https://nodejs.org) 22.12 or later (24 LTS is best; 25 and la
 is needed.
 
 ```bash
-git clone https://github.com/wvarty/TitanPlannerWeb.git
-cd TitanPlannerWeb
+git clone https://github.com/Titan-Dynamics/TitanGCS.git
+cd TitanGCS
 corepack pnpm install
 corepack pnpm dev
 ```
@@ -135,11 +135,11 @@ commands, and [docs/adr](docs/adr) why things are as they are.
 
 ## How far along it is
 
-Version 0.5 is a preview: keep a ground station you trust at hand while you fly with it. Each feature of Titan Planner has
+Version 0.5 is a preview: keep a ground station you trust at hand while you fly with it. Each feature of [Titan Planner](https://github.com/Titan-Dynamics/TitanPlanner) has
 a row in the [parity matrix](spec/docs/07-parity-matrix.md) with the test that proves it, or what is still missing. The
 Titan Planner bugs found and fixed on the way are in [docs/parity](docs/parity).
 
-Something wrong or missing? HELP > **Report a problem** opens an [issue](https://github.com/wvarty/TitanPlannerWeb/issues)
+Something wrong or missing? HELP > **Report a problem** opens an [issue](https://github.com/Titan-Dynamics/TitanGCS/issues)
 with your version filled in.
 
 ## Data and credits
@@ -155,4 +155,4 @@ with your version filled in.
 
 ## License
 
-[GPL v3](COPYING.txt), as Titan Planner.
+[GPL v3](COPYING.txt), as [Titan Planner](https://github.com/Titan-Dynamics/TitanPlanner).

@@ -21,7 +21,7 @@ set -euo pipefail
 channel=${1:?usage: release-notes.sh <dev|main> [notes.md] [ChangeLog.txt]}
 md_out=${2:-}
 txt_out=${3:-}
-repo_url=${REPO_URL:-${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-wvarty/TitanPlannerWeb}}
+repo_url=${REPO_URL:-${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-Titan-Dynamics/TitanGCS}}
 title=${RELEASE_TITLE:-}
 max=150
 

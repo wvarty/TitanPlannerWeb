@@ -1,7 +1,7 @@
 /**
  * Gives the app its name, TitanGCS, everywhere it had the former one (until 0.4.0): `node tools/rename/rename.ts`. It can be run
- * again: what has the name already stays. With `--repo owner/name`, the addresses of the repository too, once it has moved:
- * GitHub sends the old ones on, not the new ones back.
+ * again: what has the name already stays. The addresses of the repository too, which has moved to Titan-Dynamics/TitanGCS (or
+ * to `--repo owner/name`): GitHub sends the old ones on, not the new ones back.
  *
  * A branch from before the rename takes it in without its conflicts so, where SCRIPT is the commit that is this script and what it
  * changed: `git merge SCRIPT^`, `git merge -s ours SCRIPT`, this script from SCRIPT and a commit, then `git merge` of the rest.
@@ -14,10 +14,10 @@ import { dirname, join } from 'node:path'
 
 const root = join(import.meta.dirname, '../..')
 const at = process.argv.indexOf('--repo')
-const repo = at < 0 ? undefined : process.argv[at + 1]
-if (at >= 0 && !/^[\w.-]+\/[\w.-]+$/.test(repo ?? '')) throw new Error('--repo owner/name')
+const repo = at < 0 ? 'Titan-Dynamics/TitanGCS' : process.argv[at + 1] ?? ''
+if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('--repo owner/name')
 
-/** the repository's address, until it has moved, and lines that tell of the former name */
+/** the repository's former address, which is sent on to the new one below, and lines that tell of the former name */
 const kept = /wvarty\/TitanPlannerWeb|\bcd TitanPlannerWeb|^.*until 0\.4\.0.*$/gm
 const name: [RegExp, string][] = [
   // as it was written on its first day
@@ -96,7 +96,7 @@ for (const file of new Set(git('ls-files', '-z', '--cached', '--others', '--excl
   for (const [from, to] of rules) text = text.replace(from, (...m: string[]) => { places++; return to.replace('$1', () => m[1]!) })
   // eslint-disable-next-line no-control-regex
   text = text.replace(/\u0001(\d+)\u0001/g, (_, i: string) => stays[Number(i)]!)
-  if (repo) text = text.replaceAll('wvarty/TitanPlannerWeb', repo).replaceAll('cd TitanPlannerWeb', `cd ${repo.split('/')[1]}`)
+  text = text.replaceAll('wvarty/TitanPlannerWeb', repo).replaceAll('cd TitanPlannerWeb', `cd ${repo.split('/')[1]}`)
   if (text !== before) {
     writeFileSync(path, text)
     files++

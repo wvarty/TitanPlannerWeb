@@ -6,8 +6,6 @@ import { expect, it } from 'vitest'
 
 const root = join(import.meta.dirname, '../../..')
 const former = /titan ?-?planner ?-?web|@tpn\/|\bTPN_[A-Z]|\btpn|titan[ -]gcs/i
-/** where the repository is until it has moved */
-const told = /wvarty\/TitanPlannerWeb|\bcd TitanPlannerWeb/g
 /** others' data, in which the letters mean something else */
 const others = [':!tools/rename', ':!apps/desktop/test/name.test.ts', ':!testdata', ':!packages/outputs/src/data', ':!packages/core/data', ':!packages/core/src/logs/generated']
 
@@ -19,7 +17,8 @@ it.skipIf(!existsSync(join(root, '.git')))('the former name is nowhere', () => {
     const bytes = readFileSync(join(root, f))
     const text = bytes.includes(0) ? '' : bytes.toString('utf8')
     return [...(former.test(f) ? [f] : []), ...(former.test(text) ? text.split('\n').flatMap((line, i) => {
-      const rest = line.includes('until 0.4.0') ? '' : line.replace(told, '')
+      // the repository has moved to Titan-Dynamics/TitanGCS: its former address is of the former name, and found as that
+      const rest = line.includes('until 0.4.0') ? '' : line
       return former.test(rest) ? [`${f}:${i + 1} ${rest.trim().slice(0, 120)}`] : []
     }) : [])]
   })
