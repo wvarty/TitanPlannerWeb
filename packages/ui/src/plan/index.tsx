@@ -66,7 +66,7 @@ function Panel() {
 
 export default function Screen() {
   startPlan()
-  const [docking] = useSetting('FP_docking', 'Bottom')
+  const [docking] = useSetting('FP_docking', 'Right')
   const right = docking === 'Right'
   const profile = useProfile()
   return (

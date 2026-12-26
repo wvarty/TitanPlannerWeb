@@ -13,7 +13,8 @@ import { PLAN_NAMES, problemText } from './table-cells.ts'
 export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
   const plan = usePlan()
   const { type, settings: s, units, vehicle, vehicleClass } = plan
-  const [docking, setDocking] = useSetting('FP_docking', 'Bottom')
+  // by the maintainer beside the map on a new install: TP's is under it
+  const [docking, setDocking] = useSetting('FP_docking', 'Right')
   const meters = (label: string, value: number, unit: { name: string; multiplier: number }, width: number, tip: string, set: (v: number) => void, min?: number) => (
     <label className="fx g6 s12 t2 nw" data-tip={tip}>{label}
       <NumberField value={value * unit.multiplier} decimals={2} width={width} unit={unit.name} min={min} style={{ height: 28 }} onChange={(v) => set(v / unit.multiplier)} aria-label={label} />
@@ -50,11 +51,12 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
       {type === 0 && meters('Alt Warn', s.altWarning, units.alt, 66, 'Write stops for a waypoint lower than this', (altWarning) => setPlanSettings({ altWarning }))}
       {type !== 1 && editor.rows.some((r) => r.checked) && <Button size="small" onClick={() => void verifyHeights()}>Verify WP Height</Button>}
       <span className="grow" />
-      {type === 0 && editor.rows.length > 0 && (problems.length === 0 ? <Tag tone="good"><Icon name="check" size={12} />Checked: no problems</Tag>
+      {type === 0 && editor.rows.length > 0 && (problems.length === 0 ? <Tag tone="good"><Icon name="check" size={12} />Checked</Tag>
         : <span data-tip={problems.slice(0, 12).join('\n')}><Tag tone="caution"><Icon name="warn" size={12} />{problems.length === 1 ? problems[0] : `${problems.length} problems`}</Tag></span>)}
       <LinkButton className="s12" data-tip="Add a row below the selected one" onClick={() => void addBelow()}>Add</LinkButton>
       <LinkButton className="s12" disabled={editor.rows.length === 0} onClick={clearAll}>Clear All</LinkButton>
-      <IconButton icon="swap" label="Switch Docking" onClick={() => setDocking(docking === 'Right' ? 'Bottom' : 'Right')} />
+      {/* the picture of where it goes: under the map, or beside it */}
+      <IconButton icon={docking === 'Right' ? 'dockfoot' : 'dockside'} label="Switch Docking" onClick={() => setDocking(docking === 'Right' ? 'Bottom' : 'Right')} />
     </div>
     </>
   )

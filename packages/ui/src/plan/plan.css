@@ -81,7 +81,7 @@
 .plan-list>.head{display:flex;align-items:center;gap:10px;height:28px;flex:none;padding:0 14px 0 16px}
 .wp-list{flex:1;min-height:0;overflow:auto;padding:2px 8px 0;overflow-anchor:none}
 .wps{position:relative}
-.wp-card{position:absolute;left:0;right:0;top:0;display:grid;grid-template:"tick hold cmd acts" ". . line line" ". . rest rest"/auto auto minmax(0,1fr) auto;align-items:center;gap:4px 6px;padding:6px 6px 8px 8px;border-radius:var(--r-fit);background:var(--p2);box-shadow:var(--line-card);user-select:none;transition:transform var(--normal) var(--ease-move),box-shadow var(--quick);--c:var(--p3)}
+.wp-card{position:absolute;left:0;right:0;top:0;display:grid;grid-template:"tick hold cmd acts" "line line line line" "rest rest rest rest"/auto auto minmax(0,1fr) auto;align-items:center;gap:4px 6px;padding:6px 6px 8px 8px;border-radius:var(--r-fit);background:var(--p2);box-shadow:var(--line-card);user-select:none;transition:transform var(--normal) var(--ease-move),box-shadow var(--quick);--c:var(--p3)}
 .wp-card.on{box-shadow:inset 0 0 0 1.5px var(--cy)}
 .wp-card.picked{background:color-mix(in srgb,var(--cy) 16%,var(--p2));box-shadow:inset 0 0 0 1.5px var(--cy)}
 .wp-card.held{z-index:3;transition:box-shadow var(--quick);box-shadow:var(--shade-menu),inset 0 0 0 1.5px var(--cy);cursor:grabbing}
@@ -94,7 +94,7 @@
 .wp-card.on .num{background:var(--cy);color:var(--on-cy)}
 /* the command's name stands over the left edge of its values */
 .wp-card>.cmd{grid-area:cmd;display:flex;min-width:0}
-.wp-card>.cmd .fld.select{background:none;box-shadow:none;width:auto;max-width:100%;min-width:0;height:28px;padding:0 6px;margin-left:-6px;font-size:13px;justify-content:flex-start;gap:4px}
+.wp-card>.cmd .fld.select{background:none;box-shadow:none;width:auto;max-width:calc(100% + 6px);min-width:0;height:28px;padding:0 6px;margin-left:-6px;font-size:13px;justify-content:flex-start;gap:4px}
 .wp-card>.cmd .fld.select:hover,.wp-card>.cmd .fld.select.open{background:var(--c)}
 .wp-card>.cmd .fld.select:focus-visible{box-shadow:inset 0 0 0 1.5px var(--cy)}
 .wp-card>.acts{grid-area:acts;display:flex;align-items:center;gap:2px}
@@ -118,10 +118,14 @@
 .wp-card .foot{display:flex;align-items:center;gap:10px;min-height:26px;margin-right:-6px}
 /* beside each other where there is room: under the map */
 @container plan-list (min-width:460px){.wp-card .vals{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@container plan-list (min-width:760px){
-  .wp-card{grid-template:"tick hold cmd line acts" ". . rest rest rest"/auto auto minmax(0,240px) minmax(0,1fr) auto;padding:5px 6px 5px 8px}
-  .wp-card .vals{grid-template-columns:repeat(16,minmax(0,1fr))}
+/* Where there is room for them beside the command they are on its line, the altitude right after it, however long its name;
+   what is under them from the card's left. Too long a line loses the end of its distance, and nothing is written over */
+@container plan-list (min-width:580px){
+  .wp-card{grid-template:"tick hold cmd line acts" "rest rest rest rest rest"/auto auto auto minmax(0,1fr) auto;padding:5px 6px 5px 8px}
+  .wp-card>.line{overflow:hidden}
+  .wp-card>.line>.nw{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
+@container plan-list (min-width:760px){.wp-card .vals{grid-template-columns:repeat(16,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.wp-card{transition:none}}
 .plan-empty{padding:18px 8px;max-width:420px}
 .plan-rules{max-height:180px;overflow:auto;background:var(--p2);border-radius:var(--r3);padding:2px}
