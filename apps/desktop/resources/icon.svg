@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- TitanGCS: an aircraft over range rings, in grays alone. scripts/icon.ts makes every size of it, and takes the parts by their ids -->
+  <defs>
+    <radialGradient id="ground" cx=".66" cy=".3" r=".98"><stop offset="0" stop-color="#626365"/><stop offset=".48" stop-color="#2b2c2d"/><stop offset="1" stop-color="#0e0e0f"/></radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+    <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="215" y1="1040" x2="380" y2="650"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="-58" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#e2e2e3"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <linearGradient id="shaded" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="58" y2="0"><stop offset="0" stop-color="#bcbdbe"/><stop offset="1" stop-color="#818284"/></linearGradient>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000" flood-opacity=".6"/></filter>
+    <clipPath id="shape"><rect width="1024" height="1024" rx="228"/></clipPath>
+  </defs>
+  <g id="all" clip-path="url(#shape)">
+    <rect id="tile" width="1024" height="1024" fill="url(#ground)"/>
+    <g id="rings" fill="none" stroke="#fff" stroke-width="5">
+      <circle cx="590" cy="434" r="190" stroke-opacity=".17"/><circle cx="590" cy="434" r="350" stroke-opacity=".14"/><circle cx="590" cy="434" r="510" stroke-opacity=".12"/><circle cx="590" cy="434" r="670" stroke-opacity=".09"/><circle cx="590" cy="434" r="830" stroke-opacity=".06"/>
+    </g>
+    <path id="trail" fill="url(#fade)" d="M268 1057L252 1041L238 1025L226 1010L216 995L208 981L202 968L197 955L194 943L192 931L192 919L194 908L196 896L200 885L205 873L211 861L219 849L227 837L237 824L248 811L260 798L273 784L287 769L303 754L319 739L335 723L353 706L371 689L390 670L354 634L336 653L318 671L301 688L285 706L270 722L255 739L241 754L228 770L216 785L205 800L195 815L187 830L179 845L173 859L168 874L164 889L162 904L162 919L164 934L167 949L172 964L179 979L187 993L197 1008L209 1023L223 1039L238 1055L256 1071Z"/>
+    <g id="craft" filter="url(#drop)">
+      <g transform="translate(588 436) rotate(45) scale(6.7)">
+        <path fill="url(#lit)" d="M0-60C-3-52-6.5-40-7.5-22L-58 14V25L-8 9.5L-6 34L-20 46V54L0 48Z"/>
+        <path fill="url(#shaded)" d="M0-60C3-52 6.5-40 7.5-22L58 14V25L8 9.5L6 34L20 46V54L0 48Z"/>
+      </g>
+    </g>
+  </g>
+  <rect id="rim" x="5" y="5" width="1014" height="1014" rx="223" fill="none" stroke="url(#edge)" stroke-width="10"/>
+</svg>
