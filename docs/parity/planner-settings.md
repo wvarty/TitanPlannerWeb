@@ -47,6 +47,7 @@ Pages, FLY tabs, parameters by name and description, modes, arming, windows, too
 | Swarm on one link, or a link each | `sitl/run.ts` | H: two copters on one link; the screen's Count and Spacing in S; a link each: services' tests only |
 | Download with progress and Cancel | `sitl/run.ts` | services' tests; the screen's Cancel: not proven |
 | Stop; stopped too when the vehicle's links are closed | `sitl/run.ts` | S; the second not proven |
+| (not in TP) Camera: on or off, mode, FPS, port, analog noise, its URL; for each vehicle that runs, too. With one vehicle it is on the HUD after the start, and the Video tab's own stream is back after Stop | `sitl/CameraCard.tsx`, `sitl/camera/`, `sitl/hud-video.ts` | `sitl-camera/camera.test.ts` (map, track, noise); S "a tile starts its vehicle ...". By hand on Windows: its picture beside `sitl_video.py`'s from the same four places; two copters of a swarm with a camera each |
 | Logging, wind and turbulence, swarm spacing, the output of one vehicle (`GCSViews/SITL.Layout.cs`, TP `43e057b72`) | `sitl/index.tsx`, `services/src/sitl/sitl.ts`, `sitl/output.ts` | `sitl.test.ts`, `sitl-screen.test.ts` (files and arguments); the wind in flight: not proven |
 
 ## HELP

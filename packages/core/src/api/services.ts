@@ -11,6 +11,7 @@ import { geotagMethods } from './services-geotag.ts'
 import { sshLogsMethods } from './services-ssh-logs.ts'
 import { sshMethods } from './services-ssh.ts'
 import { paramsServicesMethods, type ParamsServicesEvents } from './services-params.ts'
+import { cameraAtStart, cameraMethods, type SitlCamera } from './services-camera.ts'
 
 /**
  * `restricted`: the service's terms limit fetching its tiles directly, or are not established to allow it (D-05).
@@ -47,7 +48,7 @@ export interface ElevationModel {
 export interface TerrainGrid { heights: Float32Array; loading: boolean; tooWide: boolean }
 export interface SortedLogs { moved: number; deleted: number; skipped: { path: string; reason: string }[] }
 export interface TlogEntry { path: string; name: string; size: number; modified: number }
-export interface SitlInstance { instance: number; port: number; sysid: number; running: boolean }
+export interface SitlInstance { instance: number; port: number; sysid: number; running: boolean; camera: SitlCamera }
 /** What one simulator printed, oldest first. `vehicle` is its number in a swarm, from 1, and 0 for one alone. */
 export interface SitlOutput { vehicle: number; lines: string[] }
 export interface SitlStatus {
@@ -106,15 +107,16 @@ const id = z.string()
 const sitlVehicle = z.enum(['copter', 'plane', 'rover', 'sub'])
 /** TP's version box: "Latest (Dev)", "Beta", "Stable", "As downloaded" */
 const sitlRelease = z.enum(['DEV', 'BETA', 'OFFICIAL', 'asDownloaded'])
-/** The wind (SIM_WIND_SPD in m/s, SIM_WIND_DIR it blows from, SIM_WIND_TURB) and whether logs are written. */
+/** The wind (SIM_WIND_SPD in m/s, SIM_WIND_DIR it blows from, SIM_WIND_TURB), whether logs are written, and the camera: in a swarm `on` counts for every vehicle. */
 const sitlConditions = {
-  wind: z.object({ speed: z.number().min(0), direction: z.number(), turbulence: z.number().min(0) }).default({ speed: 0, direction: 0, turbulence: 0 }), logging: z.boolean().default(true),
+  wind: z.object({ speed: z.number().min(0), direction: z.number(), turbulence: z.number().min(0) }).default({ speed: 0, direction: 0, turbulence: 0 }), logging: z.boolean().default(true), camera: cameraAtStart,
 }
 export const servicesMethods = {
   ...firmwareMethods,
   ...paramsServicesMethods,
   ...logsServicesMethods,
   ...videoMethods,
+  ...cameraMethods,
   ...geotagMethods,
   ...sshLogsMethods,
   ...sshMethods,

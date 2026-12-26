@@ -292,7 +292,12 @@ export const providers: readonly ProviderDef[] = [
   { id: 'GDAL Custom', attribution: '', maxZoom: NO_LIMIT, terms: 'restricted', needs: 'imagery', local: true, layers: ['GoogleSatelliteMap', 'GDAL Custom'] },
 ]
 
-const byId = new Map(providers.map((p) => [p.id, p]))
+/** What a simulated vehicle's camera shows (packages/ui/src/sitl/camera), and no map offers: Esri's imagery, and Mapzen's heights as colors, open data on AWS. */
+const cameraProviders: readonly ProviderDef[] = [
+  { ...arcgis('ArcGIS_World_Imagery', 'World_Imagery'), maxZoom: 19 },
+  { id: 'Terrarium', attribution: 'Mapzen, AWS Terrain Tiles', maxZoom: 15, terms: 'open', url: (t) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${t.z}/${t.x}/${t.y}.png` },
+]
+const byId = new Map([...providers, ...cameraProviders].map((p) => [p.id, p]))
 export const findProvider = (id: string): ProviderDef | undefined => byId.get(id)
 /** The cache folders a provider's tiles are in, bottom layer first. TP OfflineMapPack.TileDirNames. */
 export const layersOf = (id: string): string[] => byId.get(id)?.layers ?? [id]

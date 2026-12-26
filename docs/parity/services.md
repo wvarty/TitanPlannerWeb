@@ -53,6 +53,7 @@ TP paths are in the Titan Planner source; "Where" is under `packages/services/sr
 | Arguments, a folder for each model, HOME, wipe, extra arguments | `sitl/sitl.ts` | S "arguments", "running"; SITL "starts a copter ..." |
 | Swarm on one link or a port each | startSwarm | S "chain a swarm ..."; SITL "puts a swarm ...", "gives each vehicle ...", "a swarm of planes / rovers / subs on one link" |
 | Model list, default home | `sitl.options` | SITL "model ...": each of the 34 starts, and its heartbeat has the right vehicle type |
+| (not in TP) A camera in each vehicle's nose, as an RTSP stream | `sitl/camera.ts`, `sitl/flightgear.ts` (where the vehicle is), `video/rtsp-server.ts`; drawn in `packages/ui/src/sitl/camera` | S `sitl-camera.test.ts`, `video/rtsp-server.test.ts`: from the simulator's packets to the app's own RTSP player. ffmpeg and VLC: not tried |
 | (not in TP) macOS simulators that come with the app, nothing fetched | `sitl/images.ts`, `apps/desktop/resources/sitl/SOURCE.md` | S "runs what comes with the app ..."; SITL "the simulators that come with the app", with a network that fails |
 
 ## Logs: `ExtLibs/Utilities/LogSort.cs`, `Utilities/LogIndex`
@@ -71,6 +72,7 @@ Maps:
 - The default is GoogleHybridMap, the maintainer's choice, where TP's is GoogleSatelliteMap (D-05). `terms` is this project's cautious reading: only OpenStreetMap, OpenSeaMap and the Japanese survey's maps are `open`. It is not legal advice.
 - A hybrid is not put together here. `tile()` gives one provider's own layer and `layers` says what to draw, bottom first.
 - The 26 providers on other grids are turned into Web Mercator tiles (`tiles/grids.ts`, `tiles/image.ts`); see `maps.md`.
+- Two more are fetched for the simulated vehicles' cameras alone, and are on no list of maps: Esri's World Imagery (`restricted`, as Esri's others) and the Terrarium heights on AWS (open data).
 - OpenStreetMap stops at zoom 19, where its servers do. Its areas download one tile at a time; others four at a time, TP one.
 - ArcGIS is asked over https; TP's http addresses redirect there.
 - Bing's embedded session key is not looked up, only the user-independent addresses are used.
