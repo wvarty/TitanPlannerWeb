@@ -44,7 +44,7 @@ async function stayInAuto(vehicle: string): Promise<void> {
   throw new Error(`The simulated plane did not stay in Auto\n${said}`)
 }
 
-export async function flyDemo(): Promise<void> {
+async function flyDemo(): Promise<void> {
   track('demo_flight_started')
   useDemo.setState({ vehicle: undefined })
   await startVehicle('Demo Flight', {
