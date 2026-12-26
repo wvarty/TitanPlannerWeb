@@ -41,6 +41,26 @@ Tests: **U** `packages/core/test/map3d/{terrain,scene}.test.ts` (TP's Map3DTerra
 | P-3D-12 | Comes back from a lost graphics context | none | E |
 | P-3D-13 | Without a vehicle it follows the 2D map; a vehicle counts once it has a position | `Scene/VehiclePosition.cs` | U, E, S |
 
+## The one map (F-80)
+
+By the maintainer the 2D map and this one are one: `packages/ui/src/map`, MapLibre's, which every screen's map already was. There is one scene, always 3D, with the ground's heights and everything at its own; 2D is its camera straight above, all but without perspective. Nothing has a flat version but what is drawn on the ground. The 3D Map tab and its window are gone.
+
+| What | Where | Proof |
+|---|---|---|
+| Terrain from the elevation service and a sky, from the start | `map/camera.ts` dress, `map/terrain.ts` (`dem://` tiles, Terrarium) | L in the app under test over made-up hills; real ground seen by the maintainer |
+| 2D, 3D, Chase and FPV in FLY (Alt+F for FPV); 2D and 3D in PLAN. From above the camera's angle of view is 2°, MapLibre's own from a tilt of 25° on, so that what is high is over its place on the ground | `fly/map/FlyMap.tsx` ViewSwitch, `map/TiltButton.tsx`, `map/camera.ts` fit | L; the zoom is the same after every change of view (measured) |
+| Blender's mouse and trackpad: the middle button turns, Shift moves, Ctrl zooms; two fingers turn | `map/camera.ts` blenderControls | L (middle button); the trackpad not tried |
+| Every vehicle a model at its height in every view, eased as TP's (VehicleTracker, Smooth Movement), never smaller than its 2D picture was; its lines, turn arc and avoidance rings at its height; the others by InactiveDisplayStyle | `map/ModelLayer.tsx`, `map/poses.ts` | L |
+| A theme's arrow for the vehicles and the person's own picture of them stay pictures, at the vehicle's height; the numbers of several vehicles too | `map/VehicleLayer.tsx` | not looked at |
+| The map that follows a vehicle follows the eased one | `fly/map/Follow.tsx` | not looked at moving |
+| Waypoints, rally points and Guided's target at their height, each on a line to the ground; the legs with their arrowheads, the line to the waypoint flown to and the trail at their heights | `map/MissionLayer.tsx` missionHeights, `map/scene3d.ts`, `map/layers.tsx` MapMarker `alt` | L |
+| Fences as walls to FENCE_ALT_MAX over home (100 m without it) over their lines on the ground, inclusions too | `map/MissionLayer.tsx` FenceLayer | L |
+| ADS-B aircraft as models at their height; their facts under the mouse there | `map/ModelLayer.tsx`, `map/airspace/AdsbLayer.tsx` | L (the models); the facts not tried |
+| Chase and FPV draw from a few centimeters to 300 km, and the view from above from well before the ground: MapLibre's own start would cut off the model and the ground under it | `map/camera.ts` depthRange, fit (MapLibre's camera state, no public call) | L |
+| One Map Settings window, the 3D map's under 3D | `fly/map/MapSettings.tsx` | L |
+
+Not as the 2D map had them: a leg's dashes (jumps and takeoff legs are solid), the casing under the legs, the part of the leg behind the vehicle in another color, ADS-B pictures by category (a plane, a helicopter or a copter model). Not on the one map yet: clouds, the HUD over the map, Stats For Nerds, legs that follow the ground for terrain altitudes, loiter circles at their height, what plugins, KML, photos and the gimbal draw (on the ground as before). The old engine's files in `packages/ui/src/map3d` (`Map3DView.tsx`, `engine.ts`, `gl/`, `NerdStats.tsx`, `SettingsDialog.tsx`) and the ADS-B pictures in `map/airspace/sprites` are no longer reached; `sources.ts`, `tile.worker.ts`, `settings.ts` and `vehicles.ts` are still used. `apps/desktop/tests/map3d.spec.ts` is of the old tab, and the app tests that count on the flat map's lines and settings names are stale.
+
 ## Speed
 
 Apple M4, macOS, a hidden window of 1440 by 900, Google satellite over Zermatt, three vehicles, Stats For Nerds open: 144 frames a second on average (the screen's rate), 113 to 118 in the slowest, 0.5 to 1.0 ms of the interface's time for each, while 30 to 50 tiles a second loaded. Repeat it with

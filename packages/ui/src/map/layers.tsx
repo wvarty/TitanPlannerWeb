@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Marker, type GeoJSONSource, type LayerSpecification } from 'maplibre-gl'
 import { useMap, type LngLat } from './MapView.tsx'
+import { project3, sceneOf } from './scene3d.ts'
 import { filled, useTokens } from '../theme/tokens.ts'
 
 type Layer = LayerSpecification extends infer L ? (L extends { source: string } ? Omit<L, 'source'> : never) : never
@@ -70,9 +71,11 @@ export interface MapMarkerProps {
   onDrop?: (at: LngLat) => void
   anchor?: 'center' | 'bottom' | 'left' | 'right'
   z?: number
+  /** meters above sea level: it stands there, over its place on the ground */
+  alt?: number | undefined
 }
 /** React content at a place on the map. */
-export function MapMarker({ at, children, draggable = false, onDragStart, onDrag, onDrop, anchor = 'center', z }: MapMarkerProps) {
+export function MapMarker({ at, children, draggable = false, onDragStart, onDrag, onDrop, anchor = 'center', z, alt }: MapMarkerProps) {
   const map = useMap()
   const marker = useRef<{ m: Marker; el: HTMLElement }>(undefined)
   if (!marker.current) {
@@ -102,6 +105,25 @@ export function MapMarker({ at, children, draggable = false, onDragStart, onDrag
   }, [m, el, at.lng, at.lat, draggable, z])
   // apart from the place: putting it on the map again would end a drag whose own place is drawn as it goes
   useEffect(() => { m.addTo(map) }, [m, map])
+  // Lifted to its height by as many pixels as that is on the screen now, with each picture the map draws. The marker's own
+  // place stays the one on the ground, so a drag moves that.
+  useEffect(() => {
+    if (alt === undefined) return
+    const scene = sceneOf(map)
+    let was = ''
+    const lift = () => {
+      const up = project3(map, { lat: at.lat, lng: at.lng, alt })
+      const down = up && map.project([at.lng, at.lat])
+      const by: [number, number] = up && down ? [Math.round((up.x - down.x) * 2) / 2, Math.round((up.y - down.y) * 2) / 2] : [0, 0]
+      if (was !== (was = by.join())) m.setOffset(by)
+    }
+    lift()
+    scene.onDraw.add(lift)
+    return () => {
+      scene.onDraw.delete(lift)
+      m.setOffset([0, 0])
+    }
+  }, [m, map, at.lat, at.lng, alt])
   return createPortal(children, el)
 }
 

@@ -1,11 +1,18 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { DowdingLayer, dowdingMenu } from '../dowding/index.tsx'
 import { speechConversion } from '@tpn/core/state/speech.ts'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import type { CurrentState } from '@tpn/core/state/current-state.ts'
 import type { LatLngAlt } from '@tpn/core/state/geo.ts'
-import { Disc, Menu, type MenuEntry } from '../../components/index.ts'
-import { AreaSelect, MapView, PropagationLayer, GeoLayer, lineFeature, collection, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat } from '../../map/index.ts'
+import { Disc, Menu, Segmented, type MenuEntry } from '../../components/index.ts'
+import { useMapMode, type MapMode } from '../../map/camera.ts'
+import { ModelLayer } from '../../map/ModelLayer.tsx'
+import { baseOf } from '../../map/poses.ts'
+import { sceneOf } from '../../map/scene3d.ts'
+import { Rig } from './Rig.tsx'
+import { keysText } from '../../shell/shortcut-list.ts'
+import { useShortcut } from '../../shell/shortcuts.ts'
+import { AreaSelect, MapView, PropagationLayer, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat } from '../../map/index.ts'
 import { desktop, fastRef, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
 import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
 import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
@@ -25,11 +32,11 @@ import { gimbalMenu, GimbalPointer, GimbalStage } from '../../video/GimbalOnMap.
 import { PhotoLayer } from '../photos/PhotoLayer.tsx'
 import { PluginLayers, pluginMenu } from '../../plugins/parts.tsx'
 import { usePhotos } from '../photos/photos.ts'
-import { css, slot } from '../../theme/tokens.ts'
+import { css, token } from '../../theme/tokens.ts'
 
 recordTracks()
 
-/** The 2D map of the FLY screen. TP FlightData.cs gMapControl1 and DataMapOverlay.cs. */
+/** The map of the FLY screen: TP's 2D map (FlightData.cs gMapControl1, DataMapOverlay.cs) and its 3D map (Controls/Map3D) in one (F-80). */
 export function FlyMap() {
   const [provider] = useSetting('MapType', '')
   const [doubleClick] = useSetting('DoubleClickFlyToHere', true)
@@ -53,7 +60,7 @@ export function FlyMap() {
   return (
     <>
       <GimbalStage>
-      <MapView provider={provider} label="Map"
+      <MapView provider={provider} label="Map" tilt
         onDoubleClick={(at, e) => {
           // a waypoint's own click is the one that counts there
           if (doubleClick && !(e.originalEvent.target as Element).closest('.wpm')) void flyToHere(at)
@@ -77,22 +84,22 @@ export function FlyMap() {
         <AisLayer />
         <VehicleLayer />
         <Vehicles />
-        {rotate && !several && vehicle !== undefined && <Rotate vehicle={vehicle} />}
-        <Follow vehicle={vehicle} on={following} onDragged={() => setDragged(true)} />
+        <Views vehicle={vehicle} following={following} rotate={rotate && !several} onDragged={() => setDragged(true)} />
         <div className="over">
           <div className="fly-left col g8">
-            <Disc icon="wrench" label="2D Map Settings" onClick={() => setSettings(true)} />
+            <Disc icon="wrench" label="Map Settings" onClick={() => setSettings(true)} />
             <Disc icon="follow" label="Follow" pressed={following} className={following ? 'on' : ''} onClick={() => {
               setFollows(!following)
               setDragged(false)
             }} />
           </div>
+          <ViewSwitch vehicle={vehicle !== undefined} />
           <MissionProgressBar />
-          <ZoomRail />
+          <Free><ZoomRail /></Free>
           <div className="fly-where col g6">
             {wind && <Wind />}
             <RemoteIdStatus />
-            <MapScale />
+            <Free><MapScale /></Free>
             {where && <Where />}
           </div>
         </div>
@@ -100,6 +107,40 @@ export function FlyMap() {
       </GimbalStage>
       {menu && <Menu anchor={menu} entries={mapMenu(menu.at, overlap, several, copter, dowding)} label="Map" onClose={() => setMenu(undefined)} />}
       {settings && <MapSettings onClose={() => setSettings(false)} />}
+    </>
+  )
+}
+
+/** From above, from the side, behind the vehicle and from it: the one map's views. The last two go with a vehicle. */
+function ViewSwitch({ vehicle }: { vehicle: boolean }) {
+  const [mode, setMode] = useMapMode()
+  const [rotate] = useSetting('CHK_maprotation', false)
+  // TP's key of its 3D map
+  useShortcut('Alt+F', 'Look from the vehicle, and back', () => { if (vehicle) setMode(mode === 'fpv' ? 'chase' : 'fpv') })
+  return (
+    <div className="fly-view">
+      <Segmented<MapMode> look="accent" label="View" value={mode} onChange={(m) => setMode(m, !rotate)} options={[
+        { value: '2d', label: '2D' }, { value: '3d', label: '3D', tip: 'Or drag with the middle button' },
+        { value: 'chase', label: 'Chase', disabled: !vehicle, tip: 'Behind the vehicle. Drag to go round it, scroll to come closer' }, { value: 'fpv', label: 'FPV', disabled: !vehicle, tip: `From the vehicle (${keysText('Alt+F')})` },
+      ]} />
+    </div>
+  )
+}
+/** What is of the map's own zoom: not there while the camera goes with a vehicle, whose distance is another. */
+function Free({ children }: { children: ReactNode }) {
+  const [mode] = useMapMode()
+  return mode === 'chase' || mode === 'fpv' ? null : children
+}
+/** What moves the camera, and the vehicles' models: the map follows the vehicle and turns with it while it is free, and goes with it in Chase and FPV. */
+function Views({ vehicle, following, rotate, onDragged }: { vehicle: string | undefined; following: boolean; rotate: boolean; onDragged(): void }) {
+  const [mode] = useMapMode()
+  const rig = mode === 'chase' || mode === 'fpv'
+  return (
+    <>
+      <ModelLayer hide={mode === 'fpv' ? vehicle : undefined} />
+      {rig && <Rig vehicle={vehicle} mode={mode} />}
+      {rotate && mode === '2d' && vehicle !== undefined && <Rotate vehicle={vehicle} />}
+      <Follow vehicle={vehicle} on={following && !rig} onDragged={onDragged} />
     </>
   )
 }
@@ -142,15 +183,18 @@ function mapMenu(at: LngLat, overlap: boolean, several: boolean, copter: boolean
   ]
 }
 
-const trackLayers = [
-  { id: 'track-case', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': slot('map.casing'), 'line-opacity': 0.45, 'line-width': 5 } },
-  { id: 'track', type: 'line' as const, layout: { 'line-join': 'round' as const, 'line-cap': 'round' as const }, paint: { 'line-color': slot('map.track'), 'line-width': 2.5 } },
-]
-/** The way the selected vehicle came. */
+/** The way the selected vehicle came, at the heights it flew. */
 function Track() {
-  const points = useTrack(useSelectedKey())
-  const data = useMemo(() => collection(points.length > 1 ? [lineFeature(points)] : []), [points])
-  return <GeoLayer id="track" data={data} layers={trackLayers} />
+  const map = useMap()
+  const vehicle = useSelectedKey()
+  const points = useTrack(vehicle)
+  useEffect(() => {
+    if (vehicle === undefined) return
+    const scene = sceneOf(map), base = baseOf(vehicle)
+    scene.set('track', { lines: [{ path: points.map((p) => ({ lat: p.lat, lng: p.lng, alt: base + p.alt })), color: token('map.track'), width: 2.5 }] })
+    return () => { scene.set('track', undefined) }
+  }, [map, vehicle, points])
+  return null
 }
 
 function MapScale() {

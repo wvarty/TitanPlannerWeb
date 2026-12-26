@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from
 import type { MapMouseEvent } from 'maplibre-gl'
 import { Button, Disc, Icon, IconButton, Menu, Pill, type IconName, type MenuEntry } from '../components/index.ts'
 import { useT } from '../components/text.ts'
+import { ModelLayer } from '../map/ModelLayer.tsx'
+import { TiltButton } from '../map/TiltButton.tsx'
 import { AreaSelect, MapView, PropagationLayer, Scale, useMap, VehicleLayer, ZoomRail, type LngLat } from '../map/index.ts'
 import { pickProvider, useProviders } from '../map/MapView.tsx'
 import { PoiLayer } from '../map/poi/PoiLayer.tsx'
@@ -99,7 +101,7 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
       // a press that closes a menu does only that. A menu's own presses come through here too
       if ((e.target as Element).closest('.map')) opened.current = document.querySelector('.menu:not(.leaving)') !== null
     }}>
-      <MapView provider={provider} label="Plan map" onPointer={(at) => usePointer.setState({ at: at && { lat: at.lat, lng: at.lng } })}
+      <MapView provider={provider} label="Plan map" tilt onPointer={(at) => usePointer.setState({ at: at && { lat: at.lat, lng: at.lng } })}
         onClick={(at, e) => {
           if (!opened.current) click(at, e)
         }}
@@ -120,6 +122,7 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
         <RallyPlan {...handlers} />
         <PoiLayer />
         <VehicleLayer />
+        <ModelLayer />
         {extensions.map((x, i) => x.Layer && <ErrorBoundary key={i} name="A part of PLAN"><x.Layer /></ErrorBoundary>)}
         <MarkedArea /><Drawn /><Measure /><Boxes />
         <ProfileMark profile={profile} />
@@ -146,6 +149,7 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
             <Disc icon="poly" label="Polygon" onClick={show('Polygon', () => polygonEntries(centerOf()))} />
             <Disc icon="tgt" label="Zoom to" onClick={show('Zoom to', zoomEntries)} />
             <Disc icon="layers" label="Map" onClick={show('Map', () => [{ label: 'Grid', checked: grid, onSelect: () => setGrid(!grid) }, 'divider', { label: 'Inject Custom Map', onSelect: () => void injectCustomMap() }])} />
+            <TiltButton />
             <Parts />
           </div>
           <ZoomRail />

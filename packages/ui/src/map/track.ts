@@ -5,9 +5,11 @@ import type { LngLat } from './MapView.tsx'
 import { addPoint } from './track-math.ts'
 
 /** The way each vehicle came, kept for as long as the app runs, whichever page is open. TP keeps NUM_tracklength points (200), one each 0.3 s. */
-const tracks = new Map<VehicleKey, LngLat[]>()
+/** `alt`: above home, as the vehicle says it */
+export interface TrackPoint extends LngLat { alt: number }
+const tracks = new Map<VehicleKey, TrackPoint[]>()
 const listeners = new Set<() => void>()
-const empty: LngLat[] = []
+const empty: TrackPoint[] = []
 let timer: ReturnType<typeof setInterval> | undefined
 
 function tick(): void {
@@ -15,7 +17,7 @@ function tick(): void {
   let any = false
   for (const key of Object.keys(useVehicles.getState().vehicles)) {
     const f = fastRef(key).current
-    const next = f && addPoint(tracks.get(key) ?? empty, f, limit)
+    const next = f && addPoint<TrackPoint>(tracks.get(key) ?? empty, f, limit, (p) => ({ lat: p.lat, lng: p.lng, alt: p.alt }))
     if (next) {
       tracks.set(key, next)
       any = true
@@ -37,5 +39,5 @@ const subscribe = (cb: () => void) => {
   listeners.add(cb)
   return () => { listeners.delete(cb) }
 }
-export const useTrack = (key: VehicleKey | undefined): readonly LngLat[] =>
+export const useTrack = (key: VehicleKey | undefined): readonly TrackPoint[] =>
   useSyncExternalStore(subscribe, () => (key === undefined ? empty : tracks.get(key) ?? empty))

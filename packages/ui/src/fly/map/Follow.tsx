@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { VehicleKey } from '@tpn/core/api/link.ts'
 import { useMap } from '../../map/MapView.tsx'
-import { fastRef } from '../../stores/index.ts'
+import { posesOf } from '../../map/poses.ts'
+import { fastRef, readSetting } from '../../stores/index.ts'
 import { follow, type Glide } from './glide.ts'
 
 /** Keeps the vehicle in the middle: the map glides at its pace. TP FlightData.cs AutoPanTick. Dragging the map ends it. */
@@ -17,9 +18,13 @@ export function Follow({ vehicle, on, onDragged }: { vehicle: VehicleKey | undef
   useEffect(() => {
     if (!on || vehicle === undefined) return
     const state: Glide = { fix: undefined, since: 0, last: 0 }
-    let frame = requestAnimationFrame(function tick(now) {
-      frame = requestAnimationFrame(tick)
-      const f = fastRef(vehicle).current
+    // after the vehicles' places of this frame are worked out: with Smooth Movement the map follows the eased one, which the
+    // vehicle is drawn at, and not its last fix
+    const poses = posesOf(map)
+    const off = poses.use((now) => {
+      const fix = fastRef(vehicle).current
+      const eased = readSetting('map3d_smooth_movement', true) ? poses.get(vehicle) : undefined
+      const f = fix && eased ? { ...fix, lat: eased.lat, lng: eased.lng } : fix
       if (!f || (f.lat === 0 && f.lng === 0) || map.isZooming() || map.dragPan.isActive()) return
       const { clientWidth: width, clientHeight: height } = map.getContainer()
       if (!width || !height) return
@@ -29,7 +34,7 @@ export function Follow({ vehicle, on, onDragged }: { vehicle: VehicleKey | undef
         map.jumpTo({ center: map.unproject([width / 2 + step.x, height / 2 + step.y]) })
       }
     })
-    return () => { cancelAnimationFrame(frame) }
+    return off
   }, [map, vehicle, on])
   // The vehicle is in the middle and stays there as the map is zoomed: the wheel and two fingers zoom about the middle while it
   // is followed, and about the pointer otherwise. By the maintainer; TP's zoom is always about the pointer (F-60).

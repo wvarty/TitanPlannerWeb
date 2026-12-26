@@ -2,49 +2,19 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { predict } from '@tpn/core/outputs/adsb/index.ts'
 import { fastRef, readField, readUnits, useSelectedKey } from '../../stores/index.ts'
 import { MapMarker } from '../layers.tsx'
+import { project3 } from '../scene3d.ts'
 import { useMap, type LngLat } from '../MapView.tsx'
 import { IconButton } from '../../components/index.ts'
 import { PlaneFacts } from './PlaneFacts.tsx'
-import { factsFrom, planeColor, sprite, useTraffic } from './traffic.ts'
+import { factsFrom, useTraffic } from './traffic.ts'
 import { token } from '../../theme/tokens.ts'
 
-const SIZE = 72, RAD = Math.PI / 180
-const files = import.meta.glob<string>('./sprites/*.png', { eager: true, query: '?url', import: 'default' })
-const pictures = new Map<string, HTMLImageElement>()
-const colored = new Map<string, HTMLCanvasElement>()
+const RAD = Math.PI / 180
 
-/** A sprite with its white parts in a color; undefined until it has loaded. TP GMapMarkerADSBPlane.ColorSprite. */
-function picture(name: string, color: string): HTMLCanvasElement | undefined {
-  const key = `${name} ${color}`
-  const done = colored.get(key)
-  if (done) return done
-  let image = pictures.get(name)
-  if (!image) {
-    image = new Image()
-    image.src = files[`./sprites/${name}.png`]!
-    pictures.set(name, image)
-  }
-  if (!image.complete || !image.naturalWidth) return undefined
-  const layer = (draw: (c: CanvasRenderingContext2D) => void) => {
-    const el = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE })
-    draw(el.getContext('2d', { willReadFrequently: true })!)
-    return el
-  }
-  const fill = layer((c) => {
-    c.fillStyle = color
-    c.fillRect(0, 0, SIZE, SIZE)
-  }).getContext('2d')!.getImageData(0, 0, 1, 1).data
-  const el = layer((c) => {
-    c.drawImage(image, 0, 0, SIZE, SIZE)
-    const data = c.getImageData(0, 0, SIZE, SIZE)
-    for (let i = 0; i < data.data.length; i += 4) if (data.data[i + 3] && data.data[i] === 255 && data.data[i + 1] === 255 && data.data[i + 2] === 255) data.data.set(fill, i)
-    c.putImageData(data, 0, 0)
-  })
-  colored.set(key, el)
-  return el
-}
-
-/** The aircraft around, carried along between two updates; and what the vehicle's obstacle avoidance sees, as circles. */
+/**
+ * What goes with the aircraft around, which are models at their height in the map's own picture (ModelLayer.tsx): their facts
+ * under the mouse and where one was pressed; and what the vehicle's obstacle avoidance sees, as circles on the ground.
+ */
 export function AdsbLayer() {
   const map = useMap()
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -67,24 +37,14 @@ export function AdsbLayer() {
       drawn = planes.length > 0
       const now = Date.now()
       for (const p of planes) {
+        if (p.obstacle === undefined) continue
         const at = predict(p, now), { x, y } = map.project([at.lng, at.lat])
         if (x < -60 || y < -60 || x > w + 60 || y > h + 60) continue
-        if (p.obstacle !== undefined) {
-          ctx.strokeStyle = token('map.traffic.danger')
-          ctx.lineWidth = 3
-          ctx.beginPath()
-          ctx.arc(x, y, Math.max(2, (p.obstacle * 512 * 2 ** map.getZoom()) / (40075016.686 * Math.cos(at.lat * RAD))), 0, 2 * Math.PI)
-          ctx.stroke()
-          continue
-        }
-        const { name, scale } = sprite(p.category)
-        const image = picture(name, planeColor(p))
-        if (!image) continue
-        ctx.save()
-        ctx.translate(x, y)
-        ctx.rotate((p.heading - map.getBearing()) * RAD)
-        ctx.drawImage(image, (-SIZE * scale) / 2, (-SIZE * scale) / 2, SIZE * scale, SIZE * scale)
-        ctx.restore()
+        ctx.strokeStyle = token('map.traffic.danger')
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.arc(x, y, Math.max(2, (p.obstacle * 512 * 2 ** map.getZoom()) / (40075016.686 * Math.cos(at.lat * RAD))), 0, 2 * Math.PI)
+        ctx.stroke()
       }
     }
     const loop = () => {
@@ -105,9 +65,9 @@ export function AdsbLayer() {
     const at = (e: { point: { x: number; y: number } }) => {
       const now = Date.now()
       return useTraffic.getState().planes.filter((p) => p.obstacle === undefined).map((p) => {
-        const to = predict(p, now), q = map.project([to.lng, to.lat])
-        return { id: p.id, away: Math.hypot(q.x - e.point.x, q.y - e.point.y) }
-      }).filter((p) => p.away < 18).sort((a, b) => a.away - b.away)[0]?.id
+        const to = predict(p, now), q = project3(map, to)
+        return { id: p.id, away: q ? Math.hypot(q.x - e.point.x, q.y - e.point.y) : Infinity }
+      }).filter((p) => p.away < 22).sort((a, b) => a.away - b.away)[0]?.id
     }
     let mouse: { point: { x: number; y: number } } | undefined
     const look = () => { setTip(mouse && at(mouse)) }
@@ -179,7 +139,7 @@ function PlaneTip({ id, onClose }: { id: string; onClose?: () => void }) {
   const own = fast && { lat: fast.lat, lng: fast.lng, altasl: readField('altasl', vehicle) ?? 0 }
   const facts = factsFrom(plane, readUnits(), now, own)
   return (
-    <Beside at={predict(plane, now)}>{(style) => (
+    <Beside at={predict(plane, now)} lifted>{(style) => (
       <div className="pill ghost plane-tip" role="tooltip" style={style}>
         <PlaneFacts facts={facts} />
         {onClose && <span ref={closes(onClose)}><IconButton icon="x" iconSize={13} label={`Close ${facts.name}`} /></span>}
@@ -187,11 +147,11 @@ function PlaneTip({ id, onClose }: { id: string; onClose?: () => void }) {
     )}</Beside>
   )
 }
-/** Beside a place, on its other side near the right edge, where it would be cut off. */
-function Beside({ at, children }: { at: LngLat; children(style: CSSProperties): ReactNode }) {
+/** Beside a place, on its other side near the right edge, where it would be cut off. `lifted`: at the place's height on the tilted map. */
+function Beside({ at, lifted = false, children }: { at: LngLat & { alt?: number }; lifted?: boolean; children(style: CSSProperties): ReactNode }) {
   const map = useMap()
   const left = map.project(at).x > map.getContainer().clientWidth / 2
-  return <MapMarker key={String(left)} at={at} anchor={left ? 'right' : 'left'} z={5}>{children({ [left ? 'marginRight' : 'marginLeft']: 26 })}</MapMarker>
+  return <MapMarker key={String(left)} at={at} anchor={left ? 'right' : 'left'} z={5} alt={lifted ? at.alt : undefined}>{children({ [left ? 'marginRight' : 'marginLeft']: 26 })}</MapMarker>
 }
 export const Tip = ({ at, text }: { at: LngLat; text: string }) => (
   <Beside at={at}>{(style) => <div className="pill ghost s12" role="tooltip" style={{ ...style, height: 'auto', padding: '5px 10px', whiteSpace: 'pre-line', pointerEvents: 'none' }}>{text}</div>}</Beside>

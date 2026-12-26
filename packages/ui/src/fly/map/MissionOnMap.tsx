@@ -1,15 +1,19 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { missionLegs } from '@tpn/core/mission/estimate.ts'
 import type { MissionItem } from '@tpn/core/mission/item.ts'
 import { missionOverlay } from '@tpn/core/mission/overlay.ts'
 import type { LatLngAlt } from '@tpn/core/state/geo.ts'
 import type { VehicleClass } from '@tpn/core/state/current-state.ts'
 import { cx } from '../../components/cx.ts'
-import { ActiveLine, collection, FenceLayer, GeoLayer, lineFeature, FlownPart, MapMarker, MissionLayer, RallyLayer } from '../../map/index.ts'
+import { FenceLayer, MapMarker, MissionLayer, RallyLayer, useMap } from '../../map/index.ts'
+import { useGround } from '../../map/heights.ts'
+import { missionHeights } from '../../map/MissionLayer.tsx'
+import { baseOf, posesOf } from '../../map/poses.ts'
+import { sceneOf } from '../../map/scene3d.ts'
 import { legacyOverlay } from '../../map/legacy.ts'
-import { useField, useItems, useParam, useSelectedVehicle, useSetting, useUnits } from '../../stores/index.ts'
+import { useField, useItems, useParam, useSelectedKey, useSelectedVehicle, useSetting, useUnits } from '../../stores/index.ts'
 import { goToWaypoint } from './commands.tsx'
-import { slot } from '../../theme/tokens.ts'
+import { token } from '../../theme/tokens.ts'
 
 const nowhere: LatLngAlt = { lat: 0, lng: 0, alt: 0 }
 /** The vehicle's mission: its home, and its items with waypoint 1 first. */
@@ -28,7 +32,6 @@ const useRadius = (names: [string, string]): number => {
   return a ?? b ?? 0
 }
 
-const guidedLayers = [{ id: 'guided', type: 'line' as const, paint: { 'line-color': slot('map.guided'), 'line-width': 3 } }]
 /** The vehicle's mission, fence, rally points and where Guided takes it. TP FlightData.cs mainloop, WPOverlay2.cs. */
 export function MissionOnMap() {
   const { home, items } = useMission()
@@ -50,23 +53,45 @@ export function MissionOnMap() {
   }, [home, items, vehicleClass, wpRadius, loiterRadius, units, now])
   const fenceItems = useMemo(() => fence.map((f) => f.item), [fence]), rallyItems = useMemo(() => rally.map((r) => r.item), [rally])
   const guided = useSelectedVehicle()?.guided
-  const lat = useField('lat', 0), lng = useField('lng', 0)
   const target = guided && mode.toLowerCase() === 'guided' && (guided.lat !== 0 || guided.lng !== 0) ? guided : undefined
-  const here = useMemo(() => ({ lat, lng }), [lat, lng])
-  const line = useMemo(() => collection(target && (lat !== 0 || lng !== 0) ? [lineFeature([{ lat, lng }, target])] : []), [target, lat, lng])
   const altitude = (i: MissionItem) => `Alt: ${(i.alt * units.alt.multiplier).toFixed(0)} ${units.alt.name}`
   // Only in Auto is a waypoint being flown to (TP MissionProgress.cs, as the strip over the map): in another mode the vehicle still
   // says a waypoint's number, and nothing here is drawn by it
   const flying = mode.toLowerCase() === 'auto' && wpno > 0, current = flying ? wpno : 0
+  // The lines to where it is going start at the vehicle's height and end at the waypoint's, or at Guided's
+  const map = useMap()
+  const ground = useGround()
+  const vehicle = useSelectedKey()
+  const going = useMemo(() => {
+    if (vehicle === undefined) return undefined
+    const to = flying ? overlay.markers.find((m) => m.number === current) : undefined
+    const height = to && missionHeights(overlay, ground).get(current)
+    return {
+      waypoint: to && height !== undefined ? { lat: to.lat, lng: to.lng, alt: height } : undefined,
+      guided: target && { lat: target.lat, lng: target.lng, alt: baseOf(vehicle) + target.alt },
+    }
+  }, [vehicle, flying, overlay, current, ground, target])
+  useEffect(() => {
+    if (!going || vehicle === undefined) return
+    const poses = posesOf(map), scene = sceneOf(map)
+    const off = poses.use(() => {
+      const p = poses.get(vehicle)
+      scene.set('going', p && { lines: [
+        ...(going.waypoint ? [{ path: [p, going.waypoint], color: token('map.route.active'), width: 3 }] : []),
+        ...(going.guided ? [{ path: [p, going.guided], color: token('map.guided'), width: 3 }] : []),
+      ] })
+    })
+    return () => {
+      off()
+      scene.set('going', undefined)
+    }
+  }, [map, vehicle, going])
   return (
     <>
       <FenceLayer items={fenceItems} home={home} />
       <MissionLayer overlay={overlay} plain={!now} {...(flying && { current })} {...(click && { onClick: (n: number) => { if (n > 0) void goToWaypoint(n) } })} />
-      <FlownPart overlay={overlay} current={current} at={here} />
-      <ActiveLine overlay={overlay} current={current} at={here} />
       <RallyLayer items={rallyItems} altitude={altitude} />
-      <GeoLayer id="guided" data={line} layers={guidedLayers} />
-      {target && <MapMarker at={target} z={2}><div className="wpm active" role="img" aria-label="Guided target" data-tip={`Guided Mode\n${altitude(target)}`}>G</div></MapMarker>}
+      {target && <MapMarker at={target} z={2} alt={going?.guided?.alt}><div className="wpm active" role="img" aria-label="Guided target" data-tip={`Guided Mode\n${altitude(target)}`}>G</div></MapMarker>}
     </>
   )
 }

@@ -7,7 +7,9 @@ import { AJAXError, Map as GlMap, type MapMouseEvent, type StyleSpecification } 
 import type { MapProvider } from '@tpn/core/api/services.ts'
 import { IconButton, Pill } from '../components/index.ts'
 import { readSetting, services, writeSetting } from '../stores/index.ts'
+import { blenderControls, dress, sky } from './camera.ts'
 import { scaleBar } from './scale.ts'
+import { forget } from './terrain.ts'
 import { amount, token, useTokens } from '../theme/tokens.ts'
 
 const Context = createContext<GlMap | undefined>(undefined)
@@ -76,13 +78,15 @@ export interface MapViewProps {
   onDoubleClick?: (at: LngLat, e: MapMouseEvent) => void
   onContextMenu?: (at: LngLat, e: ReactMouseEvent) => void
   onPointer?: (at: LngLat | undefined) => void
+  /** it can be tilted and turned into the 3D map (camera.ts) */
+  tilt?: boolean
   /** layers and controls: they find the map with useMap */
   children?: ReactNode
   label?: string
 }
 
-/** A 2D map of the chosen provider. Layers go inside it. */
-export function MapView({ provider = '', remember = 'maplast', onClick, onDoubleClick, onContextMenu, onPointer, children, label = 'Map' }: MapViewProps) {
+/** A map of the chosen provider, seen from above until it is tilted. Layers go inside it. */
+export function MapView({ provider = '', remember = 'maplast', tilt = false, onClick, onDoubleClick, onContextMenu, onPointer, children, label = 'Map' }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<GlMap>()
   const [blocked, setBlocked] = useState(false)
@@ -99,7 +103,7 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       m = new GlMap({
         container: box.current!, style: providerStyle(undefined), attributionControl: false, doubleClickZoom: false, dragRotate: false, pitchWithRotate: false,
         center: [readSetting(`${remember}_lng`, 149.16523), readSetting(`${remember}_lat`, -35.363261)], zoom: Math.max(0, readSetting(`${remember}_zoom`, 16) - 1),
-        maxZoom: 23, fadeDuration: 0, trackResize: false,
+        maxZoom: 23, fadeDuration: 0, trackResize: false, maxPitch: tilt ? 85 : 0,
       })
     } catch (e) {
       console.warn('No map:', e)
@@ -108,6 +112,8 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
     }
     setFailed(false)
     m.touchZoomRotate.disableRotation()
+    // two fingers dragged up would tilt it without its terrain: the 3D button and the middle button do (camera.ts)
+    m.touchPitch.disable()
     m.keyboard.disableRotation()
     m.on('click', (e) => calls.current.onClick?.(e.lngLat, e))
     m.on('dblclick', (e) => calls.current.onDoubleClick?.(e.lngLat, e))
@@ -135,7 +141,11 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
         save()
       }, 1500)
     })
-    m.once('style.load', () => { setMap(m) })
+    const controls = tilt ? blenderControls(m) : undefined
+    m.once('style.load', () => {
+      if (tilt) dress(m)
+      setMap(m)
+    })
     // in the same frame as its box: its own way is every 50 ms, which lags behind a bar that is dragged and a panel that comes in
     const sizes = new ResizeObserver(() => { if (box.current?.clientWidth) m.resize().redraw() })
     sizes.observe(box.current!)
@@ -145,9 +155,11 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       if (timer !== undefined) save()
       clearTimeout(timer)
       setMap(undefined)
+      controls?.()
+      forget(m)
       m.remove()
     }
-  }, [remember])
+  }, [remember, tilt])
 
   useEffect(() => {
     if (!map || !chosen) return
@@ -156,6 +168,8 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
     map.setStyle(providerStyle(chosen), {
       transformStyle: (before, next) => ({
         ...next,
+        // the ground's heights and the sky of a tilted map stay
+        ...(before?.terrain && { terrain: before.terrain }), ...(before?.sky && { sky: before.sky }),
         sources: { ...Object.fromEntries(Object.entries(before?.sources ?? {}).filter(([k]) => !k.startsWith('base:'))), ...next.sources },
         layers: [...next.layers, ...(before?.layers ?? []).filter((l) => l.id !== 'ground' && !l.id.startsWith('base:'))],
       }),
@@ -165,6 +179,7 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
 
   useEffect(() => (map ? useTokens.subscribe(() => {
     if (map.getLayer('ground')) map.setPaintProperty('ground', 'background-color', token('map.ground'))
+    if (map.getTerrain()) map.setSky(sky())
     for (const { id } of map.getStyle().layers) if (id.startsWith('base:')) for (const [k, v] of Object.entries(tone())) map.setPaintProperty(id, k as keyof ReturnType<typeof tone>, v)
   }) : undefined), [map])
 
