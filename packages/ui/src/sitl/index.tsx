@@ -7,6 +7,7 @@ import { useShortcut } from '../shell/shortcuts.ts'
 import { services, useSetting, useUnits } from '../stores/index.ts'
 import { quadPlanePicture, subPicture } from '../theme/vehicle-pictures.tsx'
 import { cameraAtStart, CameraCard, CameraOptionsCard } from './CameraCard.tsx'
+import { RadioOptionsCard, radioAtStart } from './RadioCard.tsx'
 import { addPlace, checkHeading, checkName, firstPlace, parsePlaces } from './locations.ts'
 import { releases, STABLE, startSwarm, startVehicle, stopSitl, useSitl, type SitlVehicle } from './run.ts'
 import { Terminal } from './Terminal.tsx'
@@ -67,7 +68,7 @@ export default function Sitl() {
     setHeading(p.Heading)
     goTo({ lat: p.Lat, lng: p.Lng })
   }
-  const start = (t: Tile) => void startVehicle(t.name, { vehicle: t.vehicle, model: model.trim() || t.model, home: at, speedup, wipe, extra, release, wind, logging, camera: cameraAtStart() })
+  const start = (t: Tile) => void startVehicle(t.name, { vehicle: t.vehicle, model: model.trim() || t.model, home: at, speedup, wipe, extra, release, wind, logging, camera: cameraAtStart(), radio: radioAtStart() })
   const swarm = (vehicle: SitlVehicle, oneLink: boolean) => void startSwarm(`Swarm of ${count}`, { vehicle, count, spacing, oneLink, home: at, release, wind, logging, camera: cameraAtStart(true) })
   useShortcut('Ctrl+S', 'Start a swarm of simulated vehicles, each following the one before', () => swarm('copter', true))
   useShortcut('Ctrl+D', 'Start a swarm of separate simulated copters', () => swarm('copter', false))
@@ -178,6 +179,7 @@ export default function Sitl() {
             <Line name="Extra command line"><Field aria-label="Extra command line" onCard width={200} value={extra} onChange={setExtra} placeholder="--defaults my.parm" /></Line>
           </Card>
           <CameraOptionsCard />
+          <RadioOptionsCard />
           <Card title="Swarm">
             <Line name="Count"><NumberField aria-label="Count" onCard width={96} min={1} max={100} decimals={0} value={count} onChange={setCount} /></Line>
             <Line name="Spacing"><NumberField aria-label="Spacing" data-tip="Between vehicles, along the heading" onCard width={96} unit="m" min={1} max={1000} decimals={0} value={spacing} onChange={setSpacing} /></Line>

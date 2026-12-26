@@ -84,6 +84,15 @@ export class StateFields {
   packetdropremote = 0; linkqualitygcs = 0; rateattitude = 0; rateposition = 0; ratestatus = 0; ratesensors = 0
   raterc = 0
 
+  // RadioLink: the MLRS_RADIO_LINK_* messages, which TP doesn't read. NaN and '' while the radio hasn't said, or says it doesn't know
+  mlrs_lq_up = NaN; mlrs_lq_up_mav = NaN; mlrs_rssi_up1 = NaN; mlrs_rssi_up2 = NaN; mlrs_snr_up1 = NaN
+  mlrs_snr_up2 = NaN; mlrs_lq_down = NaN; mlrs_rssi_down1 = NaN; mlrs_rssi_down2 = NaN; mlrs_snr_down1 = NaN
+  mlrs_snr_down2 = NaN; mlrs_antenna_rx = NaN; mlrs_antenna_tx = NaN; mlrs_frequency1 = NaN
+  mlrs_frequency2 = NaN; mlrs_type = NaN; mlrs_power_tx = NaN; mlrs_power_rx = NaN; mlrs_rate_up = NaN
+  mlrs_rate_down = NaN; mlrs_serial_up = NaN; mlrs_serial_down = NaN; mlrs_sensitivity_up = NaN
+  mlrs_sensitivity_down = NaN
+  mlrs_mode = ''; mlrs_band = ''
+
   // Other
   messageHighSeverity = 0; timesincelastshot = 0
 

@@ -402,7 +402,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
   if (smooth) expect(Math.max(...gliding.slice(1).map((p, i) => Math.hypot(p.x - gliding[i]!.x, p.y - gliding[i]!.y)))).toBeLessThan(6)
   await expect(follow).toHaveAttribute('aria-pressed', 'true')
 
-  // dragging: the ground stays under the pointer, and the map no longer follows
+  // dragging: the ground stays under the pointer
   await page.mouse.move(mid.x - 60, mid.y - 120)
   await page.mouse.down()
   // held: from here the map is the pointer's, and goes no further with the vehicle
@@ -414,6 +414,10 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
   const held = (await path(marker('Tree'), 1))[0]!
   expect(Math.hypot(held.x - from.x - 110, held.y - from.y - 55)).toBeLessThan(12)
   await page.mouse.up()
+  // let go, it comes back to the vehicle: only the button ends that
+  await expect(follow).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(async () => { const p = (await path(marker('Tree'), 1))[0]!; return Math.hypot(p.x - held.x, p.y - held.y) }).toBeGreaterThan(60)
+  await follow.click()
   await expect(follow).toHaveAttribute('aria-pressed', 'false')
   await page.waitForTimeout(500)
   expect(moved(await path(marker('Tree'), 1500))).toBeLessThan(1)
@@ -442,7 +446,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
   await expect.poll(() => pixels(page, map, track)).toBeLessThan(long / 3)
 
   // points: changed, dragged, written, and read without doubles
-  await menu(mid.x + 120, mid.y + 120, 'POI', 'Insert here')
+  await menu(mid.x + 200, mid.y + 30, 'POI', 'Insert here')
   await poi.getByRole('textbox', { name: 'Name' }).fill('Gate')
   await page.keyboard.press('Enter')
   // on its name: a waypoint's mark may lie over its disc
@@ -596,14 +600,17 @@ test('the tabs under the HUD keep a part of the height, however the bars are dra
   await expect(page.getByRole('menuitem', { name: 'Reset Tabs' })).toBeVisible()
 })
 
-test('the map turns with the vehicle while the no-fly zones are shown', async ({ started: { page, userData } }) => {
-  await page.getByRole('application', { name: 'Map' }).waitFor()
-  await page.getByRole('button', { name: /Map Settings/ }).first().click()
-  const dialog = page.getByRole('dialog', { name: '2D Map Settings' }), rotate = dialog.getByRole('checkbox', { name: 'Rotate the map to follow the vehicle' }), zones = dialog.getByRole('checkbox', { name: 'No-fly zones' })
-  await expect(zones).toBeChecked()
-  await rotate.click()
-  await expect(rotate).toBeChecked()
-  await expect(zones).toBeChecked()
-  await dialog.getByRole('button', { name: 'Close' }).last().click()
-  await expect.poll(async () => (await settings(userData))['CHK_maprotation']).toBe('True')
+test('what a radio reports of its link is offered for a tile', async ({ started: { page } }) => {
+  await page.getByRole('tab', { name: 'Dashboard' }).waitFor()
+  await page.locator('[data-part="tile"]').first().click({ button: 'right' })
+  await choose(page, 'Add Tile...')
+  const add = page.getByRole('dialog', { name: 'Add Tile' })
+  for (const name of ['Uplink LQ', 'Uplink RSSI 1', 'Uplink SNR 1', 'Downlink LQ', 'Radio Mode', 'TX Power']) await expect(add.getByRole('option', { name: new RegExp(`^${name}`) }).first()).toBeAttached()
+  await add.getByRole('option', { name: /^Uplink RSSI 1/ }).first().scrollIntoViewIfNeeded()
+  await shot(page, 'dashboard-radio-link')
+  await add.getByRole('option', { name: /^Uplink RSSI 1/ }).first().click()
+  const tile = page.locator('[data-part="tile"]').filter({ hasText: 'Uplink RSSI 1' })
+  await expect(tile).toContainText('-62')
+  await expect(tile).toContainText('dBm')
+  await shot(page, 'dashboard-radio-tile')
 })

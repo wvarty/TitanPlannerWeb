@@ -14,7 +14,7 @@ const groups: readonly (readonly [string, RegExp])[] = [
   ['Wind and Air', /^(wind_.*|press_.*|airspeed\d_temp|asratio|accel_air|QNH|KIndex|hygro.*)$/],
   ['Fence', /^(fenceb_.*|GeoFenceDist)$/],
   ['Rangefinder, Terrain and Flow', /^(rangefinder.*|sonar.*|ter_.*|terrainactive|opt_.*)$/],
-  ['Radio and Link', /^(rssi|remrssi|noise|remnoise|localsnrdb|remotesnrdb|rxerrors|rxrssi|fixedp|txbuffer|DistRSSIRemain|linkqualitygcs|packetdropremote|rate.*)$/],
+  ['Radio and Link', /^(mlrs_.*|rssi|remrssi|noise|remnoise|localsnrdb|remotesnrdb|rxerrors|rxrssi|fixedp|txbuffer|DistRSSIRemain|linkqualitygcs|packetdropremote|rate.*)$/],
   ['ESCs and RPM', /^(esc\d.*|rpm\d)$/],
   ['Servo Outputs', /^ch\d+out$/],
   ['RC Inputs', /^ch\d+(in|percent)$/],

@@ -83,6 +83,13 @@ describe('values', () => {
     // centimeters
     expect(baseOf(value('rangefinder2'), 123, metric)).toBeCloseTo(1.23, 9)
   })
+  it('a radio’s report has a group of its own, and what the radio doesn’t know is a dash', () => {
+    const link = allValues(none).filter((v) => v.group === 'Radio Link')
+    expect(link).toHaveLength(26)
+    expect(link.slice(0, 3).map((v) => [v.label, v.symbol])).toEqual([['Uplink LQ', '%'], ['Uplink MAVLink LQ', '%'], ['Uplink RSSI 1', 'dBm']])
+    expect([NaN, -62].map((n) => valueText(value('mlrs_rssi_up1'), n, undefined, 0))).toEqual(['--', '-62'])
+    expect([valueText(value('mlrs_antenna_tx'), 3, undefined, 0), value('mlrs_mode').text, valueText(value('mlrs_frequency1'), baseOf(value('mlrs_frequency1'), 915e6, metric), undefined, 1)]).toEqual(['1 + 2', true, '915.0'])
+  })
   it('others are known by their label', () => {
     expect(value('magfield')).toMatchObject({ label: 'Mag Field', quantity: 'none', group: 'Sensors' })
   })

@@ -1,6 +1,7 @@
 /** Runs ArduPilot's simulator. TP GCSViews/SITL.cs StartSITL, StartSwarmChain and StartSwarmSeperate. */
 import type { SitlStatus } from '@tpn/core/api/services.ts'
 import { cameraDefaults, type CameraAtStart } from '@tpn/core/api/services-camera.ts'
+import type { RadioOptions } from '@tpn/core/propagation/radio-link.ts'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
@@ -8,6 +9,7 @@ import { delimiter, join } from 'node:path'
 import type { Fetch } from '../http.ts'
 import { Camera } from './camera.ts'
 import { copyAircraft, defaultParams, programFor, simulatorImage, type ImageOptions, type Release, type Vehicle } from './images.ts'
+import { SimulatedRadio } from './radio.ts'
 
 export interface Wind { speed: number; direction: number; turbulence: number }
 export interface Conditions { wind: Wind; logging: boolean }
@@ -15,7 +17,7 @@ type Report = (p: { percent: number; text: string }) => void
 export interface SitlStart extends Conditions {
   camera?: CameraAtStart | undefined
   vehicle: Vehicle; model: string; lat: number; lng: number; alt: number; heading: number
-  speedup: number; wipe: boolean; extra: string; release?: Release | undefined
+  speedup: number; wipe: boolean; extra: string; release?: Release | undefined; radio?: RadioOptions | undefined
 }
 export interface SwarmStart extends Conditions { camera?: CameraAtStart | undefined; vehicle: Vehicle; count: number; spacing: number; oneLink: boolean; lat: number; lng: number; heading: number; release?: Release | undefined }
 
@@ -59,7 +61,7 @@ export const defaultFiles = (vehicle: string, { wind, logging }: Conditions): [n
   ...(logging ? [] : [['nolog.parm', 'LOG_BACKEND_TYPE 0\n']] as [string, string][]),
 ]
 /** TP's arguments for one vehicle. `defaults`: the files' names. */
-export function sitlArgs(o: Omit<SitlStart, keyof Conditions | 'camera'>, instance: number, defaults: readonly string[]): string[] {
+export function sitlArgs(o: Omit<SitlStart, keyof Conditions | 'camera' | 'radio'>, instance: number, defaults: readonly string[]): string[] {
   return [`-M${o.model}`, `-O${homeText(o.lat, o.lng, o.alt, o.heading)}`, `-s${o.speedup}`, ...(instance ? ['--instance', String(instance)] : []),
     '--serial0', 'tcp:0', ...(defaults.length ? ['--defaults', defaults.join(',')] : []), ...splitArgs(o.extra), ...(o.wipe ? ['--wipe'] : [])]
 }
@@ -85,7 +87,7 @@ SIM_DRIFT_TIME=0
 
 /** `untold`: how many of the last lines no event has told yet */
 interface Printed { lines: string[]; untold: number }
-interface Vehicle1 { instance: number; sysid: number; child: ChildProcess; ready: boolean; exited: Promise<void>; printed: Printed; camera: Camera }
+interface Vehicle1 { instance: number; sysid: number; child: ChildProcess; ready: boolean; exited: Promise<void>; printed: Printed; camera: Camera; radio?: SimulatedRadio }
 
 const isFree = (port: number, host: string): Promise<boolean> => new Promise((resolve) => {
   const s = createServer()
@@ -146,7 +148,7 @@ export class Sitl {
     }
   }
 
-  start(o: SitlStart, signal: AbortSignal, report: Report): Promise<{ host: string; port: number }> {
+  start(o: SitlStart, signal: AbortSignal, report: Report): Promise<{ host: string; port: number; radio?: number }> {
     // the model names a folder
     if (!/^[\w+.:-]*$/.test(o.model) || o.model.startsWith('.')) return Promise.reject(new Error(`Invalid model ${o.model}`))
     const run = { ...o, model: o.model || DEFAULT_MODEL[o.vehicle] }
@@ -164,9 +166,11 @@ export class Sitl {
       args.push(...await fgview(image))
       const v = this.#spawn(image, args, cwd, instance, 1, 0, run, run)
       await Promise.all([this.#ready(v, abort), this.#film(v, run.camera)])
+      const port = FIRST_PORT + 10 * instance
+      if (run.radio) v.radio = await SimulatedRadio.open(port, run, run.radio)
       // whoever started it knows of its camera before the answer
       this.#tell()
-      return { host: HOST, port: FIRST_PORT + 10 * instance }
+      return { host: HOST, port, ...(v.radio && { radio: v.radio.port }) }
     })
   }
 
@@ -294,6 +298,7 @@ export class Sitl {
       this.#running = this.#running.filter((r) => r !== v)
       if (!this.#running.length) process.off('exit', this.#onExit)
       void v.camera.close()
+      void v.radio?.close()
       this.#changed()
     })
     for (const stream of [child.stdout!, child.stderr!]) {

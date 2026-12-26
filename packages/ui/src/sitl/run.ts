@@ -2,12 +2,13 @@
 import { create } from 'zustand'
 import type { SitlStatus } from '@tpn/core/api/services.ts'
 import { cameraUrl, type CameraAtStart } from '@tpn/core/api/services-camera.ts'
+import type { RadioOptions } from '@tpn/core/propagation/radio-link.ts'
 import { showMessage } from '../components/dialogs.tsx'
 import { writeParam } from '../params/write.ts'
 import { navigate } from '../shell/navigation.ts'
 import { loadInBackground } from '../stores/after-connect.ts'
 import { services } from '../stores/clients.ts'
-import { connect, disconnect } from '../stores/connect.ts'
+import { connect, disconnect, useConnectOptions } from '../stores/connect.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
 import { readParam, useLinks, useVehicles } from '../stores/vehicles.ts'
 import { leaveHud, playOnHud } from './hud-video.ts'
@@ -21,7 +22,7 @@ export const STABLE = 2
 export type Release = (typeof releases)[number][0]
 export interface Home { lat: number; lng: number; heading: number }
 export interface Wind { speed: number; direction: number; turbulence: number }
-export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart }
+export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart; radio: RadioOptions | undefined }
 
 const idle: SitlStatus = { run: 0, running: false, printed: [] }
 /** `printed` is all of it: the status has only what came last */
@@ -31,13 +32,13 @@ services.onAttach(() => void services.call('sitl.status', {}).then((status) => u
 
 /** the simulator's own connections, by the port each is on */
 const ports = new Set<number>()
-export const simulated = () => Object.values(useLinks.getState().links).filter((l) => l.kind === 'tcp' && [...ports].some((p) => l.label.endsWith(`127.0.0.1:${p}`)))
+export const simulated = () => Object.values(useLinks.getState().links).filter((l) => (l.kind === 'tcp' || l.kind === 'udpcl') && [...ports].some((p) => l.label.endsWith(`127.0.0.1:${p}`)))
 
-async function join(port: number, label: string, getParams: boolean): Promise<boolean> {
+async function join(port: number, label: string, getParams: boolean, kind: 'tcp' | 'udpcl' = 'tcp'): Promise<boolean> {
   ports.add(port)
   // the address and the port the person chose last stay theirs
-  const kept = ['TCP_host', 'TCP_port', 'comport'].map((k) => [k, readSetting(k, '')] as const)
-  const connected = connect({ kind: 'tcp', host: '127.0.0.1', port }, label, { getParams })
+  const kept = ['TCP_host', 'TCP_port', 'UDP_host', 'UDP_port', 'comport'].map((k) => [k, readSetting(k, '')] as const)
+  const connected = connect({ kind, host: '127.0.0.1', port }, label, { getParams })
   for (const [k, v] of kept) writeSetting(k, v === '' ? null : v)
   return connected
 }
@@ -104,12 +105,14 @@ async function showCamera(port: number): Promise<void> {
 export const startVehicle = (name: string, o: StartOptions): Promise<void> => run(name, async (call) => {
   const { home: { lat, lng, heading }, ...rest } = o
   const alt = await services.call('sitl.homeAltitude', { lat, lng }, { signal: call.signal })
-  const { port } = await services.call('sitl.start', { ...rest, lat, lng, alt, heading }, call)
+  const { port, radio } = await services.call('sitl.start', { ...rest, lat, lng, alt, heading }, call)
   return async () => {
     navigate('fly')
     // the link's window doesn't hold up the picture, nor the other way round
     void showCamera(port)
-    if (await join(port, 'SITL', true)) void setWind(o.wind)
+    // a transmitter answers who speaks to it, which a link that only listens doesn't
+    const through = radio !== undefined && !useConnectOptions.getState().readOnly
+    if (await (through ? join(radio, 'SITL', true, 'udpcl') : join(port, 'SITL', true))) void setWind(o.wind)
   }
 })
 export const startSwarm = (name: string, o: { vehicle: SitlVehicle; count: number; spacing: number; oneLink: boolean; home: Home; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart }): Promise<void> => run(name, async (call) => {
