@@ -1,9 +1,10 @@
 /** The camera in a simulated vehicle's nose: what it starts with, and the one of a vehicle that runs. The maintainer's ardupilot-sitl, sitl_gui.py. */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cameraDefaults, cameraModes, cameraRates, cameraUrl, isAnalog, type CameraAtStart, type CameraMode, type CameraOptions, type SitlCamera } from '@tpn/core/api/services-camera.ts'
-import { Button, Card, Checkbox, Field, NumberField, Segmented, Select, Slider, toast } from '../components/index.ts'
+import { Button, Card, Field, NumberField, Segmented, Select, Slider, toast } from '../components/index.ts'
 import { desktop, readSetting, useSetting, writeSetting } from '../stores/index.ts'
 import { setCamera, useDrawn, watchPreview } from './camera/index.ts'
+import { OptionCard } from './OptionCard.tsx'
 
 const KEYS = { on: 'SITL_Camera', mode: 'SITL_CameraMode', fps: 'SITL_CameraFps', noise: 'SITL_CameraNoise', port: 'SITL_CameraPort' } as const
 const d = cameraDefaults
@@ -44,10 +45,9 @@ export function CameraOptionsCard() {
   const [on, setOn] = useSetting(KEYS.on, true)
   const [mode] = useSetting(KEYS.mode, d.mode as string), [fps] = useSetting(KEYS.fps, d.fps), [noise] = useSetting(KEYS.noise, d.noise), [port] = useSetting(KEYS.port, d.port)
   return (
-    <Card title="Camera">
-      <Line name="On"><Checkbox label="Camera on" tip="On the HUD once the vehicle runs. A swarm’s are off at first" checked={on} onChange={setOn} /></Line>
+    <OptionCard title="Camera" label="Camera on" tip="On the HUD once the vehicle runs. A swarm’s are off at first" on={on} onChange={setOn}>
       <Options value={usable({ mode, fps, noise, port })} onChange={keep} />
-    </Card>
+    </OptionCard>
   )
 }
 

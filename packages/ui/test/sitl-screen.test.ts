@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { added, blocks, mostLines } from '../src/sitl/output.ts'
-import { addPlace, checkHeading, checkName, firstPlace, parsePlaces } from '../src/sitl/locations.ts'
+import { addPlace, allPlaces, checkHeading, checkName, firstPlace, givenPlaces, parsePlaces } from '../src/sitl/locations.ts'
 
 const field = { Name: 'Field', Lat: -27.5, Lng: 153.1, Heading: 90 }
 describe('simulator locations: TP SITL.cs', () => {
@@ -12,6 +12,20 @@ describe('simulator locations: TP SITL.cs', () => {
   it('a place of the same name, whatever its case, is replaced', () => {
     const list = addPlace([field, { ...field, Name: 'Other' }], { ...field, Name: 'FIELD', Lat: 1 })
     expect(list.map((p) => [p.Name, p.Lat])).toEqual([['Other', -27.5], ['FIELD', 1]])
+  })
+  it('ArduPilot’s places follow the person’s own, by name, and give way to one of the same name', () => {
+    // Tools/autotest/locations.txt, but for Apollo XI, which is the first here
+    expect(givenPlaces).toHaveLength(124)
+    expect(givenPlaces.find((p) => p.Name === 'CMAC')).toEqual({ Name: 'CMAC', Lat: -35.363261, Lng: 149.16523, Heading: 353 })
+    expect(givenPlaces.some((p) => /^apollo xi/i.test(p.Name))).toBe(false)
+    const names = givenPlaces.map((p) => p.Name.toLowerCase())
+    expect(names).toEqual([...names].sort())
+    expect(new Set(names).size).toBe(names.length)
+    for (const p of givenPlaces) expect(Math.abs(p.Lat) <= 90 && Math.abs(p.Lng) <= 180 && p.Heading >= 0 && p.Heading <= 360, p.Name).toBe(true)
+    const all = allPlaces([field, { ...field, Name: 'cmac' }])
+    expect(all.slice(0, 3).map((p) => p.Name)).toEqual([firstPlace.Name, 'Field', 'cmac'])
+    expect(all).toHaveLength(1 + 2 + 123)
+    expect(all.filter((p) => p.Name.toLowerCase() === 'cmac')).toHaveLength(1)
   })
   it('names and headings', () => {
     expect(checkName('  ')).toMatch(/empty/)

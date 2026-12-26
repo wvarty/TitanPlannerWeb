@@ -26,7 +26,7 @@ export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home;
 
 const idle: SitlStatus = { run: 0, running: false, printed: [] }
 /** `printed` is all of it: the status has only what came last */
-export const useSitl = create<{ status: SitlStatus; printed: readonly Printed[]; starting: { what: string; percent: number; text: string; cancel(): void } | undefined }>(() => ({ status: idle, printed: [], starting: undefined }))
+export const useSitl = create<{ status: SitlStatus; printed: readonly Printed[]; starting: { what: string; /** several vehicles */ swarm: boolean; percent: number; text: string; cancel(): void } | undefined }>(() => ({ status: idle, printed: [], starting: undefined }))
 services.on('sitl', (status) => useSitl.setState((s) => ({ status, printed: added(status.run === s.status.run ? s.printed : [], status.printed) })))
 services.onAttach(() => void services.call('sitl.status', {}).then((status) => useSitl.setState({ status, printed: added([], status.printed) }), () => undefined))
 
@@ -43,10 +43,10 @@ async function join(port: number, label: string, getParams: boolean, kind: 'tcp'
   return connected
 }
 
-async function run(what: string, start: (o: { signal: AbortSignal; onProgress(p: { percent: number; text: string }): void }) => Promise<() => Promise<void>>): Promise<void> {
+async function run(what: string, swarm: boolean, start: (o: { signal: AbortSignal; onProgress(p: { percent: number; text: string }): void }) => Promise<() => Promise<void>>): Promise<void> {
   if (useSitl.getState().starting) return
   const abort = new AbortController()
-  const show = (percent: number, text: string) => useSitl.setState({ starting: { what, percent, text, cancel: () => abort.abort() } })
+  const show = (percent: number, text: string) => useSitl.setState({ starting: { what, swarm, percent, text, cancel: () => abort.abort() } })
   show(-1, 'Starting')
   let go: (() => Promise<void>) | undefined
   try {
@@ -102,7 +102,7 @@ async function showCamera(port: number): Promise<void> {
   if (c?.live) await playOnHud(cameraUrl(c.port))
 }
 
-export const startVehicle = (name: string, o: StartOptions): Promise<void> => run(name, async (call) => {
+export const startVehicle = (name: string, o: StartOptions): Promise<void> => run(name, false, async (call) => {
   const { home: { lat, lng, heading }, ...rest } = o
   const alt = await services.call('sitl.homeAltitude', { lat, lng }, { signal: call.signal })
   const { port, radio } = await services.call('sitl.start', { ...rest, lat, lng, alt, heading }, call)
@@ -115,7 +115,7 @@ export const startVehicle = (name: string, o: StartOptions): Promise<void> => ru
     if (await (through ? join(radio, 'SITL', true, 'udpcl') : join(port, 'SITL', true))) void setWind(o.wind)
   }
 })
-export const startSwarm = (name: string, o: { vehicle: SitlVehicle; count: number; spacing: number; oneLink: boolean; home: Home; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart }): Promise<void> => run(name, async (call) => {
+export const startSwarm = (name: string, o: { vehicle: SitlVehicle; count: number; spacing: number; oneLink: boolean; home: Home; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart }): Promise<void> => run(name, true, async (call) => {
   const { home, ...rest } = o
   const started = await services.call('sitl.startSwarm', { ...rest, ...home }, call)
   return async () => {

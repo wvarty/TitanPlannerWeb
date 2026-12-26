@@ -1,4 +1,9 @@
-/** Places to start the simulator at. TP SITL.cs: the first is built in, the rest are the person's, under `sitl_saved_locations`. */
+/**
+ * Places to start the simulator at. TP SITL.cs: the first is built in, the rest are the person's, under `sitl_saved_locations`.
+ * ArduPilot's own follow those, by the maintainer.
+ */
+import { ardupilotPlaces } from './ardupilot-places.ts'
+
 export interface Place { Name: string; Lat: number; Lng: number; Heading: number }
 export const firstPlace: Place = { Name: 'Apollo XI Field', Lat: 34.174424, Lng: -118.480992, Heading: 324 }
 
@@ -14,6 +19,10 @@ export function parsePlaces(json: string): Place[] {
     return []
   }
 }
+/** ArduPilot's, which can't be removed. */
+export const givenPlaces: readonly Place[] = ardupilotPlaces.map(([Name, Lat, Lng, Heading]) => ({ Name, Lat, Lng, Heading }))
+/** The first, the person's own, then ArduPilot's: one of those the person has a place of the same name as gives way to it. */
+export const allPlaces = (own: readonly Place[]): Place[] => [firstPlace, ...own, ...givenPlaces.filter((g) => !own.some((p) => same(p.Name, g.Name)))]
 /** One of the same name, whatever its case, is replaced. */
 export const addPlace = (list: readonly Place[], p: Place): Place[] => [...list.filter((x) => !same(x.Name, p.Name)), p]
 export function checkName(text: string): string | undefined {

@@ -46,12 +46,13 @@ test('locations are kept, chosen and removed, and a swarm has its count and spac
   await shot(page, 'sitl-screen-1024')
 })
 
-test('a tile starts its vehicle, which is connected and shown on FLY, and it can be stopped', async ({ started: { page } }) => {
+test('Start starts the vehicle picked, which is connected and shown on FLY, and Stop stops it', async ({ started: { page } }) => {
   test.setTimeout(180_000)
   const missing = await sitlMissing('plane')
   test.skip(missing !== undefined, missing)
   await open(page)
-  await page.getByRole('button', { name: 'Start Plane', exact: true }).click()
+  await page.getByRole('radio', { name: 'Plane', exact: true }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(page.getByRole('main', { name: 'FLY' })).toBeVisible({ timeout: 60_000 })
   await expect(page.getByRole('button', { name: 'Connection: Fixed wing' })).toBeVisible({ timeout: 60_000 })
   await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 120_000 })
@@ -70,7 +71,7 @@ test('a tile starts its vehicle, which is connected and shown on FLY, and it can
   await expect(page.locator('.vtab [role=status]').first()).toContainText('1280 × 720')
   await expect(page.getByLabel('The stream’s URL')).toHaveValue(/^rtsp:\/\/127\.0\.0\.1:\d+\/video$/)
   await open(page)
-  await expect(page.getByText(/is running$/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
   const camera = page.getByRole('region', { name: 'Camera', exact: true })
   await expect(camera.getByRole('status')).toContainText('1 watching')
   await expect(camera.getByRole('img', { name: 'Camera picture' })).toBeVisible()
@@ -87,7 +88,7 @@ test('a tile starts its vehicle, which is connected and shown on FLY, and it can
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Connection', exact: true })).toContainText('Not connected')
   // one that was stopped leaves nothing behind, and the next can be started
-  await expect(page.getByText(/is running$|^The simulator ended$/)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Start Plane', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeEnabled()
+  await expect(page.getByRole('radio', { name: 'Plane', exact: true })).toBeChecked()
   await expect(camera).toHaveCount(0)
 })

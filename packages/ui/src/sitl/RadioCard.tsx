@@ -1,8 +1,9 @@
 /** The TitanLRS transmitter a simulated vehicle is flown through (services sitl/radio.ts): with the options of a start. */
 import type { ReactNode } from 'react'
 import { RADIO_POWERS, radioDefaults, type RadioOptions } from '@tpn/core/propagation/radio-link.ts'
-import { Card, Checkbox, Select } from '../components/index.ts'
+import { Select } from '../components/index.ts'
 import { readSetting, useSetting } from '../stores/index.ts'
+import { OptionCard } from './OptionCard.tsx'
 
 const KEYS = { on: 'SITL_Radio', power: 'SITL_RadioPower' } as const
 const d = radioDefaults
@@ -16,9 +17,8 @@ const Line = ({ name, children }: { name: string; children: ReactNode }) => <div
 export function RadioOptionsCard() {
   const [on, setOn] = useSetting(KEYS.on, true), [power, setPower] = useSetting(KEYS.power, d.power)
   return (
-    <Card title="Radio Link">
-      <Line name="On"><Checkbox label="Radio link on" tip="Connects through a simulated TitanLRS TX at 900 MHz over UDP. RSSI, LQ and SNR follow the distance from home. Not for a swarm" checked={on} onChange={setOn} /></Line>
+    <OptionCard title="Radio Link" label="Radio link on" tip="Connects through a simulated TitanLRS TX at 900 MHz over UDP. RSSI, LQ and SNR follow the distance from home. Not for a swarm" on={on} onChange={setOn}>
       <Line name="RF power"><Select label="RF power" onCard width={96} value={usable(power)} onChange={setPower} options={RADIO_POWERS.map(([mw]) => ({ value: mw as number, label: `${mw} mW` }))} /></Line>
-    </Card>
+    </OptionCard>
   )
 }
