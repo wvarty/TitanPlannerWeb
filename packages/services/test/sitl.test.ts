@@ -227,7 +227,8 @@ describe.skipIf(process.platform === 'win32')('running', () => {
     expect(at.host).toBe('127.0.0.1')
     expect(at.port % 10).toBe(0)
     const s = await client.call('sitl.status', {})
-    expect(s).toMatchObject({ running: true, vehicle: 'copter', model: '+', instances: [{ port: at.port, sysid: 1, running: true }] })
+    // no camera is asked for
+    expect(s).toMatchObject({ running: true, vehicle: 'copter', model: '+', instances: [{ port: at.port, sysid: 1, running: true, camera: { on: false, live: false, mode: 'Digital 720p', port: 8554 } }] })
     const [{ vehicle, lines }] = s.printed as [{ vehicle: number; lines: string[] }]
     expect([s.printed.length, vehicle]).toEqual([1, 0])
     expect(lines).toContain(`home ${join(dataDir, 'sitl', '+')}`)

@@ -1,6 +1,7 @@
 /** Starts the simulator and connects to it. TP SITL.cs StartSITL, StartSwarmChain, StartSwarmSeperate. */
 import { create } from 'zustand'
 import type { SitlStatus } from '@tpn/core/api/services.ts'
+import { cameraUrl, type CameraAtStart } from '@tpn/core/api/services-camera.ts'
 import { showMessage } from '../components/dialogs.tsx'
 import { writeParam } from '../params/write.ts'
 import { navigate } from '../shell/navigation.ts'
@@ -9,6 +10,7 @@ import { services } from '../stores/clients.ts'
 import { connect, disconnect } from '../stores/connect.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
 import { readParam, useLinks, useVehicles } from '../stores/vehicles.ts'
+import { leaveHud, playOnHud } from './hud-video.ts'
 import { added, type Printed } from './output.ts'
 
 export type SitlVehicle = 'copter' | 'plane' | 'rover' | 'sub'
@@ -19,7 +21,7 @@ export const STABLE = 2
 export type Release = (typeof releases)[number][0]
 export interface Home { lat: number; lng: number; heading: number }
 export interface Wind { speed: number; direction: number; turbulence: number }
-export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean }
+export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart }
 
 const idle: SitlStatus = { run: 0, running: false, printed: [] }
 /** `printed` is all of it: the status has only what came last */
@@ -29,7 +31,7 @@ services.onAttach(() => void services.call('sitl.status', {}).then((status) => u
 
 /** the simulator's own connections, by the port each is on */
 const ports = new Set<number>()
-const simulated = () => Object.values(useLinks.getState().links).filter((l) => l.kind === 'tcp' && [...ports].some((p) => l.label.endsWith(`127.0.0.1:${p}`)))
+export const simulated = () => Object.values(useLinks.getState().links).filter((l) => l.kind === 'tcp' && [...ports].some((p) => l.label.endsWith(`127.0.0.1:${p}`)))
 
 async function join(port: number, label: string, getParams: boolean): Promise<boolean> {
   ports.add(port)
@@ -59,7 +61,7 @@ async function run(what: string, start: (o: { signal: AbortSignal; onProgress(p:
 }
 async function leave(): Promise<void> {
   heard = false
-  await Promise.all(simulated().map((l) => disconnect(l.id)))
+  await Promise.all([leaveHud(), ...simulated().map((l) => disconnect(l.id))])
   ports.clear()
 }
 
@@ -87,16 +89,30 @@ async function setWind(wind: Wind): Promise<void> {
     if (now(name) !== undefined && now(name) !== value) await writeParam(name, value, { vehicle, quiet: true })
 }
 
+/** The camera of the one vehicle that runs, on the HUD as soon as there is a picture. One that isn't on, or is switched off meanwhile, isn't waited for. */
+async function showCamera(port: number): Promise<void> {
+  const run = useSitl.getState().status.run
+  const camera = () => {
+    const { status } = useSitl.getState()
+    return status.run === run ? status.instances?.find((i) => i.port === port)?.camera : undefined
+  }
+  while (camera()?.on && !camera()?.live) await new Promise<void>((next) => { const stop = useSitl.subscribe(() => { stop(); next() }) })
+  const c = camera()
+  if (c?.live) await playOnHud(cameraUrl(c.port))
+}
+
 export const startVehicle = (name: string, o: StartOptions): Promise<void> => run(name, async (call) => {
   const { home: { lat, lng, heading }, ...rest } = o
   const alt = await services.call('sitl.homeAltitude', { lat, lng }, { signal: call.signal })
   const { port } = await services.call('sitl.start', { ...rest, lat, lng, alt, heading }, call)
   return async () => {
     navigate('fly')
+    // the link's window doesn't hold up the picture, nor the other way round
+    void showCamera(port)
     if (await join(port, 'SITL', true)) void setWind(o.wind)
   }
 })
-export const startSwarm = (name: string, o: { vehicle: SitlVehicle; count: number; spacing: number; oneLink: boolean; home: Home; release: Release; wind: Wind; logging: boolean }): Promise<void> => run(name, async (call) => {
+export const startSwarm = (name: string, o: { vehicle: SitlVehicle; count: number; spacing: number; oneLink: boolean; home: Home; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart }): Promise<void> => run(name, async (call) => {
   const { home, ...rest } = o
   const started = await services.call('sitl.startSwarm', { ...rest, ...home }, call)
   return async () => {

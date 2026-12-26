@@ -1,20 +1,23 @@
 /** Runs ArduPilot's simulator. TP GCSViews/SITL.cs StartSITL, StartSwarmChain and StartSwarmSeperate. */
 import type { SitlStatus } from '@tpn/core/api/services.ts'
+import { cameraDefaults, type CameraAtStart } from '@tpn/core/api/services-camera.ts'
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { delimiter, join } from 'node:path'
 import type { Fetch } from '../http.ts'
+import { Camera } from './camera.ts'
 import { copyAircraft, defaultParams, programFor, simulatorImage, type ImageOptions, type Release, type Vehicle } from './images.ts'
 
 export interface Wind { speed: number; direction: number; turbulence: number }
 export interface Conditions { wind: Wind; logging: boolean }
 type Report = (p: { percent: number; text: string }) => void
 export interface SitlStart extends Conditions {
+  camera?: CameraAtStart | undefined
   vehicle: Vehicle; model: string; lat: number; lng: number; alt: number; heading: number
   speedup: number; wipe: boolean; extra: string; release?: Release | undefined
 }
-export interface SwarmStart extends Conditions { vehicle: Vehicle; count: number; spacing: number; oneLink: boolean; lat: number; lng: number; heading: number; release?: Release | undefined }
+export interface SwarmStart extends Conditions { camera?: CameraAtStart | undefined; vehicle: Vehicle; count: number; spacing: number; oneLink: boolean; lat: number; lng: number; heading: number; release?: Release | undefined }
 
 const HOST = '127.0.0.1'
 const FIRST_PORT = 5760
@@ -56,7 +59,7 @@ export const defaultFiles = (vehicle: string, { wind, logging }: Conditions): [n
   ...(logging ? [] : [['nolog.parm', 'LOG_BACKEND_TYPE 0\n']] as [string, string][]),
 ]
 /** TP's arguments for one vehicle. `defaults`: the files' names. */
-export function sitlArgs(o: Omit<SitlStart, keyof Conditions>, instance: number, defaults: readonly string[]): string[] {
+export function sitlArgs(o: Omit<SitlStart, keyof Conditions | 'camera'>, instance: number, defaults: readonly string[]): string[] {
   return [`-M${o.model}`, `-O${homeText(o.lat, o.lng, o.alt, o.heading)}`, `-s${o.speedup}`, ...(instance ? ['--instance', String(instance)] : []),
     '--serial0', 'tcp:0', ...(defaults.length ? ['--defaults', defaults.join(',')] : []), ...splitArgs(o.extra), ...(o.wipe ? ['--wipe'] : [])]
 }
@@ -82,7 +85,7 @@ SIM_DRIFT_TIME=0
 
 /** `untold`: how many of the last lines no event has told yet */
 interface Printed { lines: string[]; untold: number }
-interface Vehicle1 { instance: number; sysid: number; child: ChildProcess; ready: boolean; exited: Promise<void>; printed: Printed }
+interface Vehicle1 { instance: number; sysid: number; child: ChildProcess; ready: boolean; exited: Promise<void>; printed: Printed; camera: Camera }
 
 const isFree = (port: number, host: string): Promise<boolean> => new Promise((resolve) => {
   const s = createServer()
@@ -91,6 +94,12 @@ const isFree = (port: number, host: string): Promise<boolean> => new Promise((re
 })
 /** Both ways something else can hold a port: for this computer only, or for all its addresses. */
 const portFree = async (port: number): Promise<boolean> => (await isFree(port, '0.0.0.0')) && (await isFree(port, HOST))
+
+/**
+ * Has it say where the vehicle is on every step, for its camera (flightgear.ts): it costs nothing that can be measured. Builds
+ * from before that was an option say so always, and won't start with an option they don't know.
+ */
+const fgview = async (image: string): Promise<string[]> => ((await readFile(image).catch(() => Buffer.alloc(0))).includes('enable-fgview') ? ['--enable-fgview'] : [])
 
 export class Sitl {
   ownDir: string | undefined
@@ -133,7 +142,7 @@ export class Sitl {
     return {
       run: this.#run, running: this.#running.length > 0, ...this.#what,
       printed: [...this.#printed].map(([vehicle, p]) => ({ vehicle, lines: linesOf(p) })).filter((p) => p.lines.length > 0),
-      instances: this.#running.map((v) => ({ instance: v.instance, port: FIRST_PORT + 10 * v.instance, sysid: v.sysid, running: v.ready })),
+      instances: this.#running.map((v) => ({ instance: v.instance, port: FIRST_PORT + 10 * v.instance, sysid: v.sysid, running: v.ready, camera: v.camera.status })),
     }
   }
 
@@ -152,8 +161,11 @@ export class Sitl {
       if (run.model.startsWith('jsbsim') && !args.includes('--autotest-dir') && (await copyAircraft(run.model, cwd, options))) args.push('--autotest-dir', '.')
       this.#what = { vehicle: run.vehicle, model: run.model }
       report({ percent: -1, text: 'Starting the simulator' })
-      const v = this.#spawn(image, args, cwd, instance, 1, 0)
-      await this.#ready(v, abort)
+      args.push(...await fgview(image))
+      const v = this.#spawn(image, args, cwd, instance, 1, 0, run, run)
+      await Promise.all([this.#ready(v, abort), this.#film(v, run.camera)])
+      // whoever started it knows of its camera before the answer
+      this.#tell()
       return { host: HOST, port: FIRST_PORT + 10 * instance }
     })
   }
@@ -164,7 +176,7 @@ export class Sitl {
       const { image, defaults } = await this.#prepare(o.vehicle, model, o.release ?? 'DEV', abort, report)
       const first = await this.#freeInstances(o.count)
       this.#what = { vehicle: o.vehicle, model }
-      const files = defaultFiles(defaults, o), names = files.map(([name]) => name)
+      const files = defaultFiles(defaults, o), names = files.map(([name]) => name), view = await fgview(image)
       // from the far end of the chain, so that each finds the next one listening
       for (let i = o.count - 1; i >= 0; i--) {
         abort.throwIfAborted()
@@ -174,13 +186,26 @@ export class Sitl {
         await mkdir(cwd, { recursive: true })
         for (const [name, text] of files) await writeFile(join(cwd, name), text)
         await writeFile(join(cwd, 'identity.parm'), identity(i + 1))
-        const home = homeText(at.lat, at.lng, await this.#altitude(at.lat, at.lng), o.heading)
-        const v = this.#spawn(image, swarmArgs(o, i, first, home, names), cwd, first + i, i + 1, i + 1)
-        await this.#ready(v, abort)
+        const alt = await this.#altitude(at.lat, at.lng), home = homeText(at.lat, at.lng, alt, o.heading)
+        const camera = { ...(o.camera ?? { on: false, ...cameraDefaults }) }
+        camera.port = Math.min(camera.port + i, 65_535)
+        const v = this.#spawn(image, [...swarmArgs(o, i, first, home, names), ...view], cwd, first + i, i + 1, i + 1, { ...at, alt, heading: o.heading }, { wind: o.wind, camera })
+        await Promise.all([this.#ready(v, abort), this.#film(v, camera)])
       }
       const ports = this.#running.map((v) => FIRST_PORT + 10 * v.instance).sort((a, b) => a - b)
       return { host: HOST, ports: o.oneLink ? ports.slice(0, 1) : ports }
     })
+  }
+
+  /** The camera of a vehicle that runs. */
+  camera(instance: number): Camera {
+    const v = this.#running.find((r) => r.instance === instance)
+    if (!v) throw new Error('That simulator has ended')
+    return v.camera
+  }
+  /** Its camera, where it is on from the start. The vehicle flies without one that won't: its status says why. */
+  async #film(v: Vehicle1, camera: CameraAtStart | undefined): Promise<void> {
+    if (camera?.on) await v.camera.set({ on: true }).catch(() => undefined)
   }
 
   stop(): Promise<void> {
@@ -238,7 +263,8 @@ export class Sitl {
     throw new Error('No free ports for SITL')
   }
 
-  #spawn(image: string, args: string[], cwd: string, instance: number, sysid: number, vehicle: number): Vehicle1 {
+  #spawn(image: string, args: string[], cwd: string, instance: number, sysid: number, vehicle: number,
+    home: { lat: number; lng: number; alt: number; heading: number }, { wind, camera }: Pick<SitlStart, 'wind' | 'camera'>): Vehicle1 {
     const path = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH'
     const child = spawn(image, args, {
       cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
@@ -247,8 +273,10 @@ export class Sitl {
     const printed: Printed = { lines: [], untold: 0 }
     this.#printed.set(vehicle, printed)
     this.#print(printed, `${image} ${args.join(' ')}`)
+    const { on: _, ...options } = camera ?? { on: false, ...cameraDefaults }
     const v: Vehicle1 = {
       instance, sysid, child, ready: false, printed,
+      camera: new Camera(instance, options, { home: { lat: home.lat, lng: home.lng, alt: home.alt, heading: home.heading }, wind }, portFree, () => this.#changed()),
       exited: new Promise((resolve) => {
         child.once('error', (e) => {
           this.#print(printed, e.message)
@@ -265,6 +293,7 @@ export class Sitl {
     void v.exited.then(() => {
       this.#running = this.#running.filter((r) => r !== v)
       if (!this.#running.length) process.off('exit', this.#onExit)
+      void v.camera.close()
       this.#changed()
     })
     for (const stream of [child.stdout!, child.stderr!]) {

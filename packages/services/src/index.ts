@@ -144,6 +144,10 @@ export class ServicesHost {
       'sitl.options': () => ({ models: MODELS, home: HOME }),
       'sitl.homeAltitude': (p) => homeAltitude(elevation, p.lat, p.lng),
       'sitl.stop': () => sitl.stop(),
+      'sitl.camera': ({ instance, ...changes }) => sitl.camera(instance).set(changes),
+      'sitl.cameraFeed': (p, ctx) => sitl.camera(p.instance).feed(ctx.closed ? AbortSignal.any([ctx.signal, ctx.closed]) : ctx.signal, ctx.progress),
+      'sitl.cameraPicture': (p) => sitl.camera(p.instance).picture(p.picture),
+      'sitl.cameraFailed': (p) => sitl.camera(p.instance).failed(p.error),
     }
   }
 
