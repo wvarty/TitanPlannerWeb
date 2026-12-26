@@ -1,6 +1,6 @@
 import { createServer, connect, type Socket } from 'node:net'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { VideoPacket } from '@tpn/core/api/services-video.ts'
+import type { VideoPacket } from '@tgcs/core/api/services-video.ts'
 import { playRtsp } from '../../src/video/rtsp.ts'
 import { splitNals } from '../../src/video/nal.ts'
 import { RtspServer } from '../../src/video/rtsp-server.ts'

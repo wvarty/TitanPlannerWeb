@@ -1,6 +1,6 @@
 # Run by scripts/package.ts, which makes the build first and checks the packages after.
-appId: com.titandynamics.titanplannerweb
-productName: Titan Planner Web
+appId: com.titandynamics.titangcs
+productName: Titan GCS
 copyright: GPL-3.0
 directories:
   output: release
@@ -22,7 +22,7 @@ asarUnpack:
 publish: null
 npmRebuild: false
 electronLanguages: [en, en-US, en_GB]
-artifactName: TitanPlannerWeb-${version}-${os}-${arch}.${ext}
+artifactName: TitanGCS-${version}-${os}-${arch}.${ext}
 # a file of these kinds opens here, and from the command line too; the system's other choices stay
 fileAssociations:
   - { ext: tlog, name: Telemetry Log, role: Viewer, rank: Alternate }
@@ -40,10 +40,10 @@ mac:
   extraResources:
     - { from: resources/sitl, to: sitl }
   extendInfo:
-    NSBluetoothAlwaysUsageDescription: Titan Planner connects to telemetry radios over Bluetooth.
-    NSCameraUsageDescription: Titan Planner shows video from a capture device behind the HUD.
-    NSMicrophoneUsageDescription: Titan Planner records the sound of a capture device with its video.
-    NSLocalNetworkUsageDescription: Titan Planner connects to vehicles and video streams on your network.
+    NSBluetoothAlwaysUsageDescription: Titan GCS connects to telemetry radios over Bluetooth.
+    NSCameraUsageDescription: Titan GCS shows video from a capture device behind the HUD.
+    NSMicrophoneUsageDescription: Titan GCS records the sound of a capture device with its video.
+    NSLocalNetworkUsageDescription: Titan GCS connects to vehicles and video streams on your network.
     NSBonjourServices: [_mavlink._udp, _rtsp._udp]
     # the LRS backpack's own page, and vehicles' video and tiles, are plain http
     NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
@@ -57,11 +57,11 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  artifactName: TitanPlannerWeb-${version}-${os}-${arch}-setup.${ext}
+  artifactName: TitanGCS-${version}-${os}-${arch}-setup.${ext}
   # TP's own settings, logs and maps are in the person's folders and stay
   deleteAppDataOnUninstall: false
 linux:
-  executableName: titan-planner-web
+  executableName: titan-gcs
   syncDesktopName: true
   maintainer: Titan Dynamics
   icon: resources/icon.png

@@ -1,4 +1,4 @@
-# Titan Planner Web
+# Titan GCS
 
 <p align="center">
    <img width="300" height="300" alt="icon" src=".github/icon.png"/><br><br>

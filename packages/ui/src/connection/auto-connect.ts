@@ -1,8 +1,8 @@
 /** What connects by itself, and what the app is asked to open: the main window's part. TP USBAutoConnect.cs, AutoConnect.cs, MainV2.cs */
 import { create } from 'zustand'
-import type { NetworkService } from '@tpn/core/api/connect.ts'
-import type { LaunchRequest } from '@tpn/core/link/command-line.ts'
-import { parseAutoList } from '@tpn/core/link/auto-list.ts'
+import type { NetworkService } from '@tgcs/core/api/connect.ts'
+import type { LaunchRequest } from '@tgcs/core/link/command-line.ts'
+import { parseAutoList } from '@tgcs/core/link/auto-list.ts'
 import { confirm } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { openFile, runLaunchOption } from '../shell/files.ts'

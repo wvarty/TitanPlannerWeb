@@ -1,6 +1,6 @@
-# Titan Planner Web: plan and spec
+# Titan GCS: plan and spec
 
-A handoff package for building **Titan Planner Web**: a port of Titan Planner (Titan Dynamics' fork of Mission Planner) to an Electron desktop app written in React and TypeScript, with a redesigned interface.
+A handoff package for building **Titan GCS**: a port of Titan Planner (Titan Dynamics' fork of Mission Planner) to an Electron desktop app written in React and TypeScript, with a redesigned interface.
 
 Written 2026-12-17 against `Titan-Dynamics/TitanPlanner`, branch `ui-overhaul`, commit `8beccac209b648728e03e6e9a983f02ecca6bbf0`.
 

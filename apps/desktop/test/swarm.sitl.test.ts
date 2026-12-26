@@ -4,13 +4,13 @@ import { createServer, connect, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { FrameParser, MAV_CMD, MSG_ID } from '@tpn/core/mavlink/index.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { distanceOf, newpos } from '@tpn/core/mission/geodesy.ts'
-import { placesOf, readSequence } from '@tpn/core/swarm/sequence.ts'
-import type { SwarmStatus } from '@tpn/core/swarm/run.ts'
+import { linkMethods, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { FrameParser, MAV_CMD, MSG_ID } from '@tgcs/core/mavlink/index.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { distanceOf, newpos } from '@tgcs/core/mission/geodesy.ts'
+import { placesOf, readSequence } from '@tgcs/core/swarm/sequence.ts'
+import type { SwarmStatus } from '@tgcs/core/swarm/run.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl } from '../../../packages/transports/test/sitl.ts'
 
@@ -72,7 +72,7 @@ describe.skipIf(missing)(missing ? `swarm: SKIPPED, ${missing}` : 'a swarm of th
   }
 
   beforeAll(async () => {
-    logs = mkdtempSync(join(tmpdir(), 'tpn-swarm-'))
+    logs = mkdtempSync(join(tmpdir(), 'tgcs-swarm-'))
     for (const id of [1, 2, 3]) sitls.push(await startSitl({ vehicle: 'plane', speedup: 5, params: { SYSID_THISMAV: id, MAV_SYSID: id } }))
     mux = await combine(sitls)
     host = new LinkHost(nodePlatform())
@@ -147,7 +147,7 @@ describe.skipIf(missing)(missing ? `swarm: SKIPPED, ${missing}` : 'a swarm of th
 const noCopter = await sitlMissing('copter')
 describe.skipIf(noCopter)(noCopter ? `copters: SKIPPED, ${noCopter}` : 'three copters on one link', () => {
   const home = { lat: -35.363261, lng: 149.16523 }
-  const sitls: Sitl[] = [], logs = mkdtempSync(join(tmpdir(), 'tpn-swarm-')), channel = new MessageChannel()
+  const sitls: Sitl[] = [], logs = mkdtempSync(join(tmpdir(), 'tgcs-swarm-')), channel = new MessageChannel()
   const client = createClient<typeof linkMethods, LinkEvents>(portOf(channel.port2))
   let host: LinkHost, mux: Awaited<ReturnType<typeof combine>>, craft: [VehicleInfo, VehicleInfo, VehicleInfo]
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))

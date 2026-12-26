@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { MapLayer } from '@tpn/core/api/services.ts'
+import type { MapLayer } from '@tgcs/core/api/services.ts'
 import { Button, Dialog, Field, Labeled, Select } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { refreshProviders } from '../../map/MapView.tsx'

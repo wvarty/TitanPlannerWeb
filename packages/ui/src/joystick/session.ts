@@ -5,9 +5,9 @@
  */
 import {
   configFileDevice, configTypeName, defaultConfigType, emptyConfig, exportConfigs, importConfigs, loadConfig, saveConfig, type ConfigStore, type ConfigType, type JoyConfig,
-} from '@tpn/core/joystick/config.ts'
-import { clampRate, DEFAULT_RATE, JoystickEngine, type Param } from '@tpn/core/joystick/engine.ts'
-import type { JoystickSetup } from '@tpn/core/api/joystick.ts'
+} from '@tgcs/core/joystick/config.ts'
+import { clampRate, DEFAULT_RATE, JoystickEngine, type Param } from '@tgcs/core/joystick/engine.ts'
+import type { JoystickSetup } from '@tgcs/core/api/joystick.ts'
 import { confirm, showError, showMessage } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { desktop, link } from '../stores/clients.ts'
@@ -84,7 +84,7 @@ type Wire =
   | { t: 'answer'; id: string; problem?: Problem | undefined }
   | { t: 'disable' }
   | ({ t: 'change' } & Flying)
-const wire = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel('tpn:joystick')
+const wire = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel('tgcs:joystick')
 const say = (m: Wire): void => wire?.postMessage(m)
 const flying = (): Flying => {
   const { chosen, type, config, elevons, manual, rate } = now()

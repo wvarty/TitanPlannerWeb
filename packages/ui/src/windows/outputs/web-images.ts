@@ -1,7 +1,7 @@
 /** The pictures of /hud.jpg, /map.jpg and /both.jpg, made only while somebody looks. TP httpserver.cs, GCSViews/FlightData.cs. */
 import { useEffect } from 'react'
 import type { Map as GlMap } from 'maplibre-gl'
-import type { WebImage } from '@tpn/core/api/outputs.ts'
+import type { WebImage } from '@tgcs/core/api/outputs.ts'
 import { useMap } from '../../map/MapView.tsx'
 import { link } from '../../stores/index.ts'
 import { hudPictures } from '../../video/recording.ts'

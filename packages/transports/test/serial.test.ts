@@ -95,7 +95,7 @@ it('reports one unplugged while it settles', async () => {
   expect(t.state).toEqual({ error: expect.stringContaining('was unplugged') })
 })
 it('notices that the device file has gone when the driver says nothing', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'tpn-'))
+  const dir = await mkdtemp(join(tmpdir(), 'tgcs-'))
   const path = join(dir, 'ttyACM0')
   await writeFile(path, '')
   binding.createPort(path)

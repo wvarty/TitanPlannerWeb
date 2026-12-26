@@ -27,7 +27,7 @@ import { mapEntries, partEntries, polygonEntries, zoomEntries } from './map-menu
 import { injectCustomMap, Measure, offlineMaps } from './map-tools.tsx'
 import { Boxes, corner, Drawn, FencePlan, finishDrawing, Grid, MarkedArea, Mission, outlines, Polygons, RallyPlan, type Target } from './PlanLayers.tsx'
 import { usePointer } from './state.ts'
-import type { MissionProfile } from '@tpn/core/mission/profile.ts'
+import type { MissionProfile } from '@tgcs/core/mission/profile.ts'
 import { PROFILE_HEAD, ProfileMark, TerrainProfile } from './TerrainProfile.tsx'
 import { chooseMethod, readPlan, transferMethod, writePlan } from './transfer.tsx'
 import { below, findLocation } from './view.ts'

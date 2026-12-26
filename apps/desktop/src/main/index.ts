@@ -12,17 +12,17 @@ import { setMenu } from './menu.ts'
 import { keepCrashes } from './platform.ts'
 import { registerSchemes, serveApp, serveTiles } from './protocols.ts'
 import { lockDown } from './security.ts'
-import { servicesConfig } from '@tpn/core/api/services-config.ts'
+import { servicesConfig } from '@tgcs/core/api/services-config.ts'
 import { parseTpConfig, Settings } from './settings.ts'
 import { Windows } from './windows.ts'
 
 // the tests run beside an installed copy, with settings and logs of their own
-const userData = process.env['TPN_USER_DATA']
+const userData = process.env['TGCS_USER_DATA']
 if (userData) {
   app.setPath('userData', userData)
   app.setPath('documents', userData)
 } else if (underTest) {
-  console.error('TPN_TEST needs TPN_USER_DATA: a test must not use the real settings')
+  console.error('TGCS_TEST needs TGCS_USER_DATA: a test must not use the real settings')
   process.exit(1)
 }
 /** Settings a build comes with: TP's custom.config.xml beside the app. */
@@ -52,7 +52,7 @@ app.on('open-file', (e, path) => {
   e.preventDefault()
   launches.add([path], '/')
 })
-if (process.platform === 'win32') app.setAppUserModelId('com.titandynamics.titanplannerweb')
+if (process.platform === 'win32') app.setAppUserModelId('com.titandynamics.titangcs')
 
 // the arguments go along whole: in the event's own, Chromium puts switches between them
 if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd() })) {
@@ -113,7 +113,7 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
     for (const h of [link, services]) h.onOutput = (text, error) => log.write(h.name, error ? 'error' : 'info', text)
     windows.setHosts([link, services])
     serveApp(join(folders(settings).dataDir, 'plugins'))
-    windows.openMain(Object.fromEntries(new URLSearchParams(process.env['TPN_QUERY'] ?? '')))
+    windows.openMain(Object.fromEntries(new URLSearchParams(process.env['TGCS_QUERY'] ?? '')))
 
     app.on('second-instance', (_e, _argv, _folder, data) => {
       const { args, folder } = data as { args: string[]; folder: string }
@@ -128,7 +128,7 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
       stopped = true
       void Promise.all([link.stop(), services.stop()]).then(() => log.close()).finally(() => app.quit())
     })
-    Object.assign(globalThis, { tpnHosts: { link, services } }) // for the end-to-end tests, which can evaluate in main
+    Object.assign(globalThis, { tgcsHosts: { link, services } }) // for the end-to-end tests, which can evaluate in main
   })
   // a ground station without a window is no use, on macOS too
   app.on('window-all-closed', () => app.quit())

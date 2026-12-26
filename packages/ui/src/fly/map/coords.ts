@@ -1,4 +1,4 @@
-import { toMgrs, toUtm } from '@tpn/core/mission/geodesy.ts'
+import { toMgrs, toUtm } from '@tgcs/core/mission/geodesy.ts'
 import type { LngLat } from '../../map/MapView.tsx'
 
 /** TP Coords.CoordsSystems */

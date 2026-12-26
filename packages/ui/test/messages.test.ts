@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { StatusMessage } from '@tpn/core/api/link.ts'
+import type { StatusMessage } from '@tgcs/core/api/link.ts'
 import { afterClear, asText, keepPlace, ROW } from '../src/fly/messages/list.ts'
 
 const start = new Date(2026, 9, 19, 12, 0, 0).getTime()

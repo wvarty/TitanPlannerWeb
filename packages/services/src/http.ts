@@ -6,7 +6,7 @@ import { once } from 'node:events'
 
 export type Fetch = typeof fetch
 /** Names the program and nothing about the computer or its user. TP's also names the OS version. */
-export const USER_AGENT = 'TitanPlanner/0.1'
+export const USER_AGENT = 'TitanGCS/0.1'
 const STALL_MS = 30_000
 const CHECK_MS = 10_000
 

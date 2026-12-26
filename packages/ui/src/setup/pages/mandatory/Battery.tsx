@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import {
   batteriesOf, batteryNames, calibrated, currentText, hasAmps, hasModule, isDroneCan, isOn, isUnknownCurrent, missesSettings, moduleOf, needsReboot, portOf, powerModules, powerPorts, readsCurrent, readsVoltage, remainingText,
   sendsItself, setMonitor, startNames,
-} from '@tpn/core/setup/battery.ts'
+} from '@tgcs/core/setup/battery.ts'
 import { Button, Card, Checkbox, confirm, NumberField, Select, showError, type Option } from '../../../components/index.ts'
 import { ParamNumber, useMeta, writeParam } from '../../../params/index.ts'
 import { link, readField, useField, useParams, useSelectedKey, useSetting, writeSetting, readSetting } from '../../../stores/index.ts'

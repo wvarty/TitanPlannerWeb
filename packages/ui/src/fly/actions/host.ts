@@ -1,5 +1,5 @@
 // What the Actions tab asks of the link host and of other windows.
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import { link } from '../../stores/index.ts'
 
 /** STATUSTEXT to the vehicle, which keeps it in its log. TP MAVLinkInterface.send_text. */

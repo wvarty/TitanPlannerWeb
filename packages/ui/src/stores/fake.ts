@@ -1,19 +1,19 @@
 // A link host that is not there: plausible vehicles, for building screens and for screenshots.
 // `&params=all` gives the vehicles every parameter ArduPilot's documentation names, some 3000.
 // `?fake=1` has one quad in Auto; `?fake=3` two links and three vehicles; `?fake=0` nothing connected.
-import type { desktopMethods, DesktopEvents } from '@tpn/core/api/desktop.ts'
-import { desktopMethods as desktopSchema } from '@tpn/core/api/desktop.ts'
-import { linkMethods, vehicleKey, type CommandResult, type FastState, type LinkEvents, type LinkInfo, type StatusMessage, type VehicleInfo } from '@tpn/core/api/link.ts'
-import type { TransferMethod, TransferProgress } from '@tpn/core/api/plan.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
-import type { Param } from '@tpn/core/params/param.ts'
-import { getModesList } from '@tpn/core/state/modes.ts'
-import { serve, type CallContext, type Handlers, type Port, type Server } from '@tpn/core/rpc/index.ts'
+import type { desktopMethods, DesktopEvents } from '@tgcs/core/api/desktop.ts'
+import { desktopMethods as desktopSchema } from '@tgcs/core/api/desktop.ts'
+import { linkMethods, vehicleKey, type CommandResult, type FastState, type LinkEvents, type LinkInfo, type StatusMessage, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import type { TransferMethod, TransferProgress } from '@tgcs/core/api/plan.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
+import { getModesList } from '@tgcs/core/state/modes.ts'
+import { serve, type CallContext, type Handlers, type Port, type Server } from '@tgcs/core/rpc/index.ts'
 import { flyExtras } from './fake-fly-extras.ts'
 import { outputsHandlers } from './fake-outputs.ts'
 import { recorded, setupHandlers, setupParams, setupState } from './fake-setup.ts'
 import { optionalHandlers, optionalParams } from './fake-optional.ts'
-import { MavlinkSensors } from '@tpn/core/state/sensors.ts'
+import { MavlinkSensors } from '@tgcs/core/state/sensors.ts'
 
 const sensed = (bits: number) => {
   const s = new MavlinkSensors()
@@ -64,7 +64,7 @@ const card = (): Map<string, CardFile> => new Map<string, CardFile>([
   ['/APM/LOGS/LASTLOG.TXT', { isDirectory: false, size: 3 }],
 ])
 async function everyParam(plane: boolean): Promise<Param[]> {
-  const [{ default: url }, { unpackMetadata }] = await Promise.all([import('../../assets/param-metadata.json?url'), import('@tpn/core/params/metadata.ts')])
+  const [{ default: url }, { unpackMetadata }] = await Promise.all([import('../../assets/param-metadata.json?url'), import('@tgcs/core/params/metadata.ts')])
   const files = unpackMetadata(await (await fetch(url)).json() as Parameters<typeof unpackMetadata>[0])
   return [...files.get(plane ? 'ArduPlane' : 'ArduCopter2') ?? []].map(([name, m]) => param(name, m.values?.all[0]?.value ?? (Number(m.range?.split(' ')[0]) || 0), m.bitmask ? 6 : m.values ? 2 : 9))
 }
@@ -426,16 +426,16 @@ export function startFakeLink(port: Port, vehicles: 0 | 1 | 3): void {
 
 /** Main's part, for a page open in a plain browser. Settings last as long as the browser keeps them. */
 export function startFakeDesktop(port: Port): void {
-  const stored = () => JSON.parse(localStorage.getItem('tpn:settings') ?? '{}') as Record<string, string>
+  const stored = () => JSON.parse(localStorage.getItem('tgcs:settings') ?? '{}') as Record<string, string>
   const desktop: Server<DesktopEvents> = serve<typeof desktopMethods, DesktopEvents>(port, desktopSchema, {
-    'app.info': () => ({ version: '0.1.0', platform: 'linux', runtime: '', dataDir: '/home/pilot/TitanPlanner', logDir: '/home/pilot/TitanPlanner/logs', appLogDir: '' }),
+    'app.info': () => ({ version: '0.1.0', platform: 'linux', runtime: '', dataDir: '/home/pilot/Titan GCS', logDir: '/home/pilot/Titan GCS/logs', appLogDir: '' }),
     'settings.all': stored,
-    'settings.set': ({ values }) => localStorage.setItem('tpn:settings', JSON.stringify(Object.fromEntries(Object.entries({ ...stored(), ...values }).filter(([, v]) => v !== null)))),
+    'settings.set': ({ values }) => localStorage.setItem('tgcs:settings', JSON.stringify(Object.fromEntries(Object.entries({ ...stored(), ...values }).filter(([, v]) => v !== null)))),
     'profiles.list': () => ({ names: ['Default'], current: 'Default' }),
     'profiles.save': () => undefined,
     'profiles.load': () => undefined,
     'settings.reset': () => {
-      localStorage.removeItem('tpn:settings')
+      localStorage.removeItem('tgcs:settings')
       location.reload()
     },
     'layout.custom': () => null,

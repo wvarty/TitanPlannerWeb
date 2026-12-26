@@ -1,12 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, extname } from 'node:path'
 import { app, clipboard, dialog, shell, type BrowserWindow } from 'electron'
-import { desktopMethods, type AppInfo, type DesktopEvents } from '@tpn/core/api/desktop.ts'
-import { serve, type Port, type Server } from '@tpn/core/rpc/index.ts'
+import { desktopMethods, type AppInfo, type DesktopEvents } from '@tgcs/core/api/desktop.ts'
+import { serve, type Port, type Server } from '@tgcs/core/rpc/index.ts'
 import { underTest } from './errors.ts'
 import { readWithSidecars } from './files.ts'
-import type { platformMethods } from '@tpn/core/api/platform.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { platformMethods } from '@tgcs/core/api/platform.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 import type { Launches } from './launch.ts'
 import type { AppLog } from './logging.ts'
 import type { Settings } from './settings.ts'
@@ -16,7 +16,7 @@ import type { Windows } from './windows.ts'
 
 /** TP's folders, shared with it (Settings.GetUserDataDirectory, GetDefaultLogDir). */
 export function folders(settings: Settings): { dataDir: string; logDir: string } {
-  const dataDir = join(app.getPath('documents'), 'TitanPlanner')
+  const dataDir = join(app.getPath('documents'), 'Titan GCS')
   return { dataDir, logDir: settings.get('logdirectory') || join(dataDir, 'logs') }
 }
 

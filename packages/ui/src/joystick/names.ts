@@ -1,4 +1,4 @@
-import type { Axis } from '@tpn/core/joystick/config.ts'
+import type { Axis } from '@tgcs/core/joystick/config.ts'
 import type { Option } from '../components/Select.tsx'
 
 /** What manual control has in a channel's place: the sticks of ArduSub. */

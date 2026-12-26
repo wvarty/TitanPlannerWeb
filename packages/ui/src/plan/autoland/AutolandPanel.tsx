@@ -1,6 +1,6 @@
 import './autoland.css'
-import { holdForObstacle, type AutolandParams } from '@tpn/core/mission/autoland.ts'
-import type { Unit } from '@tpn/core/util/units.ts'
+import { holdForObstacle, type AutolandParams } from '@tgcs/core/mission/autoland.ts'
+import type { Unit } from '@tgcs/core/util/units.ts'
 import { Button, Checkbox, EmptyState, KeyValue, Labeled, NumberField, Tag } from '../../components/index.ts'
 import { useSetting, useUnits } from '../../stores/index.ts'
 import { usePlan } from '../context.ts'

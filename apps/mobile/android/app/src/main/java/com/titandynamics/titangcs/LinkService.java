@@ -1,4 +1,4 @@
-package com.titandynamics.titanplannerweb;
+package com.titandynamics.titangcs;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -40,9 +40,9 @@ public class LinkService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
         else startForeground(1, n);
         if (awake == null) {
-            awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "titanplanner:link");
+            awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "titangcs:link");
             awake.acquire();
-            wifi = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "titanplanner:link");
+            wifi = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "titangcs:link");
             wifi.acquire();
         }
         running = true;

@@ -1,6 +1,6 @@
 import './Tools.css'
 import { useEffect, useState } from 'react'
-import type { SensorValues } from '@tpn/core/state/sensors.ts'
+import type { SensorValues } from '@tgcs/core/state/sensors.ts'
 import { Button, cx, EmptyState, Field, Icon, showError } from '../components/index.ts'
 import { isTouch, useTouch } from '../stores/form.ts'
 import { useField, useSelectedKey } from '../stores/index.ts'

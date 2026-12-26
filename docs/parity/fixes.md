@@ -2,7 +2,7 @@
 
 The lines P-FIX and P-UP of `spec/docs/07-parity-matrix.md`, each with what would fail if its fault returned, why it does not apply here, or why it is not proven. Everything named was run on 2026-12-18.
 
-How to run: `corepack pnpm exec vitest run --project unit <file>`, `--project sitl` for `*.sitl.test.ts`, and `corepack pnpm --filter @tpn/desktop test:e2e tests/<file>` for `apps/desktop/tests`.
+How to run: `corepack pnpm exec vitest run --project unit <file>`, `--project sitl` for `*.sitl.test.ts`, and `corepack pnpm --filter @tgcs/desktop test:e2e tests/<file>` for `apps/desktop/tests`.
 
 | ID | Proof |
 |---|---|

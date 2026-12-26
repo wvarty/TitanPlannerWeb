@@ -5,7 +5,7 @@ Rows P-PLG-01 to 03, P-FLY-08, P-HUD-12, P-UP-02. Read in Titan Planner: `Plugin
 Ours: `packages/plugins`, `packages/ui/src/plugins`, `packages/core/src/host/plugins.ts`, `packages/services/src/plugins`. How it runs: `docs/adr/0013-plugins.md`. Guide: `docs/plugins.md`.
 
 - **unit**: `packages/plugins/test/plugins.test.ts` (20)
-- **e2e**: `apps/desktop/tests/plugins.spec.ts` (2), the built app with a made-up vehicle and fresh settings; `plugins-memory.spec.ts`, five minutes, run with `TPN_LONG=1`; `plugins-tools.spec.ts` (2), Dowding and Make Terrain DAT
+- **e2e**: `apps/desktop/tests/plugins.spec.ts` (2), the built app with a made-up vehicle and fresh settings; `plugins-memory.spec.ts`, five minutes, run with `TGCS_LONG=1`; `plugins-tools.spec.ts` (2), Dowding and Make Terrain DAT
 - **SITL**: `apps/desktop/tests/plugins.sitl.spec.ts`, the real app with a copter (sysid 1) and a plane (sysid 2) on two links. Mass > GUIDED from the FLY map menu asks first; the app's own tlogs show no SET_MODE, DO_SET_MODE, arm, takeoff or guided item from the app in the 15 s of running plugins and the open question before the press, and one to each vehicle after it; the answer `1/1: ACCEPTED 2/1: ACCEPTED`, and both vehicles are in Guided. Passed
 
 **C# plugins do not run; each has to be rewritten.**

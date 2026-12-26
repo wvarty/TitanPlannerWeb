@@ -1,7 +1,7 @@
 /** The flight, where its log has a photo, and the photos matched. TP georefimage.cs, its map. */
 import { useEffect, useMemo } from 'react'
 import { LngLatBounds } from 'maplibre-gl'
-import type { GeotagMatch } from '@tpn/core/api/services-geotag.ts'
+import type { GeotagMatch } from '@tgcs/core/api/services-geotag.ts'
 import { collection, GeoLayer, MapView, polygonFeature, useMap, ZoomRail } from '../../map/index.ts'
 import { useSetting } from '../../stores/index.ts'
 import { slot } from '../../theme/tokens.ts'

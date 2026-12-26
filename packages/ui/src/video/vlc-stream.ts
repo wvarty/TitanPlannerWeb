@@ -1,4 +1,4 @@
-import { addressSource } from '@tpn/core/camera/stream.ts'
+import { addressSource } from '@tgcs/core/camera/stream.ts'
 import { prompt, showError } from '../components/index.ts'
 import { startVideo } from './store.ts'
 

@@ -1,8 +1,8 @@
 import './search.css'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
-import type { ParamMeta } from '@tpn/core/params/metadata.ts'
-import type { Param } from '@tpn/core/params/param.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
+import type { ParamMeta } from '@tgcs/core/params/metadata.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 import { Button, confirm, Field, Icon, LinkButton, Select } from '../components/index.ts'
 import { CONFIG_SECTION } from '../config/index.ts'
 import { flyTabs, isDisplayed } from '../fly/tabs.tsx'
@@ -50,7 +50,7 @@ const screenNames = { fly: 'Flight data', plan: 'Mission, fence and rally points
 /** what else finds a screen */
 const screenWords: Partial<Record<keyof typeof screenNames, string>> = {
   fly: 'data', sitl: 'simulation simulator', setup: 'config tuning parameters',
-  settings: 'TitanPlanner planner preferences units theme language layout profile telemetry rates speech voice severity GCS ID password log folder keyboard shortcuts updates',
+  settings: 'Titan GCS planner preferences units theme language layout profile telemetry rates speech voice severity GCS ID password log folder keyboard shortcuts updates',
 }
 
 function pageEntry(p: Page, usable: boolean): Entry {

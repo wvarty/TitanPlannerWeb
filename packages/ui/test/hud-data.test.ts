@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { displayUnits } from '@tpn/core/util/units.ts'
-import type { Param } from '@tpn/core/params/param.ts'
+import { displayUnits } from '@tgcs/core/util/units.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 import { batteryLevel, hudData, itemText, waypointRadius } from '../src/fly/hud/data.ts'
 
 const params = (p: Record<string, number>) => new Map<string, Param>(Object.entries(p).map(([name, value]) => [name, { name, value, type: 9 }]))

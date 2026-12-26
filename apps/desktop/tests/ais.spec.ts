@@ -1,7 +1,7 @@
 /** A ship a vehicle tells of with AIS_VESSEL is on the FLY map, with TP's tooltip. TP ExtLibs/ArduPilot/AIS.cs, FlightData.cs "draw AIS". */
 import { createServer, type Socket } from 'node:net'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import type { MavMessageName, MavMessages } from '@tpn/core/mavlink/generated/messages.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
+import type { MavMessageName, MavMessages } from '@tgcs/core/mavlink/generated/messages.ts'
 import { addLink, closedPort, expect, shot, test } from './app.ts'
 
 test.use({ query: '' })

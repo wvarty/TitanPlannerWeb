@@ -6,8 +6,8 @@
  */
 import { MercatorCoordinate, type CustomLayerInterface, type CustomRenderMethodInput, type Map as GlMap } from 'maplibre-gl'
 import { BufferAttribute, BufferGeometry, Camera, DoubleSide, GLSL3, Matrix4, Mesh, RawShaderMaterial, Scene, Vector2, WebGLRenderer } from 'three'
-import { multiply } from '@tpn/core/map3d/matrix.ts'
-import { parseColor } from '@tpn/core/theme/color.ts'
+import { multiply } from '@tgcs/core/map3d/matrix.ts'
+import { parseColor } from '@tgcs/core/theme/color.ts'
 
 export interface Point3 { lat: number; lng: number; alt: number }
 /** `fade`: it goes out towards its end, as a line that points on. `taper`: it comes to a point there, as an arrowhead. Width in pixels. */

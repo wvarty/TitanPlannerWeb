@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { FtpFile } from '@tpn/core/api/link.ts'
+import type { FtpFile } from '@tgcs/core/api/link.ts'
 import { badName, crumbs, deleteQuestion, entriesOf, joinPath, parentOf, sizeText, sorted, summary, typeOf, uploadOf, type Entry } from '../../src/config/pages/ftp/files.ts'
 
 const file = (name: string, size = 0, isDirectory = false, modified?: number): FtpFile => ({ name, fullPath: `/${name}`, isDirectory, size, modified })

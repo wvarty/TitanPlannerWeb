@@ -1,4 +1,4 @@
-import type { VideoStatus } from '@tpn/core/api/services-video.ts'
+import type { VideoStatus } from '@tgcs/core/api/services-video.ts'
 
 /**
  * How the video is, for the line across the top. TP UpdateStatus and PlayingState: nothing started, why nothing plays, what is

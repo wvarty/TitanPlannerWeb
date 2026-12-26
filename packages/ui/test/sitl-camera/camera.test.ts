@@ -1,6 +1,6 @@
 /** What the simulated vehicles' camera is drawn from: its track, its map and its noise. Its picture is seen in the app (sitl-screen.sitl.spec.ts). */
 import { describe, expect, it } from 'vitest'
-import type { CameraPose } from '@tpn/core/api/services-camera.ts'
+import type { CameraPose } from '@tgcs/core/api/services-camera.ts'
 import { HEIGHT, IMAGE, Layers, mercator, TILE, tileHeight, type TileKey } from '../../src/sitl/camera/layers.ts'
 import { NOISE, noisePicture } from '../../src/sitl/camera/noise.ts'
 import { cameraAxes } from '../../src/sitl/camera/renderer.ts'

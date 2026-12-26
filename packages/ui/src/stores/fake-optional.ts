@@ -1,10 +1,10 @@
 // What SETUP's Optional Hardware pages see of the vehicles in fake.ts.
-import type { JoystickSetup } from '@tpn/core/api/joystick.ts'
-import type { linkMethods, LinkEvents } from '@tpn/core/api/link.ts'
-import { JoystickEngine } from '@tpn/core/joystick/engine.ts'
-import { functionName } from '@tpn/core/joystick/functions.ts'
-import type { Param } from '@tpn/core/params/param.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { JoystickSetup } from '@tgcs/core/api/joystick.ts'
+import type { linkMethods, LinkEvents } from '@tgcs/core/api/link.ts'
+import { JoystickEngine } from '@tgcs/core/joystick/engine.ts'
+import { functionName } from '@tgcs/core/joystick/functions.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 
 export function optionalParams(plane: boolean): Param[] {
   const values = {

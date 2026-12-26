@@ -1,7 +1,7 @@
-import { formatDouble, formatFloat } from '@tpn/core/mission/dotnet.ts'
-import { fieldInfo, itemList, nameAndUnit } from '@tpn/core/state/field-info.ts'
-import { MIN_DATE } from '@tpn/core/state/fields.ts'
-import { unitMultiplier, type DisplayUnits } from '@tpn/core/util/units.ts'
+import { formatDouble, formatFloat } from '@tgcs/core/mission/dotnet.ts'
+import { fieldInfo, itemList, nameAndUnit } from '@tgcs/core/state/field-info.ts'
+import { MIN_DATE } from '@tgcs/core/state/fields.ts'
+import { unitMultiplier, type DisplayUnits } from '@tgcs/core/util/units.ts'
 
 /** Every field, in TP's order. TP StatusControl.cs BuildItemList. */
 export const names: readonly string[] = itemList(true)

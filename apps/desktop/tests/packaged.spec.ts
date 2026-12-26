@@ -1,16 +1,16 @@
 /** The package itself, as scripts/package.ts starts it: what works from the source and not from an installed app would show here. */
 import { expect, go, test } from './app.ts'
 
-test.skip(!process.env['TPN_APP'], 'for a packaged app: node scripts/package.ts')
+test.skip(!process.env['TGCS_APP'], 'for a packaged app: node scripts/package.ts')
 test.use({ query: '' })
 
 test('runs from its package, with its native parts and its files', async ({ started: { app, page } }) => {
   const about = await app.evaluate(({ app: a }) => ({ packaged: a.isPackaged, path: a.getAppPath(), name: a.getName(), version: a.getVersion() }))
-  expect(about).toMatchObject({ packaged: true, name: 'Titan Planner Web' })
+  expect(about).toMatchObject({ packaged: true, name: 'Titan GCS' })
   expect(about.path).toMatch(/app\.asar$/)
   // both processes beside it are up
   await expect.poll(() => app.evaluate(() => {
-    const { link, services } = (globalThis as unknown as { tpnHosts: Record<string, { running: boolean }> }).tpnHosts
+    const { link, services } = (globalThis as unknown as { tgcsHosts: Record<string, { running: boolean }> }).tgcsHosts
     return [link!.running, services!.running]
   })).toEqual([true, true])
   // the serial ports come from a native part

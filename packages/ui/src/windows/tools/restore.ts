@@ -2,7 +2,7 @@
  * Writes a parameter file to a vehicle: what enables a feature first, so that its parameters are there to be set. TP
  * temp.cs but_paramrestore_Click.
  */
-import { formatParam, sameParamValue } from '@tpn/core/params/files.ts'
+import { formatParam, sameParamValue } from '@tgcs/core/params/files.ts'
 
 export interface RestorePort {
   /** what the vehicle is known to have */

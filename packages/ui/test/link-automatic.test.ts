@@ -1,6 +1,6 @@
 /** The interface's part of what follows a connect by itself: the newer firmware notice and the AIS tooltip. TP MainV2.cs doConnect, FlightData.cs. */
 import { afterEach, expect, it, vi } from 'vitest'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { vesselText } from '../src/map/airspace/ais.ts'
 import { services } from '../src/stores/clients.ts'
 import { checkNewerFirmware, noticeText, noticeTitle, showAgainKey } from '../src/stores/newer-firmware.tsx'

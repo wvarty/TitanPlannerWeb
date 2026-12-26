@@ -1,6 +1,6 @@
 /** TP Controls/FirmwareSelectionForm.cs: "Select Firmware". */
-import type { FirmwareChoice } from '@tpn/core/api/services-firmware.ts'
-import type { Facet, FirmwareInfo, Selection } from '@tpn/core/firmware/manifest.ts'
+import type { FirmwareChoice } from '@tgcs/core/api/services-firmware.ts'
+import type { Facet, FirmwareInfo, Selection } from '@tgcs/core/firmware/manifest.ts'
 import { useEffect, useState } from 'react'
 import { Button, Combobox, Dialog, VirtualTable } from '../../../components/index.ts'
 import { ask } from '../../../components/dialogs.tsx'

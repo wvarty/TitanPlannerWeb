@@ -1,7 +1,7 @@
 /** What Geotag Photos needs of a flight's log: its positions, and its CAM and TRIG messages. TP GeoRefImageBase.cs readGPSMsgInLog and its neighbors. */
 import { basename } from 'node:path'
-import { drive, gpsTimeToEpoch, openLog, type DataLog, type LogRecord } from '@tpn/core/logs/index.ts'
-import type { FlightLog, LogLocation } from '@tpn/core/geotag/index.ts'
+import { drive, gpsTimeToEpoch, openLog, type DataLog, type LogRecord } from '@tgcs/core/logs/index.ts'
+import type { FlightLog, LogLocation } from '@tgcs/core/geotag/index.ts'
 import { FileSource } from '../logs/source.ts'
 
 const BATCH = 5000

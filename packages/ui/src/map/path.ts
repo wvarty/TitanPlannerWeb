@@ -1,5 +1,5 @@
-import type { MissionOverlay } from '@tpn/core/mission/overlay.ts'
-import { SEGMENT, type Segment } from '@tpn/core/mission/segments.ts'
+import type { MissionOverlay } from '@tgcs/core/mission/overlay.ts'
+import { SEGMENT, type Segment } from '@tgcs/core/mission/segments.ts'
 import type { LngLat } from './MapView.tsx'
 
 /** The leg to a waypoint, as the mission has it: not an alternate's, nor a bookmark's. */

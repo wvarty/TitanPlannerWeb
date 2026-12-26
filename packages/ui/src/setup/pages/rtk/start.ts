@@ -1,6 +1,6 @@
 /** Starting and stopping the corrections, from the page or the command line. */
-import type { RtkReceiver, RtkSource, RtkStatus } from '@tpn/core/api/rtk.ts'
-import { formatBasePos, parseBasePos } from '@tpn/core/rtcm/positions.ts'
+import type { RtkReceiver, RtkSource, RtkStatus } from '@tgcs/core/api/rtk.ts'
+import { formatBasePos, parseBasePos } from '@tgcs/core/rtcm/positions.ts'
 import { create } from 'zustand'
 import { useEffect } from 'react'
 import { showError } from '../../../components/index.ts'

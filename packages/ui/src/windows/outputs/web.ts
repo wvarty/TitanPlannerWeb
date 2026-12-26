@@ -1,5 +1,5 @@
-import { toAsl } from '@tpn/core/mission/items.ts'
-import { hasLocation } from '@tpn/core/mission/flight.ts'
+import { toAsl } from '@tgcs/core/mission/items.ts'
+import { hasLocation } from '@tgcs/core/mission/flight.ts'
 import { confirm, showError } from '../../components/index.ts'
 import { desktop, link, readSetting, writeSetting } from '../../stores/index.ts'
 import { editor } from '../../plan/context.ts'

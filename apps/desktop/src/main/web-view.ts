@@ -1,15 +1,15 @@
 import { connect } from 'node:net'
 import { WebContentsView, session, shell, type BrowserWindow, type Session, type WebContents } from 'electron'
-import type { DesktopEvents } from '@tpn/core/api/desktop.ts'
-import { webTools, type WebDevice, type WebTool, type webviewMethods } from '@tpn/core/api/webview.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { DesktopEvents } from '@tgcs/core/api/desktop.ts'
+import { webTools, type WebDevice, type WebTool, type webviewMethods } from '@tgcs/core/api/webview.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 import { underTest } from './errors.ts'
 
 type Emit = <K extends keyof DesktopEvents & string>(event: K, data: DesktopEvents[K]) => void
 type Kind = 'serial' | 'usb' | 'hid'
 
 /** The tests put a site of their own in the place of one of these. */
-const replaced = underTest ? (JSON.parse(process.env['TPN_WEB_TOOLS'] ?? '{}') as Partial<Record<WebTool, string>>) : {}
+const replaced = underTest ? (JSON.parse(process.env['TGCS_WEB_TOOLS'] ?? '{}') as Partial<Record<WebTool, string>>) : {}
 export const urlOf = (tool: WebTool): string => replaced[tool] ?? webTools[tool].url
 
 /** TP ConfigWebPage.Reachable: a radio that isn't there would otherwise take a minute to say so. */

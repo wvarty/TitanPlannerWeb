@@ -13,10 +13,10 @@ export async function launch(userData: string, query: string, o: { args?: string
   // the runner's own variables would reach Electron: ELECTRON_RUN_AS_NODE makes it plain Node
   const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env
   // a build of its own: scripts/e2e.ts
-  const dist = process.env['TPN_DIST']
-  // a packaged app instead: TPN_APP is its program (scripts/package.ts)
-  const packaged = process.env['TPN_APP']
-  const options = { ...(packaged && { executablePath: packaged }), args: [...(packaged ? [] : [dist ? join(dist, 'main.mjs') : '.']), ...(o.args ?? [])], cwd: root, env: { ...env, TPN_TEST: '1', TPN_USER_DATA: userData, TPN_QUERY: query, ...o.env } as Record<string, string> }
+  const dist = process.env['TGCS_DIST']
+  // a packaged app instead: TGCS_APP is its program (scripts/package.ts)
+  const packaged = process.env['TGCS_APP']
+  const options = { ...(packaged && { executablePath: packaged }), args: [...(packaged ? [] : [dist ? join(dist, 'main.mjs') : '.']), ...(o.args ?? [])], cwd: root, env: { ...env, TGCS_TEST: '1', TGCS_USER_DATA: userData, TGCS_QUERY: query, ...o.env } as Record<string, string> }
   // Once more where the program could not be started at all: Linux's ETXTBSY, which a fresh CI machine gives the first
   // ones, and "Process failed to launch". An app that starts and fails fails both times.
   const app = await _electron.launch(options).catch(async (e: unknown) => {
@@ -58,7 +58,7 @@ export const test = base.extend<Options & { started: Started; relaunch: () => Pr
   settings: [{}, { option: true }],
   provokes: [undefined, { option: true }],
   started: async ({ query, settings, provokes, args, env }, use, info) => {
-    const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+    const userData = await mkdtemp(join(tmpdir(), 'tgcs-e2e-'))
     await writeFile(join(userData, 'settings.json'), JSON.stringify({ offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', MainWidth: '1440', MainHeight: '900', ...settings }))
     const started = await launch(userData, query, { args, env })
     const problems: string[] = []
@@ -118,7 +118,7 @@ export async function look(page: Page, name: 'light' | 'dark'): Promise<void> {
 }
 /**
  * Opens a screen by its button in the rail. 'CONFIG' is TP's: the section Software of SETUP, which it opens. 'SETTINGS' is the
- * TitanPlanner page, which has the button at the rail's foot.
+ * Titan GCS page, which has the button at the rail's foot.
  */
 export async function go(page: Page, screen: string): Promise<void> {
   const config = screen === 'CONFIG'
@@ -169,8 +169,8 @@ export async function closedPort(): Promise<number> {
 /** In the page: calls a process over a port of its own, `page.evaluate(call, ['desktop', 'window.popOut', {…}])`. The wire is core/src/rpc. */
 export const call = async ([name, m, p]: readonly [string, string, object]): Promise<unknown> => {
   const port = await new Promise<MessagePort>((done) => {
-    addEventListener('message', (e: MessageEvent<{ type?: string; name?: string }>) => e.data.type === 'tpn:port' && e.data.name === name && done(e.ports[0]!))
-    postMessage('tpn:ready')
+    addEventListener('message', (e: MessageEvent<{ type?: string; name?: string }>) => e.data.type === 'tgcs:port' && e.data.name === name && done(e.ports[0]!))
+    postMessage('tgcs:ready')
   })
   const answer = new Promise((done, fail) => {
     // the app itself asks on the same port

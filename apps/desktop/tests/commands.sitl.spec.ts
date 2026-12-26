@@ -17,7 +17,7 @@ const mission = [{ ...item(MAV_CMD.WAYPOINT, 0, 584), frame: 0, ...home }, item(
 test('each command of the list, and each of the map\'s menu', async ({ page, sitl, started }) => {
   test.setTimeout(400_000)
   // the ground's height, as of a downloaded SRTM cell: 1201 by 1201 points at 584 m
-  const srtm = join(started.userData, 'TitanPlanner', 'srtm')
+  const srtm = join(started.userData, 'Titan GCS', 'srtm')
   await mkdir(srtm, { recursive: true })
   await writeFile(join(srtm, 'S36E149.hgt'), Buffer.alloc(1201 * 1201 * 2, Buffer.from([584 >> 8, 584 & 0xff])))
   const b = new Bench()

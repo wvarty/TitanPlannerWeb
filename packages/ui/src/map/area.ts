@@ -1,7 +1,7 @@
 /** Which map is in front, the area picked on it, and what other windows ask of it. */
 import type { Map as GlMap } from 'maplibre-gl'
 import { create } from 'zustand'
-import type { MapArea } from '@tpn/core/api/services.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 import { navigate } from '../shell/navigation.ts'
 import { services } from '../stores/index.ts'
 

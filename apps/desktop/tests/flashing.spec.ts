@@ -63,7 +63,7 @@ test('while a radio is written to: quitting, closing and reloading ask, and seri
     await times(2)
     expect((await asked(app))[0]).toBe('A board or radio is being flashed.')
     // a link by hand, as from the command line of a second start
-    await app.evaluate(({ app: a }) => a.emit('second-instance', {}, [], '', { args: ['-port', '/dev/tpn-none', '-baud', '57600'], folder: '/' }))
+    await app.evaluate(({ app: a }) => a.emit('second-instance', {}, [], '', { args: ['-port', '/dev/tgcs-none', '-baud', '57600'], folder: '/' }))
     await expect(page.getByText('Serial ports can be opened when it is done.')).toBeVisible()
     // Playwright waits for ever for a reload that was held back, so from here on main looks at the page
     const inPage = <T>(code: string) => app.evaluate(({ BrowserWindow }, c) => BrowserWindow.getAllWindows()[0]!.webContents.executeJavaScript(c) as Promise<unknown>, code) as Promise<T>
@@ -86,12 +86,12 @@ test('while a radio is written to: quitting, closing and reloading ask, and seri
 
 test('while the services write to a board the link host keeps off the serial ports, and one who insists may quit', async () => {
   // not the fixture's: that one takes an app that ends for a crash
-  const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+  const userData = await mkdtemp(join(tmpdir(), 'tgcs-e2e-'))
   await writeFile(join(userData, 'settings.json'), JSON.stringify({ offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal' }))
   const { app, page, stop } = await launch(userData, '')
   await page.locator('.app').waitFor()
-  const flash = (on: boolean) => app.evaluate((_, busy) => (globalThis as unknown as { tpnHosts: { services: { onFlashing(b: boolean): void } } }).tpnHosts.services.onFlashing(busy), on)
-  const open = () => app.evaluate(({ app: a }) => a.emit('second-instance', {}, [], '', { args: ['-port', '/dev/tpn-none'], folder: '/' }))
+  const flash = (on: boolean) => app.evaluate((_, busy) => (globalThis as unknown as { tgcsHosts: { services: { onFlashing(b: boolean): void } } }).tgcsHosts.services.onFlashing(busy), on)
+  const open = () => app.evaluate(({ app: a }) => a.emit('second-instance', {}, [], '', { args: ['-port', '/dev/tgcs-none'], folder: '/' }))
   await answer(app, 0)
   await flash(true)
   await open()
@@ -99,7 +99,7 @@ test('while the services write to a board the link host keeps off the serial por
   await page.keyboard.press('Escape')
   await flash(false)
   await open()
-  await expect(page.getByRole('alertdialog').or(page.getByRole('dialog'))).toContainText('/dev/tpn-none')
+  await expect(page.getByRole('alertdialog').or(page.getByRole('dialog'))).toContainText('/dev/tgcs-none')
   await expect(page.getByText('Serial ports can be opened when it is done.')).toHaveCount(0)
   await flash(true)
   await app.evaluate(({ app: a }) => a.quit())

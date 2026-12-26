@@ -1,6 +1,6 @@
 /** A plane with terrain from the ground station has it once the link host answers its TERRAIN_REQUESTs. TP TerrainFollow.cs. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { terrainWith } from '@tpn/outputs/terrain.ts'
+import { terrainWith } from '@tgcs/outputs/terrain.ts'
 import { sitlMissing } from '../../../packages/transports/test/sitl.ts'
 import { Bench } from './bench.ts'
 

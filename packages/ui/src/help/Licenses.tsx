@@ -10,7 +10,7 @@ export default function Licenses() {
   const shown = licenses.filter((l) => l.name.includes(find.trim().toLowerCase()))
   return (
     <div className="col g8" style={{ height: 480, padding: 12 }}>
-      <p className="t2">Titan Planner is free software under the GNU General Public License, version 3. It comes with no warranty. It is built on Mission Planner and on these packages.</p>
+      <p className="t2">Titan GCS is free software under the GNU General Public License, version 3. It comes with no warranty. It is built on Mission Planner and on these packages.</p>
       <Field aria-label="Find a package" icon="search" placeholder="Find a package" value={find} onChange={setFind} />
       <div className="col g4" style={{ flex: '1 1 0', minHeight: 0, overflow: 'auto' }}>
         {shown.map((l) => (

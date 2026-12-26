@@ -1,4 +1,4 @@
-import { DISTANCE_UNITS, SPEED_UNITS, type Unit } from '@tpn/core/util/units.ts'
+import { DISTANCE_UNITS, SPEED_UNITS, type Unit } from '@tgcs/core/util/units.ts'
 import { byName, type HudData, type HudOptions, type HudPart } from '../data.ts'
 import { angleDiff } from '../geometry.ts'
 import { BLINK_MS, HEADING_RANGE, TREND_SECONDS, clamp, itemLabel, known, targetLabel, type Item } from './rules.ts'

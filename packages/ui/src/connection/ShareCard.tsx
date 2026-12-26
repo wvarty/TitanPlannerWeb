@@ -1,7 +1,7 @@
 import './share.css'
 import { useEffect, useMemo, useState } from 'react'
 import encodeQR from 'qr'
-import type { ShareState } from '@tpn/core/api/share.ts'
+import type { ShareState } from '@tgcs/core/api/share.ts'
 import { Button, Card, Icon, LinkButton, Tag } from '../components/index.ts'
 import { showError } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'

@@ -1,9 +1,9 @@
 /** The swarm that flies: its loop is the link host's, and this starts it, shows how it does and stops it. */
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { swarmMethods } from '@tpn/core/api/swarm.ts'
-import type { ParamsOf } from '@tpn/core/rpc/index.ts'
-import type { SwarmStatus } from '@tpn/core/swarm/run.ts'
+import type { swarmMethods } from '@tgcs/core/api/swarm.ts'
+import type { ParamsOf } from '@tgcs/core/rpc/index.ts'
+import type { SwarmStatus } from '@tgcs/core/swarm/run.ts'
 import { link } from '../../stores/index.ts'
 
 export type SwarmKind = 'formation' | 'path' | 'waypoint'

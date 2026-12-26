@@ -1,5 +1,5 @@
 /** Outputs, radio channels and relays that are given one use each by their function. TP ConfigMount.cs Slots, Which, Give. */
-import type { ParamValues, Write } from '@tpn/core/setup/types.ts'
+import type { ParamValues, Write } from '@tgcs/core/setup/types.ts'
 
 export interface Slots { kind: 'Output' | 'Channel' | 'Relay'; names: readonly string[] }
 const find = (kind: Slots['kind'], pattern: RegExp) => (names: Iterable<string>): Slots => ({ kind, names: [...names].filter((n) => pattern.test(n)).sort((a, b) => numberOf(a) - numberOf(b)) })

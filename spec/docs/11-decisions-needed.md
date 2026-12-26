@@ -32,7 +32,7 @@ Building went ahead on the recommended options. None of these has been confirmed
 | ID | Built as | Where |
 |---|---|---|
 | D-01 | GPL-3.0-only | `package.json` in every package |
-| D-02 | "Titan Planner Web" (named so 2026-12-18), `com.titandynamics.titanplannerweb`, own data folder, installs beside TP | `apps/desktop/electron-builder.yml` |
+| D-02 | "Titan GCS" (named so 2026-12-18), `com.titandynamics.titangcs`, own data folder, installs beside TP | `apps/desktop/electron-builder.yml` |
 | D-03 | A, TypeScript plugins | built: JS modules in workers, TP's samples ported (docs/adr/0013-plugins.md) |
 | D-04 | A, Pyodide | built: bundled, offline, in a thread of the link process (docs/adr/0012-python-scripts.md) |
 | D-05 | Every provider carried; those with restrictive terms are marked. The default is Google Hybrid, as the maintainer decided (2026-12-18) | `packages/services/src/tiles` |
@@ -52,7 +52,7 @@ This is not legal advice. Have counsel confirm before the first external release
 
 ### D-02. Product identity
 
-Named "Titan Planner Web" on 2026-12-18; it was "Titan Planner Next", a working title. Still to decide: application ID, installer identity, whether it installs beside TP (recommended during the transition) and when TP is retired.
+Named "Titan GCS" on 2026-12-18; it was "Titan Planner Next", a working title. Still to decide: application ID, installer identity, whether it installs beside TP (recommended during the transition) and when TP is retired.
 
 ### D-03. Plugins
 
@@ -146,7 +146,7 @@ It was: the brief mentions Android "maybe", Electron cannot produce it, and noth
 
 **Answered by the maintainer, 2026-12-26: it is built, Android first.** `13-mobile.md` has the design (the 42 screens in `reference/mobile/`), the rules of touch, the links and the order of work; the rows are P-MOB in the parity matrix.
 
-- On its own, with a TitanLRS TX module on the device's USB, or joined to a laptop that runs Titan Planner Web.
+- On its own, with a TitanLRS TX module on the device's USB, or joined to a laptop that runs Titan GCS.
 - It starts from the browser app (`apps/web`, `docs/adr/0015-browser.md`): the same interface, link host and services, with native parts where a browser has none.
 - Mouse and keyboard keep today's layout and behavior. Disarming is the one thing that behaves differently on touch.
 - Not in it: iPhone, and SITL, Python scripts, firmware upload and plugins on a phone.

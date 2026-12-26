@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { predict } from '@tpn/core/outputs/adsb/index.ts'
+import { predict } from '@tgcs/core/outputs/adsb/index.ts'
 import { fastRef, readField, readUnits, useSelectedKey } from '../../stores/index.ts'
 import { MapMarker } from '../layers.tsx'
 import { project3 } from '../scene3d.ts'

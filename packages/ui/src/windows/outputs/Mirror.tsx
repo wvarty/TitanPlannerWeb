@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Endpoint, MirrorState } from '@tpn/core/api/outputs.ts'
+import type { Endpoint, MirrorState } from '@tgcs/core/api/outputs.ts'
 import { Button, Card, Checkbox, Dot, Field, IconButton, NumberField, Select, showError } from '../../components/index.ts'
 import { AllowPort } from '../../connection/AllowPort.tsx'
 import { portName } from '../../connection/format.ts'

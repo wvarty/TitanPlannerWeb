@@ -1,6 +1,6 @@
 import { createElement, type ComponentType } from 'react'
 import { lazy } from '../components/lazy.ts'
-import type { LogFormatName } from '@tpn/core/api/services-logs.ts'
+import type { LogFormatName } from '@tgcs/core/api/services-logs.ts'
 import type { AppWindow } from '../windows/registry.ts'
 
 const Browse = lazy(async () => ({ default: (await import('./LogBrowse.tsx')).LogBrowsePopOut }))

@@ -1,8 +1,8 @@
 /** A folder of the browser's storage: what the desktop app shows in the system's file manager. */
 import { useCallback, useEffect, useState } from 'react'
 import path from 'path-browserify'
-import { Button, confirm, Dialog, EmptyState, Icon, IconButton, showError, showMessage, VirtualTable, type Column } from '@tpn/ui/components/index.ts'
-import { ask } from '@tpn/ui/components/dialogs.tsx'
+import { Button, confirm, Dialog, EmptyState, Icon, IconButton, showError, showMessage, VirtualTable, type Column } from '@tgcs/ui/components/index.ts'
+import { ask } from '@tgcs/ui/components/dialogs.tsx'
 import { exists, fileAt, list, remove, statusOf, write } from './files.ts'
 import { download, pickFiles, pickFolder } from './pick.ts'
 

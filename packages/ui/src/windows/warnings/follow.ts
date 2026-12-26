@@ -1,6 +1,6 @@
 /** Gives the link host the warnings to run, and takes the colors they give the readings. */
 import { create } from 'zustand'
-import type { WarningColor } from '@tpn/core/warnings/warnings.ts'
+import type { WarningColor } from '@tgcs/core/warnings/warnings.ts'
 import { link } from '../../stores/clients.ts'
 import { onSettings, readSetting } from '../../stores/settings.ts'
 

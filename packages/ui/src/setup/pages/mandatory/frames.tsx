@@ -1,6 +1,6 @@
 /** The motor diagrams ArduPilot's guide has, which ship with the app, drawn in the app's own colors. */
 import { useEffect, useState } from 'react'
-import { frameFile, parseMotorFrame, PROPELLER, type MotorFrame } from '@tpn/core/setup/motor-frame.ts'
+import { frameFile, parseMotorFrame, PROPELLER, type MotorFrame } from '@tgcs/core/setup/motor-frame.ts'
 
 const files = import.meta.glob<string>('../../../../../core/data/MotorFrames/*.svg', { query: '?raw', import: 'default' })
 const read = new Map<string, MotorFrame | undefined>()

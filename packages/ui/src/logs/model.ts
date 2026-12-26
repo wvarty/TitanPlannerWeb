@@ -1,7 +1,7 @@
 /** What the log browser shows, without the showing: the tree, the lines on the graph and what is kept of them. TP Log/LogBrowse.cs. */
-import type { OpenLogInfo } from '@tpn/core/api/services-logs.ts'
-import type { MessageDoc } from '@tpn/core/logs/docs.ts'
-import type { LogEvent, LogMode, TrackPoint } from '@tpn/core/logs/query.ts'
+import type { OpenLogInfo } from '@tgcs/core/api/services-logs.ts'
+import type { MessageDoc } from '@tgcs/core/logs/docs.ts'
+import type { LogEvent, LogMode, TrackPoint } from '@tgcs/core/logs/query.ts'
 import { plotColors, type PlotBand, type PlotMark } from '../plots/index.ts'
 
 export interface Line {

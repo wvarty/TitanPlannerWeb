@@ -2,7 +2,7 @@
 import { mount } from '../files.ts'
 import { webFetch } from '../fetch.ts'
 import type { FromWorker, ToWorker } from '../messages.ts'
-import type { Port } from '@tpn/core/rpc/index.ts'
+import type { Port } from '@tgcs/core/rpc/index.ts'
 
 /** TypeScript's DOM library takes this for a window. */
 interface Scope {

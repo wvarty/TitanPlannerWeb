@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { FftResult, FftSource, LogAnalysis, LogIndexEntry, LogIndexProgress, OpenLogInfo, SpectrogramResult } from '@tpn/core/api/services-logs.ts'
+import type { FftResult, FftSource, LogAnalysis, LogIndexEntry, LogIndexProgress, OpenLogInfo, SpectrogramResult } from '@tgcs/core/api/services-logs.ts'
 import { ZipReader } from '../src/zip.ts'
 import { LogIndex } from '../src/logs/log-index.ts'
 import { logService } from '../src/logs/service.ts'
@@ -17,7 +17,7 @@ const DOCS = `<?xml version="1.0"?><loggermessagefile><logformat name="EV"><desc
  it was</description></field><field name="Flags"><description>f</description><bitmask><bit name="A"><value>2</value><description>a</description></bit></bitmask></field></fields></logformat></loggermessagefile>`
 const fetch = vi.fn(async () => new Response(DOCS))
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'tpn-logservice-'))
+  dir = mkdtempSync(join(tmpdir(), 'tgcs-logservice-'))
   mkdirSync(join(dir, 'logs'))
   fetch.mockClear()
   service = logService({ dataDir: join(dir, 'data'), logDir: join(dir, 'logs'), fetch, signal: new AbortController().signal, offline: () => false })

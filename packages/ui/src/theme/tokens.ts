@@ -3,8 +3,8 @@
  * the same as --tk-…, and tokens.css the short names.
  */
 import { create } from 'zustand'
-import { parseColor, withAlpha, type Rgb } from '@tpn/core/theme/color.ts'
-import { tokenVar, type Tokens } from '@tpn/core/theme/index.ts'
+import { parseColor, withAlpha, type Rgb } from '@tgcs/core/theme/color.ts'
+import { tokenVar, type Tokens } from '@tgcs/core/theme/index.ts'
 import { standard, type TokenName } from './builtin.ts'
 
 export type { TokenName }

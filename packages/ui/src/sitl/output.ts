@@ -1,4 +1,4 @@
-import type { SitlOutput } from '@tpn/core/api/services.ts'
+import type { SitlOutput } from '@tgcs/core/api/services.ts'
 
 /** What one simulator printed: which of a swarm's vehicles it is (0 for one alone) and its latest lines, `first` of them gone before these. TP SITL.Layout.cs Output. */
 export interface Printed { vehicle: number; first: number; lines: readonly string[] }

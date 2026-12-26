@@ -1,8 +1,8 @@
 /** Read and Write. TP FlightPlanner.cs BUT_read_Click, BUT_write_Click, saveWPs; Controls/MissionTransferDialog.cs. */
 import { useEffect, useState } from 'react'
-import type { TransferMethod, TransferProgress } from '@tpn/core/api/plan.ts'
-import type { MissionItem, MissionType } from '@tpn/core/mission/item.ts'
-import type { PlanProblem } from '@tpn/core/mission/editor.ts'
+import type { TransferMethod, TransferProgress } from '@tgcs/core/api/plan.ts'
+import type { MissionItem, MissionType } from '@tgcs/core/mission/item.ts'
+import type { PlanProblem } from '@tgcs/core/mission/editor.ts'
 import { confirm, ProgressDialog, showError, showMessage, toast } from '../components/index.ts'
 import { ask } from '../components/dialogs.tsx'
 import { link, readParam, readSetting, useLinks, writeSetting } from '../stores/index.ts'

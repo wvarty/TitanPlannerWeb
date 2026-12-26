@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { CotRow } from '@tpn/core/outputs/cot.ts'
+import type { CotRow } from '@tgcs/core/outputs/cot.ts'
 import { Card, Checkbox, Field, NumberField, Select } from '../../components/index.ts'
 import { AllowPort } from '../../connection/AllowPort.tsx'
 import { portName } from '../../connection/format.ts'

@@ -1,5 +1,5 @@
-import type { servicesMethods, ServicesEvents } from '@tpn/core/api/services.ts'
-import { createClient, type Client, type Port } from '@tpn/core/rpc/index.ts'
+import type { servicesMethods, ServicesEvents } from '@tgcs/core/api/services.ts'
+import { createClient, type Client, type Port } from '@tgcs/core/rpc/index.ts'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -9,7 +9,7 @@ import { onTestFinished } from 'vitest'
 import { ServicesHost } from '../src/index.ts'
 
 export function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'tpn-services-'))
+  const dir = mkdtempSync(join(tmpdir(), 'tgcs-services-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }))
   return dir
 }

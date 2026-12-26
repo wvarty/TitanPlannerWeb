@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest'
 import { installerOf, systemOf } from '../src/connection/DesktopDownload.tsx'
 
-const names = ['ChangeLog.txt', 'checksums.txt', 'TitanPlannerWeb-0.3.0-linux-amd64.deb', 'TitanPlannerWeb-0.3.0-linux-x86_64.AppImage', 'TitanPlannerWeb-0.3.0-mac-arm64.dmg', 'TitanPlannerWeb-0.3.0-mac-arm64.zip', 'TitanPlannerWeb-0.3.0-win-x64-setup.exe', 'TitanPlannerWeb-0.3.0-win-x64.zip', 'version.txt']
+const names = ['ChangeLog.txt', 'checksums.txt', 'TitanGCS-0.3.0-linux-amd64.deb', 'TitanGCS-0.3.0-linux-x86_64.AppImage', 'TitanGCS-0.3.0-mac-arm64.dmg', 'TitanGCS-0.3.0-mac-arm64.zip', 'TitanGCS-0.3.0-win-x64-setup.exe', 'TitanGCS-0.3.0-win-x64.zip', 'version.txt']
 const assets = names.map((name) => ({ name, browser_download_url: `https://x/${name}` }))
 
 test('the installer is the system\'s own', () => {
-  expect(installerOf(assets, 'macOS')).toBe('https://x/TitanPlannerWeb-0.3.0-mac-arm64.dmg')
-  expect(installerOf(assets, 'Windows')).toBe('https://x/TitanPlannerWeb-0.3.0-win-x64-setup.exe')
-  expect(installerOf(assets, 'Linux')).toBe('https://x/TitanPlannerWeb-0.3.0-linux-x86_64.AppImage')
+  expect(installerOf(assets, 'macOS')).toBe('https://x/TitanGCS-0.3.0-mac-arm64.dmg')
+  expect(installerOf(assets, 'Windows')).toBe('https://x/TitanGCS-0.3.0-win-x64-setup.exe')
+  expect(installerOf(assets, 'Linux')).toBe('https://x/TitanGCS-0.3.0-linux-x86_64.AppImage')
   expect(installerOf([], 'Linux')).toBeUndefined()
 })
 test('a phone or tablet is offered none', () => {

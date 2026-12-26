@@ -46,7 +46,7 @@ test('a copter: its parameters, and a log of it downloaded and opened', async ({
           else if (h.name.endsWith('.bin')) bins.push({ name: h.name, data: [...new Uint8Array(await (await (h as FileSystemFileHandle).getFile()).arrayBuffer())].map((b) => b.toString(16).padStart(2, '0')).join('') })
         }
       }
-      await look(await (await navigator.storage.getDirectory()).getDirectoryHandle('TitanPlanner') as Folder)
+      await look(await (await navigator.storage.getDirectory()).getDirectoryHandle('Titan GCS') as Folder)
       return bins
     })
     const card = await readFile(join(sitl.dir, 'logs', '00000001.BIN'))

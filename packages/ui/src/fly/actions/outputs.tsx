@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { Card, cx, NumberField, prompt, Select, useContextMenu } from '../../components/index.ts'
 import { readSetting, useField, useSetting, writeSetting } from '../../stores/index.ts'
 import { auxChoices } from './aux-functions.ts'

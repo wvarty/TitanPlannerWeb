@@ -4,7 +4,7 @@ import { inspect } from 'node:util'
 import { app, dialog } from 'electron'
 
 /** Set by the end-to-end tests only: windows are not shown, and an error in main ends the app instead of opening a window about it. */
-export const underTest = process.env['TPN_TEST'] === '1'
+export const underTest = process.env['TGCS_TEST'] === '1'
 const kept = 1024 * 1024
 
 /** Appends to the file, which starts again at a megabyte with the old one beside it. */
@@ -35,8 +35,8 @@ export function catchErrors(file: string): void {
     if (!show || showing) return
     showing = true
     const text = `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n\nThis was written to ${file}`
-    if (!app.isReady()) dialog.showErrorBox('Titan Planner Web: something went wrong', text)
-    else void dialog.showMessageBox({ type: 'error', title: 'Titan Planner Web', message: 'Something went wrong', detail: text }).finally(() => {
+    if (!app.isReady()) dialog.showErrorBox('Titan GCS: something went wrong', text)
+    else void dialog.showMessageBox({ type: 'error', title: 'Titan GCS', message: 'Something went wrong', detail: text }).finally(() => {
       showing = false
     })
   }

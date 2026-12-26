@@ -1,8 +1,8 @@
 /** Driving an output of the vehicle for a test: it is borrowed, its function set to none for as long. TP ConfigFixedWingMotorTest.cs, ConfigRadioOutput.cs. */
-import type { DriveEnd } from '@tpn/core/api/calibration.ts'
-import { formatBorrowed, parseBorrowed } from '@tpn/core/setup/fixed-wing-motors.ts'
-import { functionOf, MAX_SERVOS } from '@tpn/core/setup/motors.ts'
-import type { ParamValues } from '@tpn/core/setup/types.ts'
+import type { DriveEnd } from '@tgcs/core/api/calibration.ts'
+import { formatBorrowed, parseBorrowed } from '@tgcs/core/setup/fixed-wing-motors.ts'
+import { functionOf, MAX_SERVOS } from '@tgcs/core/setup/motors.ts'
+import type { ParamValues } from '@tgcs/core/setup/types.ts'
 import { Button, Card, showMessage } from '../../../components/index.ts'
 import { link, readSetting, useParams, useSelectedVehicle, useSetting, writeSetting } from '../../../stores/index.ts'
 import { About, writeAll } from './parts.tsx'

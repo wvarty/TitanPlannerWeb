@@ -1,5 +1,5 @@
 /** What sensor IDs say. TP temp.cs, ExtLibs/Utilities/Device.cs. */
-import { addressOf, busOf, typeOf } from '@tpn/core/setup/device-id.ts'
+import { addressOf, busOf, typeOf } from '@tgcs/core/setup/device-id.ts'
 import { useState } from 'react'
 
 /** What an ID is depends on the kind of sensor: each has numbers of its own. */

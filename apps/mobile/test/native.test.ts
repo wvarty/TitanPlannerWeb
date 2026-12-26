@@ -7,7 +7,7 @@ import { fromBase64, startNative, toBase64 } from '../src/native.ts'
 const java = join(import.meta.dirname, '../android/app/src/main')
 describe('the Android app', () => {
   it('relays the same servers as the browser app’s', () => {
-    const text = readFileSync(join(java, 'java/com/titandynamics/titanplannerweb/Relay.java'), 'utf8')
+    const text = readFileSync(join(java, 'java/com/titandynamics/titangcs/Relay.java'), 'utf8')
     const hosts = [.../HOSTS = \{([^}]*)\}/.exec(text)![1]!.matchAll(/"([^"]+)"/g)].map((m) => m[1])
     expect(hosts).toEqual(Object.entries(relayHosts).map(([host, by]) => `${by}://${host}`))
   })

@@ -4,12 +4,12 @@ import {
   LinearMipmapLinearFilter, Mesh, NoColorSpace, OneFactor, OneMinusSrcAlphaFactor, RawShaderMaterial, RedFormat, RepeatWrapping, Scene, SrcAlphaFactor, Texture, UnsignedByteType, Vector2, Vector3, Vector4,
   WebGLRenderer, ZeroFactor, type IUniform, type ShaderMaterialParameters,
 } from 'three'
-import { CLOUD_FADE, CLOUD_LAYERS, CLOUD_SEED, CLOUD_TEXTURE, cloudCoverages, cloudTexture, DETAIL_DRIFT, DETAIL_WEIGHT, WEATHER_DRIFT, WEATHER_SCALE, WEATHER_STRENGTH } from '@tpn/core/map3d/clouds.ts'
-import type { Mat4, Vec3 } from '@tpn/core/map3d/matrix.ts'
-import { buildIndices, FLOATS, surfaceIndexCount, type TileMesh } from '@tpn/core/map3d/mesh.ts'
-import { FADE_FROM_PIXELS, type TerrainQuadtree, type TerrainTile } from '@tpn/core/map3d/quadtree.ts'
-import type { TerrainGpu } from '@tpn/core/map3d/terrain.ts'
-import { centerLat, fogRange, TILE_SIZE, tileMeters } from '@tpn/core/map3d/tiles.ts'
+import { CLOUD_FADE, CLOUD_LAYERS, CLOUD_SEED, CLOUD_TEXTURE, cloudCoverages, cloudTexture, DETAIL_DRIFT, DETAIL_WEIGHT, WEATHER_DRIFT, WEATHER_SCALE, WEATHER_STRENGTH } from '@tgcs/core/map3d/clouds.ts'
+import type { Mat4, Vec3 } from '@tgcs/core/map3d/matrix.ts'
+import { buildIndices, FLOATS, surfaceIndexCount, type TileMesh } from '@tgcs/core/map3d/mesh.ts'
+import { FADE_FROM_PIXELS, type TerrainQuadtree, type TerrainTile } from '@tgcs/core/map3d/quadtree.ts'
+import type { TerrainGpu } from '@tgcs/core/map3d/terrain.ts'
+import { centerLat, fogRange, TILE_SIZE, tileMeters } from '@tgcs/core/map3d/tiles.ts'
 import { Atlas } from './atlas.ts'
 import { Lines, Quads, Walls } from './batches.ts'
 import * as S from './shaders.ts'

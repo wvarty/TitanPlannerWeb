@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import type { Plane } from '@tpn/core/outputs/adsb/index.ts'
-import { SI_UNITS, displayUnits } from '@tpn/core/util/units.ts'
+import type { Plane } from '@tgcs/core/outputs/adsb/index.ts'
+import { SI_UNITS, displayUnits } from '@tgcs/core/util/units.ts'
 import { factsFrom, planeFacts } from '../src/map/airspace/traffic.ts'
 
 const plane = (more: Partial<Plane> = {}) => ({ id: 'A07C05', callsign: 'N130JM', type: 'P28A', category: 'A1', squawk: 472, lat: 34, lng: -118, alt: 376, speed: 44, verticalSpeed: 3.6, heading: 273, trackKnown: true, onGround: false, threat: 0, time: 0, ...more }) as unknown as Plane

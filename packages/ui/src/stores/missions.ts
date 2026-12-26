@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { VehicleKey } from '@tpn/core/api/link.ts'
-import type { MissionItem, MissionType } from '@tpn/core/mission/item.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
+import type { MissionItem, MissionType } from '@tgcs/core/mission/item.ts'
 import { link } from './clients.ts'
 import { useSelectedKey, useVehicles } from './vehicles.ts'
 

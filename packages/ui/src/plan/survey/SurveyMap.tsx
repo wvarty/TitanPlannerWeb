@@ -1,8 +1,8 @@
 /** The survey over the map: its area, whose corners can be dragged, the lines, the photos and the ground they cover. */
 import { useEffect, useMemo, useState } from 'react'
 import { LngLatBounds } from 'maplibre-gl'
-import { distanceOf, type LatLng } from '@tpn/core/mission/geodesy.ts'
-import { distanceText } from '@tpn/core/mission/polygons.ts'
+import { distanceOf, type LatLng } from '@tgcs/core/mission/geodesy.ts'
+import { distanceText } from '@tgcs/core/mission/polygons.ts'
 import { collection, GeoLayer, lineFeature, MapMarker, MapView, polygonFeature, useMap, ZoomRail, type LngLat } from '../../map/index.ts'
 import { useSetting } from '../../stores/index.ts'
 import { css, slot } from '../../theme/tokens.ts'

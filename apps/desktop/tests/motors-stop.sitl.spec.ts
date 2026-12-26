@@ -51,7 +51,7 @@ const win = (app: ElectronApplication, how: 'close' | 'quit' | 'reload' | 'kill'
 for (const [what, how] of [['its window is closed', 'close'], ['the app is quit', 'quit'], ['the page is reloaded', 'reload'], ["the window's process is killed", 'kill']] as const) {
   test(`a motor test stops when ${what}`, async ({ sitl }) => {
     test.setTimeout(180_000)
-    const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+    const userData = await mkdtemp(join(tmpdir(), 'tgcs-e2e-'))
     await writeFile(join(userData, 'settings.json'), JSON.stringify({ offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', MainWidth: '1440', MainHeight: '900' }))
     const { app, page, stop } = await launch(userData, '')
     const main = app.process()

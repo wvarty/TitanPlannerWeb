@@ -1,5 +1,5 @@
 /** The rpc's messages as text, for a socket: a message port copies what JSON has no form for. */
-const TAG = '$tpn'
+const TAG = '$tgcs'
 const bytes = (b: Uint8Array): string => {
   let s = ''
   for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192))

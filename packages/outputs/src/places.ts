@@ -2,11 +2,11 @@
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
-import { airportsNear } from '@tpn/core/outputs/airports.ts'
-import { HK_KEEP, HK_URL, nearHongKong, NoFlyZones, readHongKong, readKmz } from '@tpn/core/outputs/nofly.ts'
-import { AREAS_URL, covers, KEEP_FOR, noticeUrl, parseAreas, parseNotice, REFRESH_EVERY, RETRY_AFTER, tfrStatus, type TfrNotice } from '@tpn/core/outputs/tfr.ts'
-import type { trafficMethods } from '@tpn/core/api/traffic.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
+import { airportsNear } from '@tgcs/core/outputs/airports.ts'
+import { HK_KEEP, HK_URL, nearHongKong, NoFlyZones, readHongKong, readKmz } from '@tgcs/core/outputs/nofly.ts'
+import { AREAS_URL, covers, KEEP_FOR, noticeUrl, parseAreas, parseNotice, REFRESH_EVERY, RETRY_AFTER, tfrStatus, type TfrNotice } from '@tgcs/core/outputs/tfr.ts'
+import type { trafficMethods } from '@tgcs/core/api/traffic.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
 
 const TIMEOUT = 30_000
 /** notices' files failing one after another: the rest wait for the next refresh */

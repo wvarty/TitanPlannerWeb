@@ -2,8 +2,8 @@
  * Offline map areas and .mappack files. TP Utilities/OfflineMapRegistry.cs and OfflineMapPack.cs; the list and the
  * manifest use TP's field names, so either program reads the other's.
  */
-import type { MapArea, OfflineArea, OfflineAreaStats, OfflinePreview, PackImport, PackInfo } from '@tpn/core/api/services.ts'
-import type { Progress } from '@tpn/core/api/link.ts'
+import type { MapArea, OfflineArea, OfflineAreaStats, OfflinePreview, PackImport, PackInfo } from '@tgcs/core/api/services.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
 import { randomUUID } from 'node:crypto'
 import { readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
@@ -219,7 +219,7 @@ export class OfflineMaps {
         }
       }
       await zip.add(MANIFEST, Buffer.from(JSON.stringify({
-        Format: 'TitanPlanner.OfflineMapPack', Version: 1, Application: 'TitanPlanner Web', Created: new Date().toISOString(),
+        Format: 'TitanPlanner.OfflineMapPack', Version: 1, Application: 'Titan GCS', Created: new Date().toISOString(),
         TileCount: written.size, Regions: areas.map(toRegion),
       }, null, 2)), true)
       return { tiles: written.size, bytes: await zip.finish(), cancelled: false }

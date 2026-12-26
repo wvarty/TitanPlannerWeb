@@ -16,7 +16,7 @@ const without = ['child_process', 'dgram', 'dns/promises', 'http', 'https', 'mod
 const packages: Record<string, string> = { serialport: 'serialport', ws: 'ws', usb: 'usb', ssh2: 'unavailable', 'bonjour-service': 'unavailable' }
 
 export const shims: Plugin = {
-  name: 'tpn-shims', enforce: 'pre',
+  name: 'tgcs-shims', enforce: 'pre',
   resolveId(id) {
     const name = id.replace(/^node:/, '')
     if (Object.hasOwn(packages, id)) return shim(packages[id]!)
@@ -28,7 +28,7 @@ export const shims: Plugin = {
 }
 /** The relay, beside the pages that Vite serves. */
 const relayed: Plugin = {
-  name: 'tpn-relay',
+  name: 'tgcs-relay',
   configureServer: (server) => void server.middlewares.use((q, r, next) => { if (!relay(q, r)) next() }),
 }
 /**
@@ -43,11 +43,11 @@ export const layers: Plugin = {
   },
 }
 const { version } = JSON.parse(readFileSync(join(root, '../desktop/package.json'), 'utf8')) as { version: string }
-export const dist = process.env['TPN_WEB_DIST'] ?? join(root, 'dist')
+export const dist = process.env['TGCS_WEB_DIST'] ?? join(root, 'dist')
 
 export const config: InlineConfig = {
   configFile: false, root, plugins: [shims, layers, react(), relayed], logLevel: 'warn',
-  define: { TPN_VERSION: JSON.stringify(version) },
+  define: { TGCS_VERSION: JSON.stringify(version) },
   worker: { format: 'es', plugins: () => [shims] },
   // a pre-bundled copy is not the one whose worker packages/ui/src/map/worker.ts names; geotiff reads files by node:fs
   optimizeDeps: { exclude: ['maplibre-gl', 'geotiff'] },

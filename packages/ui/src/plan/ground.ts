@@ -1,6 +1,6 @@
 /** The ground's height, kept as it is asked for: the plan's columns, the profile and the drags want it at once, and the tiles come later. */
 import { useSyncExternalStore } from 'react'
-import type { LatLng } from '@tpn/core/mission/geodesy.ts'
+import type { LatLng } from '@tgcs/core/mission/geodesy.ts'
 import { services } from '../stores/index.ts'
 
 // about a meter, finer than the terrain data

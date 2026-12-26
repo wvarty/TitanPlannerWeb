@@ -1,7 +1,7 @@
-import type { CommandResult, LinkEvents, linkMethods, Progress, VehicleKey } from '@tpn/core/api/link.ts'
-import { MAV_CMD, MAV_FRAME } from '@tpn/core/mavlink/generated/enums.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
-import type { Client } from '@tpn/core/rpc/index.ts'
+import type { CommandResult, LinkEvents, linkMethods, Progress, VehicleKey } from '@tgcs/core/api/link.ts'
+import { MAV_CMD, MAV_FRAME } from '@tgcs/core/mavlink/generated/enums.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
+import type { Client } from '@tgcs/core/rpc/index.ts'
 
 const commandIndex = (item: MissionItem) => Math.trunc(item.p1)
 /** Whether an item before the waypoint goes along: home, the takeoff, and what is set on the way (DO and CONDITION commands). */

@@ -1,7 +1,7 @@
 /** What the list and the card on the map show of a row. TP GCSViews/FlightPlanner.Table.cs, FlightPlanner.cs Commands_*. */
-import type { CommandInfo, Cell } from '@tpn/core/mission/commands.ts'
-import type { PlanProblem } from '@tpn/core/mission/editor.ts'
-import type { MissionType } from '@tpn/core/mission/item.ts'
+import type { CommandInfo, Cell } from '@tgcs/core/mission/commands.ts'
+import type { PlanProblem } from '@tgcs/core/mission/editor.ts'
+import type { MissionType } from '@tgcs/core/mission/item.ts'
 
 export const PLAN_NAMES = ['Mission', 'Fence', 'Rally'] as const
 export const nameOfPlan = (type: MissionType): string => ['mission', 'fence', 'rally points'][type]!

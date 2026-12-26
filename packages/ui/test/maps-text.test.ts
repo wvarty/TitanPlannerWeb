@@ -1,4 +1,4 @@
-import type { MapProvider, OfflineArea } from '@tpn/core/api/services.ts'
+import type { MapProvider, OfflineArea } from '@tgcs/core/api/services.ts'
 import { describe, expect, it } from 'vitest'
 import { areaName, coverage, defaultMaxZoom, formatSize, importText, packName, packText, percent, sizeKm, sizeText } from '../src/windows/maps/text.ts'
 

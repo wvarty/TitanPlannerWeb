@@ -1,6 +1,6 @@
 # 07. Parity matrix
 
-The contract for "no regressions". Every row is something Titan Planner does at commit `8beccac` that Titan Planner Web must do, or one of the agreed additions.
+The contract for "no regressions". Every row is something Titan Planner does at commit `8beccac` that Titan GCS must do, or one of the agreed additions.
 
 ## How to use it
 

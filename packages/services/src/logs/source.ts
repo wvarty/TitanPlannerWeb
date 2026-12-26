@@ -1,5 +1,5 @@
 /** A log file, read a piece at a time. */
-import type { ByteSource } from '@tpn/core/logs/source.ts'
+import type { ByteSource } from '@tgcs/core/logs/source.ts'
 import { readSync } from 'node:fs'
 import { open, type FileHandle } from 'node:fs/promises'
 

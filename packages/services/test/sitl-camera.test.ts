@@ -1,8 +1,8 @@
 /** The camera of a simulated vehicle, from the simulator's packets to a player, with a window that draws nothing. */
 import { createSocket } from 'node:dgram'
 import { afterEach, expect, it, vi } from 'vitest'
-import { cameraBitrate, cameraDefaults, cameraUrl, type CameraFeed } from '@tpn/core/api/services-camera.ts'
-import type { VideoPacket } from '@tpn/core/api/services-video.ts'
+import { cameraBitrate, cameraDefaults, cameraUrl, type CameraFeed } from '@tgcs/core/api/services-camera.ts'
+import type { VideoPacket } from '@tgcs/core/api/services-video.ts'
 import { Camera } from '../src/sitl/camera.ts'
 import { flightGearPort, parseFdm } from '../src/sitl/flightgear.ts'
 import { playRtsp } from '../src/video/rtsp.ts'

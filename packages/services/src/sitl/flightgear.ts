@@ -2,7 +2,7 @@
  * Where a simulated vehicle is, by what the simulator sends FlightGear (--enable-fgview): net_fdm.h's FGNetFDM, version
  * 24, big-endian, once for each step, to 127.0.0.1:5503 + 10 × instance. ArduPilot SITL_State_common / sitl.cpp.
  */
-import type { CameraPose } from '@tpn/core/api/services-camera.ts'
+import type { CameraPose } from '@tgcs/core/api/services-camera.ts'
 import { createSocket } from 'node:dgram'
 
 const VERSION = 24, SIZE = 408

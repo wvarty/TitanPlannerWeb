@@ -1,10 +1,10 @@
 {
-  "name": "@tpn/mobile",
+  "name": "@tgcs/mobile",
   "version": "0.2.0",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "description": "Titan Planner Web on Android",
+  "description": "Titan GCS on Android",
   "scripts": {
     "build": "node scripts/build.ts",
     "sync": "node scripts/build.ts && cap sync android",
@@ -13,8 +13,8 @@
   "dependencies": {
     "@capacitor/android": "9.2.1",
     "@capacitor/core": "9.2.1",
-    "@tpn/ui": "workspace:*",
-    "@tpn/web": "workspace:*"
+    "@tgcs/ui": "workspace:*",
+    "@tgcs/web": "workspace:*"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.1",

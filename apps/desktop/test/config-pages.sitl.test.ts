@@ -4,14 +4,14 @@ import { mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import type { Param } from '@tpn/core/params/param.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { kindOf, limitsOf, shownCards, startsLocked, stillChanged, withChange, type Changes } from '@tpn/core/tuning/changes.ts'
-import { COPTER, PLANE, ROVER, type TuningPage } from '@tpn/core/tuning/pages.ts'
-import { shownSimple, simpleWrites } from '@tpn/core/tuning/simple.ts'
-import { nodeFeatures } from '@tpn/outputs/index.ts'
+import { linkMethods, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { kindOf, limitsOf, shownCards, startsLocked, stillChanged, withChange, type Changes } from '@tgcs/core/tuning/changes.ts'
+import { COPTER, PLANE, ROVER, type TuningPage } from '@tgcs/core/tuning/pages.ts'
+import { shownSimple, simpleWrites } from '@tgcs/core/tuning/simple.ts'
+import { nodeFeatures } from '@tgcs/outputs/index.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl, type SitlOptions } from '../../../packages/transports/test/sitl.ts'
 
@@ -44,7 +44,7 @@ for (const [name, options, page, least] of setups) {
       for (const [n, value] of changes) expect((await client.call('params.read', { vehicle, name: n })).value, n).toBeCloseTo(value, 4)
     }
     beforeAll(async () => {
-      dir = mkdtempSync(join(tmpdir(), 'tpn-cfg-'))
+      dir = mkdtempSync(join(tmpdir(), 'tgcs-cfg-'))
       sitl = await startSitl(options)
       host = new LinkHost(nodePlatform(), nodeFeatures)
       host.attach(portOf(channel.port1))
@@ -114,31 +114,31 @@ for (const [name, options, page, least] of setups) {
       })
       it('files: folder, upload with its checksum, list, rename, download and recursive deletion', async () => {
         const list = async (path: string) => (await client.call('ftp.list', { vehicle, path })).filter((f) => !/^\.\.?$/.test(f.name))
-        await client.call('ftp.createDirectory', { vehicle, path: '/tpn' })
-        await client.call('ftp.createDirectory', { vehicle, path: '/tpn/in' })
+        await client.call('ftp.createDirectory', { vehicle, path: '/tgcs' })
+        await client.call('ftp.createDirectory', { vehicle, path: '/tgcs/in' })
         const data = new Uint8Array(30_000).map((_, i) => (i * 7 + (i >> 8)) & 0xff)
         const seen: number[] = []
-        await client.call('ftp.upload', { vehicle, path: '/tpn/in/a.bin', data }, { onProgress: (p) => { seen.push(p.done) } })
+        await client.call('ftp.upload', { vehicle, path: '/tgcs/in/a.bin', data }, { onProgress: (p) => { seen.push(p.done) } })
         expect(seen.length).toBeGreaterThan(2)
-        expect(await list('/tpn/in')).toMatchObject([{ name: 'a.bin', isDirectory: false, size: data.length }])
-        expect(readFileSync(join(sitl.dir, 'tpn/in/a.bin')).equals(data)).toBe(true)
-        const crc = await client.call('ftp.crc', { vehicle, path: '/tpn/in/a.bin' })
-        await client.call('ftp.rename', { vehicle, from: '/tpn/in/a.bin', to: '/tpn/in/b.bin' })
-        expect(await client.call('ftp.crc', { vehicle, path: '/tpn/in/b.bin' })).toBe(crc)
+        expect(await list('/tgcs/in')).toMatchObject([{ name: 'a.bin', isDirectory: false, size: data.length }])
+        expect(readFileSync(join(sitl.dir, 'tgcs/in/a.bin')).equals(data)).toBe(true)
+        const crc = await client.call('ftp.crc', { vehicle, path: '/tgcs/in/a.bin' })
+        await client.call('ftp.rename', { vehicle, from: '/tgcs/in/a.bin', to: '/tgcs/in/b.bin' })
+        expect(await client.call('ftp.crc', { vehicle, path: '/tgcs/in/b.bin' })).toBe(crc)
 
-        await mkdir(join(sitl.dir, 'tpn/in/deep'))
-        writeFileSync(join(sitl.dir, 'tpn/in/deep/c.txt'), 'hello')
+        await mkdir(join(sitl.dir, 'tgcs/in/deep'))
+        writeFileSync(join(sitl.dir, 'tgcs/in/deep/c.txt'), 'hello')
         for (const burst of [true, false]) {
           const folder = mkdtempSync(join(dir, 'get-'))
-          const { files, refused } = await client.call('ftp.download', { vehicle, folder, burst, items: [{ path: '/tpn', isDirectory: true, size: 0 }] })
+          const { files, refused } = await client.call('ftp.download', { vehicle, folder, burst, items: [{ path: '/tgcs', isDirectory: true, size: 0 }] })
           expect(refused).toEqual([])
           expect(files).toHaveLength(2)
-          expect(readFileSync(join(folder, 'tpn/in/b.bin')).equals(data)).toBe(true)
-          expect(readFileSync(join(folder, 'tpn/in/deep/c.txt'), 'utf8')).toBe('hello')
+          expect(readFileSync(join(folder, 'tgcs/in/b.bin')).equals(data)).toBe(true)
+          expect(readFileSync(join(folder, 'tgcs/in/deep/c.txt'), 'utf8')).toBe('hello')
         }
-        await client.call('ftp.remove', { vehicle, path: '/tpn', directory: true })
-        expect((await list('/')).some((f) => f.name === 'tpn')).toBe(false)
-        await expect(client.call('ftp.list', { vehicle, path: '/tpn' })).rejects.toThrow()
+        await client.call('ftp.remove', { vehicle, path: '/tgcs', directory: true })
+        expect((await list('/')).some((f) => f.name === 'tgcs')).toBe(false)
+        await expect(client.call('ftp.list', { vehicle, path: '/tgcs' })).rejects.toThrow()
       }, 120_000)
       it('a download is stopped', async () => {
         // in a folder: the simulator lists no files of its top one

@@ -1,7 +1,7 @@
 /** The dashboard's tiles as they are kept: this computer's, or on a device joined to a laptop the laptop's. */
 import { useMemo } from 'react'
-import { defaults, loadTiles, SETTING, type DashboardTile } from '@tpn/core/dashboard/tiles.ts'
-import { plannerUnits } from '@tpn/core/dashboard/units.ts'
+import { defaults, loadTiles, SETTING, type DashboardTile } from '@tgcs/core/dashboard/tiles.ts'
+import { plannerUnits } from '@tgcs/core/dashboard/units.ts'
 import { useLaptop } from '../../connection/laptop.ts'
 import { useSetting, useSettingsFrom, useUnits } from '../../stores/index.ts'
 

@@ -1,10 +1,10 @@
 /** The services in a worker: tiles, elevation, logs, firmware. apps/desktop/src/services is the same for the desktop app. */
 import '../shims/globals.ts'
 import { listen, tell } from './scope.ts'
-import type { servicesMethods, ServicesEvents } from '@tpn/core/api/services.ts'
-import { createClient } from '@tpn/core/rpc/index.ts'
-import { portPair } from '@tpn/core/rpc/pair.ts'
-import { ServicesHost } from '@tpn/services/index.ts'
+import type { servicesMethods, ServicesEvents } from '@tgcs/core/api/services.ts'
+import { createClient } from '@tgcs/core/rpc/index.ts'
+import { portPair } from '@tgcs/core/rpc/pair.ts'
+import { ServicesHost } from '@tgcs/services/index.ts'
 import { dataDir } from '../files.ts'
 import type { TileAnswer } from '../messages.ts'
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { CommandResult, VehicleInfo } from '@tpn/core/api/link.ts'
-import { MAV_CMD, MAV_FRAME } from '@tpn/core/mavlink/generated/enums.ts'
+import type { CommandResult, VehicleInfo } from '@tgcs/core/api/link.ts'
+import { MAV_CMD, MAV_FRAME } from '@tgcs/core/mavlink/generated/enums.ts'
 import { Button, confirm, Dialog, Field, Labeled, Pad, prompt, Segmented, showError, showMessage, Slide } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { link, readField, readSetting, readUnits, services, useLinks, useVehicles, writeSetting } from '../../stores/index.ts'

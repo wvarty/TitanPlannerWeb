@@ -1,8 +1,8 @@
 /** Moving the map: to the plan, the vehicle, a place. TP FlightPlanner.MapOverlay.cs ZoomToFit. */
 import { LngLatBounds, type Map as GlMap } from 'maplibre-gl'
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
-import { newpos, type LatLng } from '@tpn/core/mission/geodesy.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
+import { newpos, type LatLng } from '@tgcs/core/mission/geodesy.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
 import { prompt, showMessage } from '../components/index.ts'
 import { services } from '../stores/index.ts'
 import { editor, usePlanScreen } from './context.ts'

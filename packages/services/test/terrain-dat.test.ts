@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterAll, expect, it } from 'vitest'
 import { writeDat } from '../src/terrain/dat.ts'
 
-const dir = mkdtempSync(join(tmpdir(), 'tpn terrain '))
+const dir = mkdtempSync(join(tmpdir(), 'tgcs terrain '))
 afterAll(() => { rmSync(dir, { recursive: true, force: true }) })
 const flat = async (points: unknown[]) => points.map(() => 100)
 

@@ -1,7 +1,7 @@
 /** TP Plugins/Dowding/DowdingUI.cs: the service, the antenna tracker that follows a contact, and Cursor on Target in. */
 import { useEffect, useState } from 'react'
-import type { DowdingPart } from '@tpn/core/api/dowding.ts'
-import { keyOf } from '@tpn/core/outputs/dowding.ts'
+import type { DowdingPart } from '@tgcs/core/api/dowding.ts'
+import { keyOf } from '@tgcs/core/outputs/dowding.ts'
 import { Button, Card, Checkbox, Field, prompt, Select, showError, showMessage, toast } from '../../components/index.ts'
 import { link, readSetting, useSetting, useSettingsFrom, useVehicleList, vehicleName, writeSetting } from '../../stores/index.ts'
 import { Bar, EndpointRows, endpointOf, Row } from '../../windows/outputs/parts.tsx'

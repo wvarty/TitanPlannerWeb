@@ -1,5 +1,5 @@
 /** Turns what the services receive into pictures: WebCodecs for H.264 and H.265, the browser's JPEG, or a capture device of this computer. One for each channel and window. */
-import type { VideoChannel, VideoPacket, VideoStatus } from '@tpn/core/api/services-video.ts'
+import type { VideoChannel, VideoPacket, VideoStatus } from '@tgcs/core/api/services-video.ts'
 import { services } from '../stores/clients.ts'
 import { onFeed, type VideoFeed } from './feed.ts'
 import { FilmPlayer, needsFilm } from './film.ts'

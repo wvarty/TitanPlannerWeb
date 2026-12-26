@@ -17,4 +17,4 @@ export const relayHosts: Readonly<Record<string, 'https' | 'http'>> = {
   'esua.cad.gov.hk': 'https',
 }
 /** On each answer the relay gives: a server without one may answer anything with its start page. */
-export const relayMark = 'X-TPN-Relay'
+export const relayMark = 'X-TGCS-Relay'

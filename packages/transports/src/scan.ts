@@ -1,5 +1,5 @@
-import type { Progress, SerialPortInfo } from '@tpn/core/api/link.ts'
-import type { Transport } from '@tpn/core/link/transport.ts'
+import type { Progress, SerialPortInfo } from '@tgcs/core/api/link.ts'
+import type { Transport } from '@tgcs/core/link/transport.ts'
 import { hears } from './listen.ts'
 import { SerialTransport } from './serial.ts'
 

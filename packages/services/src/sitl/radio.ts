@@ -5,10 +5,10 @@
  */
 import { createSocket, type RemoteInfo, type Socket as UdpSocket } from 'node:dgram'
 import { connect, type Socket } from 'node:net'
-import { TITANLRS_TX_COMPID } from '@tpn/core/link/vehicle.ts'
-import { encodeV2, FrameParser, MAV_AUTOPILOT, type MavFrame } from '@tpn/core/mavlink/index.ts'
-import { distanceOf } from '@tpn/core/mission/geodesy.ts'
-import { RadioLink, type RadioOptions } from '@tpn/core/propagation/radio-link.ts'
+import { TITANLRS_TX_COMPID } from '@tgcs/core/link/vehicle.ts'
+import { encodeV2, FrameParser, MAV_AUTOPILOT, type MavFrame } from '@tgcs/core/mavlink/index.ts'
+import { distanceOf } from '@tgcs/core/mission/geodesy.ts'
+import { RadioLink, type RadioOptions } from '@tgcs/core/propagation/radio-link.ts'
 
 const HOST = '127.0.0.1'
 /** TitanLRS options.cpp tlm_report_interval, and tx_mavlink.cpp LINK_INFORMATION_INTERVAL */

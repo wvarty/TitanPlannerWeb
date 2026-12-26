@@ -5,8 +5,8 @@
 import { createSocket } from 'node:dgram'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { tlogRecord } from '@tpn/core/link/tlog.ts'
-import { encodeV2 } from '@tpn/core/mavlink/index.ts'
+import { tlogRecord } from '@tgcs/core/link/tlog.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/index.ts'
 import { addLink, closedPort, expect, shot, test } from './app.ts'
 
 test.use({ query: '' })

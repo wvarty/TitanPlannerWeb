@@ -1,7 +1,7 @@
 /** After a connect, the newest official firmware is named when it is newer than the vehicle's. TP MainV2.cs doConnect and Common.MessageShowAgain. */
 import { useState } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
-import type { NewerFirmware } from '@tpn/core/firmware/newer.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
+import type { NewerFirmware } from '@tgcs/core/firmware/newer.ts'
 import { Button, LinkButton } from '../components/Button.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'
 import { Dialog } from '../components/Dialog.tsx'

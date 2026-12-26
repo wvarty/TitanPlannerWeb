@@ -1,11 +1,11 @@
 /** The logs that are open, and what has been read of them. */
-import type { LogSeries, LogSeriesItem, OpenLogInfo } from '@tpn/core/api/services-logs.ts'
-import type { Progress } from '@tpn/core/api/link.ts'
-import { expressionSeries, parseExpression } from '@tpn/core/logs/expression.ts'
-import { drive } from '@tpn/core/logs/format.ts'
+import type { LogSeries, LogSeriesItem, OpenLogInfo } from '@tgcs/core/api/services-logs.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
+import { expressionSeries, parseExpression } from '@tgcs/core/logs/expression.ts'
+import { drive } from '@tgcs/core/logs/format.ts'
 import {
   decimate, fieldSeries, linesOf, logRow, logTypes, openLog, parseModifier, stats, vehicleOf, type DataLog, type LogRow, type Series,
-} from '@tpn/core/logs/index.ts'
+} from '@tgcs/core/logs/index.ts'
 import { randomUUID } from 'node:crypto'
 import { basename, resolve } from 'node:path'
 import { FileSource } from './source.ts'

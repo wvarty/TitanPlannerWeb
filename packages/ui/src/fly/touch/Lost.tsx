@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
-import { nameOf, whatHappens } from '@tpn/core/setup/failsafe.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
+import { nameOf, whatHappens } from '@tgcs/core/setup/failsafe.ts'
 import { Button, Icon } from '../../components/index.ts'
 import { useMeta } from '../../params/index.ts'
 import { Direction } from './Direction.tsx'

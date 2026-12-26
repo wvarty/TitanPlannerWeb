@@ -1,7 +1,7 @@
 /** The pure part of drawing and picking on the map. TP GCSViews/FlightPlanner.PolygonDrawing.cs. */
 import { create } from 'zustand'
-import type { LatLng } from '@tpn/core/mission/geodesy.ts'
-import { isOnOutline } from '@tpn/core/mission/polygons.ts'
+import type { LatLng } from '@tgcs/core/mission/geodesy.ts'
+import { isOnOutline } from '@tgcs/core/mission/polygons.ts'
 
 export interface XY { x: number; y: number }
 /** Pixels: how near a press is on a corner, and on a side */

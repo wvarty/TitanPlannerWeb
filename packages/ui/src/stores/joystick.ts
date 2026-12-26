@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { emptyConfig, type Axis, type ConfigType, type JoyConfig } from '@tpn/core/joystick/config.ts'
-import { DEFAULT_RATE, type Reading } from '@tpn/core/joystick/engine.ts'
+import { emptyConfig, type Axis, type ConfigType, type JoyConfig } from '@tgcs/core/joystick/config.ts'
+import { DEFAULT_RATE, type Reading } from '@tgcs/core/joystick/engine.ts'
 
 export interface JoystickState {
   /** one is plugged in, or enabled: the chip shows */

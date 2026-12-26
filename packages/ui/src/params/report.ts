@@ -1,6 +1,6 @@
 /** What Write Params and Load say in their one window. TP ConfigRawParams.cs BUT_writePIDS_Click, Utilities/ParamFileLoad.cs. */
-import { formatParam, reportSections, type SortedFile } from '@tpn/core/params/files.ts'
-import type { WriteOutcome } from '@tpn/core/params/write-by-name.ts'
+import { formatParam, reportSections, type SortedFile } from '@tgcs/core/params/files.ts'
+import type { WriteOutcome } from '@tgcs/core/params/write-by-name.ts'
 
 export interface Section {
   title: string

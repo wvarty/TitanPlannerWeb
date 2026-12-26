@@ -10,7 +10,7 @@ const root = join(import.meta.dirname, '..')
 await mkdir(join(root, '.builds'), { recursive: true })
 const dist = await mkdtemp(join(root, '.builds', 'e2e-'))
 const run = async (args: string[]): Promise<number> => {
-  const child = spawn(process.execPath, args, { cwd: root, stdio: 'inherit', env: { ...process.env, TPN_DIST: dist } })
+  const child = spawn(process.execPath, args, { cwd: root, stdio: 'inherit', env: { ...process.env, TGCS_DIST: dist } })
   const [code] = (await once(child, 'exit')) as [number | null]
   return code ?? 1
 }

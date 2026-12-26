@@ -3,10 +3,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { nodeFeatures } from '@tpn/outputs'
+import { linkMethods, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { nodeFeatures } from '@tgcs/outputs'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl } from '../../../packages/transports/test/sitl.ts'
 
@@ -47,7 +47,7 @@ describe.skipIf(missing)(missing ? `scripts: SKIPPED, ${missing}` : 'scripts', (
   }
 
   beforeAll(async () => {
-    logs = mkdtempSync(join(tmpdir(), 'tpn-scripts-'))
+    logs = mkdtempSync(join(tmpdir(), 'tgcs-scripts-'))
     sitl = await startSitl({ vehicle: 'copter', speedup: 5 })
     host = new LinkHost(nodePlatform(), nodeFeatures)
     host.attach(portOf(channel.port1))

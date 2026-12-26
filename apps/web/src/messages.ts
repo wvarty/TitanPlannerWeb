@@ -1,5 +1,5 @@
-import type { ServicesConfig } from '@tpn/core/api/services-config.ts'
-import type { LogLine } from '@tpn/core/api/desktop.ts'
+import type { ServicesConfig } from '@tgcs/core/api/services-config.ts'
+import type { LogLine } from '@tgcs/core/api/desktop.ts'
 import type { Picked } from './files.ts'
 
 /** The page to a worker. `port`: a window's, for the worker to serve; the port comes along with it. */

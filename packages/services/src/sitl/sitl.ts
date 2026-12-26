@@ -1,7 +1,7 @@
 /** Runs ArduPilot's simulator. TP GCSViews/SITL.cs StartSITL, StartSwarmChain and StartSwarmSeperate. */
-import type { SitlStatus } from '@tpn/core/api/services.ts'
-import { cameraDefaults, type CameraAtStart } from '@tpn/core/api/services-camera.ts'
-import type { RadioOptions } from '@tpn/core/propagation/radio-link.ts'
+import type { SitlStatus } from '@tgcs/core/api/services.ts'
+import { cameraDefaults, type CameraAtStart } from '@tgcs/core/api/services-camera.ts'
+import type { RadioOptions } from '@tgcs/core/propagation/radio-link.ts'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
@@ -247,7 +247,7 @@ export class Sitl {
 
   async #prepare(vehicle: Vehicle, model: string, release: Release, signal: AbortSignal, progress: Report): Promise<{ image: string; defaults: string; options: ImageOptions }> {
     const o: ImageOptions = {
-      fetch: this.#fetch, dir: this.#dir, own: this.ownDir || process.env['TPN_SITL_DIR'] || undefined, bundled: this.#bundled, offline: this.offline,
+      fetch: this.#fetch, dir: this.#dir, own: this.ownDir || process.env['TGCS_SITL_DIR'] || undefined, bundled: this.#bundled, offline: this.offline,
       platform: process.platform, arch: process.arch, signal, progress,
     }
     const kind = await programFor(vehicle, model, o)

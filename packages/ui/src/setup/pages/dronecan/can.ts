@@ -1,6 +1,6 @@
 /** What the DroneCAN page and its inspector share. */
-import type { VehicleKey } from '@tpn/core/api/link.ts'
-import type { CanLogLine, CanNodeState, CanState } from '@tpn/core/api/dronecan.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
+import type { CanLogLine, CanNodeState, CanState } from '@tgcs/core/api/dronecan.ts'
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { link, services, useVehicles, vehicleName } from '../../../stores/index.ts'

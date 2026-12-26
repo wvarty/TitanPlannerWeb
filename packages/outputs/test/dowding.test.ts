@@ -4,8 +4,8 @@ import { createServer as tcpServer, type Server as TcpServer, type Socket } from
 import type { AddressInfo } from 'node:net'
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest'
 import { WebSocketServer, type WebSocket } from 'ws'
-import type { DowdingState } from '@tpn/core/api/dowding.ts'
-import { encodeV2, FrameParser, MAV_TYPE } from '@tpn/core/mavlink/index.ts'
+import type { DowdingState } from '@tgcs/core/api/dowding.ts'
+import { encodeV2, FrameParser, MAV_TYPE } from '@tgcs/core/mavlink/index.ts'
 import { dowdingWith } from '../src/dowding.ts'
 import { host, rest, until } from './host.ts'
 

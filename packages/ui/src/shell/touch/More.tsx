@@ -27,7 +27,7 @@ export function More() {
       {row('layers', 'Offline Maps', () => showWindow('offline-maps'))}
       {row('clock', 'Flight Logs', () => openFlyTab('tabTLogs'))}
       {row('help', 'HELP', () => navigate('help'))}
-      {(displaySimulation || inBrowser) && row('sitl', 'SITL', inBrowser ? undefined : () => navigate('sitl'), inBrowser ? 'Needs Titan Planner on a laptop' : undefined)}
+      {(displaySimulation || inBrowser) && row('sitl', 'SITL', inBrowser ? undefined : () => navigate('sitl'), inBrowser ? 'Needs Titan GCS on a laptop' : undefined)}
       {row('lock', 'Lock the Screen', () => useTouchState.setState({ page: undefined, locked: true }), 'For your pocket. Alarms stay on.')}
       <div className="tmore"><Icon name={light ? 'sun' : 'moon'} size={22} /><span className="grow b">{t('LIGHT')}</span>
         <Segmented label="Theme" look="accent" value={light ? 'light' : 'dark'} onChange={(m) => writeSetting(modeKey, m)} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} /></div>

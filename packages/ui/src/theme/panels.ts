@@ -1,6 +1,6 @@
 /** How the panels at the window's edges behave: the theme's rules for them, by what is so now. */
 import { useSyncExternalStore } from 'react'
-import { ruled, type Condition } from '@tpn/core/theme/index.ts'
+import { ruled, type Condition } from '@tgcs/core/theme/index.ts'
 import { useSetting } from '../stores/settings.ts'
 import { useField, useVehicles } from '../stores/vehicles.ts'
 import { useLook } from './theme.ts'

@@ -1,6 +1,6 @@
 import './touch-fly.css'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { cx, Icon, type IconName } from '../../components/index.ts'
 import { preload } from '../../components/lazy.ts'
 import { tabId } from '../../plugins/parts.tsx'

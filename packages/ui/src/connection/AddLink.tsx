@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { create } from 'zustand'
-import type { TransportSpec } from '@tpn/core/api/link.ts'
+import type { TransportSpec } from '@tgcs/core/api/link.ts'
 import { Button, IconButton } from '../components/Button.tsx'
 import { Card } from '../components/Card.tsx'
 import { showError } from '../components/dialogs.tsx'

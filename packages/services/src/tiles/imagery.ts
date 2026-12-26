@@ -2,7 +2,7 @@
 import { sample, type Raster } from './image.ts'
 import { spacing, warp } from './grids.ts'
 import type { GeoFile } from '../geotiff.ts'
-import type { MapArea } from '@tpn/core/api/services.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 import { tileBox } from './mercator.ts'
 
 /** TP's limit: the pictures one tile is made from */

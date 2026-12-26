@@ -1,5 +1,5 @@
-import type { TransportSpec } from '@tpn/core/api/link.ts'
-import type { Transport } from '@tpn/core/link/transport.ts'
+import type { TransportSpec } from '@tgcs/core/api/link.ts'
+import type { Transport } from '@tgcs/core/link/transport.ts'
 import { RadioTransport } from './radio.ts'
 import { SerialTransport } from './serial.ts'
 import { TcpListenTransport, TcpTransport } from './tcp.ts'

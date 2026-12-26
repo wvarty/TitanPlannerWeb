@@ -2,8 +2,8 @@
 import { dirname, join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { app, crashReporter, net, powerSaveBlocker } from 'electron'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
-import type { platformMethods } from '@tpn/core/api/platform.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
+import type { platformMethods } from '@tgcs/core/api/platform.ts'
 import type { Flashing } from './flashing.ts'
 import { Importer } from './import.ts'
 import { clearLogs, logLimit } from './logging.ts'
@@ -11,14 +11,14 @@ import type { Settings } from './settings.ts'
 import { Updater } from './updater.ts'
 import { underTest } from './errors.ts'
 
-declare const TPN_UPDATE_URL: string
+declare const TGCS_UPDATE_URL: string
 /** What an update takes the place of; undefined for one that is run from a folder, as the portable Windows zip is. */
 function installed(): string | undefined {
   if (!app.isPackaged) return undefined
   const exe = app.getPath('exe')
   if (process.platform === 'darwin') return dirname(dirname(dirname(exe)))
   if (process.platform === 'linux') return process.env['APPIMAGE']
-  return existsSync(join(dirname(exe), 'Uninstall Titan Planner Web.exe')) ? exe : undefined
+  return existsSync(join(dirname(exe), 'Uninstall Titan GCS.exe')) ? exe : undefined
 }
 
 /** Dumps of crashes stay on this computer, and are cleared as the logs are. Before anything else starts. */
@@ -32,7 +32,7 @@ export function keepCrashes(): void {
 
 export function platformHandlers(settings: Settings, dataDir: string, flashing: Flashing): Handlers<typeof platformMethods> {
   const updater = new Updater({
-    address: () => settings.get('update_url') ?? TPN_UPDATE_URL,
+    address: () => settings.get('update_url') ?? TGCS_UPDATE_URL,
     version: app.getVersion(), folder: join(app.getPath('userData'), 'update'), fetch: ((url: string, o: RequestInit) => net.fetch(url, o)) as typeof fetch,
     installed: installed(),
     restart(program) {

@@ -3,11 +3,11 @@ import { createSocket } from 'node:dgram'
 import { connect as tcpConnect, createServer, type Socket } from 'node:net'
 import { Bonjour } from 'bonjour-service'
 import { afterEach, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents, type SerialPortInfo } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { autoDefaults, findFlightController, isFlightController, parseAutoList, type AutoEntry } from '@tpn/core/link/auto-list.ts'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { linkMethods, type LinkEvents, type SerialPortInfo } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { autoDefaults, findFlightController, isFlightController, parseAutoList, type AutoEntry } from '@tgcs/core/link/auto-list.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
 import { connectFeature, createTransport, serialGate, type ConnectFeatureOptions } from '../src/index.ts'
 import { BaseTransport } from '../src/base.ts'
 import { scanSerialPorts } from '../src/scan.ts'
@@ -275,12 +275,12 @@ describe('flight controllers on USB', () => {
     expect(said.connectFound).toBeUndefined()
     const busy = 'A board or radio is being flashed'
     await expect(client.call('connect.scan', {})).rejects.toThrow(busy)
-    await expect(client.call('link.connect', { transport: { kind: 'serial', path: '/dev/tpn-none', baud: 57600 }, getParams: false, readOnly: false })).rejects.toThrow(busy)
+    await expect(client.call('link.connect', { transport: { kind: 'serial', path: '/dev/tgcs-none', baud: 57600 }, getParams: false, readOnly: false })).rejects.toThrow(busy)
     serialGate.set('other', true)
     serialGate.set('test', false)
     expect(serialGate.closed).toBe(true)
     serialGate.set('other', false)
-    await expect(client.call('link.connect', { transport: { kind: 'serial', path: '/dev/tpn-none', baud: 57600 }, getParams: false, readOnly: false })).rejects.not.toThrow(busy)
+    await expect(client.call('link.connect', { transport: { kind: 'serial', path: '/dev/tgcs-none', baud: 57600 }, getParams: false, readOnly: false })).rejects.not.toThrow(busy)
   })
   it('that were told to restart are given longer', async () => {
     const { ports, client, said } = start()
@@ -392,12 +392,12 @@ describe('what announces itself on the network', () => {
   it('is found, once', async () => {
     // only on this computer's own loopback network
     const there = new Bonjour({ interface: '127.0.0.1', bind: '0.0.0.0' } as object)
-    there.publish({ name: 'tpn-test', type: 'mavlink', protocol: 'udp', port: 14999, probe: false })
+    there.publish({ name: 'tgcs-test', type: 'mavlink', protocol: 'udp', port: 14999, probe: false })
     const found: string[] = []
     const looking = new Discovery((n) => n.port === 14999 && found.push(n.name))
     cleanup.push(() => looking.stop(), () => new Promise<void>((done) => there.unpublishAll(() => there.destroy(() => done()))))
     await until(() => found.length > 0, 8000)
     await wait(300)
-    expect(new Set(found)).toEqual(new Set(['tpn-test']))
+    expect(new Set(found)).toEqual(new Set(['tgcs-test']))
   }, 10_000)
 })

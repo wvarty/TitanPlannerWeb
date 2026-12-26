@@ -1,7 +1,7 @@
 /** Telling several vehicles the same, and what each of them answered. */
 import { create } from 'zustand'
-import type { CommandResult, VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import type { CommandResult, VehicleInfo, VehicleKey } from '@tgcs/core/api/link.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 import { link, readAboveHome, readField, vehicleName } from '../../stores/index.ts'
 
 export interface Said { text: string; state: 'sending' | 'ok' | 'bad' }

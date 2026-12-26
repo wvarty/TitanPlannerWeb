@@ -1,14 +1,14 @@
 {
-  "name": "@tpn/desktop",
+  "name": "@tgcs/desktop",
   "version": "0.4.0",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "productName": "Titan Planner Web",
+  "productName": "Titan GCS",
   "description": "A ground control station for ArduPilot vehicles",
   "author": "Titan Dynamics",
   "homepage": "https://github.com/Titan-Dynamics",
-  "desktopName": "titan-planner-web.desktop",
+  "desktopName": "titan-gcs.desktop",
   "main": "dist/main.mjs",
   "scripts": {
     "dev": "node scripts/dev.ts",
@@ -18,11 +18,11 @@
     "test:e2e": "node scripts/e2e.ts"
   },
   "dependencies": {
-    "@tpn/core": "workspace:*",
-    "@tpn/outputs": "workspace:*",
-    "@tpn/services": "workspace:*",
-    "@tpn/transports": "workspace:*",
-    "@tpn/ui": "workspace:*",
+    "@tgcs/core": "workspace:*",
+    "@tgcs/outputs": "workspace:*",
+    "@tgcs/services": "workspace:*",
+    "@tgcs/transports": "workspace:*",
+    "@tgcs/ui": "workspace:*",
     "serialport": "^13.0.0",
     "usb": "3.3.1"
   },

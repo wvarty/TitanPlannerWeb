@@ -1,8 +1,8 @@
 /** SETUP, Sik Radio. TP Radio/Sikradio.cs and its Layout. */
 import './sik.css'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import type { RadioPair, RadioState, Signal } from '@tpn/core/sik/radio.ts'
-import { formatSettingsFile, keyDigits, parseSettingsFile, plan, SYNCED, type Setting } from '@tpn/core/sik/settings.ts'
+import type { RadioPair, RadioState, Signal } from '@tgcs/core/sik/radio.ts'
+import { formatSettingsFile, keyDigits, parseSettingsFile, plan, SYNCED, type Setting } from '@tgcs/core/sik/settings.ts'
 import { Button, Card, confirm, Field, NumberField, Select, showError, showMessage, toast } from '../../../components/index.ts'
 import { desktop, link, services } from '../../../stores/index.ts'
 import { SetupPage } from '../mandatory/parts.tsx'

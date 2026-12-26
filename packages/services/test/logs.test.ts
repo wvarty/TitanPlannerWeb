@@ -1,5 +1,5 @@
-import { encodeV2, MAV_TYPE } from '@tpn/core/mavlink/index.ts'
-import { tlogRecord } from '@tpn/core/link/tlog.ts'
+import { encodeV2, MAV_TYPE } from '@tgcs/core/mavlink/index.ts'
+import { tlogRecord } from '@tgcs/core/link/tlog.ts'
 import { existsSync, readdirSync, truncateSync, utimesSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'

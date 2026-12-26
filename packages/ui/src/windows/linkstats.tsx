@@ -1,6 +1,6 @@
 import './status.css'
 import { useEffect, useReducer, useState, type ReactNode } from 'react'
-import type { LinkInfo } from '@tpn/core/api/link.ts'
+import type { LinkInfo } from '@tgcs/core/api/link.ts'
 import { Card, Checkbox, EmptyState, showError } from '../components/index.ts'
 import { link as rpc, useLinkList, useLinks, useSelectedVehicle } from '../stores/index.ts'
 import { Plot, type PlotLine } from '../fly/inspector/Plot.tsx'

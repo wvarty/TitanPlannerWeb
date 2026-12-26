@@ -6,7 +6,7 @@ import { expect, go, rail, test as base } from './app.ts'
 /** A plugin of two files, one that hangs, and one whose plugin.json is wrong, in the folder before the app starts. */
 const test = base
 function write(data: string, folder: string, files: Record<string, string>) {
-  const at = join(data, 'TitanPlanner', 'plugins', folder)
+  const at = join(data, 'Titan GCS', 'plugins', folder)
   mkdirSync(at, { recursive: true })
   for (const [name, text] of Object.entries(files)) writeFileSync(join(at, name), text)
 }

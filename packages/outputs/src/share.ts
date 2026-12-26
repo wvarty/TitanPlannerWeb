@@ -7,12 +7,12 @@ import { hostname, networkInterfaces, type NetworkInterfaceInfo } from 'node:os'
 import { dirname } from 'node:path'
 import { WebSocketServer, type WebSocket } from 'ws'
 import { z } from 'zod'
-import type { SharedDevice, ShareState, shareMethods } from '@tpn/core/api/share.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import type { Port } from '@tpn/core/rpc/index.ts'
-import { fromWire, toWire } from '@tpn/core/rpc/wire.ts'
-import { forDevice, forLaptop, watchRuns, type Running } from '@tpn/core/share/access.ts'
-import { deviceKey, helloProof, hex, joinLink, same, Sealer, SILENT_MS, tokenId, unhex, welcomeProof, words, type Note, type Role } from '@tpn/core/share/session.ts'
+import type { SharedDevice, ShareState, shareMethods } from '@tgcs/core/api/share.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import type { Port } from '@tgcs/core/rpc/index.ts'
+import { fromWire, toWire } from '@tgcs/core/rpc/wire.ts'
+import { forDevice, forLaptop, watchRuns, type Running } from '@tgcs/core/share/access.ts'
+import { deviceKey, helloProof, hex, joinLink, same, Sealer, SILENT_MS, tokenId, unhex, welcomeProof, words, type Note, type Role } from '@tgcs/core/share/session.ts'
 
 export const SHARE_PORT = 14590
 /** Video waits while more than this does: about a third of a second of a good Wi-Fi. */

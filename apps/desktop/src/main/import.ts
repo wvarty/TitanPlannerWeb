@@ -3,7 +3,7 @@ import { createReadStream, createWriteStream, existsSync, readFileSync } from 'n
 import { link, mkdir, readdir, rm, stat, statfs } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { pipeline } from 'node:stream/promises'
-import type { ImportOffer, ImportProgress, ImportResult } from '@tpn/core/api/platform.ts'
+import type { ImportOffer, ImportProgress, ImportResult } from '@tgcs/core/api/platform.ts'
 import { parseTpConfig, type Settings } from './settings.ts'
 
 const temporary = '.migrating'

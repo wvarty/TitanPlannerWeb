@@ -1,7 +1,7 @@
 /** How the vibration of a flight went over time. TP Controls/SpectrogramUI.cs. */
 import './analysis.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FftSource, SpectrogramResult } from '@tpn/core/api/services-logs.ts'
+import type { FftSource, SpectrogramResult } from '@tgcs/core/api/services-logs.ts'
 import { Button, EmptyState, NumberField, ProgressBar, Select } from '../components/index.ts'
 import { services } from '../stores/index.ts'
 import { sinceText } from './model.ts'

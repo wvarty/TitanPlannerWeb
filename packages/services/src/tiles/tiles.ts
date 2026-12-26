@@ -1,6 +1,6 @@
 /** Map tiles: from the disk, then the provider. TP GMaps.GetImageFrom, with its own providers and MyImageCache. */
 import { createHash } from 'node:crypto'
-import type { MapArea, MapLayer, MapProvider } from '@tpn/core/api/services.ts'
+import type { MapArea, MapLayer, MapProvider } from '@tgcs/core/api/services.ts'
 import { readFile } from 'node:fs/promises'
 import { forEachLimit, walk } from '../files.ts'
 import { get, HttpError, type Fetch } from '../http.ts'

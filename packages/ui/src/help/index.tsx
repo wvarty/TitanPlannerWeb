@@ -13,19 +13,19 @@ import './help.css'
 const Line = ({ name, children }: { name: string; children: ReactNode }) => <div className="kv"><span className="k">{name}</span><span style={{ fontWeight: 600 }}>{children}</span></div>
 const systems: Record<string, string> = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' }
 
-/** TP GCSViews/Help.cs. Updates are in CONFIG, TitanPlanner, and the keys are found in Search (F-59). */
+/** TP GCSViews/Help.cs. Updates are in CONFIG, Titan GCS, and the keys are found in Search (F-59). */
 export default function Help() {
   const info = useAppInfo()
   const vehicle = useSelectedVehicle()
   const [debug, setDebug] = useSetting('debug_log', false)
-  const details = [`Titan Planner Web ${info?.version ?? ''}`, `${systems[info?.platform ?? ''] ?? info?.platform ?? ''}, ${info?.runtime ?? ''}`, ...(vehicle ? [`Vehicle: ${vehicle.firmware}`] : [])].join('\n')
+  const details = [`Titan GCS ${info?.version ?? ''}`, `${systems[info?.platform ?? ''] ?? info?.platform ?? ''}, ${info?.runtime ?? ''}`, ...(vehicle ? [`Vehicle: ${vehicle.firmware}`] : [])].join('\n')
   const copy = () => void desktop.call('clipboard.write', { text: details }).then(() => toast({ tone: 'success', title: 'Copied' }), (e: unknown) => showError('The details were not copied', e))
   return (
     <div className="body"><div className="pn grow help">
       <h1 className="h1">Help</h1>
       <div className="help-cards">
         <Card title="About">
-            <Line name="Titan Planner"><span className="n">{info?.version ?? '-'}</span></Line>
+            <Line name="Titan GCS"><span className="n">{info?.version ?? '-'}</span></Line>
             <Line name="Based on">Mission Planner</Line>
             <Line name="MAVLink">ardupilotmega, v2</Line>
             <div className="fx g6 wrap"><Button onClick={copy}>Copy the Details</Button><Button onClick={() => showWindow('licenses')}>Open Source Licenses</Button>{!inBrowser && <Button onClick={() => void importFromFolder()}>Import from Titan Planner…</Button>}</div>

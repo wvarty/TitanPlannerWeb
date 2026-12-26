@@ -1,7 +1,7 @@
 /** Lines and pictures that are put together anew each frame, in buffers that grow. */
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBuffer, InterleavedBufferAttribute, Mesh, type Material } from 'three'
-import { WALL_FLOATS } from '@tpn/core/map3d/fence.ts'
-import type { Vec3 } from '@tpn/core/map3d/matrix.ts'
+import { WALL_FLOATS } from '@tgcs/core/map3d/fence.ts'
+import type { Vec3 } from '@tgcs/core/map3d/matrix.ts'
 import type { Atlas, Area } from './atlas.ts'
 
 const LINE = 11

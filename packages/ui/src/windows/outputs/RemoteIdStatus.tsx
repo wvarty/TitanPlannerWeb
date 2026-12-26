@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { RemoteIdState } from '@tpn/core/api/remoteid.ts'
+import type { RemoteIdState } from '@tgcs/core/api/remoteid.ts'
 import { Dot } from '../../components/index.ts'
 import { link } from '../../stores/index.ts'
 import { showWindow } from '../WindowHost.tsx'

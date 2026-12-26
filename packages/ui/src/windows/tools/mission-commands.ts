@@ -1,5 +1,5 @@
 /** The user's own commands of the PLAN screen, as TP keeps them. TP Controls/MavCommandSelection.cs. */
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 
 export interface ExtraCommand { id: number; name: string; /** what param 1 to 7 are called */ params: string[] }
 

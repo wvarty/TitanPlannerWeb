@@ -1,5 +1,5 @@
 import './preflight.css'
-import { checkText } from '@tpn/core/preflight/checklist.ts'
+import { checkText } from '@tgcs/core/preflight/checklist.ts'
 import { Button, cx, EmptyState, Tick } from '../../components/index.ts'
 import { useDisplay } from '../../stores/display.ts'
 import { Icon } from '../../theme/Icon.tsx'

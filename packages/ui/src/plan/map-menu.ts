@@ -1,5 +1,5 @@
 /** The map's menu. TP GCSViews/FlightPlanner.cs contextMenuStrip1, in the mock's groups. */
-import type { LatLng } from '@tpn/core/mission/geodesy.ts'
+import type { LatLng } from '@tgcs/core/mission/geodesy.ts'
 import type { MenuEntry } from '../components/index.ts'
 import { poiMenu } from '../map/poi/PoiLayer.tsx'
 import { readSetting, useVehicles, writeSetting } from '../stores/index.ts'

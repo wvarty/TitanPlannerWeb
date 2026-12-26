@@ -1,7 +1,7 @@
 /** Auto Analysis: a log checked for common problems. TP LogAnalyzer/ and Utilities/LogAnalyzer.cs. */
 import './analysis.css'
 import { useEffect, useState } from 'react'
-import type { AnalysisStatus, LogAnalysis } from '@tpn/core/api/services-logs.ts'
+import type { AnalysisStatus, LogAnalysis } from '@tgcs/core/api/services-logs.ts'
 import { Button, cx, EmptyState, ProgressBar, showError, toast } from '../components/index.ts'
 import { desktop, services } from '../stores/index.ts'
 import { browseLog, chooseLog, fileName } from './open.tsx'

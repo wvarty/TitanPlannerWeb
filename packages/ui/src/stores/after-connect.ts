@@ -1,9 +1,9 @@
-/** What a connect goes on with in the background, by the options of CONFIG's TitanPlanner page. TP MainV2.cs doConnect, VehicleParamLoader.cs. */
+/** What a connect goes on with in the background, by the options of CONFIG's Titan GCS page. TP MainV2.cs doConnect, VehicleParamLoader.cs. */
 import { create } from 'zustand'
 import { isTouch } from './form.ts'
-import type { VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
-import { MAV_AUTOPILOT, MAV_COMPONENT, MAV_PROTOCOL_CAPABILITY, MAV_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
-import { distanceOf } from '@tpn/core/mission/geodesy.ts'
+import type { VehicleInfo, VehicleKey } from '@tgcs/core/api/link.ts'
+import { MAV_AUTOPILOT, MAV_COMPONENT, MAV_PROTOCOL_CAPABILITY, MAV_TYPE } from '@tgcs/core/mavlink/generated/enums.ts'
+import { distanceOf } from '@tgcs/core/mission/geodesy.ts'
 import { showMessage } from '../components/dialogs.tsx'
 import { checkNewerFirmware } from './newer-firmware.tsx'
 import { link } from './clients.ts'

@@ -5,10 +5,10 @@ def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayout
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 
 android {
-    namespace = "com.titandynamics.titanplannerweb"
+    namespace = "com.titandynamics.titangcs"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.titandynamics.titanplannerweb"
+        applicationId "com.titandynamics.titangcs"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName new groovy.json.JsonSlurper().parse(file('../../package.json')).version

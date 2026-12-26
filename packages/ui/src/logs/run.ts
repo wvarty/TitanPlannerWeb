@@ -5,7 +5,7 @@ import { withProgress } from '../windows/maps/progress.tsx'
 import { countText } from './vehicle-logs.ts'
 import { chooseFolder, fileName } from './open.tsx'
 import { useConvert } from './formats.ts'
-import type { LogFormatName } from '@tpn/core/api/services-logs.ts'
+import type { LogFormatName } from '@tgcs/core/api/services-logs.ts'
 
 /** The Convert Logs window, at one of its formats. */
 export function convertTo(to: LogFormatName, paths?: readonly string[]): void {

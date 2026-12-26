@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { CommandResult } from '@tpn/core/api/link.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
+import type { CommandResult } from '@tgcs/core/api/link.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
 import { actions, altitudeChange, answerText, hasRelay, isGrave, radiusParam, shownFor, speedRefused, startRadius, startSpeed, waypointChoices, type Craft } from '../src/fly/actions/actions.ts'
 import { amslOffset } from '../src/fly/actions/alt-amsl.ts'
 import { auxChoices } from '../src/fly/actions/aux-functions.ts'

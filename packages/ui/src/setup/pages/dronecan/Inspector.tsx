@@ -1,6 +1,6 @@
 /** Every message on the bus, by node, with its values and a graph of one. TP Controls/DroneCANInspector.cs. */
 import './dronecan.css'
-import type { CanMessage } from '@tpn/core/api/dronecan.ts'
+import type { CanMessage } from '@tgcs/core/api/dronecan.ts'
 import { useEffect, useState } from 'react'
 import { Button, VirtualTable } from '../../../components/index.ts'
 import { TimePlot } from '../../../plots/index.ts'

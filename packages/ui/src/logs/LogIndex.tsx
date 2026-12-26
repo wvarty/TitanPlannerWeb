@@ -1,8 +1,8 @@
 /** Every log of the log folder, with its flight on a little map and how long and how far it went. TP Log/LogIndex.cs, LogIndexList.cs. */
 import './logs.css'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { LogIndexEntry } from '@tpn/core/api/services-logs.ts'
-import { durationText, logDateText, typeFolderName } from '@tpn/core/logs/index-text.ts'
+import type { LogIndexEntry } from '@tgcs/core/api/services-logs.ts'
+import { durationText, logDateText, typeFolderName } from '@tgcs/core/logs/index-text.ts'
 import { Button, Checkbox, confirm, EmptyState, Field, ProgressBar, showMessage, useContextMenu, VirtualTable, type Column } from '../components/index.ts'
 import { modeColor } from '../fly/summary/facts.ts'
 import { sizeText } from '../fly/tlogs/log-index.ts'

@@ -1,5 +1,5 @@
 /** What the FFT and Spectrogram windows work out for themselves. */
-import type { FftResult, FftSource } from '@tpn/core/api/services-logs.ts'
+import type { FftResult, FftSource } from '@tgcs/core/api/services-logs.ts'
 
 export const KINDS = [['best', 'The best there is'], ['batch', 'Batch samples'], ['raw', 'Raw IMU data'], ['imu', 'IMU messages']] as const
 export type Kind = (typeof KINDS)[number][0]

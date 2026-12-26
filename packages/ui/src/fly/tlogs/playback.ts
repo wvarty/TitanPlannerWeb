@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { PlaybackInfo } from '@tpn/core/api/link.ts'
+import type { PlaybackInfo } from '@tgcs/core/api/link.ts'
 import { clearTrack } from '../../map/index.ts'
 import { link, selectVehicle, useLinks, useVehicles } from '../../stores/index.ts'
 

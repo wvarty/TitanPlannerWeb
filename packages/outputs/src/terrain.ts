@@ -3,8 +3,8 @@
  * moment it connects (MAVLinkInterface.cs, `Terrain = new TerrainFollow(this)`). Without it ArduPilot with TERRAIN_ENABLE and
  * TERRAIN_SOURCE from the GCS has no terrain, and says "Bad or No Terrain Data". TP ExtLibs/Utilities/TerrainFollow.cs.
  */
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { gpsOffset } from '@tpn/core/mission/geodesy.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { gpsOffset } from '@tgcs/core/mission/geodesy.ts'
 
 /** The ground's height above the sea, in meters; null where it is not known (yet). */
 export type Ground = (lat: number, lng: number) => Promise<number | null>

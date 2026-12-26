@@ -1,5 +1,5 @@
-import type { StatusMessage } from '@tpn/core/api/link.ts'
-import { EKF_STATUS_FLAGS as F } from '@tpn/core/mavlink/generated/enums.ts'
+import type { StatusMessage } from '@tgcs/core/api/link.ts'
+import { EKF_STATUS_FLAGS as F } from '@tgcs/core/mavlink/generated/enums.ts'
 
 export type Level = 'good' | 'caution' | 'bad'
 /** Past the first a bar is yellow, past the second red; at them it is not yet. */

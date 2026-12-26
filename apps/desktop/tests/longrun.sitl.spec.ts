@@ -1,11 +1,11 @@
-/** The app beside a flying day: connected for as long as TPN_LONG says, in minutes. The memory of each of its processes must come to rest, and nothing may fail. */
+/** The app beside a flying day: connected for as long as TGCS_LONG says, in minutes. The memory of each of its processes must come to rest, and nothing may fail. */
 import { appendFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { go } from './app.ts'
 import { connect, expect, test } from './sitl.ts'
 
-const minutes = Number(process.env['TPN_LONG'] ?? 0)
-test.skip(!minutes, 'TPN_LONG=25 for twenty-five minutes')
+const minutes = Number(process.env['TGCS_LONG'] ?? 0)
+test.skip(!minutes, 'TGCS_LONG=25 for twenty-five minutes')
 test.use({ vehicle: { vehicle: 'copter', speedup: 1 }, args: ['--js-flags=--expose-gc'] })
 
 test('memory stays flat, and nothing fails', async ({ page, sitl, started: { app } }) => {

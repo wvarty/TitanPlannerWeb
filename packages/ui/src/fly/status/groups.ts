@@ -1,5 +1,5 @@
-import { nameAndUnit } from '@tpn/core/state/field-info.ts'
-import type { DisplayUnits } from '@tpn/core/util/units.ts'
+import { nameAndUnit } from '@tgcs/core/state/field-info.ts'
+import type { DisplayUnits } from '@tgcs/core/util/units.ts'
 import { names } from './values.ts'
 
 // The first that fits. TP has them all in one list, by the alphabet; under a heading the order stays TP's

@@ -1,7 +1,7 @@
 /** TP ConfigSerial.cs and its Layout. */
 import { useEffect, useState, type CSSProperties } from 'react'
 import rules from '../../../../../core/data/SerialOptionRules.json'
-import { applyRule, crowded, mavlinkPorts, parseUarts, portsOf, speedText, type SerialRules } from '@tpn/core/setup/serial.ts'
+import { applyRule, crowded, mavlinkPorts, parseUarts, portsOf, speedText, type SerialRules } from '@tgcs/core/setup/serial.ts'
 import { ParamBits, ParamControl, ParamSelect, useMeta } from '../../../params/index.ts'
 import { Button, Card, cx, Popover } from '../../../components/index.ts'
 import { link, useParams, useSelectedKey } from '../../../stores/index.ts'

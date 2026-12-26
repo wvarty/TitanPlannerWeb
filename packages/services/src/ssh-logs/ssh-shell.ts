@@ -1,7 +1,7 @@
 /** TP Utilities/SSHTerminal.cs: a shell with a terminal's size, on the computers the logs come from. */
-import type { sshMethods } from '@tpn/core/api/services-ssh.ts'
-import { KEY_CHANGED } from '@tpn/core/api/services-ssh-logs.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { sshMethods } from '@tgcs/core/api/services-ssh.ts'
+import { KEY_CHANGED } from '@tgcs/core/api/services-ssh-logs.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 import ssh2, { type ClientChannel } from 'ssh2'
 import { sshConfig } from './ssh-logs.ts'
 

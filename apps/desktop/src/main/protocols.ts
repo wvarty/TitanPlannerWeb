@@ -4,9 +4,9 @@ import { protocol, session } from 'electron'
 import type { Tile, TileReply, TileRequest } from '../shared/ports.ts'
 import type { Host } from './hosts.ts'
 
-export const devUrl = process.env['TPN_DEV_URL']
+export const devUrl = process.env['TGCS_DEV_URL']
 /** Where the interface is served from: its own origin, so the pages share storage and nothing else is same-origin. */
-export const origin = devUrl ? new URL(devUrl).origin : 'app://tpn'
+export const origin = devUrl ? new URL(devUrl).origin : 'app://tgcs'
 
 const policy = (dev: boolean) => [
   "default-src 'none'",
@@ -48,7 +48,7 @@ export function serveApp(plugins: string): void {
     const from = path.startsWith('/plugins/') ? plugins : root
     const file = join(from, from === root ? path : path.slice('/plugins/'.length))
     const inside = relative(from, file)
-    if (url.host !== 'tpn' || inside.startsWith('..') || isAbsolute(inside)) return new Response(null, { status: 403 })
+    if (url.host !== 'tgcs' || inside.startsWith('..') || isAbsolute(inside)) return new Response(null, { status: 403 })
     try {
       return new Response(await readFile(file), {
         headers: {

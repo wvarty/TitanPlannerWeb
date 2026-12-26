@@ -1,6 +1,6 @@
 /** SETUP, CubeID Update. TP ConfigCubeID.cs. */
-import { MAV_COMPONENT } from '@tpn/core/mavlink/index.ts'
-import type { Progress } from '@tpn/core/api/link.ts'
+import { MAV_COMPONENT } from '@tgcs/core/mavlink/index.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
 import { useState } from 'react'
 import { Button, Card, Checkbox, confirm, ProgressBar, showError, showMessage } from '../../../components/index.ts'
 import { desktop, link, services, useParams, useSelectedVehicle } from '../../../stores/index.ts'

@@ -1,9 +1,9 @@
 // TP MissionPlannerTests/Mavlink/CameraSettingsTests.cs, under its names
 import { describe, expect, test } from 'vitest'
-import { parseFtpAddress } from '@tpn/core/camera/address.ts'
-import { CameraDefinition, MAX_DEFINITION, MAX_OPTIONS, MAX_PARAMETERS, type CameraValue } from '@tpn/core/camera/definition.ts'
-import { CameraSettingsSession, type SessionSend } from '@tpn/core/camera/session.ts'
-import { unxz } from '@tpn/core/camera/xz.ts'
+import { parseFtpAddress } from '@tgcs/core/camera/address.ts'
+import { CameraDefinition, MAX_DEFINITION, MAX_OPTIONS, MAX_PARAMETERS, type CameraValue } from '@tgcs/core/camera/definition.ts'
+import { CameraSettingsSession, type SessionSend } from '@tgcs/core/camera/session.ts'
+import { unxz } from '@tgcs/core/camera/xz.ts'
 
 const Xml = `<mavlinkcamera><definition version='1'><model>Test Camera</model></definition><parameters>
 <parameter name='MODE' type='uint32' control='0'><options>

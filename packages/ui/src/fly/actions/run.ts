@@ -1,5 +1,5 @@
-import type { CommandResult, VehicleInfo } from '@tpn/core/api/link.ts'
-import { MAV_FRAME } from '@tpn/core/mavlink/generated/enums.ts'
+import type { CommandResult, VehicleInfo } from '@tgcs/core/api/link.ts'
+import { MAV_FRAME } from '@tgcs/core/mavlink/generated/enums.ts'
 import { confirm, showError, showMessage, toast } from '../../components/index.ts'
 import { fastRef, link, readField, useVehicles } from '../../stores/index.ts'
 import { actionLabel, altitudeChange, answerText, isGrave, type Action, type Sends } from './actions.ts'

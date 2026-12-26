@@ -1,7 +1,7 @@
 /** The facts of a flight's summary one by one, as TP's FlightInfo.SummaryText has them in lines. */
-import type { FlightEnded } from '@tpn/core/api/fly-extras.ts'
-import { duration, isAircraft, summaryTitle } from '@tpn/core/state/flight-info.ts'
-import type { DisplayUnits } from '@tpn/core/util/units.ts'
+import type { FlightEnded } from '@tgcs/core/api/fly-extras.ts'
+import { duration, isAircraft, summaryTitle } from '@tgcs/core/state/flight-info.ts'
+import type { DisplayUnits } from '@tgcs/core/util/units.ts'
 
 export interface Fact { label: string; value: string; low?: boolean }
 /** under this much battery at the end is worth a color */

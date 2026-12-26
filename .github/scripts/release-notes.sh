@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Release notes for the releases ci.yml publishes, measured from the last
-# TitanPlannerWeb-* release. Titan Planner's .github/scripts/release-notes.sh,
+# TitanGCS-* release. Titan Planner's .github/scripts/release-notes.sh,
 # without its upstream section: this repository has no upstream it merges.
 #
 #   release-notes.sh <dev|main> [notes.md] [ChangeLog.txt]
@@ -9,7 +9,7 @@
 #          read as the next release's would. That release need not be an
 #          ancestor: main can carry commits dev lacks, such as README edits
 #          made on GitHub.
-#   main   since the newest TitanPlannerWeb-* tag that is an ancestor of HEAD,
+#   main   since the newest TitanGCS-* tag that is an ancestor of HEAD,
 #          skipping a tag on HEAD itself (a re-run of a released commit)
 #
 # notes.md is the GitHub release body; ChangeLog.txt is the plain-text copy the
@@ -39,11 +39,11 @@ since() {
 
 case $channel in
   dev)
-    tag=$(git tag -l 'TitanPlannerWeb-*' --sort=-v:refname | head -n 1)
+    tag=$(git tag -l 'TitanGCS-*' --sort=-v:refname | head -n 1)
     [ -z "$tag" ] || since "$tag"
     ;;
   main)
-    for tag in $(git tag -l 'TitanPlannerWeb-*' --sort=-v:refname); do
+    for tag in $(git tag -l 'TitanGCS-*' --sort=-v:refname); do
       commit=$(git rev-parse "$tag^{commit}")
       if [ "$commit" != "$head" ] && git merge-base --is-ancestor "$commit" "$head"; then
         since "$tag"
@@ -101,7 +101,7 @@ if [ -n "$md_out" ]; then exec 3>"$md_out"; else exec 3>&1; fi
 {
   echo "$intro_md"
   if [ ${#commits[@]} -gt 0 ]; then
-    printf '\n### Titan Planner Web\n\n'
+    printf '\n### Titan GCS\n\n'
     list md "${commits[@]}" | md_escape
   fi
   if [ -n "$base" ] && [ "$base" != "$head" ]; then
@@ -114,7 +114,7 @@ if [ -n "$md_out" ]; then exec 3>"$md_out"; else exec 3>&1; fi
   [ -n "$title" ] && printf '%s\n\n' "$title"
   echo "$intro_txt"
   if [ ${#commits[@]} -gt 0 ]; then
-    printf '\nTitan Planner Web\n'
+    printf '\nTitan GCS\n'
     list txt "${commits[@]}"
   fi
   if [ -n "$base" ] && [ "$base" != "$head" ]; then

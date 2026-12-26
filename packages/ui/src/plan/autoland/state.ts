@@ -3,9 +3,9 @@ import { create } from 'zustand'
 import {
   AUTOLAND_DEFAULTS, autolandFingerprint, autolandRadius, AUTOLAND_ROW, DEFAULT_OBSTACLE_HEIGHT, findAutolands, holdForObstacle, isInBox, layOutAutoland, sameFingerprint, takeoffHeading, type AutolandLayout,
   type AutolandParams,
-} from '@tpn/core/mission/autoland.ts'
-import { distanceOf, type LatLng } from '@tpn/core/mission/geodesy.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
+} from '@tgcs/core/mission/autoland.ts'
+import { distanceOf, type LatLng } from '@tgcs/core/mission/geodesy.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
 import { confirm } from '../../components/index.ts'
 import { readParam, readSetting, writeSetting } from '../../stores/index.ts'
 import { plan, usePlanScreen, type Plan } from '../context.ts'

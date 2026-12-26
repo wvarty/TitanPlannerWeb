@@ -67,7 +67,7 @@ describe('NTRIP', () => {
   })
   it('asks in both versions', () => {
     const t = parseNtripUrl('http://me:pw@h.example/M')
-    expect(ntripRequest(t, false)).toBe(`GET /M HTTP/1.1\r\nHost: h.example:80\r\nNtrip-Version: Ntrip/2.0\r\nUser-Agent: NTRIP TitanPlanner/1.0\r\nAuthorization: Basic bWU6cHc=\r\nConnection: close\r\n\r\n`)
+    expect(ntripRequest(t, false)).toBe(`GET /M HTTP/1.1\r\nHost: h.example:80\r\nNtrip-Version: Ntrip/2.0\r\nUser-Agent: NTRIP TitanGCS/1.0\r\nAuthorization: Basic bWU6cHc=\r\nConnection: close\r\n\r\n`)
     expect(new TextDecoder().decode(fromBase64('bWU6cHc='))).toBe('me:pw')
     expect(ntripRequest(t, true)).toMatch(/^GET \/M HTTP\/1\.0\r\n/)
   })

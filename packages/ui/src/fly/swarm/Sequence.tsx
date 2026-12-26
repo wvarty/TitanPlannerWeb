@@ -1,7 +1,7 @@
 import './swarm.css'
 import { useState } from 'react'
 import { create } from 'zustand'
-import { dronesOf, placesOf, readSequence, withDrones, writeSequence, type Layout, type Sequence } from '@tpn/core/swarm/sequence.ts'
+import { dronesOf, placesOf, readSequence, withDrones, writeSequence, type Layout, type Sequence } from '@tgcs/core/swarm/sequence.ts'
 import { Button, Checkbox, confirm, IconButton, Labeled, NumberField, prompt, Select, showError, showMessage } from '../../components/index.ts'
 import { desktop, link, readField } from '../../stores/index.ts'
 import { arm, each, mode, nameWithId, takeoff } from './commands.ts'

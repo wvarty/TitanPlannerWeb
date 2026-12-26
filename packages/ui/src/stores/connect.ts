@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ConnectProgress, LinkInfo, TransportSpec } from '@tpn/core/api/link.ts'
+import type { ConnectProgress, LinkInfo, TransportSpec } from '@tgcs/core/api/link.ts'
 import { confirm, showError } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { openRadio } from '../connection/radios.ts'

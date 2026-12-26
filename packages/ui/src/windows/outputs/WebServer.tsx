@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { WebState } from '@tpn/core/api/outputs.ts'
+import type { WebState } from '@tgcs/core/api/outputs.ts'
 import { Button, Card, Checkbox, NumberField, showError, toast } from '../../components/index.ts'
 import { desktop, link, useSetting } from '../../stores/index.ts'
 import { Bar, Row } from './parts.tsx'

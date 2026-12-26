@@ -1,11 +1,11 @@
 /** What the PLAN screen does with a vehicle: each way to write and read a mission, a fence and rally points, against real ArduPilot. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import type { TransferProgress } from '@tpn/core/api/plan.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { fencePolygons, PlanEditor } from '@tpn/core/mission/editor.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { linkMethods, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import type { TransferProgress } from '@tgcs/core/api/plan.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { fencePolygons, PlanEditor } from '@tgcs/core/mission/editor.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl } from '../../../packages/transports/test/sitl.ts'
 

@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { FlightEnded, WarningColors } from '@tpn/core/api/fly-extras.ts'
-import { linkMethods, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { formatWarnings, newWarning } from '@tpn/core/warnings/warnings.ts'
+import type { FlightEnded, WarningColors } from '@tgcs/core/api/fly-extras.ts'
+import { linkMethods, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { formatWarnings, newWarning } from '@tgcs/core/warnings/warnings.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl } from '../../../packages/transports/test/sitl.ts'
 
@@ -44,7 +44,7 @@ describe.skipIf(missing)(missing ? `flight summary: SKIPPED, ${missing}` : 'flig
   }
   // at the speed of life: the distance is summed from the speed and our clock
   beforeAll(async () => {
-    logs = mkdtempSync(join(tmpdir(), 'tpn-logs-'))
+    logs = mkdtempSync(join(tmpdir(), 'tgcs-logs-'))
     sitl = await startSitl({ vehicle: 'copter', speedup: 1 })
     host = new LinkHost(nodePlatform())
     host.attach(portOf(channel.port1))

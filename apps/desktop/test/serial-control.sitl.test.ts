@@ -1,7 +1,7 @@
 /** The vehicle's own serial ports over the link: a radio on its TELEM1, and its GPS. */
 import { connect, createServer, type Socket } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { MSG_ID } from '@tpn/core/mavlink/index.ts'
+import { MSG_ID } from '@tgcs/core/mavlink/index.ts'
 import { FakeRadio } from '../../../packages/core/test/sik/fake-radio.ts'
 import { sitlMissing } from '../../../packages/transports/test/sitl.ts'
 import { Bench } from './bench.ts'

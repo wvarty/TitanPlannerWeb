@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { defaultChecklist, formatChecklist, newCheck, PARAM, parseChecklist, type Check } from '@tpn/core/preflight/checklist.ts'
+import { defaultChecklist, formatChecklist, newCheck, PARAM, parseChecklist, type Check } from '@tgcs/core/preflight/checklist.ts'
 import { Combobox, Field, IconButton, Button, type Option } from '../../components/index.ts'
 import { ListFooter, ReadingCells, useReadings } from './cells.tsx'
 import { colorNamed, netColors } from './colors.ts'

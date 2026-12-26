@@ -3,7 +3,7 @@
  * 0 within 10 s as TP's does (CurrentState.cs 5000-5010, MainV2.cs 3250-3263) instead of keeping what it last was.
  */
 import { createServer, type Socket } from 'node:net'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
 import { addLink, closedPort, expect, shot, test, SMOKE } from './app.ts'
 
 test.use({ query: '' })

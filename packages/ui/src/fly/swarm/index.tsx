@@ -1,6 +1,6 @@
 import './swarm.css'
 import { useEffect, useState } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { Button, Checkbox, confirm, EmptyState, Select } from '../../components/index.ts'
 import { link, selectVehicle, useField, useLinks, useSelectedKey, useUnits, useVehicleList, vehicleName } from '../../stores/index.ts'
 import { showWindow } from '../../windows/WindowHost.tsx'

@@ -1,8 +1,8 @@
 /** What plays where, as the services tell it, and the settings of the video. TP Controls/FlightPlannerVideoOptions.cs */
 import { create } from 'zustand'
-import type { VideoChannel, VideoStatus } from '@tpn/core/api/services-video.ts'
-import { autoSources, autoVideo } from '@tpn/core/camera/auto.ts'
-import type { VideoSource } from '@tpn/core/camera/stream.ts'
+import type { VideoChannel, VideoStatus } from '@tgcs/core/api/services-video.ts'
+import { autoSources, autoVideo } from '@tgcs/core/camera/auto.ts'
+import type { VideoSource } from '@tgcs/core/camera/stream.ts'
 import { services } from '../stores/clients.ts'
 import { fromLaptop, laptopVideo, useFromLaptop } from './feed.ts'
 import { onSettings, readSetting, writeSetting } from '../stores/settings.ts'

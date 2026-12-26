@@ -1,5 +1,5 @@
 /** Every firmware TP's own list names, kept in the History folder. TP temp.cs but_getfw_Click; Utilities/Firmware.cs getFWList. */
-import type { FirmwareHistory } from '@tpn/core/api/services-firmware.ts'
+import type { FirmwareHistory } from '@tgcs/core/api/services-firmware.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { downloadFiles, get, type Fetch } from '../http.ts'

@@ -4,11 +4,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import type { ScriptRun } from '@tpn/core/api/scripts.ts'
-import type { HostContext } from '@tpn/core/host/feature.ts'
+import type { ScriptRun } from '@tgcs/core/api/scripts.ts'
+import type { HostContext } from '@tgcs/core/host/feature.ts'
 import { scripts } from '../src/scripts.ts'
 
-const dir = mkdtempSync(join(tmpdir(), 'tpn scripts '))
+const dir = mkdtempSync(join(tmpdir(), 'tgcs scripts '))
 afterAll(() => { rmSync(dir, { recursive: true, force: true }) })
 const events: [string, unknown][] = []
 const feature = scripts({ emit: (name: string, data: unknown) => { events.push([name, data]) }, links: () => [] } as unknown as HostContext)

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { Button, Select } from '../../components/index.ts'
 import { useField } from '../../stores/index.ts'
 import { arm, each, inSwarm, mode, nameWithId, takeoff, useSaid } from './commands.ts'

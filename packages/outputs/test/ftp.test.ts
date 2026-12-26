@@ -2,8 +2,8 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { ftpCrc32 } from '@tpn/core/ftp/index.ts'
-import type { HostContext } from '@tpn/core/host/feature.ts'
+import { ftpCrc32 } from '@tgcs/core/ftp/index.ts'
+import type { HostContext } from '@tgcs/core/host/feature.ts'
 import { ftpFiles, safeName } from '../src/ftp.ts'
 
 const bytes = (s: string) => new TextEncoder().encode(s)

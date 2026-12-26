@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import type { LngLat } from '../../map/MapView.tsx'
 import { useVehicles } from '../../stores/vehicles.ts'
 import { useNavigation } from '../navigation.ts'

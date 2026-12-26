@@ -1,7 +1,7 @@
 /** The questions TP asks one after the other, in one window. */
 import { useState } from 'react'
-import { canWrite } from '@tpn/core/grid/circles.ts'
-import type { Unit } from '@tpn/core/util/units.ts'
+import { canWrite } from '@tgcs/core/grid/circles.ts'
+import type { Unit } from '@tgcs/core/util/units.ts'
 import { Button, Dialog, Field, Labeled, Select, showMessage } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { NumberCell } from '../survey/cells.tsx'

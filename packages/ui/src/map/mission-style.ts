@@ -1,5 +1,5 @@
 /** The rules a mission is drawn by, for the 2D maps and the 3D one. */
-import { DEFAULT_STYLE, readMissionStyle, type MissionStyle } from '@tpn/core/mission/overlay.ts'
+import { DEFAULT_STYLE, readMissionStyle, type MissionStyle } from '@tgcs/core/mission/overlay.ts'
 import { readSetting } from '../stores/settings.ts'
 import { amount, token } from '../theme/tokens.ts'
 

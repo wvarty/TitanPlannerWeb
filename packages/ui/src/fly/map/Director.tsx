@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { LngLat } from 'maplibre-gl'
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import { depthRange, fit, fovFor, freeZoom, fromWheel, mapMode, setDriven, TILT, TRACKPAD, type MapMode } from '../../map/camera.ts'
 import { useMap } from '../../map/MapView.tsx'
 import { posesOf, type Pose } from '../../map/poses.ts'

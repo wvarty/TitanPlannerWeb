@@ -1,10 +1,10 @@
 /** What a survey's settings come to: its points, photos and numbers, and the rows it puts into the mission. */
-import { faceMission, facePasses, facePhotos, faceStats, type FacePass } from '@tpn/core/grid/face-map.ts'
-import type { Home } from '@tpn/core/mission/editor.ts'
-import type { LatLng } from '@tpn/core/mission/geodesy.ts'
-import { polygonArea, distanceText } from '@tpn/core/mission/polygons.ts'
-import { simpleSurveyMission, surveyMission, type SurveyMission } from '@tpn/core/mission/survey-mission.ts'
-import { cameraView, durationText, surveyFootprints, surveyPoints, surveyStats, type GroundAt, type SurveyPoint } from '@tpn/core/mission/survey.ts'
+import { faceMission, facePasses, facePhotos, faceStats, type FacePass } from '@tgcs/core/grid/face-map.ts'
+import type { Home } from '@tgcs/core/mission/editor.ts'
+import type { LatLng } from '@tgcs/core/mission/geodesy.ts'
+import { polygonArea, distanceText } from '@tgcs/core/mission/polygons.ts'
+import { simpleSurveyMission, surveyMission, type SurveyMission } from '@tgcs/core/mission/survey-mission.ts'
+import { cameraView, durationText, surveyFootprints, surveyPoints, surveyStats, type GroundAt, type SurveyPoint } from '@tgcs/core/mission/survey.ts'
 import { spaced } from './cards.tsx'
 import type { OpenSurvey } from './state.ts'
 

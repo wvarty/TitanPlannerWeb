@@ -1,10 +1,10 @@
 /** Remote ID with ArduPilot's own OpenDroneID: it tells its transmitter who flies and from where, and does not arm until it knows. */
 import { createServer, type Socket } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { RemoteIdState } from '@tpn/core/api/remoteid.ts'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { FrameParser } from '@tpn/core/mavlink/index.ts'
-import { sentence } from '@tpn/core/outputs/nmea.ts'
+import type { RemoteIdState } from '@tgcs/core/api/remoteid.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
+import { FrameParser } from '@tgcs/core/mavlink/index.ts'
+import { sentence } from '@tgcs/core/outputs/nmea.ts'
 import { sitlMissing } from '../../../packages/transports/test/sitl.ts'
 import { Bench, sleep } from './bench.ts'
 
@@ -61,12 +61,12 @@ describe.skipIf(missing)(missing ? `Remote ID: SKIPPED, ${missing}` : 'Remote ID
       return said(/OpenDroneID: UA_TYPE required in BasicID/)
     }, 60_000)
 
-    await b.client.call('remoteid.identity', { uasId: 'TPNTEST0001', uasIdType: 1, uaType: 2, operatorId: 'GBR1a2b3c4d5e6f7-xyz', operatorIdType: 0, selfIdType: 0, selfId: 'Survey' })
+    await b.client.call('remoteid.identity', { uasId: 'TGCSTEST0001', uasIdType: 1, uaType: 2, operatorId: 'GBR1a2b3c4d5e6f7-xyz', operatorIdType: 0, selfIdType: 0, selfId: 'Survey' })
     await b.client.call('remoteid.gps', { from: { kind: 'tcp', host: '127.0.0.1', port: portOf(gps) } })
     const text = (v: unknown) => (typeof v === 'string' ? v : String.fromCharCode(...(v as number[]))).replace(/\0.*$/s, '')
     await b.until('the transmitter has all of it, from the vehicle', () => {
       const id = heard.get('OPEN_DRONE_ID_BASIC_ID'), op = heard.get('OPEN_DRONE_ID_OPERATOR_ID'), sys = heard.get('OPEN_DRONE_ID_SYSTEM'), self = heard.get('OPEN_DRONE_ID_SELF_ID')
-      return text(id?.['uas_id'] ?? '') === 'TPNTEST0001' && text(op?.['operator_id'] ?? '') === 'GBR1a2b3c4d5e6f7' && sys?.['operator_latitude'] === -353600000 && text(self?.['description'] ?? '') === 'Survey'
+      return text(id?.['uas_id'] ?? '') === 'TGCSTEST0001' && text(op?.['operator_id'] ?? '') === 'GBR1a2b3c4d5e6f7' && sys?.['operator_latitude'] === -353600000 && text(self?.['description'] ?? '') === 'Survey'
     }, 40_000)
     expect(heard.get('OPEN_DRONE_ID_LOCATION')).toBeDefined()
     expect(await state()).toMatchObject({ arm: { text: 'Ready' }, status: { text: 'Remote ID OK', tone: 'good' } })

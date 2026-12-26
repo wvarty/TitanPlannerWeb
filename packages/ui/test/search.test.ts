@@ -20,14 +20,14 @@ it('wants every word, in any order, with or without the underscore', () => {
   expect(score(all[0]!, '  ')).toBe(0)
 })
 it('a problem report has the details, and is only a page to open', () => {
-  const url = new URL(problemUrl('Titan Planner Web 1.0\nmacOS'))
+  const url = new URL(problemUrl('Titan GCS 1.0\nmacOS'))
   expect(url.hostname).toBe('github.com')
-  expect(url.searchParams.get('body')).toMatch(/Steps:[^]*Titan Planner Web 1\.0\nmacOS$/)
+  expect(url.searchParams.get('body')).toMatch(/Steps:[^]*Titan GCS 1\.0\nmacOS$/)
 })
 it('every package the app depends on is among the licenses: run node tools/licenses/generate.ts', () => {
   const root = join(import.meta.dirname, '../../..')
   const listed = new Set((JSON.parse(readFileSync(join(root, 'packages/ui/src/help/licenses.json'), 'utf8')) as { name: string }[]).map((l) => l.name))
   const dirs = [...readdirSync(join(root, 'packages')).map((p) => join(root, 'packages', p)), join(root, 'apps/desktop')]
-  const wanted = dirs.flatMap((d) => Object.keys((JSON.parse(readFileSync(join(d, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> }).dependencies ?? {})).filter((n) => !n.startsWith('@tpn/'))
+  const wanted = dirs.flatMap((d) => Object.keys((JSON.parse(readFileSync(join(d, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> }).dependencies ?? {})).filter((n) => !n.startsWith('@tgcs/'))
   expect(wanted.filter((n) => !listed.has(n))).toEqual([])
 })

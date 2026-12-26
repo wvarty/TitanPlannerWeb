@@ -1,6 +1,6 @@
 import './maps.css'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { OfflineArea, OfflineAreaStats, OfflinePreview } from '@tpn/core/api/services.ts'
+import type { OfflineArea, OfflineAreaStats, OfflinePreview } from '@tgcs/core/api/services.ts'
 import { Button, cx, Dialog, EmptyState, KeyValue, ProgressBar, prompt, Row, showError, showMessage } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { reloadMap, showAreaOnMap, useMapArea } from '../../map/area.ts'

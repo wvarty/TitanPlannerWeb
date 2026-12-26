@@ -1,8 +1,8 @@
 import { useMemo, type ReactNode } from 'react'
-import { hex, readColor } from '@tpn/core/theme/color.ts'
-import { COLORS, tileOf, type AlertWhen, type DashboardTile } from '@tpn/core/dashboard/tiles.ts'
-import { CLOCK, findUnit, fromBase, toBase, unitsOf, type PlannerUnits } from '@tpn/core/dashboard/units.ts'
-import { decimalsIn, hasUnits, isMeasure, unitFor, valueOf } from '@tpn/core/dashboard/values.ts'
+import { hex, readColor } from '@tgcs/core/theme/color.ts'
+import { COLORS, tileOf, type AlertWhen, type DashboardTile } from '@tgcs/core/dashboard/tiles.ts'
+import { CLOCK, findUnit, fromBase, toBase, unitsOf, type PlannerUnits } from '@tgcs/core/dashboard/units.ts'
+import { decimalsIn, hasUnits, isMeasure, unitFor, valueOf } from '@tgcs/core/dashboard/values.ts'
 import { Button, Combobox, Dialog, Field, NumberField, Select, Tick, type Option } from '../../components/index.ts'
 import { valueOptions } from './ValueList.tsx'
 

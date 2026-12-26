@@ -1,4 +1,4 @@
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { confirm, showError, showMessage } from '../components/dialogs.tsx'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { link } from '../stores/clients.ts'

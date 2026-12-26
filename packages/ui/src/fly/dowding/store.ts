@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { DowdingState } from '@tpn/core/api/dowding.ts'
+import type { DowdingState } from '@tgcs/core/api/dowding.ts'
 import { link, readSetting } from '../../stores/index.ts'
 
 const off = { running: false, status: 'Not connected', tone: 'off' as const }

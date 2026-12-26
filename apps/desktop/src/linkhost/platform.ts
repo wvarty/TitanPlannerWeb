@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
-import type { LinkPlatform } from '@tpn/core/host/link-host.ts'
-import { createLog } from '@tpn/outputs/telemetry-log.ts'
-import { createTransport, listSerialPorts } from '@tpn/transports/index.ts'
+import type { LinkPlatform } from '@tgcs/core/host/link-host.ts'
+import { createLog } from '@tgcs/outputs/telemetry-log.ts'
+import { createTransport, listSerialPorts } from '@tgcs/transports/index.ts'
 import { logFiles } from './log-files.ts'
 
 export const nodePlatform = (failed?: (message: string) => void): LinkPlatform => ({

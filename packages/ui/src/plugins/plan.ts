@@ -1,5 +1,5 @@
 import type { PlanEntry } from '../plan/context.ts'
-import type { MapMenuItem } from '@tpn/plugins'
+import type { MapMenuItem } from '@tgcs/plugins'
 import { added, press, type Held } from './store.ts'
 
 /** Insert > Advanced on the PLAN screen. An item's own menu is listed after it, "Name: part". */

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const OWN = process.env['TPN_SITL_DIR']
+const OWN = process.env['TGCS_SITL_DIR']
 const TREE = OWN ?? '/Volumes/External/src/no-gps/.sitl/ardupilot'
 /** what comes with the app: apps/desktop/resources/sitl/SOURCE.md */
 const BUNDLED = fileURLToPath(new URL('../../../apps/desktop/resources/sitl', import.meta.url))
@@ -44,7 +44,7 @@ export interface Sitl {
   stop(): Promise<void>
 }
 
-/** The program and its default parameters: TPN_SITL_DIR's tree, or else what comes with the app, or else the tree. */
+/** The program and its default parameters: TGCS_SITL_DIR's tree, or else what comes with the app, or else the tree. */
 async function find(vehicle: SitlVehicle): Promise<{ binary: string; defaults: string | undefined } | undefined> {
   const { binary, defaults } = VEHICLES[vehicle]
   const bundled = join(BUNDLED, `${process.platform}-${process.arch}`, binary)
@@ -58,10 +58,10 @@ async function find(vehicle: SitlVehicle): Promise<{ binary: string; defaults: s
 /** Why SITL can't run here, if it can't. */
 export async function sitlMissing(vehicle: SitlVehicle): Promise<string | undefined> {
   // CI's runners are too slow to fly it in time; one with a tree of its own set still does
-  if (process.env['CI'] && !OWN) return 'SITL is not flown on CI; set TPN_SITL_DIR to fly it'
+  if (process.env['CI'] && !OWN) return 'SITL is not flown on CI; set TGCS_SITL_DIR to fly it'
   const found = await find(vehicle)
-  if (!found) return `no ${VEHICLES[vehicle].binary} in ${TREE}/build/*/bin; set TPN_SITL_DIR to an ardupilot tree with SITL built`
-  return !found.defaults || existsSync(found.defaults) ? undefined : `no ${found.defaults}; set TPN_SITL_DIR to a whole ardupilot tree`
+  if (!found) return `no ${VEHICLES[vehicle].binary} in ${TREE}/build/*/bin; set TGCS_SITL_DIR to an ardupilot tree with SITL built`
+  return !found.defaults || existsSync(found.defaults) ? undefined : `no ${found.defaults}; set TGCS_SITL_DIR to a whole ardupilot tree`
 }
 
 const canListen = (port: number, host: string) => new Promise<boolean>((done) => {
@@ -107,7 +107,7 @@ export async function startSitl(o: SitlOptions): Promise<Sitl> {
 
 async function launch(o: SitlOptions, instance: number): Promise<Sitl> {
   const v = VEHICLES[o.vehicle]
-  const dir = await mkdtemp(join(tmpdir(), 'tpn-sitl-'))
+  const dir = await mkdtemp(join(tmpdir(), 'tgcs-sitl-'))
   const found = (await find(o.vehicle))!
   await copyFile(found.binary, join(dir, v.binary))
   if (found.defaults) await copyFile(found.defaults, join(dir, basename(found.defaults)))

@@ -15,7 +15,7 @@ const put = (path: string, text: string) => {
 const config = (body: string) => `<?xml version="1.0" encoding="utf-8"?>\r\n<Config>${body}</Config>`
 const run = (i: Importer, from: string, signal = new AbortController().signal) => i.run(join(dir, from), signal, () => undefined)
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'tpn-import-'))
+  dir = mkdtempSync(join(tmpdir(), 'tgcs-import-'))
   settings = new Settings(join(dir, 'ours', 'settings.json'))
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))

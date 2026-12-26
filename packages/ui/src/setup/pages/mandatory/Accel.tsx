@@ -1,7 +1,7 @@
 /** TP ConfigAccelerometerCalibration.cs. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
-import { positions, type AccelEnd, type AccelStep } from '@tpn/core/setup/accel-cal.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
+import { positions, type AccelEnd, type AccelStep } from '@tgcs/core/setup/accel-cal.ts'
 import { Button, Card, cx, showError } from '../../../components/index.ts'
 import { link, useSelectedKey } from '../../../stores/index.ts'
 import flat from '../../../../assets/setup/acc_flat.png?url'

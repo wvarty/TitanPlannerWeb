@@ -1,5 +1,5 @@
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
-import { MAV_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
+import { MAV_TYPE } from '@tgcs/core/mavlink/generated/enums.ts'
 import boat from './vehicles/boat.png?url'
 import heli from './vehicles/heli.png?url'
 import plane from './vehicles/plane.png?url'

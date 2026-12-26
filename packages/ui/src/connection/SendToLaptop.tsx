@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { MirrorState } from '@tpn/core/api/outputs.ts'
+import type { MirrorState } from '@tgcs/core/api/outputs.ts'
 import { Button, Card, Field, Icon } from '../components/index.ts'
 import { showError } from '../components/dialogs.tsx'
 import { link } from '../stores/clients.ts'

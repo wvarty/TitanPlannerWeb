@@ -1,9 +1,9 @@
 import './params.css'
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
-import { choicesOf, numberStep } from '@tpn/core/params/metadata.ts'
-import { formatParam } from '@tpn/core/params/files.ts'
-import type { ParamNode } from '@tpn/core/params/names.ts'
-import type { ParamRow } from '@tpn/core/params/table.ts'
+import { choicesOf, numberStep } from '@tgcs/core/params/metadata.ts'
+import { formatParam } from '@tgcs/core/params/files.ts'
+import type { ParamNode } from '@tgcs/core/params/names.ts'
+import type { ParamRow } from '@tgcs/core/params/table.ts'
 import {
   Button, Checkbox, cx, Dialog, EmptyState, IconButton, MenuButton, Icon, showMessage, Splitter, Tree, useContextMenu, VirtualTable, type Column, type MenuEntry, type TreeNode, type VirtualTableHandle,
 } from '../components/index.ts'

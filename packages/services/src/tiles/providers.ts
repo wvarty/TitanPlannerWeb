@@ -2,7 +2,7 @@
  * The map providers TP registers (GMapProviders' fields, then Program.cs), in its drop-down's order.
  * `terms` is this project's reading for D-05, not legal advice: anything not plainly open is marked restricted.
  */
-import type { MapArea, MapTerms } from '@tpn/core/api/services.ts'
+import type { MapArea, MapTerms } from '@tgcs/core/api/services.ts'
 import {
   abuDhabi, alaskaPolar, bathymetry, gcj, gibsAntarctic, gibsArctic, gridArea, gridRange, latvia, lithuania, plateCarree, yandex, type Grid,
 } from './grids.ts'

@@ -1,7 +1,7 @@
 /** The laptop's video for a joined device: what it plays, never where from, and as much of it as the network takes. */
 import { randomUUID } from 'node:crypto'
-import { sharedVideoMethods, type VideoPacket, type VideoServicesEvents, type VideoStatus } from '@tpn/core/api/services-video.ts'
-import { serve, type Client, type Port } from '@tpn/core/rpc/index.ts'
+import { sharedVideoMethods, type VideoPacket, type VideoServicesEvents, type VideoStatus } from '@tgcs/core/api/services-video.ts'
+import { serve, type Client, type Port } from '@tgcs/core/rpc/index.ts'
 
 export type VideoClient = Client<typeof sharedVideoMethods, VideoServicesEvents>
 /** The services, which may be started again: `follow` is called with each. */

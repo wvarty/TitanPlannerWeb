@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import type { FastState, LinkInfo, StatusMessage, VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
-import type { Param } from '@tpn/core/params/param.ts'
-import { MAV_COMPONENT, MAV_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
+import type { FastState, LinkInfo, StatusMessage, VehicleInfo, VehicleKey } from '@tgcs/core/api/link.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
+import { MAV_COMPONENT, MAV_TYPE } from '@tgcs/core/mavlink/generated/enums.ts'
 import { toast } from '../components/toasts.ts'
 import { link } from './clients.ts'
 
@@ -115,8 +115,8 @@ export const isPlane = (v: VehicleInfo): boolean => wings.has(v.type)
 
 // The selection is the interface's, and every window has the same one. The link host has no event for it, so the windows
 // tell each other; a reloaded window remembers its own.
-const peers = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel('tpn:selected')
-const remembered = 'tpn:selected'
+const peers = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel('tgcs:selected')
+const remembered = 'tgcs:selected'
 function setSelected(key: VehicleKey | undefined): void {
   useVehicles.setState({ selected: key })
   if (key === undefined) sessionStorage.removeItem(remembered)

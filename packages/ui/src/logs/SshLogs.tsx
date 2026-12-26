@@ -1,6 +1,6 @@
 /** Dataflash logs of a companion computer (APSync), over SSH. TP Log/LogDownloadscp.cs. */
 import { useState } from 'react'
-import { KEY_CHANGED, type SshLog, type SshPlace } from '@tpn/core/api/services-ssh-logs.ts'
+import { KEY_CHANGED, type SshLog, type SshPlace } from '@tgcs/core/api/services-ssh-logs.ts'
 import { Button, Checkbox, confirm, EmptyState, Field, Labeled, NumberField, showError, toast, VirtualTable, type Column } from '../components/index.ts'
 import { sizeText } from '../fly/tlogs/log-index.ts'
 import { services, useSetting, writeSetting, readSetting } from '../stores/index.ts'

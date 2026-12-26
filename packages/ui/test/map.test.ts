@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { missionOverlay } from '@tpn/core/mission/overlay.ts'
+import { missionOverlay } from '@tgcs/core/mission/overlay.ts'
 import { goingTo, legTo, pathTo } from '../src/map/path.ts'
 import { addPoint } from '../src/map/track-math.ts'
 import { scaleBar } from '../src/map/scale.ts'

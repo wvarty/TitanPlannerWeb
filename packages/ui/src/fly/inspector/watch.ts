@@ -1,4 +1,4 @@
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import { link } from '../../stores/index.ts'
 
 export interface Reading { time: number; data: Readonly<Record<string, unknown>> }

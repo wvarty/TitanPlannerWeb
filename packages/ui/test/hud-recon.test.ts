@@ -1,6 +1,6 @@
 /** Recon's HUD (src/hud/recon): where its marks go, against spec/reference/recon-theme/recon-hud.svg, and what they say. */
 import { afterEach, describe, expect, test } from 'vitest'
-import { resolveTheme } from '@tpn/core/theme/index.ts'
+import { resolveTheme } from '@tgcs/core/theme/index.ts'
 import { hudView } from '../src/fly/hud/views.ts'
 import { hudColors } from '../src/hud/look.ts'
 import { builtin, standard } from '../src/theme/builtin.ts'

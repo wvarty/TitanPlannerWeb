@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
-import type { Param } from '@tpn/core/params/param.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 import { link } from '../stores/clients.ts'
 import { useSetting } from '../stores/settings.ts'
 import { useParam, useParams } from '../stores/vehicles.ts'

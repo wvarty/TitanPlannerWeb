@@ -1,4 +1,4 @@
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 import type { CommandAnswer, Plugin } from '../api.ts'
 
 /** TP Plugins/Shortcuts/ShortcutsPlugin.cs. RTL is Alt+H there, which shows the HUD's marks here; "Stabalize" is no mode, so TP's Alt+S does nothing. */

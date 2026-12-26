@@ -1,5 +1,5 @@
 /** H.264 by the browser's encoder, with no delay: a key frame each second, so that a player that joins or loses packets has a picture again soon. */
-import { cameraBitrate, cameraPicture, type CameraMode } from '@tpn/core/api/services-camera.ts'
+import { cameraBitrate, cameraPicture, type CameraMode } from '@tgcs/core/api/services-camera.ts'
 import type { Picture } from './renderer.ts'
 
 export interface Encoded { data: Uint8Array<ArrayBuffer>; key: boolean; at: number }

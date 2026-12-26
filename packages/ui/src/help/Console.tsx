@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { LogLine } from '@tpn/core/api/desktop.ts'
+import type { LogLine } from '@tgcs/core/api/desktop.ts'
 import { Button, Checkbox, Field } from '../components/index.ts'
 import { desktop } from '../stores/index.ts'
 

@@ -2,7 +2,7 @@
  * Where a vehicle was, played back a moment late: there is then always a later sample to move towards, and the picture
  * glides though the samples come in bursts. The maintainer's ardupilot-sitl, sitl_video.py Track.
  */
-import type { CameraPose } from '@tpn/core/api/services-camera.ts'
+import type { CameraPose } from '@tgcs/core/api/services-camera.ts'
 
 export type Pose = Omit<CameraPose, 'step' | 'at'>
 const KEPT = 320

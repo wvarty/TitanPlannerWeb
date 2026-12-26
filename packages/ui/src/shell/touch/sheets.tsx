@@ -6,7 +6,7 @@ import { useField, useLinks, useMessages, useSelectedVehicle } from '../../store
 import { EKF_LIMITS, ekfErrors, level, prearmFailures, VIBRATION_LIMITS } from '../../windows/thresholds.ts'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { useConfiguredModes, useModes, usePins } from '../modes.ts'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { chooseMode, slidArm } from './send.ts'
 import { useTouchState } from './state.ts'
 

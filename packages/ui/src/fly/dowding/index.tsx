@@ -1,7 +1,7 @@
 /** TP Plugins/Dowding on the FLY map: the "dowding" overlay, and the map menu's Dowding and Dowding Point At. */
 import { useEffect } from 'react'
 import type { LngLat } from '../../map/MapView.tsx'
-import { keyOf, shown, tracking } from '@tpn/core/outputs/dowding.ts'
+import { keyOf, shown, tracking } from '@tgcs/core/outputs/dowding.ts'
 import { prompt, showError, showMessage, type MenuEntry } from '../../components/index.ts'
 import { MapMarker } from '../../map/index.ts'
 import { useMap } from '../../map/MapView.tsx'

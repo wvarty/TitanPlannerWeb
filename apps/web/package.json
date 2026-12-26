@@ -1,10 +1,10 @@
 {
-  "name": "@tpn/web",
+  "name": "@tgcs/web",
   "version": "0.2.0",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "description": "Titan Planner Web in a browser",
+  "description": "Titan GCS in a browser",
   "scripts": {
     "dev": "node scripts/dev.ts",
     "build": "node scripts/build.ts",
@@ -14,11 +14,11 @@
   "dependencies": {
     "@noble/ciphers": "^2.5.0",
     "@noble/hashes": "^2.5.0",
-    "@tpn/core": "workspace:*",
-    "@tpn/outputs": "workspace:*",
-    "@tpn/services": "workspace:*",
-    "@tpn/transports": "workspace:*",
-    "@tpn/ui": "workspace:*",
+    "@tgcs/core": "workspace:*",
+    "@tgcs/outputs": "workspace:*",
+    "@tgcs/services": "workspace:*",
+    "@tgcs/transports": "workspace:*",
+    "@tgcs/ui": "workspace:*",
     "buffer": "^6.0.3",
     "fflate": "^0.8.4",
     "path-browserify": "^1.0.1"

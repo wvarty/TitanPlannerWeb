@@ -1,7 +1,7 @@
 /** TP ConfigInitialParams.cs. */
 import { useState } from 'react'
-import { afterTune, batteryTypes, initialTune, tuneDefaults, tuneError, type TuneInput } from '@tpn/core/setup/initial-tune.ts'
-import type { Write } from '@tpn/core/setup/types.ts'
+import { afterTune, batteryTypes, initialTune, tuneDefaults, tuneError, type TuneInput } from '@tgcs/core/setup/initial-tune.ts'
+import type { Write } from '@tgcs/core/setup/types.ts'
 import { Button, Card, Checkbox, NumberField, Select, showMessage } from '../../../components/index.ts'
 import { link, useParams, useSelectedKey, useSelectedVehicle } from '../../../stores/index.ts'
 import { About, isPlaneFirmware, LinkTo, Said, Setting, SetupPage, Table, Tr } from './parts.tsx'

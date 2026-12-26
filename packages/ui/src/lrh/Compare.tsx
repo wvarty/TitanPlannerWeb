@@ -1,4 +1,4 @@
-import { bestRangeSpeed, maxAirspeed, minAirspeed, type Pps } from '@tpn/core/lrh/pps.ts'
+import { bestRangeSpeed, maxAirspeed, minAirspeed, type Pps } from '@tgcs/core/lrh/pps.ts'
 import { EmptyState } from '../components/index.ts'
 import type { LiveFlight } from './flight.ts'
 import { css } from '../theme/tokens.ts'

@@ -1,5 +1,5 @@
 /** Which board: named before anything is done to it. */
-import type { DfuBoard, UsbBoard } from '@tpn/core/api/services-firmware.ts'
+import type { DfuBoard, UsbBoard } from '@tgcs/core/api/services-firmware.ts'
 import { useState } from 'react'
 import { Button, Dialog, Radios } from '../../../components/index.ts'
 import { ask } from '../../../components/dialogs.tsx'

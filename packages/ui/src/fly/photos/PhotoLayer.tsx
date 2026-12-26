@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { gatherPhotos, MOST_ROLL, OVERLAP_COLORS, overlapCounts, tiltedFootprint, type PhotoOnMap } from '@tpn/core/grid/photos.ts'
-import { covers, groundOn, latticeOver, postsOf, type Lattice } from '@tpn/core/grid/terrain.ts'
+import { gatherPhotos, MOST_ROLL, OVERLAP_COLORS, overlapCounts, tiltedFootprint, type PhotoOnMap } from '@tgcs/core/grid/photos.ts'
+import { covers, groundOn, latticeOver, postsOf, type Lattice } from '@tgcs/core/grid/terrain.ts'
 import { collection, GeoLayer, polygonFeature, useMap } from '../../map/index.ts'
 import { readParam, services, useSelectedVehicle, useSetting, useUnits } from '../../stores/index.ts'
 import { recordPhotos, systemOf, usePhotos } from './photos.ts'

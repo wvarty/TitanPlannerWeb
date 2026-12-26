@@ -4,7 +4,7 @@ This file provides guidance to coding agents (Claude Code, Codex, Copilot and ot
 
 ## What this is
 
-Titan Planner Web is a port of Titan Planner (Titan Dynamics' fork of Mission Planner, C# WinForms) to Electron, React
+Titan GCS is a port of Titan Planner (Titan Dynamics' fork of Mission Planner, C# WinForms) to Electron, React
 and TypeScript: a ground control station for ArduPilot vehicles over MAVLink, on Windows, macOS and Linux. The
 reference implementation is the Titan Planner clone at `../TitanPlanner` (branch `ui-overhaul`, commit `8beccac`). The
 spec is in `spec/`; read `spec/README.md` next.
@@ -25,7 +25,7 @@ corepack pnpm dev       # the app from source, reloading the interface as it cha
 | `corepack pnpm build` | Builds main, preload, link process and renderer into `apps/desktop/dist` |
 | `corepack pnpm package` | Installers for this machine's system in `apps/desktop/release`; or name the systems: `package mac win linux` |
 | `corepack pnpm web` / `web:build` / `web:start` | The app for a browser at http://localhost:5180: from source, built, or the build served |
-| `corepack pnpm test:web` | The browser app in this computer's Chrome, hidden; `TPN_CHROME=<Chrome's program>` where it isn't in the usual place |
+| `corepack pnpm test:web` | The browser app in this computer's Chrome, hidden; `TGCS_CHROME=<Chrome's program>` where it isn't in the usual place |
 | `corepack pnpm check` | Types, lint and unit tests |
 | `corepack pnpm test` | Unit tests |
 | `corepack pnpm test:sitl` | The link host and services against ArduPilot's simulator |
@@ -36,7 +36,7 @@ corepack pnpm dev       # the app from source, reloading the interface as it cha
   `version.txt`, `checksums.txt` and `ChangeLog.txt`, then starts the packaged app hidden and runs its tests. It can
   make all three systems' packages on a Mac; the native parts for each are kept by `pnpm-workspace.yaml`
   (`supportedArchitectures`).
-- The updater's address is fixed at build time from `TPN_UPDATE_URL` (CI sets it to this repository's releases), and
+- The updater's address is fixed at build time from `TGCS_UPDATE_URL` (CI sets it to this repository's releases), and
   can be changed with the `update_url` setting.
 
 ### CI
@@ -46,15 +46,15 @@ GitHub Actions, `.github/workflows/ci.yml`, as Titan Planner's `main.yml`:
 - **CI builds only: it runs no checks and no tests.** Types, lint, unit tests, the app's tests and SITL are run locally
   (`corepack pnpm check`, `corepack pnpm test:e2e`, `corepack pnpm test:sitl`) before a push and before a release.
 - **package**, on every push and pull request, on macOS, Windows and Linux: the installers for each system
-  (`pnpm package <system> --no-tests`, with `TPN_UPDATE_URL` set), kept as the run's artifacts. Without `--no-tests`,
+  (`pnpm package <system> --no-tests`, with `TGCS_UPDATE_URL` set), kept as the run's artifacts. Without `--no-tests`,
   as locally, the package for this computer is also started and tested. Each job has a time limit that fails it rather
   than let it hang.
 - **publish**, after package, on pushes to `development` and `main` only: a push to `development` replaces the `development-build` prerelease, and a
-  push to `main` creates the `TitanPlannerWeb-<version>` release, marked latest. The in-app updater reads both
+  push to `main` creates the `TitanGCS-<version>` release, marked latest. The in-app updater reads both
   (`<releases>/latest/download/version.txt`, and `<releases>/download/development-build/version.txt` for Dev
   updates). A release on `main` fails if its tag exists: raise `version` in `apps/desktop/package.json` first.
 - Release notes (the body, and the `ChangeLog.txt` asset the updater shows) come from
-  `.github/scripts/release-notes.sh`: every commit since the last `TitanPlannerWeb-*` release (for the development
+  `.github/scripts/release-notes.sh`: every commit since the last `TitanGCS-*` release (for the development
   build, what it has that the newest release doesn't). `bash .github/scripts/release-notes.sh dev` previews them.
 
 ## Tests
@@ -64,12 +64,12 @@ Vitest for unit and SITL tests (`vitest.config.ts`: projects `unit` and `sitl`),
 ```bash
 corepack pnpm exec vitest run --project unit packages/core/test/state/update.test.ts   # one file
 corepack pnpm exec vitest run --project sitl apps/desktop/test/terrain.sitl.test.ts     # against ArduPilot SITL
-corepack pnpm --filter @tpn/desktop test:e2e tests/plan.spec.ts                         # the app, one spec
-TPN_APP=<the packaged program> corepack pnpm --filter @tpn/desktop exec playwright test tests/packaged.spec.ts
+corepack pnpm --filter @tgcs/desktop test:e2e tests/plan.spec.ts                         # the app, one spec
+TGCS_APP=<the packaged program> corepack pnpm --filter @tgcs/desktop exec playwright test tests/packaged.spec.ts
 ```
 
 - Unit tests are in `packages/*/test` and `apps/desktop/test`; `*.sitl.test.ts` are SITL tests, which need an
-  ArduPilot tree with SITL built (`TPN_SITL_DIR`, see `packages/transports/test/sitl.ts`) and skip without one.
+  ArduPilot tree with SITL built (`TGCS_SITL_DIR`, see `packages/transports/test/sitl.ts`) and skip without one.
 - App tests are in `apps/desktop/tests`. They start the built app with its own settings folder and no visible window;
   `?fake=1` in the query gives it a made-up vehicle (`packages/ui/src/stores/fake.ts`). Screenshots go to
   `apps/desktop/test-results/shots`.
@@ -134,7 +134,7 @@ docs/                  docs/adr (decisions), docs/parity (proof of each parity a
 - **No git commits, pushes or pull requests by agents.** Leave changes in the working tree; the maintainer commits.
   Nothing about AI goes into commits, files or comments.
 
-## Titan Planner Web notes
+## Titan GCS notes
 
 ### The three sources of truth
 
@@ -171,7 +171,7 @@ When they disagree: behaviour follows Titan Planner, appearance follows the mock
 - Before a feature: list the Titan Planner files you read. After: list the tests that prove it and update the parity
   matrix row.
 - Keep commits small and named for the parity ID they advance, for example `P-CONN-04: UDP client link`.
-- **Product identity and data folders.** The app is "Titan Planner Web", `com.titandynamics.titanplannerweb`
+- **Product identity and data folders.** The app is "Titan GCS", `com.titandynamics.titangcs`
   (`apps/desktop/electron-builder.yml`). Its settings folder is the Electron user data folder named after it (on macOS
-  `~/Library/Application Support/Titan Planner Web`); its data folder (logs, parameters, tiles, SRTM) is Titan
+  `~/Library/Application Support/Titan GCS`); its data folder (logs, parameters, tiles, SRTM) is Titan
   Planner's `Documents/TitanPlanner`. It installs beside Titan Planner.

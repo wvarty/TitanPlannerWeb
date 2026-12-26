@@ -1,6 +1,6 @@
 /** Where the video comes from: this computer's services, or, on a device that joined a laptop, the laptop. */
-import type { sharedVideoMethods, VideoServicesEvents } from '@tpn/core/api/services-video.ts'
-import type { Client } from '@tpn/core/rpc/index.ts'
+import type { sharedVideoMethods, VideoServicesEvents } from '@tgcs/core/api/services-video.ts'
+import type { Client } from '@tgcs/core/rpc/index.ts'
 import { create } from 'zustand'
 import { channel, services } from '../stores/clients.ts'
 

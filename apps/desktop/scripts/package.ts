@@ -50,7 +50,7 @@ async function systemOf(file: string): Promise<string | undefined> {
 async function check(system: System): Promise<string[]> {
   const arch = archOf(system)
   const unpacked = join(release, system === 'mac' ? (arch === 'arm64' ? 'mac-arm64' : 'mac') : `${system}-unpacked`)
-  const resources = system === 'mac' ? join(unpacked, 'Titan Planner Web.app', 'Contents', 'Resources') : join(unpacked, 'resources')
+  const resources = system === 'mac' ? join(unpacked, 'Titan GCS.app', 'Contents', 'Resources') : join(unpacked, 'resources')
   const platform = { mac: 'darwin', win: 'win32', linux: 'linux' }[system]
   const wrong: string[] = []
   let programs = 0
@@ -100,11 +100,11 @@ for (const name of (await readdir(release)).filter((n) => /\.(dmg|zip|exe|AppIma
 }
 /** What changed since the release before, as the updater reads it. TP .github/scripts/release-notes.sh */
 const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-let changes = `Titan Planner Web ${version}\n`
+let changes = `Titan GCS ${version}\n`
 try {
   const before = git('describe', '--tags', '--abbrev=0', 'HEAD^')
   const all = git('log', '--reverse', '--no-merges', '--format=* %s (%h)', `${before}..HEAD`).split('\n').filter(Boolean)
-  changes += all.length ? `\nChanges since ${before}.\n\nTitan Planner Web\n${all.slice(0, 200).join('\n')}\n${all.length > 200 ? `* ...and ${all.length - 200} more\n` : ''}` : `\nNo new commits since ${before}.\n`
+  changes += all.length ? `\nChanges since ${before}.\n\nTitan GCS\n${all.slice(0, 200).join('\n')}\n${all.length > 200 ? `* ...and ${all.length - 200} more\n` : ''}` : `\nNo new commits since ${before}.\n`
 } catch {
   // not a git checkout, or no release yet
 }
@@ -113,9 +113,9 @@ await writeFile(join(release, 'checksums.txt'), `${sums.join('\n')}\n`)
 console.log(sums.join('\n'))
 await copyNative()
 // the package made for this system is started and driven, hidden
-const program = { darwin: ['mac', join(release, archOf('mac') === 'arm64' ? 'mac-arm64' : 'mac', 'Titan Planner Web.app', 'Contents', 'MacOS', 'Titan Planner Web')], win32: ['win', join(release, 'win-unpacked', 'Titan Planner Web.exe')], linux: ['linux', join(release, 'linux-unpacked', 'titan-planner-web')] }[process.platform as string] as [System, string]
+const program = { darwin: ['mac', join(release, archOf('mac') === 'arm64' ? 'mac-arm64' : 'mac', 'Titan GCS.app', 'Contents', 'MacOS', 'Titan GCS')], win32: ['win', join(release, 'win-unpacked', 'Titan GCS.exe')], linux: ['linux', join(release, 'linux-unpacked', 'titan-gcs')] }[process.platform as string] as [System, string]
 if (systems.includes(program[0]) && !noTests) {
-  const tests = spawnSync(process.execPath, [createRequire(import.meta.url).resolve('@playwright/test/cli'), 'test', 'tests/packaged.spec.ts', 'tests/connections.spec.ts'], { cwd: root, stdio: 'inherit', env: { ...process.env, TPN_APP: program[1] } })
+  const tests = spawnSync(process.execPath, [createRequire(import.meta.url).resolve('@playwright/test/cli'), 'test', 'tests/packaged.spec.ts', 'tests/connections.spec.ts'], { cwd: root, stdio: 'inherit', env: { ...process.env, TGCS_APP: program[1] } })
   if (tests.status !== 0) problems.push('The packaged app failed its tests')
 }
 if (problems.length) {

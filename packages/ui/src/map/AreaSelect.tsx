@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { MapArea } from '@tpn/core/api/services.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 import { downloadArea, openOfflineMaps } from '../windows/maps/open.ts'
 import { fit, useMapArea } from './area.ts'
 import { collection, GeoLayer, polygonFeature } from './layers.tsx'

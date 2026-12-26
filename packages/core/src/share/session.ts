@@ -82,9 +82,9 @@ export type Note =
 export interface JoinCode { hosts: readonly string[]; port: number; token: Uint8Array; name: string }
 const said = (c: JoinCode): string => `join?h=${c.hosts.join(',')}&p=${c.port}&t=${hex(c.token)}&n=${encodeURIComponent(c.name)}`
 /** `page`: the laptop has the app's page too, at the same port. The code is after the #, which a browser keeps to itself. */
-export const joinLink = (c: JoinCode, page = false): string => (page && c.hosts.length ? `http://${c.hosts[0]}:${c.port}/#${said(c)}` : `titanplanner://${said(c)}`)
+export const joinLink = (c: JoinCode, page = false): string => (page && c.hosts.length ? `http://${c.hosts[0]}:${c.port}/#${said(c)}` : `titangcs://${said(c)}`)
 export function readJoinLink(link: string): JoinCode | undefined {
-  const [, query] = /^(?:titanplanner:\/\/|https?:\/\/[^/#]+\/[^#]*#)join\/?\?(.+)$/.exec(link.trim()) ?? []
+  const [, query] = /^(?:titangcs:\/\/|https?:\/\/[^/#]+\/[^#]*#)join\/?\?(.+)$/.exec(link.trim()) ?? []
   if (query === undefined) return undefined
   const q = new Map(query.split('&').map((part) => {
     const at = part.indexOf('=')

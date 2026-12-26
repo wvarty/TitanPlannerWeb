@@ -1,4 +1,4 @@
-import { defaultText, formatWarnings, newWarning, parseWarnings, warningColors, type Warning } from '@tpn/core/warnings/warnings.ts'
+import { defaultText, formatWarnings, newWarning, parseWarnings, warningColors, type Warning } from '@tgcs/core/warnings/warnings.ts'
 import { Button, Checkbox, Field, IconButton, NumberField, Select, type Option } from '../../components/index.ts'
 import { useSetting } from '../../stores/index.ts'
 import { ListFooter, ReadingCells, useReadings } from '../checklist/cells.tsx'

@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { app } from 'electron'
-import { parseCommandLine, type LaunchRequest } from '@tpn/core/link/command-line.ts'
+import { parseCommandLine, type LaunchRequest } from '@tgcs/core/link/command-line.ts'
 
 const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isFile() === true
 /** The arguments that are the person's: not the program, nor the app's folder when it isn't packaged. */

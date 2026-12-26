@@ -1,6 +1,6 @@
 /** The points of interest, the same in every window. TP keeps them in poi.txt; here that text is the setting of the same name. */
 import { useMemo } from 'react'
-import { mergePois, poiName, writePois, type Poi } from '@tpn/core/poi/poi.ts'
+import { mergePois, poiName, writePois, type Poi } from '@tgcs/core/poi/poi.ts'
 import { confirm, showError, showMessage, toast } from '../../components/index.ts'
 import { desktop, readSetting, useSetting, writeSetting } from '../../stores/index.ts'
 

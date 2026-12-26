@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
-import type { VideoChannel } from '@tpn/core/api/services-video.ts'
+import type { VideoChannel } from '@tgcs/core/api/services-video.ts'
 import { player, type Picture } from './player.ts'
 import { token } from '../theme/tokens.ts'
 

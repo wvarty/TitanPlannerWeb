@@ -1,5 +1,5 @@
 /** Status values read 20 times a second, for the graphs of them. TP MAVLinkFieldGraph.cs SampleStatus. */
-import { plotValue } from '@tpn/core/plots/multi-plot.ts'
+import { plotValue } from '@tgcs/core/plots/multi-plot.ts'
 import { onSettings, readSetting } from '../stores/settings.ts'
 import { fastRef, readField, readUnits, useVehicles } from '../stores/index.ts'
 import { DEFAULT_POINTS, keptPoints, type Sample } from '../fly/inspector/graph.ts'

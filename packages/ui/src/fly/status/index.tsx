@@ -1,7 +1,7 @@
 import './status.css'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { nameAndUnit } from '@tpn/core/state/field-info.ts'
+import { nameAndUnit } from '@tgcs/core/state/field-info.ts'
 import { cx, Dialog, EmptyState, Field, Splitter } from '../../components/index.ts'
 import { followStatus, recorder } from '../../plots/index.ts'
 import { useAllFields, useUnits } from '../../stores/index.ts'

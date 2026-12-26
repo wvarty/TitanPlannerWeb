@@ -2,7 +2,7 @@
  * Draws what a camera in a vehicle's nose sees: satellite pictures over real terrain under a sky with clouds, then the lens and
  * the sensor of an FPV camera and, for the analog one, its radio link. The maintainer's ardupilot-sitl, sitl_video.py Renderer.
  */
-import { cameraPicture, isAnalog, type CameraMode } from '@tpn/core/api/services-camera.ts'
+import { cameraPicture, isAnalog, type CameraMode } from '@tgcs/core/api/services-camera.ts'
 import { Clipmap } from './clipmap.ts'
 import { filter, program, sharpen, target, use, type GL, type Program, type Target, type Values } from './gl.ts'
 import { EARTH, HEIGHT, IMAGE, mercator, TILE } from './layers.ts'

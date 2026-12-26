@@ -1,5 +1,5 @@
 /** What the distance sensors see around the vehicle. TP ExtLibs/ArduPilot/Proximity.cs. Centimeters, degrees clockwise from the nose. */
-import { MAV_FRAME } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_FRAME } from '@tgcs/core/mavlink/generated/enums.ts'
 
 export interface Arc { sensor: string; angle: number; width: number; distance: number; until: number; kind: 'sensor' | 'map' }
 

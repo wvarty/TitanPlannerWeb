@@ -1,7 +1,7 @@
 import { SerialPortMock } from 'serialport'
 import { expect, it } from 'vitest'
 import { trackerWith } from '../src/tracker.ts'
-import type { TrackerState } from '@tpn/core/api/tracker.ts'
+import type { TrackerState } from '@tgcs/core/api/tracker.ts'
 import { host, rest, until } from './host.ts'
 
 const axis = { range: 360, pulses: 1000, center: 1500, trim: 0, reverse: false, speed: 100, acceleration: 5 }

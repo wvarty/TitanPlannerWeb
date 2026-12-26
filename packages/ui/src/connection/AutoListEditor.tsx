@@ -1,5 +1,5 @@
 import './AutoListEditor.css'
-import { parseAutoList, type AutoEntry } from '@tpn/core/link/auto-list.ts'
+import { parseAutoList, type AutoEntry } from '@tgcs/core/link/auto-list.ts'
 import { Button, IconButton } from '../components/Button.tsx'
 import { Card } from '../components/Card.tsx'
 import { Checkbox } from '../components/Checkbox.tsx'

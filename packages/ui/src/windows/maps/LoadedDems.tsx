@@ -1,6 +1,6 @@
 import './maps.css'
 import { useCallback, useEffect, useState } from 'react'
-import type { ElevationModel, MapArea } from '@tpn/core/api/services.ts'
+import type { ElevationModel, MapArea } from '@tgcs/core/api/services.ts'
 import { Button, EmptyState, Row, showError } from '../../components/index.ts'
 import { reloadMap, showAreaOnMap } from '../../map/area.ts'
 import { desktop, services } from '../../stores/index.ts'

@@ -26,7 +26,7 @@ test('another tab’s change is taken over', () => {
   const a = new Settings(store), b = new Settings(store), told: unknown[] = []
   b.onChange((c) => told.push(c))
   a.set({ x: '1' })
-  b.changedElsewhere('tpn:settings')
+  b.changedElsewhere('tgcs:settings')
   b.changedElsewhere('something else')
   expect([b.get('x'), told]).toEqual(['1', [{ x: '1' }]])
 })
@@ -42,7 +42,7 @@ test('profiles are saved, loaded and kept apart', () => {
   expect(() => s.load('None')).toThrow()
 })
 test('settings that can not be read are put aside, not lost', () => {
-  store.setItem('tpn:settings', '{"x"')
+  store.setItem('tgcs:settings', '{"x"')
   expect(new Settings(store).all()).toEqual({})
-  expect(store.getItem('tpn:settings.bad')).toBe('{"x"')
+  expect(store.getItem('tgcs:settings.bad')).toBe('{"x"')
 })

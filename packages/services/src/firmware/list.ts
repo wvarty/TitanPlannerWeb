@@ -1,6 +1,6 @@
 /** ArduPilot's firmware list and its files, kept on disk. TP APFirmware.GetList. */
-import { CUBEPILOT_URL, FACETS, MANIFEST_URL, matches, newest, optionsOf, parseManifest, type Facet, type FirmwareInfo, type Selection } from '@tpn/core/firmware/manifest.ts'
-import type { FirmwareChoice, FirmwareList } from '@tpn/core/api/services-firmware.ts'
+import { CUBEPILOT_URL, FACETS, MANIFEST_URL, matches, newest, optionsOf, parseManifest, type Facet, type FirmwareInfo, type Selection } from '@tgcs/core/firmware/manifest.ts'
+import type { FirmwareChoice, FirmwareList } from '@tgcs/core/api/services-firmware.ts'
 import { createHash } from 'node:crypto'
 import { readFile, stat, utimes } from 'node:fs/promises'
 import { join } from 'node:path'

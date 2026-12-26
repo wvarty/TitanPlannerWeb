@@ -2,10 +2,10 @@
 import { createSocket, type Socket as UdpSocket } from 'node:dgram'
 import { createServer, type Server, type Socket } from 'node:net'
 import { networkInterfaces } from 'node:os'
-import type { Endpoint, Tone } from '@tpn/core/api/outputs.ts'
-import type { Transport, TransportState } from '@tpn/core/link/transport.ts'
-import { BaseTransport, netError } from '@tpn/transports/base.ts'
-import { RadioTransport, SerialTransport, TcpTransport, UdpClientTransport, UdpTransport } from '@tpn/transports/index.ts'
+import type { Endpoint, Tone } from '@tgcs/core/api/outputs.ts'
+import type { Transport, TransportState } from '@tgcs/core/link/transport.ts'
+import { BaseTransport, netError } from '@tgcs/transports/base.ts'
+import { RadioTransport, SerialTransport, TcpTransport, UdpClientTransport, UdpTransport } from '@tgcs/transports/index.ts'
 
 /** A TCP server: everyone who connects gets all of it. It is open while there is somebody. */
 export class TcpHost extends BaseTransport {

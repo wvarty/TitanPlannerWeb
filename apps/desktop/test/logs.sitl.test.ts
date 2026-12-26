@@ -3,13 +3,13 @@ import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'no
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import type { VehicleLog } from '@tpn/core/api/logs.ts'
-import { servicesMethods, type ServicesEvents } from '@tpn/core/api/services.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { ServicesHost } from '@tpn/services/index.ts'
+import { linkMethods, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import type { VehicleLog } from '@tgcs/core/api/logs.ts'
+import { servicesMethods, type ServicesEvents } from '@tgcs/core/api/services.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { ServicesHost } from '@tgcs/services/index.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl } from '../../../packages/transports/test/sitl.ts'
 
@@ -42,7 +42,7 @@ describe.skipIf(missing)(missing ? `dataflash logs: SKIPPED, ${missing}` : 'data
   }
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'tpn-dataflash-'))
+    dir = mkdtempSync(join(tmpdir(), 'tgcs-dataflash-'))
     // AUTO_OPTIONS: it may be armed and take off in AUTO. INS_LOG_BAT_MASK: batches of the first IMU, for the FFT.
     sitl = await startSitl({ vehicle: 'copter', speedup: 10, params: { AUTO_OPTIONS: 3, INS_LOG_BAT_MASK: 1 } })
     host = new LinkHost(nodePlatform())
@@ -58,7 +58,7 @@ describe.skipIf(missing)(missing ? `dataflash logs: SKIPPED, ${missing}` : 'data
     await services?.stop()
     await sitl?.stop()
     for (const c of [a, b]) c.port1.close()
-    if (!process.env['TPN_KEEP_LOGS']) rmSync(dir, { recursive: true, force: true })
+    if (!process.env['TGCS_KEEP_LOGS']) rmSync(dir, { recursive: true, force: true })
   })
 
   it('flies a mission, and does not list logs meanwhile', async () => {
@@ -100,7 +100,7 @@ describe.skipIf(missing)(missing ? `dataflash logs: SKIPPED, ${missing}` : 'data
     expect(basename(r.path)).toMatch(/^\d{4}-\d\d-\d\d \d\d-\d\d-\d\d\.bin$/)
     expect(readdirSync(join(dir, 'logs', 'QUADROTOR', '1'))).toEqual([basename(r.path)])
     console.log(`log ${log.id}: ${r.size} bytes in ${r.seconds} s, ${there.length} on the vehicle`)
-    if (process.env['TPN_KEEP_LOGS']) copyFileSync(r.path, process.env['TPN_KEEP_LOGS'])
+    if (process.env['TGCS_KEEP_LOGS']) copyFileSync(r.path, process.env['TGCS_KEEP_LOGS'])
   })
 
   it('opens it: modes, events, the track, the mission and graphs', async () => {

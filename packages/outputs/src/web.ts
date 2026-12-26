@@ -10,12 +10,12 @@ import { hostname } from 'node:os'
 import { basename, extname, join, sep } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
 import { WebSocket, WebSocketServer } from 'ws'
-import type { outputsMethods, WebImage, WebState } from '@tpn/core/api/outputs.ts'
-import type { FeatureFactory, HostContext } from '@tpn/core/host/feature.ts'
-import { guidedTo } from '@tpn/core/link/commands.ts'
-import { MAV_FRAME } from '@tpn/core/mavlink/generated/enums.ts'
-import { messageByName } from '@tpn/core/mavlink/payload.ts'
-import { snapshot } from '@tpn/core/state/current-state.ts'
+import type { outputsMethods, WebImage, WebState } from '@tgcs/core/api/outputs.ts'
+import type { FeatureFactory, HostContext } from '@tgcs/core/host/feature.ts'
+import { guidedTo } from '@tgcs/core/link/commands.ts'
+import { MAV_FRAME } from '@tgcs/core/mavlink/generated/enums.ts'
+import { messageByName } from '@tgcs/core/mavlink/payload.ts'
+import { snapshot } from '@tgcs/core/state/current-state.ts'
 import { hudPage } from './hud-page.ts'
 
 const MAX_CONNECTIONS = 200, MAX_EACH = 20, READ_TIMEOUT = 5000, MAX_HEADER = 8192
@@ -84,7 +84,7 @@ export function locationKml(ctx: Pick<HostContext, 'links' | 'selected'>): strin
     `<Placemark><name>P/Q ${s.altasl}</name><visibility>1</visibility><Model><altitudeMode>absolute</altitudeMode><Location><longitude>${s.lng}</longitude><latitude>${s.lat}</latitude><altitude>${s.altasl < 0 ? 0.01 : s.altasl}</altitude></Location><Orientation><heading>${s.yaw}</heading><tilt>${-s.pitch}</tilt><roll>${-s.roll}</roll></Orientation><Scale><x>2</x><y>2</y><z>2</z></Scale><Link><href>block_plane_0.dae</href></Link></Model></Placemark>`).join(''))
 }
 
-const index = `<!doctype html><meta charset="utf-8"><title>Titan Planner</title><h1>Titan Planner</h1><ul>${[
+const index = `<!doctype html><meta charset="utf-8"><title>Titan GCS</title><h1>Titan GCS</h1><ul>${[
   ['hud.html', 'The vehicle, live'], ['hud.jpg', 'The HUD, as a moving picture'], ['map.jpg', 'The map, as a moving picture'], ['both.jpg', 'The map and the HUD'], ['network.kml', 'For Google Earth: the vehicles and the plan'],
   ['location.kml', 'The vehicles, as KML'], ['wps.kml', 'The plan, as KML'], ['georefnetwork.kml', 'The geotagged pictures, as KML'], ['mavlink/', 'The latest messages, as JSON'], ['adsb', 'The aircraft around, as JSON'],
 ].map(([a, t]) => `<li><a href="/${a}">/${a}</a> ${t}</li>`).join('')}</ul><p>WebSockets: /websocket/server (the vehicle’s state, as JSON), /websocket/raw (MAVLink)</p>`

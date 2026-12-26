@@ -6,11 +6,11 @@ import { connect, type Socket as TcpSocket } from 'node:net'
 import { dirname, join } from 'node:path'
 import { createRequire } from 'node:module'
 import { MessageChannel, Worker } from 'node:worker_threads'
-import type { ScriptRun, scriptsMethods } from '@tpn/core/api/scripts.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { ScriptCalls } from '@tpn/core/scripts/calls.ts'
-import { PRELUDE } from '@tpn/core/scripts/python.ts'
-import { displayUnits } from '@tpn/core/util/units.ts'
+import type { ScriptRun, scriptsMethods } from '@tgcs/core/api/scripts.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { ScriptCalls } from '@tgcs/core/scripts/calls.ts'
+import { PRELUDE } from '@tgcs/core/scripts/python.ts'
+import { displayUnits } from '@tgcs/core/util/units.ts'
 
 const KEEP = 200_000
 /** The build puts the thread and Pyodide into `scripts` beside the link host, outside the archive: a thread reads them as plain files. */

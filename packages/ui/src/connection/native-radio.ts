@@ -1,10 +1,10 @@
 /** The Android app's USB serial, UDP and TCP, as radios of the window: docs/adr/0005, 0016. */
-import type { TransportSpec } from '@tpn/core/api/link.ts'
+import type { TransportSpec } from '@tgcs/core/api/link.ts'
 import { knowRadio, queue, type Radio } from './radios.ts'
 
 export interface NativePort { device: string; port: number; vendorId: number; productId: number; name: string; serial?: string; allowed: boolean }
 export type NativeOpen = { kind: 'usb'; device: string; port: number; baud: number } | { kind: 'udp' | 'udpcl' | 'tcp'; host: string; port: number; localPort?: number }
-/** What apps/mobile/src/native.ts puts at `globalThis.tpnNative`. It carries bytes: every packet is made by the link host. */
+/** What apps/mobile/src/native.ts puts at `globalThis.tgcsNative`. It carries bytes: every packet is made by the link host. */
 export interface NativeHost {
   list(): Promise<{ ports: NativePort[]; addresses: string[] }>
   open(what: NativeOpen, onData: (d: Uint8Array) => void, onGone: (why: string) => void): Promise<{ write(d: Uint8Array): Promise<void>; close(): Promise<void> }>
@@ -13,7 +13,7 @@ export interface NativeHost {
   keepRunning(on: boolean, text: string): Promise<void>
   keepScreenOn(on: boolean): Promise<void>
 }
-export const native = (): NativeHost | undefined => (globalThis as { tpnNative?: NativeHost }).tpnNative
+export const native = (): NativeHost | undefined => (globalThis as { tgcsNative?: NativeHost }).tgcsNative
 
 export function nativeRadio(id: string, label: string, what: () => NativeOpen | Promise<NativeOpen>): Radio {
   return {

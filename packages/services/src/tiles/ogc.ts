@@ -1,5 +1,5 @@
 /** WMS and WMTS servers' lists of layers, and WMTS tile addresses. */
-import type { MapLayer } from '@tpn/core/api/services.ts'
+import type { MapLayer } from '@tgcs/core/api/services.ts'
 import { XMLParser } from 'fast-xml-parser'
 
 type Node = { [key: string]: unknown }

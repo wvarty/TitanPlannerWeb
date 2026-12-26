@@ -1,8 +1,8 @@
 /** A KML or KMZ drawn over the map, to see and not to fly. TP FlightPlanner.cs kMLOverlayToolStripMenuItem_Click, processKML. */
 import { useEffect, useMemo } from 'react'
 import { create } from 'zustand'
-import { openKml, readKmlOverlay, type KmlOverlay } from '@tpn/core/mission/kml.ts'
-import type { LatLng } from '@tpn/core/mission/geodesy.ts'
+import { openKml, readKmlOverlay, type KmlOverlay } from '@tgcs/core/mission/kml.ts'
+import type { LatLng } from '@tgcs/core/mission/geodesy.ts'
 import { confirm, showError, showMessage } from '../components/index.ts'
 import { collection, GeoLayer, lineFeature, MapMarker, polygonFeature, useInView, useMap } from '../map/index.ts'
 import { desktop } from '../stores/index.ts'

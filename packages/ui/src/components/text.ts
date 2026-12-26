@@ -1,5 +1,5 @@
 import { Children, useSyncExternalStore, type ReactNode } from 'react'
-import { language, onLanguage, t } from '@tpn/i18n'
+import { language, onLanguage, t } from '@tgcs/i18n'
 
 /** Translates what the shared components show, and renders them again when another language is chosen. */
 export interface Translate { (text: string): string; (text: string | undefined): string | undefined; (text: ReactNode): ReactNode }

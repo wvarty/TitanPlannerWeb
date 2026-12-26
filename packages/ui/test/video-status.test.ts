@@ -1,6 +1,6 @@
 /** The Video tab's line across the top (src/fly/video/status.ts). TP FlightPlannerVideoOptions.cs UpdateStatus and PlayingState. */
 import { expect, test } from 'vitest'
-import type { VideoStatus } from '@tpn/core/api/services-video.ts'
+import type { VideoStatus } from '@tgcs/core/api/services-video.ts'
 import { statusText } from '../src/fly/video/status.ts'
 
 const of = (s: Partial<VideoStatus>): VideoStatus => ({ channel: 'hud', run: 1, state: 'playing', name: 'RTSP stream', source: { kind: 'rtsp', url: 'rtsp://127.0.0.1:8554/video' }, width: 1280, height: 720, quiet: 0, error: '', ...s })

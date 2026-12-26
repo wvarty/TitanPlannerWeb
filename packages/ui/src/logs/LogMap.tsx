@@ -1,6 +1,6 @@
 import { LngLatBounds } from 'maplibre-gl'
 import { useEffect, useMemo, useState } from 'react'
-import type { LogCommand, LogTrack, TrackPoint } from '@tpn/core/logs/query.ts'
+import type { LogCommand, LogTrack, TrackPoint } from '@tgcs/core/logs/query.ts'
 import { useStore, type StoreApi } from 'zustand'
 import { cx } from '../components/index.ts'
 import { collection, GeoLayer, lineFeature, MapMarker, MapView, useMap, ZoomRail, type LngLat } from '../map/index.ts'

@@ -1,5 +1,5 @@
 /** GeoTIFF files as heights and as imagery. TP ExtLibs/Utilities/GeoTiff.cs for the first, GDAL for the second. */
-import type { MapArea } from '@tpn/core/api/services.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 import { open } from 'node:fs/promises'
 import { fromFile, type GeoTIFF, type GeoTIFFImage } from 'geotiff'
 import { toProj4 } from 'geotiff-geokeys-to-proj4'

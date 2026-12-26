@@ -1,8 +1,8 @@
 /** What the Mandatory Hardware pages are made of. */
 import './mandatory.css'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import type { CommandResult } from '@tpn/core/api/link.ts'
-import type { Write } from '@tpn/core/setup/types.ts'
+import type { CommandResult } from '@tgcs/core/api/link.ts'
+import type { Write } from '@tgcs/core/setup/types.ts'
 import { Button, Card, cx, Icon, showError, showMessage } from '../../../components/index.ts'
 import { ParamBits, ParamCheck, ParamControl, ParamNumber, ParamSelect, useMeta, writeParam, type ParamNumberProps } from '../../../params/index.ts'
 import { desktop, link, useField, useParams, useSelectedKey, useSelectedVehicle, useVehicles } from '../../../stores/index.ts'

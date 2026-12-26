@@ -4,11 +4,11 @@
  * against the other.
  */
 import type { Map as GlMap } from 'maplibre-gl'
-import type { SceneVehicle } from '@tpn/core/api/map3d.ts'
-import { WorldFrame } from '@tpn/core/map3d/frame.ts'
-import { modelFor, type ModelName } from '@tpn/core/map3d/model.ts'
-import { VehicleTracker } from '@tpn/core/map3d/tracker.ts'
-import type { LatLngAlt } from '@tpn/core/state/geo.ts'
+import type { SceneVehicle } from '@tgcs/core/api/map3d.ts'
+import { WorldFrame } from '@tgcs/core/map3d/frame.ts'
+import { modelFor, type ModelName } from '@tgcs/core/map3d/model.ts'
+import { VehicleTracker } from '@tgcs/core/map3d/tracker.ts'
+import type { LatLngAlt } from '@tgcs/core/state/geo.ts'
 import { fastRef, readField, readParam, readSetting } from '../stores/index.ts'
 import { groundOf } from './heights.ts'
 import { useLinks, useVehicles } from '../stores/vehicles.ts'

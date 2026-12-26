@@ -1,9 +1,9 @@
 /** Fetches and decodes a tile's picture, and builds its mesh, away from the interface. */
 import { tileUrl } from '../stores/browser.ts'
-import { meshOf } from '@tpn/core/map3d/load.ts'
-import { flatNormals, parseStl, unpackModel } from '@tpn/core/map3d/model.ts'
-import type { TileRequest } from '@tpn/core/map3d/quadtree.ts'
-import type { TileId } from '@tpn/core/map3d/tiles.ts'
+import { meshOf } from '@tgcs/core/map3d/load.ts'
+import { flatNormals, parseStl, unpackModel } from '@tgcs/core/map3d/model.ts'
+import type { TileRequest } from '@tgcs/core/map3d/quadtree.ts'
+import type { TileId } from '@tgcs/core/map3d/tiles.ts'
 
 export type Job =
   | { kind: 'picture'; tile: TileId; /** the maps drawn over each other, bottom first */ layers: string[] }

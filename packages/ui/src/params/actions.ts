@@ -2,10 +2,10 @@
  * What the buttons of the parameter pages do. Each is for the vehicle it was pressed for, whichever is selected by the time
  * it is through, is sent once, and says what the vehicle answered. TP GCSViews/ConfigurationView/ConfigRawParams.cs.
  */
-import type { CommandResult, Progress, VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
-import { MAV_AUTOPILOT, MAV_CMD, MAV_RESULT } from '@tpn/core/mavlink/generated/enums.ts'
-import { compareParams, hasIssues, readParamFile, sameParamValue } from '@tpn/core/params/files.ts'
-import type { Param } from '@tpn/core/params/param.ts'
+import type { CommandResult, Progress, VehicleInfo, VehicleKey } from '@tgcs/core/api/link.ts'
+import { MAV_AUTOPILOT, MAV_CMD, MAV_RESULT } from '@tgcs/core/mavlink/generated/enums.ts'
+import { compareParams, hasIssues, readParamFile, sameParamValue } from '@tgcs/core/params/files.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 import { confirm, showError, showMessage, toast } from '../components/index.ts'
 import { desktop, link, readField, useVehicles, vehicleName } from '../stores/index.ts'
 import { pickDifferences } from './CompareDialog.tsx'

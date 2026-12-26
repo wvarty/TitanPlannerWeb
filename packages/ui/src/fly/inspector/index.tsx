@@ -1,8 +1,8 @@
 import './inspector.css'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import type { MessageRate, VehicleInfo } from '@tpn/core/api/link.ts'
-import { sentKey } from '@tpn/core/api/link-tools.ts'
-import { messageById, type FieldDef } from '@tpn/core/mavlink/payload.ts'
+import type { MessageRate, VehicleInfo } from '@tgcs/core/api/link.ts'
+import { sentKey } from '@tgcs/core/api/link-tools.ts'
+import { messageById, type FieldDef } from '@tgcs/core/mavlink/payload.ts'
 import { cx, Dialog, EmptyState, Field, Icon, Select, Splitter, Switch, toast } from '../../components/index.ts'
 import { desktop, link, useLinks, useSetting, useVehicleList } from '../../stores/index.ts'
 import { closeWindow, showNode } from '../../windows/WindowHost.tsx'
@@ -235,7 +235,7 @@ function useDocs(): Docs | undefined {
   const [docs, setDocs] = useState<Docs>()
   useEffect(() => {
     let stale = false
-    import('@tpn/core/mavlink/generated/docs.json').then((m) => {
+    import('@tgcs/core/mavlink/generated/docs.json').then((m) => {
       if (!stale) setDocs(m.default.messages as Docs)
     }, console.error)
     return () => {

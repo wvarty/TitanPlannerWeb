@@ -1,6 +1,6 @@
 /** Keeps the HUD with its video as a film in the log folder, and single pictures of it. TP Utilities/AviWriter.cs and HUD.cs wrote an AVI. */
 import { create } from 'zustand'
-import type { VideoChannel } from '@tpn/core/api/services-video.ts'
+import type { VideoChannel } from '@tgcs/core/api/services-video.ts'
 import { showError, toast } from '../components/index.ts'
 import { drawHud } from '../hud/draw.ts'
 import type { HudData, HudOptions } from '../hud/index.ts'

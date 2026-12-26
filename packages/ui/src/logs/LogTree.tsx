@@ -1,7 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import type { OpenLogInfo } from '@tpn/core/api/services-logs.ts'
-import type { MessageDoc } from '@tpn/core/logs/docs.ts'
+import type { OpenLogInfo } from '@tgcs/core/api/services-logs.ts'
+import type { MessageDoc } from '@tgcs/core/logs/docs.ts'
 import { cx, Field, Icon, PlotDot } from './parts.tsx'
 import { lineId, treeLines, type Line, type TreeLine } from './model.ts'
 

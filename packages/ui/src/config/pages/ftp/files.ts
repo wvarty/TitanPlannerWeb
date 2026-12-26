@@ -1,4 +1,4 @@
-import type { FtpFile } from '@tpn/core/api/link.ts'
+import type { FtpFile } from '@tgcs/core/api/link.ts'
 
 /** A place on the vehicle: "/" is the top. Its virtual folders, such as @SYS, have no slash before them. */
 export const joinPath = (folder: string, name: string): string => (folder === '/' ? (name.startsWith('@') ? name : `/${name}`) : `${folder}/${name}`)

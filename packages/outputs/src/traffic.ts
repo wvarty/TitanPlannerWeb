@@ -1,10 +1,10 @@
 /** ADS-B: a web service, a receiver on the network or on this computer, and the vehicle's own. TP ExtLibs/Utilities/adsb.cs, MainV2.cs ADSBRunner. */
 import { connect } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
-import { apiFor, AdsbStream, adsbMessage, isApi, migrateServer, nextDelay, nextRadius, readApi, START_RADIUS, Traffic, USER_AGENT, type PlaneSource } from '@tpn/core/outputs/adsb/index.ts'
-import type { trafficMethods, TrafficState } from '@tpn/core/api/traffic.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { netError } from '@tpn/transports/base.ts'
+import { apiFor, AdsbStream, adsbMessage, isApi, migrateServer, nextDelay, nextRadius, readApi, START_RADIUS, Traffic, USER_AGENT, type PlaneSource } from '@tgcs/core/outputs/adsb/index.ts'
+import type { trafficMethods, TrafficState } from '@tgcs/core/api/traffic.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { netError } from '@tgcs/transports/base.ts'
 
 /** Where programs such as dump1090 and RTL1090 offer theirs */
 const LOCAL_PORTS = [30003, 30002, 31004, 31001, 47806]

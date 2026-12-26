@@ -1,7 +1,7 @@
 /** Copies a vehicle's connection to other programs, as many as wanted. TP Controls/SerialOutputPass.cs, MAVLinkInterface.cs ProcessMirrorStream. */
-import type { Endpoint, MirrorLink, MirrorState, outputsMethods } from '@tpn/core/api/outputs.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { LinkError, type Link } from '@tpn/core/link/index.ts'
+import type { Endpoint, MirrorLink, MirrorState, outputsMethods } from '@tgcs/core/api/outputs.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { LinkError, type Link } from '@tgcs/core/link/index.ts'
 import { Endless, nameOf, TcpHost } from './endpoint.ts'
 
 const LOG = 200

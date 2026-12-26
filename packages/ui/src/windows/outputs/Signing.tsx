@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { SigningState, VehicleSigning } from '@tpn/core/api/signing.ts'
+import type { SigningState, VehicleSigning } from '@tgcs/core/api/signing.ts'
 import { Button, Card, confirm, Field, IconButton, showError, toast } from '../../components/index.ts'
 import { desktop, link, useSelectedKey, useSelectedVehicle, vehicleName } from '../../stores/index.ts'
 import { Bar, Row } from './parts.tsx'

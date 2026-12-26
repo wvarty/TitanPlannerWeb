@@ -1,6 +1,6 @@
 import './params.css'
 import { useState } from 'react'
-import { formatParam, type ParamDifference } from '@tpn/core/params/files.ts'
+import { formatParam, type ParamDifference } from '@tgcs/core/params/files.ts'
 import { Button, Dialog, Tick, VirtualTable, type Column } from '../components/index.ts'
 import { ask } from '../components/dialogs.tsx'
 

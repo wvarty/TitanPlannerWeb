@@ -1,6 +1,6 @@
 import './ftp.css'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import type { FtpProgress } from '@tpn/core/api/ftp.ts'
+import type { FtpProgress } from '@tgcs/core/api/ftp.ts'
 import { Button, confirm, cx, Icon, IconButton, LinkButton, ProgressBar, prompt, showMessage, useContextMenu, type MenuEntry } from '../../../components/index.ts'
 import { desktop, link, useSelectedKey } from '../../../stores/index.ts'
 import { badName, crumbs, dateText, deleteQuestion, entriesOf, joinPath, parentOf, sizeText, sorted, summary, typeOf, uploadOf, type Entry, type SortBy, type Upload } from './files.ts'

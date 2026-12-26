@@ -1,1 +1,1 @@
-import '@tpn/plugins/worker.ts'
+import '@tgcs/plugins/worker.ts'

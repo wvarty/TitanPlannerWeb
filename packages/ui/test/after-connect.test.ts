@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
-import { MAV_PROTOCOL_CAPABILITY } from '@tpn/core/mavlink/generated/enums.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
+import { MAV_PROTOCOL_CAPABILITY } from '@tgcs/core/mavlink/generated/enums.ts'
 import { afterConnect, eligible, loadInBackground, loadOthers, rallyWarning } from '../src/stores/after-connect.ts'
 import { desktop, link } from '../src/stores/clients.ts'
 import { writeSetting } from '../src/stores/settings.ts'
