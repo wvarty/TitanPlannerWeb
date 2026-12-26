@@ -7,7 +7,6 @@ import { AircraftIcon } from '../../../fly/map/MapSettings.tsx'
 import { UpdatesCard, useAppInfo } from '../../../help/UpdatesCard.tsx'
 import { protect } from '../../../shell/password.tsx'
 import { importFromFolder } from '../../../shell/platform.tsx'
-import { ShortcutGrid } from '../../../shell/ShortcutGrid.tsx'
 import { inBrowser } from '../../../stores/browser.ts'
 import { layoutNames, parseLayout, presets, useLayout, writeLayout, type LayoutName } from '../../../stores/display.ts'
 import { useDebugMavlink } from '../../../stores/host-config.ts'
@@ -151,7 +150,7 @@ export default function Planner() {
   const [gcs, setGcs] = useSetting('gcsid', 255)
   return (
     <>
-      <h1 className="h1">Titan GCS</h1>
+      <h1 className="h1">Titan GCS Settings</h1>
       <div className="planner">
         <div className="col">
           <General />
@@ -179,7 +178,6 @@ export default function Planner() {
         </div>
         <div className="col"><SpeechCard />{!inBrowser && <UpdatesCard />}</div>
       </div>
-      <Card><span className="cap">Keyboard Shortcuts</span><ShortcutGrid columns={4} /></Card>
     </>
   )
 }

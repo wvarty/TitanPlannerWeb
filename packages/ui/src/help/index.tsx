@@ -6,6 +6,7 @@ import { useSelectedVehicle } from '../stores/vehicles.ts'
 import { DesktopDownload, offersDesktop, releasePage } from '../connection/DesktopDownload.tsx'
 import { showWindow } from '../windows/WindowHost.tsx'
 import { SiteView } from '../setup/pages/webtools/WebTool.tsx'
+import { ShortcutGrid } from '../shell/ShortcutGrid.tsx'
 import { helpLinks, problemUrl } from './links.ts'
 import { openPage, useAppInfo } from './UpdatesCard.tsx'
 import './help.css'
@@ -14,8 +15,8 @@ const systems: Record<string, string> = { darwin: 'macOS', win32: 'Windows', lin
 
 /**
  * TP GCSViews/Help.cs. By the maintainer it is the guides, with what helps when something is wrong under them, and the guide
- * that is chosen beside them: updates and the version are in SETTINGS, and the keys and the open source licenses are found in
- * Search (F-59). Where the app is a page of a browser, which shows no site inside another's, a guide opens in a tab.
+ * that is chosen beside them, and the keys under them: updates and the version are in SETTINGS, and the open source licenses are
+ * found in Search (F-59). Where the app is a page of a browser, which shows no site inside another's, a guide opens in a tab.
  */
 export default function Help() {
   const info = useAppInfo()
@@ -48,6 +49,7 @@ export default function Help() {
               <Button onClick={() => showWindow('console')}>Show Console</Button></div>
             {!inBrowser && <div className="kv"><span className="k">Write a debug log</span><Checkbox label="Write a debug log" checked={debug} onChange={setDebug} /></div>}
           </Card>
+          <Card title="Keyboard Shortcuts"><ShortcutGrid columns={1} /></Card>
         </div>
       </div>
       {!inBrowser && <div className="pn grow col help-view"><SiteView key={guide.tool} tool={guide.tool} title={guide.name} /></div>}

@@ -23,7 +23,7 @@ test('Search finds pages, parameters, modes and tools, and opens them by the key
   await open(page)
   await page.keyboard.type('telemetry rates')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Titan GCS', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Titan GCS Settings', level: 1 })).toBeVisible()
 
   await open(page)
   await page.keyboard.type('ekf status')
@@ -50,8 +50,9 @@ test('HELP has the guides and the console, and Search the licenses', async ({ st
   await go(page, 'HELP')
   const help = page.getByRole('main', { name: 'HELP' })
   await expect(help.getByRole('heading', { name: 'Help' })).toBeVisible()
-  // the guides alone, with what helps when something is wrong under them
-  await expect(help.locator('[data-part="card"]')).toHaveCount(1)
+  // the guides, with what helps when something is wrong under them, and the keys
+  await expect(help.locator('[data-part="card"]')).toHaveCount(2)
+  await expect(help.getByRole('list', { name: 'Keyboard Shortcuts' }).getByRole('listitem').first()).toBeVisible()
   // the first guide is beside the list, and another takes its place when it is chosen
   await expect(help.getByRole('group', { name: 'ArduPilot documentation' })).toBeVisible()
   await help.getByRole('button', { name: /^Plane/ }).click()

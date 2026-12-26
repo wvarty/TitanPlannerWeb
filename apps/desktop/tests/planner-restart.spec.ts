@@ -8,7 +8,7 @@ test.use({ query: 'fake=1' })
 test.setTimeout(120_000)
 const open = async (page: Page) => {
   await go(page, 'SETTINGS')
-  await expect(page.getByRole('heading', { name: 'Titan GCS', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Titan GCS Settings', level: 1 })).toBeVisible()
 }
 /** What each control says, by its name. */
 const all = (page: Page) => page.locator('.planner').evaluate((root) => Object.fromEntries([...root.querySelectorAll<HTMLElement>('input, [role=combobox], [role=checkbox]')].map((el) => {
