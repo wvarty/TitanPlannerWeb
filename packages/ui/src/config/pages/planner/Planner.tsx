@@ -2,10 +2,8 @@ import './planner.css'
 import { languageOf, languages } from '@tpn/i18n'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, Card, Checkbox, NumberField, Segmented, Select, showError, type Option } from '../../../components/index.ts'
-import { ask } from '../../../components/dialogs.tsx'
 import { useT } from '../../../components/text.ts'
-import { openFlyTab } from '../../../fly/open-tab.ts'
-import { AircraftIcon, MapSettings } from '../../../fly/map/MapSettings.tsx'
+import { AircraftIcon } from '../../../fly/map/MapSettings.tsx'
 import { UpdatesCard, useAppInfo } from '../../../help/UpdatesCard.tsx'
 import { protect } from '../../../shell/password.tsx'
 import { ShortcutGrid } from '../../../shell/ShortcutGrid.tsx'
@@ -16,7 +14,6 @@ import { desktop, useSetting, writeSetting } from '../../../stores/index.ts'
 import { FORM, forms } from '../../../stores/form.ts'
 import { chooseTheme, chosenTheme, modeKey, openThemesFolder, themeKey, useThemes } from '../../../stores/themes.ts'
 import { useAutoHide } from '../../../theme/panels.ts'
-import { appWindows } from '../../../windows/registry.ts'
 import { showWindow } from '../../../windows/WindowHost.tsx'
 import { loadProfile, resetSettings, saveProfile } from './profiles.ts'
 import { SpeechCard } from './SpeechCard.tsx'
@@ -149,8 +146,6 @@ function General() {
 export default function Planner() {
   const { display } = useLayout()
   const [gcs, setGcs] = useSetting('gcsid', 255)
-  const [track, setTrack] = useSetting('NUM_tracklength', 200)
-  const joystick = appWindows.find((w) => w.id === 'joystick')
   return (
     <>
       <h1 className="h1">TitanPlanner</h1>
@@ -177,15 +172,6 @@ export default function Planner() {
             {display.displayParamCommitButton && <Tick setting="autoParamCommit" on>Save parameters to storage after a write</Tick>}
             <Tick setting="CHK_resetapmonconnect">Reset on USB connect</Tick>
             <Line name="GCS ID"><NumberField aria-label="GCS ID" onCard width={130} min={1} max={4294967295} value={gcs} onChange={(v) => setGcs(Math.trunc(v))} /></Line>
-          </Card>
-          <Card>
-            <span className="cap">Maps and joystick</span>
-            <div className="fx g6 wrap">
-              <Button onClick={() => void ask<void>((done) => <MapSettings onClose={() => done()} />)}>2D Map Settings</Button>
-              <Button onClick={() => openFlyTab('tab3DMap')}>3D Map</Button>
-              {joystick && <Button onClick={() => showWindow('joystick')}>Joystick Setup</Button>}
-            </div>
-            <Line name="Track length"><NumberField aria-label="Track length" onCard width={110} min={100} max={200000} step={100} value={track} onChange={setTrack} /></Line>
           </Card>
         </div>
         <div className="col"><SpeechCard /><General />{!inBrowser && <UpdatesCard />}</div>

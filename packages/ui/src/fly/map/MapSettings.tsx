@@ -82,7 +82,7 @@ export function MapSettings({ onClose }: { onClose(): void }) {
             {amounts.map(([label, key, first, o]) => <Amount key={key} label={label} setting={key} first={first} {...o} />)}
             <Line label="Model Color"><ModelColor /></Line>
             <Line label="STL File"><ModelFile /></Line>
-            <Toggle label="Smooth Movement" setting={keys3D.smooth} />
+            <Toggle label="Smooth movement" setting={keys3D.smooth} />
             <Toggle label="Trackpad controls" setting={TRACKPAD} />
           </Group>
         </div>
