@@ -21,7 +21,7 @@ export function Radios<T extends string | number>({ label, value, options, onCha
       {options.map((o) => (
         <label key={o.value} className={cx('rdl', boxed && 'box')}>
           <input type="radio" name={name} checked={o.value === value} onChange={() => onChange(o.value)} />
-          <span className="rd" />
+          <span className="rdm" />
           <span className={cx(o.hint !== undefined && 'b')}>{t(o.label)}</span>
           {o.hint !== undefined && <span className="t2 s12">{t(o.hint)}</span>}
         </label>
