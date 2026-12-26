@@ -350,9 +350,6 @@
       "default": ""
     }
   },
-  "map": {
-    "vehicle": "arrow"
-  },
   "hud": {
     "view": "recon"
   }

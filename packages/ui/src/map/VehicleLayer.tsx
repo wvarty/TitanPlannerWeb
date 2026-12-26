@@ -5,14 +5,10 @@ import { useMap } from './MapView.tsx'
 import { baseOf, posesOf } from './poses.ts'
 import { project3 } from './scene3d.ts'
 import { customMarker, vehicleMarker, type Line } from './vehicle-markers.ts'
-import { useLook } from '../theme/theme.ts'
-import { amount, token, useTokens, type TokenName } from '../theme/tokens.ts'
+import { token, useTokens, type TokenName } from '../theme/tokens.ts'
 
 const rad = Math.PI / 180
 export const lineColors = { heading: 'map.vehicle.heading', bearing: 'map.vehicle.bearing', course: 'map.vehicle.course', target: 'map.vehicle.target', radius: 'map.vehicle.radius' } as const satisfies Record<Line, TokenName>
-
-/** The arrow in place of a frame's picture, about its middle, as large as it is drawn at ARROW_SIZE pixels. */
-const ARROW = 'M0 -17 L12 14 L0 7 L-12 14 Z', ARROW_SIZE = 34
 
 const pictures = new Map<string, HTMLImageElement>()
 /** counts the pictures that have come: the vehicles are drawn again with each */
@@ -26,16 +22,15 @@ function picture(url: string): HTMLImageElement {
   }
   return i
 }
-/** Whether the vehicles are pictures over the map and not models in it: the theme has an arrow for them, or the person a picture of their own. */
+/** Whether the vehicles are pictures over the map and not models in it: the person chose a picture of their own for them. */
 export function useFlatVehicles(): boolean {
-  const [own] = useSetting('custom_aircraft_icon_image', '')
-  return (useLook((s) => s.map.vehicle) === 'arrow') || own !== ''
+  return useSetting('custom_aircraft_icon_image', '')[0] !== ''
 }
 
 /**
  * What is drawn over the map for the vehicles, each where it is on the screen at its height: its number, while several are
- * connected, and its picture where the theme has an arrow for it or the person chose one of their own (TP's
- * custom_aircraft_icon). Otherwise a vehicle is a model in the map's own picture, with its lines (ModelLayer.tsx). TP
+ * connected, and its picture where the person chose one of their own (TP's custom_aircraft_icon). Otherwise a vehicle is
+ * a model in the map's own picture, with its lines (ModelLayer.tsx): a theme does not say what it is drawn as (F-83). TP
  * GMapMarkerPlane and the rest; the others are at half opacity, or not there, by the InactiveDisplayStyle setting.
  */
 export function VehicleLayer() {
@@ -45,13 +40,11 @@ export function VehicleLayer() {
   const selected = useSelectedKey()
   const [others] = useSetting('GMapMarkerBase_InactiveStyle', 'Transparent')
   const [own] = useSetting('custom_aircraft_icon_image', '')
-  const arrows = useLook((s) => s.map.vehicle) === 'arrow'
   const flat = useFlatVehicles()
 
   useEffect(() => {
     const el = canvas.current!
     const ctx = el.getContext('2d')!
-    const arrow = new Path2D(ARROW)
     const poses = posesOf(map), eases = poses.use()
     let frame = 0, last = '', tokens: object | undefined
     /** Where it is and points, eased as its model would be, or as it last said before the first of that. */
@@ -75,17 +68,7 @@ export function VehicleLayer() {
         ctx.save()
         if (!marker.upright && ahead) ctx.rotate(Math.atan2(ahead.x - p.x, p.y - ahead.y))
         const i = picture(marker.image)
-        if (arrows && marker.image !== own) {
-          const size = amount('map.vehicle.arrowSize') / ARROW_SIZE
-          ctx.scale(size, size)
-          ctx.lineJoin = 'round'
-          // its edge is 2 px at any size
-          ctx.lineWidth = 2 / size
-          ctx.strokeStyle = token('map.vehicle.arrowEdge')
-          ctx.fillStyle = token('map.vehicle.arrow')
-          ctx.fill(arrow)
-          ctx.stroke(arrow)
-        } else if (i.complete && i.naturalWidth) {
+        if (i.complete && i.naturalWidth) {
           // TP: the user's own within 70 by 70, its shape kept
           const s = marker.image === own ? 70 / Math.max(i.naturalWidth, i.naturalHeight) : 0
           const w = s ? i.naturalWidth * s : marker.width, h = s ? i.naturalHeight * s : marker.height
@@ -140,6 +123,6 @@ export function VehicleLayer() {
       cancelAnimationFrame(frame)
       map.off('render', paint)
     }
-  }, [map, vehicles, selected, others, own, arrows, flat])
+  }, [map, vehicles, selected, others, own, flat])
   return <canvas ref={canvas} className="canvas" style={{ zIndex: 2 }} aria-hidden="true" />
 }
