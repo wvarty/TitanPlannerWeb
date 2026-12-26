@@ -220,7 +220,12 @@ export function useZoom(): number {
   useEffect(() => {
     const on = () => { setZoom(map.getZoom() + 1) }
     map.on('zoom', on)
-    return () => { map.off('zoom', on) }
+    // MapLibre has a zoom of its own doing without saying so: one that keeps the camera out of the ground
+    map.on('moveend', on)
+    return () => {
+      map.off('zoom', on)
+      map.off('moveend', on)
+    }
   }, [map])
   return zoom
 }

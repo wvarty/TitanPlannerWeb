@@ -123,7 +123,11 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
       const over = Math.max(1, eye.alt - under), most = Math.max(AHEAD, over * 3)
       const reach = slope < -0.5 ? Math.min(most, over / Math.sin(-slope * RAD)) : most
       const to = onMap(away(eye, v.bearing, Math.cos(slope * RAD) * reach))
-      if (Math.abs(map.getVerticalFieldOfView() - v.fov) > 0.005) map.setVerticalFieldOfView(v.fov)
+      // with MapLibre's own start of the picture, not the last view's: see fit() (camera.ts)
+      if (Math.abs(map.getVerticalFieldOfView() - v.fov) > 0.005) {
+        depthRange(map, undefined)
+        map.setVerticalFieldOfView(v.fov)
+      }
       map.jumpTo({ ...map.calculateCameraOptionsFromTo(new LngLat(eye.lng, eye.lat), eye.alt, new LngLat(to.lng, to.lat), eye.alt + Math.sin(slope * RAD) * reach), bearing: v.bearing, pitch: v.pitch, roll: v.roll })
       depthRange(map, { near: Math.max(0.05, Math.min(v.d * 0.15, over * 0.3)), far: Math.max(FAR, v.d * 4) })
       shown = v

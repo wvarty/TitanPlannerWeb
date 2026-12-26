@@ -105,7 +105,14 @@ export const fovFor = (pitch: number): number => FLAT_FOV + (FOV - FLAT_FOV) * M
 export function fit(map: GlMap): void {
   if (!free(map) || cameraOf(map).driven) return
   const pitch = map.getPitch(), fov = fovFor(pitch)
-  if (Math.abs(map.getVerticalFieldOfView() - fov) > 0.01) map.setVerticalFieldOfView(fov)
+  // Where the picture starts is by how far the camera is, which is by its angle: with another angle the start that was set is
+  // somewhere else, under the ground for a camera that has come much nearer, and MapLibre takes a camera whose picture starts
+  // in the ground out of it by zooming out, and says nothing (6.22 raiseCameraByPitchAndZoom). So the angle is changed with
+  // MapLibre's own start, and the map's is set for it after.
+  if (Math.abs(map.getVerticalFieldOfView() - fov) > 0.01) {
+    depthPixels(map, undefined)
+    map.setVerticalFieldOfView(fov)
+  }
   const away = map.getContainer().clientHeight / 2 / Math.tan((fov * Math.PI) / 360)
   depthPixels(map, pitch < FULL ? { near: away * 0.3, far: away * 4 } : undefined)
 }
