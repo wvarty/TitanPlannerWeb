@@ -3,12 +3,15 @@ import './MapView.css'
 import './worker.ts'
 import { create } from 'zustand'
 import { createContext, use, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
-import { AJAXError, Map as GlMap, type MapMouseEvent, type StyleSpecification } from 'maplibre-gl'
+import { AJAXError, config, Map as GlMap, type MapMouseEvent, type StyleSpecification } from 'maplibre-gl'
 import type { MapProvider } from '@tpn/core/api/services.ts'
 import { IconButton, Pill } from '../components/index.ts'
 import { tileUrl } from '../stores/browser.ts'
 import { readSetting, services, writeSetting } from '../stores/index.ts'
+import { blenderControls, dress, sky } from './camera.ts'
 import { scaleBar } from './scale.ts'
+import { forget } from './terrain.ts'
+import { PointerMark } from './PointerMark.tsx'
 import { amount, token, useTokens } from '../theme/tokens.ts'
 
 const Context = createContext<GlMap | undefined>(undefined)
@@ -47,6 +50,12 @@ export const pickProvider = (list: MapProvider[], id: string): MapProvider | und
   list.find((p) => p.id === id) ?? list.find((p) => p.default) ?? list[0]
 
 const TILE = 256
+/** the deepest zoom of the coarse pictures that are drawn under the map's own, and how many tiles a map that can be tilted keeps */
+const COARSE = 10, KEPT = 700
+// MapLibre asks for 16 pictures at a time, and for 8 while the map moves, which one that follows a vehicle always does: a tilted
+// view has a hundred tiles and their heights to fetch. They come from this computer's cache, or through it.
+config.MAX_PARALLEL_IMAGE_REQUESTS = 64
+config.MAX_PARALLEL_IMAGE_REQUESTS_PER_FRAME = 48
 /** The theme's tone for the imagery. On the tiles' own layers, so that what is drawn over them keeps its colors. */
 const tone = () => ({ 'raster-saturation': amount('map.imagery.saturation'), 'raster-contrast': amount('map.imagery.contrast'), 'raster-brightness-max': amount('map.imagery.brightness') })
 /** what the services say of a map that turned this app away */
@@ -54,14 +63,19 @@ const BLOCKED = 'blocks this app'
 /** The style for one provider: its layers, bottom first. MapLibre's zoom is one less than everyone else's for 256-pixel tiles. */
 export function providerStyle(p: MapProvider | undefined): StyleSpecification {
   const ids = p ? (p.layers?.length ? p.layers : [p.id]) : []
+  const source = (id: string, maxzoom: number) => ({
+    type: 'raster' as const, tiles: [tileUrl(id, '{z}', '{x}', '{y}')], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom,
+    ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
+  })
+  // Under the map's own pictures, the same from far fewer and coarser tiles, which are there at once and stay: the ground is
+  // never bare while the fine ones of a place newly in view are on their way
+  const coarse = ids[0] !== undefined && (p?.maxZoom ?? 19) > COARSE && (p?.minZoom ?? 0) < COARSE ? ids[0] : undefined
   return {
     version: 8,
-    sources: Object.fromEntries(ids.map((id) => [`base:${id}`, {
-      type: 'raster' as const, tiles: [tileUrl(id, '{z}', '{x}', '{y}')], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom: p?.maxZoom ?? 19,
-      ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
-    }])),
+    sources: { ...(coarse !== undefined && { [`base:coarse:${coarse}`]: source(coarse, COARSE) }), ...Object.fromEntries(ids.map((id) => [`base:${id}`, source(id, p?.maxZoom ?? 19)])) },
     layers: [
       { id: 'ground', type: 'background', paint: { 'background-color': token('map.ground') } },
+      ...(coarse !== undefined ? [{ id: `base:coarse:${coarse}`, type: 'raster' as const, source: `base:coarse:${coarse}`, paint: { 'raster-fade-duration': 0, ...tone() } }] : []),
       ...ids.map((id) => ({ id: `base:${id}`, type: 'raster' as const, source: `base:${id}`, paint: { 'raster-fade-duration': 100, ...tone() } })),
     ],
   }
@@ -77,13 +91,15 @@ export interface MapViewProps {
   onDoubleClick?: (at: LngLat, e: MapMouseEvent) => void
   onContextMenu?: (at: LngLat, e: ReactMouseEvent) => void
   onPointer?: (at: LngLat | undefined) => void
+  /** it can be tilted and turned into the 3D map (camera.ts) */
+  tilt?: boolean
   /** layers and controls: they find the map with useMap */
   children?: ReactNode
   label?: string
 }
 
-/** A 2D map of the chosen provider. Layers go inside it. */
-export function MapView({ provider = '', remember = 'maplast', onClick, onDoubleClick, onContextMenu, onPointer, children, label = 'Map' }: MapViewProps) {
+/** A map of the chosen provider, seen from above until it is tilted. Layers go inside it. */
+export function MapView({ provider = '', remember = 'maplast', tilt = false, onClick, onDoubleClick, onContextMenu, onPointer, children, label = 'Map' }: MapViewProps) {
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<GlMap>()
   const [blocked, setBlocked] = useState(false)
@@ -100,7 +116,9 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       m = new GlMap({
         container: box.current!, style: providerStyle(undefined), attributionControl: false, doubleClickZoom: false, dragRotate: false, pitchWithRotate: false,
         center: [readSetting(`${remember}_lng`, 149.16523), readSetting(`${remember}_lat`, -35.363261)], zoom: Math.max(0, readSetting(`${remember}_zoom`, 16) - 1),
-        maxZoom: 23, fadeDuration: 0, trackResize: false,
+        maxZoom: 23, fadeDuration: 0, trackResize: false, maxPitch: tilt ? 85 : 0,
+        // what was in view a moment ago is still there when the map comes back to it
+        ...(tilt && { maxTileCacheSize: KEPT }),
       })
     } catch (e) {
       console.warn('No map:', e)
@@ -109,6 +127,8 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
     }
     setFailed(false)
     m.touchZoomRotate.disableRotation()
+    // two fingers dragged up would tilt it without its terrain: the 3D button and the middle button do (camera.ts)
+    m.touchPitch.disable()
     m.keyboard.disableRotation()
     m.on('click', (e) => calls.current.onClick?.(e.lngLat, e))
     m.on('dblclick', (e) => calls.current.onDoubleClick?.(e.lngLat, e))
@@ -136,7 +156,11 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
         save()
       }, 1500)
     })
-    m.once('style.load', () => { setMap(m) })
+    const controls = tilt ? blenderControls(m) : undefined
+    m.once('style.load', () => {
+      if (tilt) dress(m)
+      setMap(m)
+    })
     // in the same frame as its box: its own way is every 50 ms, which lags behind a bar that is dragged and a panel that comes in
     const sizes = new ResizeObserver(() => { if (box.current?.clientWidth) m.resize().redraw() })
     sizes.observe(box.current!)
@@ -146,9 +170,11 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       if (timer !== undefined) save()
       clearTimeout(timer)
       setMap(undefined)
+      controls?.()
+      forget(m)
       m.remove()
     }
-  }, [remember])
+  }, [remember, tilt])
 
   useEffect(() => {
     if (!map || !chosen) return
@@ -157,6 +183,8 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
     map.setStyle(providerStyle(chosen), {
       transformStyle: (before, next) => ({
         ...next,
+        // the ground's heights and the sky of a tilted map stay
+        ...(before?.terrain && { terrain: before.terrain }), ...(before?.sky && { sky: before.sky }),
         sources: { ...Object.fromEntries(Object.entries(before?.sources ?? {}).filter(([k]) => !k.startsWith('base:'))), ...next.sources },
         layers: [...next.layers, ...(before?.layers ?? []).filter((l) => l.id !== 'ground' && !l.id.startsWith('base:'))],
       }),
@@ -166,6 +194,7 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
 
   useEffect(() => (map ? useTokens.subscribe(() => {
     if (map.getLayer('ground')) map.setPaintProperty('ground', 'background-color', token('map.ground'))
+    if (map.getTerrain()) map.setSky(sky())
     for (const { id } of map.getStyle().layers) if (id.startsWith('base:')) for (const [k, v] of Object.entries(tone())) map.setPaintProperty(id, k as keyof ReturnType<typeof tone>, v)
   }) : undefined), [map])
 
@@ -177,7 +206,7 @@ export function MapView({ provider = '', remember = 'maplast', onClick, onDouble
       onContextMenu(map.unproject([e.clientX - r.left, e.clientY - r.top]), e)
     }}>
       <div className="gl" ref={box} />
-      {map && <Context value={map}>{children}</Context>}
+      {map && <Context value={map}>{children}{tilt && <PointerMark />}</Context>}
       {blocked && <span className="pill ghost s12 blocked" role="status">{chosen?.name} blocks this app. Choose another map in Map Type.</span>}
       {failed && <span className="pill ghost s12 blocked" role="status">No map: WebGL could not be started on this computer.</span>}
       <span className="credit">{chosen?.attribution}</span>
@@ -192,7 +221,12 @@ export function useZoom(): number {
   useEffect(() => {
     const on = () => { setZoom(map.getZoom() + 1) }
     map.on('zoom', on)
-    return () => { map.off('zoom', on) }
+    // MapLibre has a zoom of its own doing without saying so: one that keeps the camera out of the ground
+    map.on('moveend', on)
+    return () => {
+      map.off('zoom', on)
+      map.off('moveend', on)
+    }
   }, [map])
   return zoom
 }

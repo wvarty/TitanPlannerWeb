@@ -49,8 +49,8 @@
     "nav": {
       "width": "68px",
       "text": "{text.secondary}",
-      "textActive": "{text.primary}",
-      "mark": "{surface.card}",
+      "textActive": "{accent.color}",
+      "mark": "rgba(0,0,0,0)",
       "background": "{glass.deep}",
       "shadow": "{outline.glass},{shadow.menu}"
     },
@@ -276,10 +276,7 @@
         "avoidFail": "#FF0000",
         "number": "#FFFFFF",
         "numberActive": "#3CC8FF",
-        "swatch": "#EBECEE",
-        "arrow": "#FFFFFF",
-        "arrowEdge": "#000000",
-        "arrowSize": 40
+        "swatch": "#EBECEE"
       },
       "route": {
         "line": "#FFFF00",
@@ -630,9 +627,6 @@
     "level": "tile",
     "columns": 0,
     "trend": "behind"
-  },
-  "map": {
-    "vehicle": "picture"
   },
   "hud": {
     "view": "titan"

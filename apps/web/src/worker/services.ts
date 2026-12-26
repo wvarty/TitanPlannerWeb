@@ -8,7 +8,8 @@ import { ServicesHost } from '@tpn/services/index.ts'
 import { dataDir } from '../files.ts'
 import type { TileAnswer } from '../messages.ts'
 
-const host = new ServicesHost({ dataDir, logDir: `${dataDir}/logs` })
+// a page that came by http is a joined phone's, whose files are in memory as well: it keeps less of the ground's heights
+const host = new ServicesHost({ dataDir, logDir: `${dataDir}/logs`, ...(!isSecureContext && { gridMemory: 64 * 1024 * 1024 }) })
 const [toHost, hostEnd] = portPair()
 const own = createClient<typeof servicesMethods, ServicesEvents>(toHost)
 host.attach(hostEnd)

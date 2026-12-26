@@ -314,10 +314,13 @@ test('home, measuring, the polygon’s card, the profile, the style and the dock
   await style.getByRole('button', { name: 'OK' }).click()
   await expect(style).toBeHidden()
 
-  await page.getByRole('button', { name: 'Switch Docking' }).click()
-  await expect(page.getByRole('separator', { name: 'Size of the list' })).toHaveAttribute('aria-orientation', 'vertical')
-  await expect(rows(page)).toHaveCount(2)
+  // beside the map at first, and under it when asked
+  const size = page.getByRole('separator', { name: 'Size of the list' })
+  await expect(size).toHaveAttribute('aria-orientation', 'vertical')
   await shot(page, 'plan-right')
+  await page.getByRole('button', { name: 'Switch Docking' }).click()
+  await expect(size).toHaveAttribute('aria-orientation', 'horizontal')
+  await expect(rows(page)).toHaveCount(2)
 })
 
 test.describe('with a vehicle', () => {

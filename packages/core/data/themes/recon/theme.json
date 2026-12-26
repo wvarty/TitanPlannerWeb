@@ -51,8 +51,6 @@
     },
     "nav": {
       "text": "{text.secondary}",
-      "textActive": "{text.primary}",
-      "mark": "{surface.control}",
       "background": "{surface.window}",
       "shadow": "0 0 #0000"
     },
@@ -349,9 +347,6 @@
     "resetColors": {
       "default": ""
     }
-  },
-  "map": {
-    "vehicle": "arrow"
   },
   "hud": {
     "view": "recon"

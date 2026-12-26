@@ -517,14 +517,14 @@
                 "string",
                 "number"
               ],
-              "default": "{text.primary}"
+              "default": "{accent.color}"
             },
             "mark": {
               "type": [
                 "string",
                 "number"
               ],
-              "default": "{surface.card}"
+              "default": "rgba(0,0,0,0)"
             },
             "background": {
               "type": [
@@ -1928,27 +1928,6 @@
                     "number"
                   ],
                   "default": "#EBECEE"
-                },
-                "arrow": {
-                  "type": [
-                    "string",
-                    "number"
-                  ],
-                  "default": "#FFFFFF"
-                },
-                "arrowEdge": {
-                  "type": [
-                    "string",
-                    "number"
-                  ],
-                  "default": "#000000"
-                },
-                "arrowSize": {
-                  "type": [
-                    "string",
-                    "number"
-                  ],
-                  "default": 40
                 }
               }
             },

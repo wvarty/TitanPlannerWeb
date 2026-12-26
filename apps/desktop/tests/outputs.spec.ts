@@ -127,7 +127,7 @@ test('the antenna tracker: its page, the search for the trim, and what is locked
   await page.getByRole('button', { name: 'Disconnect', exact: true }).click()
 })
 test('aircraft on the FLY map, by the setting', async ({ started: { page } }) => {
-  await page.getByRole('button', { name: '2D Map Settings' }).click()
+  await page.getByRole('button', { name: 'Map Settings' }).click()
   const box = page.getByRole('checkbox', { name: /ADS-?B/i }).or(page.getByRole('switch', { name: /ADS-?B/i })).first()
   await box.click({ force: true })
   await page.getByRole('button', { name: 'OK', exact: true }).click()

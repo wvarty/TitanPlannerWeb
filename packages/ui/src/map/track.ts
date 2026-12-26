@@ -1,13 +1,19 @@
 import { useSyncExternalStore } from 'react'
 import type { VehicleKey } from '@tpn/core/api/link.ts'
-import { fastRef, readSetting, useVehicles } from '../stores/index.ts'
+import { fastRef, readField, readSetting, useVehicles } from '../stores/index.ts'
 import type { LngLat } from './MapView.tsx'
 import { addPoint } from './track-math.ts'
 
-/** The way each vehicle came, kept for as long as the app runs, whichever page is open. TP keeps NUM_tracklength points (200), one each 0.3 s. */
-const tracks = new Map<VehicleKey, LngLat[]>()
+/**
+ * The way each vehicle came while it was armed, kept for as long as the app runs, whichever page is open. TP keeps
+ * NUM_tracklength points (200), one each 0.3 s, and its 3D map's trail is of the armed vehicle only (Overlays/TrailOverlay.cs):
+ * so is this one, by the maintainer, which keeps the place a vehicle says before it has a fix out of it.
+ */
+/** `alt`: above home, as the vehicle says it */
+export interface TrackPoint extends LngLat { alt: number }
+const tracks = new Map<VehicleKey, TrackPoint[]>()
 const listeners = new Set<() => void>()
-const empty: LngLat[] = []
+const empty: TrackPoint[] = []
 let timer: ReturnType<typeof setInterval> | undefined
 
 function tick(): void {
@@ -15,7 +21,9 @@ function tick(): void {
   let any = false
   for (const key of Object.keys(useVehicles.getState().vehicles)) {
     const f = fastRef(key).current
-    const next = f && addPoint(tracks.get(key) ?? empty, f, limit)
+    // of the armed vehicle only
+    if (!f || readField<boolean>('armed', key) !== true) continue
+    const next = addPoint<TrackPoint>(tracks.get(key) ?? empty, f, limit, (p) => ({ lat: p.lat, lng: p.lng, alt: p.alt }))
     if (next) {
       tracks.set(key, next)
       any = true
@@ -37,5 +45,5 @@ const subscribe = (cb: () => void) => {
   listeners.add(cb)
   return () => { listeners.delete(cb) }
 }
-export const useTrack = (key: VehicleKey | undefined): readonly LngLat[] =>
+export const useTrack = (key: VehicleKey | undefined): readonly TrackPoint[] =>
   useSyncExternalStore(subscribe, () => (key === undefined ? empty : tracks.get(key) ?? empty))

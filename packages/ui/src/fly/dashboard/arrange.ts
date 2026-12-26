@@ -1,10 +1,16 @@
 /** Where the tiles go and how large their texts are, by the room there is. TP Controls/Dashboard.cs. */
 import { token } from '../../theme/tokens.ts'
-import { plotCells, plotColumns, type Cell } from '@tpn/core/plots/multi-plot.ts'
+import { plotCells, type Cell } from '@tpn/core/plots/multi-plot.ts'
 
 /** round all of them, and between them: the theme's */
 export interface Room { pad: number; gap: number; /** the most in a row; 0: as many as leave each nearest twice as wide as high */ columns: number }
 const ASPECT = 2
+/**
+ * What rows of unlike length cost, in the same measure as a tile's shape, where twice too wide or twice too high is 0.69: a
+ * grid whose rows all have as many tiles is taken unless one that hasn't is that much nearer the shape. By the maintainer;
+ * TP's goes by the shape alone, and has full rows only for an even number of tiles.
+ */
+const RAGGED = 0.5
 /** the narrowest a tile of a theme's columns gets before there are fewer of them, in a panel narrower than WIDE */
 const NARROW = 100, WIDE = 560
 /** in a tile: at its sides, over its label and under its number */
@@ -25,13 +31,34 @@ export interface Sizes {
   number: number
 }
 /**
- * Rows that fill the room; with none, the place of one, to add it. The last one's tiles share its width, or with the theme's columns stay
- * in theirs, as few rows as those allow.
+ * How many rows the tiles are in: those that leave each nearest twice as wide as high, with every row as long wherever that
+ * is not much further from it (RAGGED).
+ */
+export function gridRows(count: number, room: { width: number; height: number }, gap: number): number {
+  let best = { rows: 1, score: Infinity }
+  for (let rows = 1; rows <= count; rows++) {
+    const across = Math.ceil(count / rows)
+    // as many rows with fewer in each is the same grid with a row left empty
+    if (Math.ceil(count / across) !== rows) continue
+    const width = (room.width - gap * (across - 1)) / across, height = (room.height - gap * (rows - 1)) / rows
+    if (width <= 0 || height <= 0) continue
+    const score = Math.abs(Math.log(width / height / ASPECT)) + (count % rows ? RAGGED : 0)
+    if (score < best.score - 1e-9) best = { rows, score }
+  }
+  return best.rows
+}
+/**
+ * Rows that fill the room; with none, the place of one, to add it. Each row's tiles share its width: where the rows can't all be
+ * as long they differ by one, the longer ones first. With the theme's columns the tiles stay in theirs, as few rows as those allow.
  */
 export function arrange(count: number, width: number, height: number, { pad, gap, columns }: Room): Cell[] {
   const places = Math.max(1, count), room = { width: Math.max(0, width - pad * 2), height: Math.max(0, height - pad * 2) }
   const area = { left: pad, top: pad, right: pad + room.width, bottom: pad + room.height }
-  if (!columns) return plotCells(places, area, plotColumns(places, room, gap, ASPECT), gap)
+  if (!columns) {
+    const rows = gridRows(places, room, gap), least = Math.floor(places / rows), longer = places - least * rows
+    // a band for each row, then its tiles across it
+    return plotCells(rows, area, 1, gap).flatMap((band, row) => plotCells(least + (row < longer ? 1 : 0), band, places, gap))
+  }
   const most = width < WIDE ? Math.min(columns, Math.max(1, Math.floor(width / NARROW))) : columns
   const rows = Math.ceil(places / most), across = Math.ceil(places / rows)
   return plotCells(rows * across, area, across, gap).slice(0, places)

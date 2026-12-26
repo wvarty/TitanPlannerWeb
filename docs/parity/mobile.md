@@ -10,7 +10,7 @@ Tests: `touch` is `packages/ui/test/touch.test.ts`, `touch-spec` is `apps/web/te
 | Layout by the pointer and the shorter side; `Interface_Form` over it | touch, touch-spec | |
 | Slide, ring, Go here, modes, Arm; a flight by touch alone | touch, touch-spec, `apps/web/tests/touch.sitl.spec.ts` (simulator) | A real aircraft |
 | TitanLRS TX by USB: found, woken by a heartbeat, its speed | native, against a made-up module | A module on a phone. The Android project has not been compiled: it needs a JDK and the Android SDK |
-| Joined to a laptop | share, share-sitl, share-app | Video has no test of its own (F-83) |
+| Joined to a laptop | share, share-sitl, share-app | Video has no test of its own (F-90) |
 | The field: sun, gloves, heat, an hour's flight, the screen off | | All of it, on a phone |
 
 ## Known gaps

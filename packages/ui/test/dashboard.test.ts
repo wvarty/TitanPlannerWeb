@@ -20,16 +20,27 @@ describe('the tiles fill the room', () => {
     expect([first[1]!.left - first[0]!.right, last[0]!.top - first[0]!.bottom, first[0]!.top, last[0]!.bottom]).toEqual([GAP, GAP, PAD, 160 - PAD])
     expect(last[0]!.right - last[0]!.left).toBeGreaterThan(first[0]!.right - first[0]!.left)
   })
-  it('narrow and tall: two beside each other, and the last alone', () => {
+  it('narrow and tall: full rows of three, where rows of two would leave the last alone', () => {
     const rows = rowsOf(arrange(15, 420, 700))
-    expect(rows.map((r) => r.length)).toEqual([2, 2, 2, 2, 2, 2, 2, 1])
-    expect([rows.at(-1)![0]!.left, rows.at(-1)![0]!.right]).toEqual([PAD, 420 - PAD])
+    expect(rows.map((r) => r.length)).toEqual([3, 3, 3, 3, 3])
+    expect([rows.at(-1)![0]!.left, rows.at(-1)!.at(-1)!.right]).toEqual([PAD, 420 - PAD])
+    // seven are one under the other there, each across the whole width
+    const seven = rowsOf(arrange(7, 420, 700))
+    expect(seven.map((r) => r.length)).toEqual([1, 1, 1, 1, 1, 1, 1])
+    // thirteen can't be in full rows: each row still reaches from side to side
+    for (const row of rowsOf(arrange(13, 1235, 680))) expect([row[0]!.left, row.at(-1)!.right]).toEqual([PAD, 1235 - PAD])
   })
   it('each is as near twice as wide as high as their count allows', () => {
     expect(rowsOf(arrange(15, 900, 300)).map((r) => r.length)).toEqual([5, 5, 5])
     expect(rowsOf(arrange(15, 420, 420)).map((r) => r.length)).toEqual([3, 3, 3, 3, 3])
     expect(rowsOf(arrange(15, 1500, 60)).map((r) => r.length)).toEqual([15])
     expect(rowsOf(arrange(7, 600, 200)).map((r) => r.length)).toEqual([4, 3])
+    // every row as long, where that is not much further from the shape: 4, 4, 4 and 3 would be nearer it here
+    expect(rowsOf(arrange(15, 1235, 680)).map((r) => r.length)).toEqual([3, 3, 3, 3, 3])
+    expect(rowsOf(arrange(12, 1235, 680)).map((r) => r.length)).toEqual([3, 3, 3, 3])
+    // where they can't be, they differ by one, the longer ones first
+    expect(rowsOf(arrange(13, 1235, 680)).map((r) => r.length)).toEqual([4, 3, 3, 3])
+    expect(rowsOf(arrange(11, 900, 300)).map((r) => r.length)).toEqual([4, 4, 3])
   })
   it('or in the theme’s columns, fewer in a narrow panel, and each stays in its own', () => {
     const rows = (count: number, width: number) => rowsOf(arrangeIn(count, width, 448, { pad: 4, gap: 4, columns: 5 }))
@@ -55,7 +66,7 @@ describe('the texts are alike in every tile', () => {
     expect(narrow).toEqual({ label: 13, labeled: true, line: 18, number: 41 })
   })
   it('a tile too low for a label has its number alone', () => {
-    expect(measure(arrange(15, 300, 450), widthOf)).toMatchObject({ labeled: false, line: 0 })
+    expect(measure(arrange(15, 300, 240), widthOf)).toMatchObject({ labeled: false, line: 0 })
     expect(measure(arrange(15, 1500, 60), widthOf)).toMatchObject({ labeled: false, line: 0, number: 19 })
   })
   it('never smaller than can be read, nor larger than a tile of TP’s', () => {

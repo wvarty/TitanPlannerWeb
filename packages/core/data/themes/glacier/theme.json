@@ -153,8 +153,7 @@
       "text": "{palette.ink}"
     },
     "nav": {
-      "text": "#D9F7FB",
-      "mark": "{palette.aqua / 18%}"
+      "text": "#D9F7FB"
     },
     "selection": {
       "background": "#006B80",

@@ -47,11 +47,12 @@ export const useProfile = (): MissionProfile | undefined => {
   return profile
 }
 
-/** The place on the map that the pointer is at along the profile. */
+/** The place on the map that the pointer is at along the profile: on the route, at its height there, and on the ground along the rally points' line, which isn't flown. */
 export function ProfileMark({ profile }: { profile: MissionProfile | undefined }) {
   const d = usePointer((s) => s.distance)
   if (d === undefined || !profile) return null
-  return <MapMarker at={profileAt(profile, d)} z={5}><div className="profile-mark" /></MapMarker>
+  const at = profileAt(profile, d), height = Number.isFinite(at.altitude) ? at.altitude : at.ground
+  return <MapMarker at={at} z={5} alt={Number.isFinite(height) ? height : undefined}><div className="profile-mark" /></MapMarker>
 }
 const titleOf = (p: ProfilePoint) => (p.label === 'H' ? 'Home' : p.label === 'RTL' ? 'Return to launch' : /^R\d/.test(p.label) ? `Rally point ${p.label.slice(1)}` : `Waypoint ${p.label}`)
 

@@ -153,7 +153,7 @@ for (const theme of ['dark', 'light'] as const) {
           } else await t.click()
           await look(page, `fly-${tab}`)
         }
-        for (const tab of ['Messages', 'Params', 'Live Data', '3D Map']) {
+        for (const tab of ['Messages', 'Params', 'Live Data']) {
           const t = page.getByRole('tab', { name: tab, exact: true })
           if ((await t.getAttribute('aria-selected')) !== 'true') await t.click()
           await look(page, `fly-under-${tab}`, 700)

@@ -206,8 +206,7 @@
       "text": "{palette.ink}"
     },
     "nav": {
-      "text": "#D8C8FF",
-      "mark": "{palette.pink / 20%}"
+      "text": "#D8C8FF"
     },
     "selection": {
       "background": "#5A1FA8",

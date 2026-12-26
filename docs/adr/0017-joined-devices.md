@@ -7,7 +7,7 @@ has no form for is tagged (`core/src/rpc/wire.ts`).
 - **Joining.** The code on the screen has 128 random bits that are never sent. Device and laptop each make the device's key from it and prove they have it. A
   code works once and for ten minutes. The key is kept (on the laptop in `joined-devices.json`, readable by its user only) until Remove.
 - **Each message is signed** (HMAC-SHA-256) with a key of that connection and direction, and numbered: one that is changed, repeated or left out ends the
-  connection. Messages are not encrypted (F-82).
+  connection. Messages are not encrypted (F-89).
 - **What a device may ask** is a list in `core/src/share/access.ts`, enforced by the laptop. Files, firmware, settings, scripts, programs, SSH and the links are
   not on it, with control or without. A method that is added later is refused until it is listed.
 - **One in control.** The laptop's person hands control over, and takes it back at any time. While a device has it, the laptop's own windows can't command
@@ -15,7 +15,7 @@ has no form for is tagged (`core/src/rpc/wire.ts`).
 - **The page.** The laptop serves the app's page too, at the same port (`apps/web/scripts/pages.ts`), so a phone needs only its browser: iOS, which has no app of
   this, included. The code is an `http://` address with the secret after the `#`, which a browser does not send. A page that came by http has no service
   worker, storage, camera or clipboard: its tiles come from the laptop, its files last until it is closed, and what else it lacks is in `apps/web/src/missing.ts`.
-  The page itself is not signed (F-84).
+  The page itself is not signed (F-91).
 - **Silence.** After 5 s without a word control is the laptop's again, and nothing is sent to the aircraft for it. A device that comes back comes back to view. On the device
   a command that finds no connection fails at once, and is never sent later.
 - **qr 0.7.2** (MIT or Apache-2.0, no dependencies) draws the code and reads it from the camera's picture: Android's WebView has no detector of its own.

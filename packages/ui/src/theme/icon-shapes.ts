@@ -62,6 +62,8 @@ export const shapes = {
   diamond: '<path d="M12 4.2 19.8 12 12 19.8 4.2 12z"/>',
   sun: '<circle cx="11.25" cy="11.25" r="4.5"/><path d="M11.25 0.75v3M11.25 18.75v3M0.75 11.25h3M18.75 11.25h3M6.45 6.45l-1.6-1.6M16.05 16.05l1.6 1.6M6.45 16.05l-1.6 1.6M16.05 6.45l1.6-1.6"/>',
   swap: '<path d="M7 4L3.5 7.5 7 11M3.5 7.5H20M17 13l3.5 3.5L17 20M20.5 16.5H4"/>',
+  dockside: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M14.5 4.5v15M17 9h1.5M17 12h1.5"/>',
+  dockfoot: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 13.5h18M6 16.5h6"/>',
   // the brand's own file (01_Primary Logo/logo.svg), to the number
   'td-mark': '<path d="M135.1,8.89l-25.6,50.69,25.6,140.8,25.6-140.8-25.6-50.69ZM0,0v28.49l106.66,28.28,25.6-50.69L0,0ZM137.95,6.08L270.2,0v28.49l-106.66,28.28-25.6-50.69Z" fill="currentColor" stroke="none"/>',
   tgt: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',

@@ -20,7 +20,7 @@
   /* under 16 px a phone zooms in on what is typed in */
   .fld>input,textarea{font-size:16px}
   .ckl,.rdl,.ckl.small{min-height:48px;gap:12px;font-size:15px}
-  .ck,.rdot{width:22px;height:22px}
+  .ck,.rdm{width:22px;height:22px}
   .ckl>input,.rdl>input{inset:0;width:100%;height:100%}
   .rdl.box{padding:4px 14px}
   .sw{width:52px;height:30px;border-radius:15px}

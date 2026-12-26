@@ -26,6 +26,9 @@ export interface MissionMarker {
   /** Meters: a loiter's, or within what a waypoint counts as reached; 0 for none */
   radius: number
   draggable: boolean
+  /** The item's altitude, in its frame (MAV_FRAME); home's is above sea level */
+  alt: number
+  frame: number
 }
 /** A + on a line: PlanEditor.insertOnLeg adds a waypoint before the numbered one. */
 export interface InsertMarker {
@@ -56,8 +59,8 @@ export function missionOverlay(home: LatLngAlt | undefined, items: readonly Miss
   const altitude = (alt: number, frame?: string): string => `Alt: ${formatFixed(alt * units.alt.multiplier, 0)}${frame ? ` (${frame})` : ''}`
 
   const markers: MissionMarker[] = []
-  const add = (p: { lat: number; lng: number }, marker: Partial<MissionMarker> & Pick<MissionMarker, 'number' | 'command'>) =>
-    markers.push({ lat: p.lat, lng: p.lng, label: marker.number === 0 ? 'H' : String(marker.number), tooltip: undefined, radius: 0, draggable: true, ...marker })
+  const add = (p: { lat: number; lng: number; alt: number; frame?: number }, marker: Partial<MissionMarker> & Pick<MissionMarker, 'number' | 'command'>) =>
+    markers.push({ lat: p.lat, lng: p.lng, alt: p.alt, frame: p.frame ?? 0, label: marker.number === 0 ? 'H' : String(marker.number), tooltip: undefined, radius: 0, draggable: true, ...marker })
   if (graph.home) add(graph.home, { number: 0, command: 0, tooltip: altitude(graph.home.alt, 'MSL') })
   for (const { item, index } of graph.nodes)
     if (hasLocation(item))

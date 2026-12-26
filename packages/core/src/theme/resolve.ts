@@ -1,6 +1,6 @@
 /** Puts a theme together from its file and those it extends: every token's value, for dark and for light. */
 import { contrast, blend, hex, parseColor, readColor, withAlpha, type Rgb } from './color.ts'
-import { readTheme, ThemeError, type Condition, type MapLook, type Panels, type ThemeFile, type ThemeSource, type TileLayout, type TokenTree } from './format.ts'
+import { readTheme, ThemeError, type Condition, type Panels, type ThemeFile, type ThemeSource, type TileLayout, type TokenTree } from './format.ts'
 
 export type Side = 'dark' | 'light'
 /** by the token's path: "map.track" */
@@ -12,7 +12,6 @@ export interface Theme extends Readonly<Record<Side, Tokens>> {
   readonly tile: TileLayout
   /** what the dashboard's Reset gives its tiles, by their values, on each side */
   readonly resetColors: Readonly<Record<Side, Readonly<Record<string, string>>>>
-  readonly map: MapLook
   readonly hud: string
   /** what it extends comes first */
   readonly css: string
@@ -94,7 +93,6 @@ function resetColors(raw: Readonly<Record<string, string>>, tokens: Tokens, at: 
 }
 
 const TILE: TileLayout = { align: 'start', unit: 'number', range: 'bar', numbers: 'alike', level: 'tile', columns: 0, trend: 'behind' }
-const MAP: MapLook = { vehicle: 'picture' }
 
 export function resolveTheme(id: string, sources: ReadonlyMap<string, ThemeSource>): Theme {
   const at = `${id}: `, chain: { file: ThemeFile; source: ThemeSource }[] = []
@@ -121,7 +119,6 @@ export function resolveTheme(id: string, sources: ReadonlyMap<string, ThemeSourc
     id, name: file.name, dark, light, panels,
     resetColors: { dark: resetColors(colors, dark, at), light: resetColors(colors, light, at) },
     tile: Object.assign({ ...TILE }, ...chain.map((c) => c.file.tile)) as TileLayout,
-    map: Object.assign({ ...MAP }, ...chain.map((c) => c.file.map)) as MapLook,
     hud: chain.findLast((c) => c.file.hud)?.file.hud?.view ?? 'titan', css: chain.map((c) => c.source.css ?? '').filter(Boolean).join('\n'),
   }
 }

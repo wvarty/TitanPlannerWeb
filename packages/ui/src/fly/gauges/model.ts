@@ -28,3 +28,42 @@ export function arrange(width: number, height: number): { columns: number; climb
   if (ratio > 0.5 && ratio < 1.9) return { columns: 2, climb: true }
   return width < 500 ? { columns: 3, climb: false } : { columns: 4, climb: true }
 }
+
+/** A gauge of the tab: one of TP's four, or a status value between two ends, which is ours. */
+export interface ValueGauge { kind: 'value'; field: string; min: number; max: number }
+const KINDS = ['speed', 'altitude', 'climb', 'heading'] as const
+export type Gauge = { kind: (typeof KINDS)[number] } | ValueGauge
+/** TP's four, in its order (FlightData.Designer.cs): what the tab has until it is changed. */
+export const defaultGauges: readonly Gauge[] = KINDS.map((kind) => ({ kind }))
+export const isDefault = (list: readonly Gauge[]): boolean => list.length === KINDS.length && list.every((g, i) => g.kind === KINDS[i])
+/** The gauges as they are kept, in the setting Gauges_List, which is ours; TP's four where nothing is kept, or nothing that reads. */
+export function readGauges(saved: string): Gauge[] {
+  let list: unknown
+  try {
+    list = JSON.parse(saved)
+  } catch {
+    return [...defaultGauges]
+  }
+  if (!Array.isArray(list)) return [...defaultGauges]
+  return list.flatMap((g: unknown): Gauge[] => {
+    if (typeof g !== 'object' || g === null) return []
+    const { kind, field, min, max } = g as Record<string, unknown>
+    const own = KINDS.find((k) => k === kind)
+    if (own) return [{ kind: own }]
+    return kind === 'value' && typeof field === 'string' && typeof min === 'number' && typeof max === 'number' && Number.isFinite(min) && Number.isFinite(max) && max > min ? [{ kind, field, min, max }] : []
+  })
+}
+/** Between two ends, from the lower left round to the lower right, as the speed's. */
+export const valueScale = (min: number, max: number): Scale => ({ min, max, major: majorStep(max - min), from: 225, sweep: 270 })
+/** How many beside each other leave the dials largest: each is as wide as it is high, with its name under it. */
+export function columnsFor(count: number, width: number, height: number, caption = 34): number {
+  let best = 1, size = -Infinity
+  for (let cols = 1; cols <= count; cols++) {
+    const s = Math.min(width / cols, height / Math.ceil(count / cols) - caption)
+    if (s > size) {
+      size = s
+      best = cols
+    }
+  }
+  return best
+}

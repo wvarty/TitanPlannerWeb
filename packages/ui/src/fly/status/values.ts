@@ -50,5 +50,7 @@ export function shownText(name: string, value: unknown, units: DisplayUnits): st
 }
 /** Nothing to look at: not there, zero or off. */
 export const isNothing = (text: string): boolean => ['', '0', '-0', 'False', 'NaN', '0, 0, 0'].includes(text)
+/** Whether there is a line to draw of it: a number, or what is on or off. */
+export const isGraphable = (name: string): boolean => ['float', 'int', 'bool'].includes(fieldInfo[name]?.type ?? '')
 /** Whether it is words, which may be too long for its column. */
 export const isLong = (name: string): boolean => ['string', 'object', 'date'].includes(fieldInfo[name]?.type ?? '')

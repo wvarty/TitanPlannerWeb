@@ -169,24 +169,3 @@ test('in a narrow window, and in light', async ({ started: { page } }) => {
   await shot(page, 'transponder-narrow')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
-
-test.describe('the distance to home', () => {
-  test.use({ query: 'fake=1', settings: { CHK_disttohomeflightdata: 'True' } })
-  test('stays beside the vehicle, wherever the pointer is', async ({ started: { page } }) => {
-    const map = page.getByRole('application', { name: 'Map', exact: true }), tip = map.getByText(/^Dist to Home: \d+ m$/)
-    await expect(tip).toBeVisible()
-    await page.waitForTimeout(800)
-    const box = (await map.boundingBox())!
-    // Follow keeps the vehicle in the middle
-    const near = async () => {
-      const b = (await tip.boundingBox())!
-      return Math.hypot(b.x - box.x - box.width / 2, b.y + b.height / 2 - box.y - box.height / 2)
-    }
-    expect(await near()).toBeLessThan(90)
-    await page.mouse.move(box.x + 60, box.y + box.height - 200)
-    await page.waitForTimeout(300)
-    await expect(tip).toHaveCount(1)
-    expect(await near()).toBeLessThan(90)
-    await shot(page, 'fly-home-distance')
-  })
-})

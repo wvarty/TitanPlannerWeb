@@ -32,7 +32,7 @@ describe('the themes that come with the app', () => {
   it('Glacier and Neon Dusk are Titan Dynamics in other colors: its HUD and its panels, and armed keeps the warning\u2019s color, which is not the accent', () => {
     const [td, glacier, neon] = ['td', 'glacier', 'neon-dusk'].map((id) => resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))) as [ReturnType<typeof resolve>, ReturnType<typeof resolve>, ReturnType<typeof resolve>]
     for (const t of [glacier, neon]) {
-      expect([t.hud, t.panels, t.map.vehicle]).toEqual([td.hud, td.panels, 'picture'])
+      expect([t.hud, t.panels]).toEqual([td.hud, td.panels])
       for (const side of [t.dark, t.light]) {
         expect(side['status.armed']).toBe(side['status.warning'])
         expect(side['status.armed']).not.toBe(side['accent.color'])
@@ -72,13 +72,13 @@ describe('the themes that come with the app', () => {
     const [td, snipes, recon] = ['td', 'snipes', 'recon'].map((id) => resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))) as [ReturnType<typeof resolve>, ReturnType<typeof resolve>, ReturnType<typeof resolve>]
     for (const t of [td, snipes]) {
       expect(t.resetColors).toEqual({ dark: {}, light: {} })
-      expect([t.map.vehicle, t.tile.trend]).toEqual(['picture', 'behind'])
+      expect(t.tile.trend).toBe('behind')
       for (const side of [t.dark, t.light]) {
         expect(['map.imagery.saturation', 'map.imagery.contrast', 'map.imagery.brightness', 'map.waypoint.radius', 'map.zoom.line', 'dashboard.numberMax'].map((k) => side[k])).toEqual([0, 0, 1, '50%', '4px', '160px'])
         for (const [k, same] of [['status.armed', 'status.warning'], ['text.onArmed', 'text.onStatus'], ['status.disarmed', 'status.warning'], ['status.connected', 'status.good'], ['font.figures', 'font.body'], ['map.route.done', 'map.route.line'], ['map.route.flown', 'map.route.active']] as const) expect(side[k], k).toBe(side[same])
       }
     }
-    expect([recon.map.vehicle, recon.tile.trend, recon.dark['status.armed'], recon.light['status.armed']]).toEqual(['arrow', 'beside', '#C8F031', '#476000'])
+    expect([recon.tile.trend, recon.dark['status.armed'], recon.light['status.armed']]).toEqual(['beside', '#C8F031', '#476000'])
   })
   it('have the schema an editor reads as it is made now: node tools/themes/schema.ts', () => {
     expect(JSON.parse(text('theme.schema.json'))).toEqual(JSON.parse(JSON.stringify(themeJsonSchema(text('base/theme.json')))))

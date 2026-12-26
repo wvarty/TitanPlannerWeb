@@ -73,8 +73,8 @@ test.describe('aircraft', () => {
     const panel = page.getByRole('complementary', { name: 'Connection' })
     if (await panel.isVisible()) await page.getByRole('button', { name: /^Connection: / }).click()
 
-    await page.getByRole('button', { name: '2D Map Settings' }).click()
-    const set = page.getByRole('dialog', { name: '2D Map Settings' })
+    await page.getByRole('button', { name: 'Map Settings' }).click()
+    const set = page.getByRole('dialog', { name: 'Map Settings' })
     await set.getByText('ADS-B traffic').click()
     const server = page.getByRole('dialog', { name: 'ADSB Server' })
     await server.getByRole('textbox').fill(`http://127.0.0.1:${(feed.address() as AddressInfo).port}/`)
@@ -194,8 +194,8 @@ test.describe('restrictions', () => {
     await expect(tip).toHaveCount(0)
 
     // each by its setting
-    await page.getByRole('button', { name: '2D Map Settings' }).click()
-    const set = page.getByRole('dialog', { name: '2D Map Settings' })
+    await page.getByRole('button', { name: 'Map Settings' }).click()
+    const set = page.getByRole('dialog', { name: 'Map Settings' })
     await expect(set).toContainText(/TFRs from the FAA at /)
     for (const name of ['Airports', 'No-fly zones', /^TFRs/]) await set.getByRole('checkbox', { name }).click({ force: true })
     await page.keyboard.press('Escape')

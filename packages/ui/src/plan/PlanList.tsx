@@ -36,7 +36,9 @@ const Card = memo(function Card({ row, index, count, leg, columns, table, frames
   const pressed = useRef(false)
   const texts = columns.map((c) => ({ c, text: columnText(row, c.id), used: isUsed(c, info) }))
   const shown = texts.filter((t) => t.used || (open && all) || !['', '0'].includes(t.text))
-  const alt = shown.find((t) => t.c.id === 'alt'), values = shown.filter((t) => t.c.id !== 'alt')
+  // The altitude and its frame are on the card's line where the command has an altitude, and not there at all where it has
+  // none: one it has no use for is among the other values, with All Values alone
+  const alt = shown.find((t) => t.c.id === 'alt' && t.used), values = shown.filter((t) => t.c.id !== 'alt' || (!t.used && open && all))
   const places = values.filter((t) => isPlace(t.c)), numbers = values.filter((t) => !isPlace(t.c))
   const box = ({ c, text, used }: (typeof texts)[number]) => <CellBox rowKey={row.key} id={c.id} label={cellLabel(c, info, n)} text={text} quiet={!used} />
   const keys = (e: KeyboardEvent) => {

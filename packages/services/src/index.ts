@@ -26,6 +26,8 @@ export { parseSystemId } from './logs/logs.ts'
 export interface ServicesPlatform {
   dataDir: string
   logDir: string
+  /** the most memory the ground's heights are kept in, in bytes */
+  gridMemory?: number
   /** the app's resources folder, for the simulators in its sitl/ */
   resourcesDir?: string | undefined
   /** serial ports and USB; replaced in tests */
@@ -47,7 +49,7 @@ export class ServicesHost {
     const { dataDir, logDir, resourcesDir } = platform
     const tiles = (this.#tiles = new TileService(join(dataDir, 'tiles'), fetch, this.#stopping.signal))
     const offline = new OfflineMaps(tiles.cache, join(dataDir, 'offlinemaps.json'), (areas) => this.#emit('offlineAreas', areas))
-    const elevation = new Elevation(join(dataDir, 'srtm'), fetch, this.#stopping.signal)
+    const elevation = new Elevation(join(dataDir, 'srtm'), fetch, this.#stopping.signal, { ...(platform.gridMemory && { memory: platform.gridMemory }) })
     tiles.imagery = async () => (await elevation.geotiffs()).files
     const extra = { folders: [] as string[], imagery: '' }
     const sitl = (this.#sitl = new Sitl(join(dataDir, 'sitl'), fetch, (lat, lng) => homeAltitude(elevation, lat, lng), (s) => this.#emit('sitl', s),

@@ -3,8 +3,11 @@ import { useRef } from 'react'
 import { showWindow } from '../../windows/WindowHost.tsx'
 import { Button, Checkbox, Dialog, NumberField, prompt, Select, showError } from '../../components/index.ts'
 import { lineColors } from '../../map/index.ts'
+import { LENGTH, LINES } from '../../map/ModelLayer.tsx'
 import { ProviderPicker } from '../../map/ProviderPicker.tsx'
 import { desktop, readSetting, useSetting, useSettingsFrom, writeSetting } from '../../stores/index.ts'
+import { HAZE, HAZE_DEFAULT, TRACKPAD } from '../../map/camera.ts'
+import { COLOR, defaults as in3D, fromArgb, keys as keys3D, toArgb } from '../../map3d/settings.ts'
 import { COORD_SYSTEMS, coordSystem } from './coords.ts'
 import { css } from '../../theme/tokens.ts'
 
@@ -12,21 +15,36 @@ import { css } from '../../theme/tokens.ts'
  * Each line with the setting that draws it. TP's window has Direction to WP and Target Heading the other way round: there,
  * unticking one hides the other's line (GMapMarkerPlane.cs draws DisplayNavBearing green and DisplayTarget orange).
  */
+/** the setting that draws the way the vehicle came: on until turned off */
+export const TRACK = 'Map_ShowTrack'
 const lines = [
-  ['Current Heading', 'GMapMarkerBase_DisplayHeading', lineColors.heading], ['Direction to WP', 'GMapMarkerBase_DisplayTarget', lineColors.target],
+  ['Flight Path', TRACK, 'map.track'], ['Current Heading', 'GMapMarkerBase_DisplayHeading', lineColors.heading], ['Direction to WP', 'GMapMarkerBase_DisplayTarget', lineColors.target],
   ['Target Heading', 'GMapMarkerBase_DisplayNavBearing', lineColors.bearing], ['Ground Track', 'GMapMarkerBase_DisplayCOG', lineColors.course],
   ['Turn Radius', 'GMapMarkerBase_DisplayRadius', lineColors.radius],
 ] as const
 const tooltipDefault = '{alt}{altunit} {airspeed}{speedunit} id:{sysid} Sats:{satcount} HDOP:{gpshdop} Volts:{battery_voltage}'
 const keys = [
-  ...lines.map(([, key]) => key), 'GMapMarkerBase_length', 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'DoubleClickFlyToHere', 'Map2D_ClickWaypointGoThere',
-  'Map2D_ShowWind', 'Map2D_ShowMissionProgress', 'Map2D_ShowPosition', 'Map2D_CoordinateSystem', 'NUM_tracklength', 'CHK_disttohomeflightdata', 'mapCache',
-  'CHK_maprotation', 'showairports', 'ShowNoFly', 'showtfr', 'enableadsb',
+  ...lines.map(([, key]) => key), LENGTH, 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'DoubleClickFlyToHere', 'Map2D_ClickWaypointGoThere',
+  'Map2D_ShowWind', 'Map2D_ShowMissionProgress', 'Map2D_ShowPosition', 'Map2D_CoordinateSystem', 'NUM_tracklength', 'mapCache',
+  'showairports', 'ShowNoFly', 'showtfr', 'enableadsb',
+  keys3D.fov, keys3D.clouds, HAZE, keys3D.scale, keys3D.stlPath, keys3D.smooth, COLOR, TRACKPAD,
 ]
+/**
+ * TP Map3DSettingsDialog.cs: what the map takes of the 3D map's settings, under TP's keys. Not its Camera Dist and Camera
+ * Height, by the maintainer: the chase camera starts behind the vehicle by the model's size, and is moved by dragging and the wheel.
+ */
+const amounts = [
+  ['Camera FoV', keys3D.fov, in3D.fov, { min: 30, max: 120, step: 5, decimals: 0, unit: '°' }], ['Model Scale', keys3D.scale, in3D.scale, { min: 0.1, max: 10, step: 0.1, decimals: 2, unit: 'm' }],
+  ['Cloud Density', keys3D.clouds, in3D.clouds, { min: 0, max: 100, step: 10, decimals: 0, unit: '%' }],
+  ['Haze', HAZE, HAZE_DEFAULT, { min: 0, max: 100, step: 10, decimals: 0, unit: '%' }],
+] as const
 
-/** TP Map2DSettingsDialog.cs. A change shows at once, where TP applies them as the window closes; Reset puts back the defaults. */
+/**
+ * The one map's settings: TP's Map2DSettingsDialog.cs and, under 3D, what the tilted map takes of its Map3DSettingsDialog.cs
+ * (F-80). A change shows at once, where TP applies them as the window closes; Reset puts back the defaults.
+ */
 export function MapSettings({ onClose }: { onClose(): void }) {
-  const [length, setLength] = useSetting('GMapMarkerBase_length', 500)
+  const [length, setLength] = useSetting(LENGTH, LINES)
   const [others, setOthers] = useSetting('GMapMarkerBase_InactiveStyle', 'Transparent')
   const [tip, setTip] = useSetting('mapicondesc', '')
   const [system, setSystem] = useSetting('Map2D_CoordinateSystem', 'GEO')
@@ -42,7 +60,7 @@ export function MapSettings({ onClose }: { onClose(): void }) {
     writeSetting('mapicondesc_default', text)
   }
   return (
-    <Dialog title="2D Map Settings" width={640} onClose={onClose}
+    <Dialog title="Map Settings" width={640} onClose={onClose}
       footer={<><Button variant="primary" onClick={onClose}>Close</Button><Button onClick={() => { for (const k of keys) writeSetting(k, null) }}>Reset</Button></>}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, alignItems: 'start' }}>
         <div className="col g16">
@@ -60,12 +78,17 @@ export function MapSettings({ onClose }: { onClose(): void }) {
             <Line label="Icon"><AircraftIcon /></Line>
             <Checkbox checked={tip !== ''} onChange={(on) => void tooltip(on)}>Show a tooltip on the vehicle</Checkbox>
           </Group>
+          <Group title="3D">
+            {amounts.map(([label, key, first, o]) => <Amount key={key} label={label} setting={key} first={first} {...o} />)}
+            <Line label="Model Color"><ModelColor /></Line>
+            <Line label="STL File"><ModelFile /></Line>
+            <Toggle label="Smooth Movement" setting={keys3D.smooth} />
+            <Toggle label="Trackpad controls" setting={TRACKPAD} />
+          </Group>
         </div>
         <div className="col g16">
           <Group title="Map">
             <Line label="Type"><ProviderPicker /></Line>
-            <Toggle label="Rotate the map to follow the vehicle" setting="CHK_maprotation" off />
-            <Toggle label="Show the distance to home" setting="CHK_disttohomeflightdata" off />
             <Line label="Track Length"><NumberField value={track} onChange={setTrack} min={100} max={200000} step={100} width={110} aria-label="Track Length" /></Line>
             <Line label="Map Access"><Select label="Map Access" value={access} onChange={setAccess} width={150} options={['ServerAndCache', 'ServerOnly', 'CacheOnly'].map((v) => ({ value: v, label: v }))} /></Line>
             <Line label=""><Button size="small" onClick={() => void openCache()}>Open Map Cache Folder</Button></Line>
@@ -146,6 +169,29 @@ async function askTraffic(): Promise<boolean> {
   }
   writeSetting('adsbserverv2', server)
   return true
+}
+function Amount({ label, setting, first, ...o }: { label: string; setting: string; first: number; min: number; max: number; step: number; decimals: number; unit: string }) {
+  const [value, set] = useSetting(setting, first)
+  return <Line label={label}><NumberField value={value} onChange={set} {...o} width={110} steppers aria-label={label} /></Line>
+}
+/** .NET's Color.ToArgb, as TP keeps it */
+function ModelColor() {
+  const [argb, set] = useSetting(COLOR, toArgb(in3D.color))
+  return <input type="color" value={fromArgb(argb).toLowerCase()} aria-label="Model Color" onChange={(e) => set(toArgb(e.target.value.toUpperCase()))} />
+}
+/** TP: the person's own STL file in place of the model of the vehicle's type */
+function ModelFile() {
+  const [path, set] = useSetting(keys3D.stlPath, '')
+  const pick = async () => {
+    const chosen = await desktop.call('file.choosePath', { title: 'Select Plane STL File', filters: [{ name: 'STL Files', extensions: ['stl'] }], directory: false })
+    if (chosen) set(chosen)
+  }
+  return (
+    <>
+      <Button size="small" onClick={() => void pick()}><span className="el" style={{ maxWidth: 110 }}>{path.split(/[\\/]/).pop() || 'Choose File…'}</span></Button>
+      <Button size="small" disabled={!path} onClick={() => set(null)}>Default</Button>
+    </>
+  )
 }
 function Toggle({ label, setting, off = false }: { label: string; setting: string; off?: boolean }) {
   const [on, set] = useSetting(setting, !off)

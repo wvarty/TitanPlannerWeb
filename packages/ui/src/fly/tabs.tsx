@@ -20,7 +20,7 @@ export const flyTabs: readonly FlyTab[] = ([
   ['tabStatus', 'Status', 'status'], ['tabInspector', 'Inspector', 'inspector'], ['tabPagePreFlight', 'PreFlight', 'preflight'],
   ['tabScripts', 'Scripts', 'scripts'], ['tabTLogs', 'Logs', 'tlogs'], ['tabPagemessages', 'Messages', 'messages'], ['tabParams', 'Params', 'params'],
   ['tabGauges', 'Gauges', 'gauges'], ['tabTransponder', 'Transponder', 'transponder'], ['tabSwarm', 'Swarm', 'swarm'],
-  ['tabLiveData', 'Live Data', 'livedata'], ['tab3DMap', '3D Map', 'map3d'],
+  ['tabLiveData', 'Live Data', 'livedata'],
 ] as const).map(([id, label, folder]) => ({ id, label, View: view(folder) }))
 /** Which layout flags show each tab; one without any always does. TP FlightData.cs updateDisplayTabControlActions. */
 const flags: Partial<Record<string, readonly DisplayFlag[]>> = {
@@ -33,7 +33,7 @@ const flags: Partial<Record<string, readonly DisplayFlag[]>> = {
 /** TP FlightData.cs Displayed */
 export const isDisplayed = (id: string, display: Display): boolean => flags[id]?.some((f) => display[f]) ?? true
 export const hudDefaults = ['tabQuick', 'tabActions', 'tabVideo', 'tabTuning', 'tabStatus', 'tabInspector', 'tabPagePreFlight', 'tabScripts', 'tabTLogs']
-export const mapDefaults = ['tab3DMap', 'tabPagemessages', 'tabParams', 'tabLiveData']
+export const mapDefaults = ['tabPagemessages', 'tabParams', 'tabLiveData']
 export const removedDefaults = ['tabGauges', 'tabTransponder', 'tabSwarm']
 /** none: the map has the whole of its side until a tab under it is opened (the maintainer's layout) */
 export const mapOpenDefault = ''

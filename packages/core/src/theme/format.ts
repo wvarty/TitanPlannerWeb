@@ -42,11 +42,11 @@ export const tileSchema = z.strictObject({
  * "{accent.color}". A tile that is there keeps its own: no theme changes one.
  */
 export const dashboardSchema = z.strictObject({ resetColors: z.record(z.string().min(1).max(64), z.string().max(100)).optional() })
-/** What is drawn on the maps in another way, and not only in other colors. */
-export const mapSchema = z.strictObject({
-  /** its frame's picture, or an arrow in the colors of `map.vehicle.arrow`. A picture of the person's own goes before both */
-  vehicle: z.enum(['picture', 'arrow']).optional(),
-})
+/**
+ * Read from files written when a theme could have an arrow for the vehicles, so that those still open: nothing is drawn by it
+ * any more. By the maintainer a theme does not say what a vehicle is drawn as, nor in which color (F-83).
+ */
+export const mapSchema = z.strictObject({ vehicle: z.enum(['picture', 'arrow']).optional() })
 export const themeSchema = z.strictObject({
   $schema: z.string().optional(),
   version: z.literal(FORMAT, `This needs "version": ${FORMAT}`),
@@ -70,7 +70,6 @@ export const themeSchema = z.strictObject({
 export type ThemeFile = z.infer<typeof themeSchema>
 export type Panels = z.infer<typeof panelsSchema>
 export type TileLayout = Required<z.infer<typeof tileSchema>>
-export type MapLook = Required<z.infer<typeof mapSchema>>
 
 /** A theme as it was found: its files' texts. */
 export interface ThemeSource { id: string; json: string; css?: string | undefined }

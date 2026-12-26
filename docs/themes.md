@@ -60,7 +60,6 @@ at once, and the app follows its files as they are saved. One with a mistake in 
 | `panels` | `nav`: `mode` and `reveal`; `connection`: `mode`; each with `when` |
 | `tile` | `align`: `start`, `center`; `unit`: beside the `number` or the `label`; `range`: a tile's `bar`, or `none`; `numbers`: `alike` in all tiles, or each as large as it `fit`s; `level`: past a level the whole `tile` has its color, or the `number` alone; `columns`: the most in a row, 0 for as many as fit best; `trend`: the last minute's line `behind` the number, or a small one `beside` it. Which tiles there are is the person's, the same in every theme |
 | `dashboard` | `resetColors`: the colors the dashboard's Reset gives its tiles, by the tile's value (`wp_dist`), `default` for the rest: a color, a color's token, or `""` for the text's. Without it, the ones the dashboard starts with. No theme changes the color of a tile that is there |
-| `map` | `vehicle`: its frame's `picture`, or an `arrow` (`map.vehicle.arrow`, `arrowEdge`, `arrowSize`). A picture the person chose goes before both. The 2D maps |
 | `hud` | `view`: `titan`, `snipes`, `recon`, `legacy` |
 | `hidden` | not in the list: only for others to extend |
 
