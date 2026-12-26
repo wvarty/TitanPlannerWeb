@@ -62,18 +62,18 @@ function Rates() {
   )
 }
 
+/** The first of General, with no card of its own. */
 function Profile() {
   const [list, setList] = useState<{ names: string[]; current: string }>({ names: [], current: '' })
   const read = () => void desktop.call('profiles.list', {}).then(setList, () => undefined)
   useEffect(read, [])
   return (
-    <Card>
-      <span className="cap">Profile</span>
+    <>
       <Line name="Profile in use"><Select label="Profile in use" onCard width={170} value={list.current} placeholder="Default" onChange={(name) => void loadProfile(name).then(read)}
         options={[...(list.current && !list.names.includes(list.current) ? [list.current] : []), ...list.names].map((n) => ({ value: n, label: n || 'Default' }))} /></Line>
       <div className="fx g6"><Button onClick={() => void saveProfile(list.names, list.current).then((saved) => saved && read())}>Save</Button><span className="grow" />
         <Button variant="danger-text" onClick={() => void resetSettings(list.current)}>Reset</Button></div>
-    </Card>
+    </>
   )
 }
 
@@ -132,6 +132,7 @@ function General() {
   return (
     <Card>
       <span className="cap">General</span>
+      <Profile />
       {!inBrowser && <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>}
       <Checkbox checked={autoHide} onChange={setAutoHide} tip="A press on the logo shows it. Choosing a theme sets it to the theme's.">Auto hide left panel when connected</Checkbox>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
@@ -151,14 +152,7 @@ export default function Planner() {
       <h1 className="h1">TitanPlanner</h1>
       <div className="planner">
         <div className="col">
-          <Profile />
-          <Card>
-            <span className="cap">Units</span>
-            <Choose name="Distance" setting="distunits" first="Meters" options={lengths} />
-            <Choose name="Speed" setting="speedunits" first="meters_per_second" options={speeds} />
-            <Choose name="Altitude" setting="altunits" first="Meters" options={lengths} />
-            <span className="t3 s12">Software pages show raw values, not these units.</span>
-          </Card>
+          <General />
           <Appearance />
         </div>
         <div className="col">
@@ -167,14 +161,21 @@ export default function Planner() {
             <span className="cap">Connection</span>
             <Tick setting="auto_connect_usb" on>Auto-connect over USB</Tick>
             <Tick setting="loadwpsonconnect" on>Load waypoints on connect</Tick>
-            <Tick setting="Params_BG">Get this aircraft's parameters in the background</Tick>
-            <Tick setting="param_background_others" on>Get the other aircraft's parameters in the background</Tick>
+            <Tick setting="Params_BG">Load active vehicle's params in background</Tick>
+            <Tick setting="param_background_others" on>Load other vehicle's params in background</Tick>
             {display.displayParamCommitButton && <Tick setting="autoParamCommit" on>Save parameters to storage after a write</Tick>}
             <Tick setting="CHK_resetapmonconnect">Reset on USB connect</Tick>
             <Line name="GCS ID"><NumberField aria-label="GCS ID" onCard width={130} min={1} max={4294967295} value={gcs} onChange={(v) => setGcs(Math.trunc(v))} /></Line>
           </Card>
+          <Card>
+            <span className="cap">Units</span>
+            <Choose name="Distance" setting="distunits" first="Meters" options={lengths} />
+            <Choose name="Speed" setting="speedunits" first="meters_per_second" options={speeds} />
+            <Choose name="Altitude" setting="altunits" first="Meters" options={lengths} />
+            <span className="t3 s12">Software pages show raw values, not these units.</span>
+          </Card>
         </div>
-        <div className="col"><SpeechCard /><General />{!inBrowser && <UpdatesCard />}</div>
+        <div className="col"><SpeechCard />{!inBrowser && <UpdatesCard />}</div>
       </div>
       <Card><span className="cap">Keyboard Shortcuts</span><ShortcutGrid columns={4} /></Card>
     </>

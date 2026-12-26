@@ -17,7 +17,7 @@ Tests: **P** `apps/desktop/tests/planner.spec.ts`, **S** `apps/desktop/tests/sit
 | Severity, No RC receiver, flight summary on disarm, vario | `planner/SpeechCard.tsx`, `speech/vario.ts` | `planner-page.test.ts`: the vario's tones |
 | Log folder, double-click and waypoint click, MAVLink debug | `Planner.tsx`, `linkhost/debug.ts` | not proven |
 | Password for SETUP and CONFIG, TP's hash (`password_protect`, `password`) | `shell/password.tsx`, `shell/navigation.ts` | P: canceled, wrong, right |
-| Profiles: save, replace, load, names, reset | `planner/profiles.ts`, `main/settings.ts` | P: save; `planner-page.test.ts`: names; `apps/desktop/test/settings.test.ts`: files, loading, reset |
+| Profiles: save, replace, load, names, reset. The first of General, which is the first card, by the maintainer | `planner/profiles.ts`, `main/settings.ts` | P: save; `planner-page.test.ts`: names; `apps/desktop/test/settings.test.ts`: files, loading, reset |
 | Every setting in a table (ConfigPlannerAdv.cs) | `planner/AllSettings.tsx` | P |
 | Layouts Basic, Advanced, Custom; a `custom.displayview` beside the app | `stores/display.ts`, `planner/LayoutEditor.tsx` | `display.test.ts`; P: a flag hides SITL |
 | Keyboard shortcuts | `shell/shortcut-list.ts` | `planner-page.test.ts`: the same as in the code |
