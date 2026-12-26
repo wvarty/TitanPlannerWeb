@@ -32,7 +32,7 @@ Building went ahead on the recommended options. None of these has been confirmed
 | ID | Built as | Where |
 |---|---|---|
 | D-01 | GPL-3.0-only | `package.json` in every package |
-| D-02 | "Titan GCS" (named so 2026-12-18), `com.titandynamics.titangcs`, own data folder, installs beside TP | `apps/desktop/electron-builder.yml` |
+| D-02 | "Titan GCS" (named so by the maintainer 2026-12-26; it was "Titan Planner Web" until 0.4.0), `com.titandynamics.titangcs`, own settings and data folders, installs beside TP | `apps/desktop/electron-builder.yml` |
 | D-03 | A, TypeScript plugins | built: JS modules in workers, TP's samples ported (docs/adr/0013-plugins.md) |
 | D-04 | A, Pyodide | built: bundled, offline, in a thread of the link process (docs/adr/0012-python-scripts.md) |
 | D-05 | Every provider carried; those with restrictive terms are marked. The default is Google Hybrid, as the maintainer decided (2026-12-18) | `packages/services/src/tiles` |
@@ -52,7 +52,7 @@ This is not legal advice. Have counsel confirm before the first external release
 
 ### D-02. Product identity
 
-Named "Titan GCS" on 2026-12-18; it was "Titan Planner Next", a working title. Still to decide: application ID, installer identity, whether it installs beside TP (recommended during the transition) and when TP is retired.
+Named "Titan GCS" on 2026-12-26, by the maintainer. It was "Titan Planner Next", a working title, and from 2026-12-18 "Titan Planner Web", until 0.4.0. Nothing is brought over from an installed "Titan Planner Web" (until 0.4.0): only its makers had it. Still to decide: when TP is retired.
 
 ### D-03. Plugins
 
@@ -136,7 +136,7 @@ Needed from Titan Dynamics: the official logo as vector (the mark in `design/ico
 
 ### D-14. Data folders, updates, hosting
 
-- Share `Documents/TitanPlanner` with TP for logs and user files (recommended), or keep fully separate?
+- Share `Documents/TitanPlanner` with TP for logs and user files, or keep fully separate? Separate, by the maintainer 2026-12-26: `Documents/Titan GCS`, and the import copies TP's files.
 - Accept Electron-style whole-bundle updates in place of TP's changed-files-only updates (recommended), or build file-level updates?
 - Where are releases hosted; who holds the Windows signing certificate and the Apple developer account?
 

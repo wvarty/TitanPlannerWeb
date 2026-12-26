@@ -33,7 +33,7 @@ export class Importer {
   readonly #documents: string
   readonly #to: string
   #running = false
-  /** `to`: the data folder, which is TP's own where both are installed; then there is nothing to copy */
+  /** `to`: the data folder. From a folder that is that one, only the settings are taken */
   constructor(settings: Settings, documents: string, to: string) {
     this.#settings = settings
     this.#documents = documents

@@ -173,5 +173,6 @@ When they disagree: behaviour follows Titan Planner, appearance follows the mock
 - Keep commits small and named for the parity ID they advance, for example `P-CONN-04: UDP client link`.
 - **Product identity and data folders.** The app is "Titan GCS", `com.titandynamics.titangcs`
   (`apps/desktop/electron-builder.yml`). Its settings folder is the Electron user data folder named after it (on macOS
-  `~/Library/Application Support/Titan GCS`); its data folder (logs, parameters, tiles, SRTM) is Titan
-  Planner's `Documents/TitanPlanner`. It installs beside Titan Planner.
+  `~/Library/Application Support/Titan GCS`); its data folder (logs, parameters, tiles, SRTM) is
+  `Documents/Titan GCS`. It installs beside Titan Planner, whose settings and files it imports. A test keeps the former
+  name out (`apps/desktop/test/name.test.ts`): it was Titan Planner Web until 0.4.0.

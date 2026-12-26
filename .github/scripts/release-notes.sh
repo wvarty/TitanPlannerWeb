@@ -30,6 +30,12 @@ base=
 since_md=
 since_txt=
 
+# every release's tag, the newest first
+releases() {
+  git tag -l 'TitanGCS-*' --sort=-v:refname
+  git tag -l 'TitanPlannerWeb-*' --sort=-v:refname # their name until 0.4.0
+}
+
 # since <tag>: measure from that release
 since() {
   base=$(git rev-parse "$1^{commit}")
@@ -39,11 +45,11 @@ since() {
 
 case $channel in
   dev)
-    tag=$(git tag -l 'TitanGCS-*' --sort=-v:refname | head -n 1)
+    tag=$(releases | head -n 1)
     [ -z "$tag" ] || since "$tag"
     ;;
   main)
-    for tag in $(git tag -l 'TitanGCS-*' --sort=-v:refname); do
+    for tag in $(releases); do
       commit=$(git rev-parse "$tag^{commit}")
       if [ "$commit" != "$head" ] && git merge-base --is-ancestor "$commit" "$head"; then
         since "$tag"

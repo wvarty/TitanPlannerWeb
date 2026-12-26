@@ -14,7 +14,7 @@ import { onThemes, prepareThemes, readOwnThemes, watchThemes } from './themes.ts
 import { WebViews } from './web-view.ts'
 import type { Windows } from './windows.ts'
 
-/** TP's folders, shared with it (Settings.GetUserDataDirectory, GetDefaultLogDir). */
+/** The folders TP has (Settings.GetUserDataDirectory, GetDefaultLogDir), under this app's own name. */
 export function folders(settings: Settings): { dataDir: string; logDir: string } {
   const dataDir = join(app.getPath('documents'), 'Titan GCS')
   return { dataDir, logDir: settings.get('logdirectory') || join(dataDir, 'logs') }

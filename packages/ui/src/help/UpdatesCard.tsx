@@ -3,8 +3,9 @@ import type { AppInfo } from '@tgcs/core/api/desktop.ts'
 import { Button, Card, Checkbox, LinkButton, showError, showMessage } from '../components/index.ts'
 import { checkForUpdate, update, useUpdate } from '../shell/platform.tsx'
 import { desktop, useSetting } from '../stores/index.ts'
+import { repository } from './links.ts'
 
-export const releasesUrl = 'https://github.com/Titan-Dynamics/TitanPlanner/releases'
+export const releasesUrl = `${repository}/releases`
 export const openPage = (url: string): void => void desktop.call('shell.openExternal', { url }).catch((e: unknown) => showError('The page was not opened', e))
 let known: AppInfo | undefined
 export function useAppInfo(): AppInfo | undefined {
