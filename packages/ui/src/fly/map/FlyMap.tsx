@@ -111,10 +111,8 @@ function ViewSwitch({ vehicle }: { vehicle: boolean }) {
   return (
     <div className="fly-view">
       <NorthButton />
-      {/* 3D is lit while the map is tilted, and a press on it then levels the map again: from above none of them is chosen */}
-      <Segmented<'2d' | '3d' | 'chase' | 'fpv'> look="accent" label="View" value={mode}
-        onChange={(v) => setMode(v === '3d' && mode === '3d' ? '2d' : v)} options={[
-          { value: '3d', label: '3D', tip: 'Tilts the map, and levels it again. Or drag with the middle button' },
+      <Segmented<'2d' | '3d' | 'chase' | 'fpv'> look="accent" label="View" value={mode} onChange={setMode} options={[
+          { value: '2d', label: '2D', tip: 'From above' }, { value: '3d', label: '3D', tip: 'Or drag with the middle button' },
           { value: 'chase', label: 'Chase', disabled: !vehicle, tip: 'Behind the vehicle. Drag to go round it, scroll to come closer' }, { value: 'fpv', label: 'FPV', disabled: !vehicle, tip: `From the vehicle (${keysText('Alt+F')})` },
         ]} />
     </div>

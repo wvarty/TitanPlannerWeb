@@ -9,7 +9,7 @@
 .letterbox>div{width:min(100cqw,177.78cqh);aspect-ratio:16/9}
 .letterbox.narrow>div{width:min(100cqw,133.33cqh);aspect-ratio:4/3}
 .letterbox.free>div{width:min(100cqw,200cqh);height:min(100cqh,100cqw);aspect-ratio:auto}
-.fly-progress{position:absolute;left:60px;right:64px;top:12px;height:36px;padding:0 12px;gap:12px;pointer-events:none}
+.fly-progress{position:absolute;left:60px;right:64px;top:12px;height:36px;padding:0 24px;gap:12px;pointer-events:none}
 .fly-progress .line{container-type:inline-size;flex:1 1 0;min-width:40px;height:4px;border-radius:2px;background:var(--p4);position:relative}
 .fly-progress .line>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--tk-progress-flown)}
 .fly-progress .line>b{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:var(--tk-map-waypoint-radius);background:var(--t3);box-shadow:0 0 0 2px var(--float)}

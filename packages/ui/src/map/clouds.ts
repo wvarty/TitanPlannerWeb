@@ -35,6 +35,8 @@ void main() {
   gl_Position = place * vec4(position.xy * halfSize, z, 1.0);
 }`
 const wrap = (v: number): number => v - Math.floor(v)
+/** no camera higher than this is under a cloud, in meters above sea level: the highest ground, TP's 1500 m over it, the layers and the vehicle's 1000 m */
+const HIGHEST = 30_000
 /** how far under a layer the camera is before it is all there, in meters */
 const RISE = 900
 /** the clouds drift: drawn again this often while they are in sight and nothing else moves the map, in ms */
@@ -87,6 +89,8 @@ class Clouds implements CustomLayerInterface {
     const density = readSetting('map3d_cloud_density', DEFAULT_DENSITY)
     if (!(density > 0)) return
     const map = this.#map, eye = cameraEye(map)
+    // from far above there are none: the highest is a few kilometers over the ground
+    if (eye.alt > HIGHEST) return
     const ground = map.queryTerrainElevation([eye.lng, eye.lat]) ?? 0
     // TP: 1500 m over the ground and 1000 m over the vehicle at least, and there by and by
     const selected = useVehicles.getState().selected, mine = selected === undefined ? undefined : fastRef(selected).current

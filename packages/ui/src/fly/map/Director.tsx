@@ -4,7 +4,7 @@ import type { VehicleKey } from '@tpn/core/api/link.ts'
 import { depthRange, fit, fovFor, freeZoom, fromWheel, mapMode, setDriven, TILT, TRACKPAD, type MapMode } from '../../map/camera.ts'
 import { useMap } from '../../map/MapView.tsx'
 import { posesOf, type Pose } from '../../map/poses.ts'
-import { away, blend, distanceOf, ease, eyeOf, zoomOf, type View } from '../../map/views.ts'
+import { away, blend, distanceOf, ease, eyeOf, onMap, zoomOf, type View } from '../../map/views.ts'
 import { useMap3D } from '../../map3d/settings.ts'
 import { readSetting } from '../../stores/index.ts'
 
@@ -63,7 +63,8 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
     const turn = (dx: number, dy: number) => { place = { ...place, angle: place.angle + dx * ROUND, lift: Math.max(LOWEST, Math.min(HIGHEST, place.lift + dy * UP)) } }
     const closer = (by: number) => { place = { ...place, range: Math.max(NEAREST * span(), Math.min(FARTHEST * span(), place.range * by)) } }
     let place = behind()
-    let was = mapMode(map), flight: { from: View; start: number } | undefined
+    /** a flight from a view, begun then; `moving`: it took over from one that was on its way, so it starts at speed and only slows in */
+    let was = mapMode(map), flight: { from: View; start: number; moving: boolean } | undefined
     /** the view last put up while the camera is driven from here; none while the map has its own */
     let shown: View | undefined, driven = false
     /** how far the middle of the free view is from the vehicle, which goes to nothing; whether it is held to it */
@@ -121,7 +122,7 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
       eye.alt = Math.max(eye.alt, under + CLEAR)
       const over = Math.max(1, eye.alt - under), most = Math.max(AHEAD, over * 3)
       const reach = slope < -0.5 ? Math.min(most, over / Math.sin(-slope * RAD)) : most
-      const to = away(eye, v.bearing, Math.cos(slope * RAD) * reach)
+      const to = onMap(away(eye, v.bearing, Math.cos(slope * RAD) * reach))
       if (Math.abs(map.getVerticalFieldOfView() - v.fov) > 0.005) map.setVerticalFieldOfView(v.fov)
       map.jumpTo({ ...map.calculateCameraOptionsFromTo(new LngLat(eye.lng, eye.lat), eye.alt, new LngLat(to.lng, to.lat), eye.alt + Math.sin(slope * RAD) * reach), bearing: v.bearing, pitch: v.pitch, roll: v.roll })
       depthRange(map, { near: Math.max(0.05, Math.min(v.d * 0.15, over * 0.3)), far: Math.max(FAR, v.d * 4) })
@@ -163,9 +164,10 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
       const dt = last ? Math.min(1, (now - last) / 1000) : 0
       last = now
       if (m !== was) {
-        // between two free views the map tilts by itself (camera.ts); any other change is flown
-        if (p && (rigged(m) || rigged(was))) {
-          flight = { from: shown ?? viewOf(), start: now }
+        // Between two free views the map tilts by itself (camera.ts); any other change is flown. One that comes while a flight is
+        // on its way starts a new one from where the camera is: the old one's end has changed under it
+        if (p && (rigged(m) || rigged(was) || flight)) {
+          flight = { from: shown ?? viewOf(), start: now, moving: flight !== undefined }
           drive(true)
         }
         if (m === 'chase') place = behind()
@@ -175,7 +177,7 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
       if (!p) return void (driven && land(undefined))
       if (flight) {
         const k = Math.min(1, (now - flight.start) / FLIGHT)
-        const v = blend(flight.from, target(m, p, flight.from), ease(k))
+        const v = blend(flight.from, target(m, p, flight.from), flight.moving ? 1 - (1 - k) ** 3 : ease(k))
         show(v)
         if (k < 1) return
         flight = undefined

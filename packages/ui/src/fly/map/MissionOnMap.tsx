@@ -118,14 +118,12 @@ export function MissionProgressBar() {
   const numbered = new Set<number>()
   points.reduce((before, at, i) => (at - before < total * 0.07 ? before : (numbered.add(i), at)), -total)
   return (
-    <div className="pill fly-progress" data-part="mission-strip" role="progressbar" aria-label="Mission progress" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(done)}>
-      <span className="cap">Mission</span>
+    <div className="pill fly-progress" data-part="mission-strip" role="progressbar" aria-label="Mission progress" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(done)} aria-valuetext={`${text(done)} / ${text(total)}`}>
       <div className="line" data-part="mission-line">
         <i style={{ width: `${(done / total) * 100}%` }} />
         {points.map((at, i) => <b key={i} data-part="mission-mark" data-state={flying && done >= at ? 'done' : flying && ends[i] === wpno ? 'next' : 'ahead'} className={cx(done >= at && flying && 'done', flying && ends[i] === wpno && 'next', numbered.has(i) && 'num')} style={{ left: `${(at / total) * 100}%` }}>{numbered.has(i) && (ends[i] || 'H')}</b>)}
         {flying && <em data-part="mission-vehicle" style={{ left: `${(done / total) * 100}%` }} />}
       </div>
-      <span className="n nw s12">{text(done)} / {text(total)}</span>
     </div>
   )
 }

@@ -125,7 +125,7 @@ void main() {
  * An aircraft's own shape is there up to this tilt, in degrees, and past it only its light is. It comes and goes over this
  * long, in ms, once the tilt has gone over that line or back: by the clock, and not by how far the map is tilted.
  */
-const SHAPE_TO = 75, SHAPE_MS = 350
+const SHAPE_TO = 65, SHAPE_MS = 350
 /** half an aircraft's picture is no smaller than this in the air, in meters */
 const SHEET_REAL = 30
 /** an aircraft's circle is TP's ADSB Size across, a fifth of it on the ground, and no smaller than this on the screen, in pixels */

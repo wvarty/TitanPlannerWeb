@@ -20,6 +20,12 @@ export type MapMode = '2d' | '3d' | 'chase' | 'fpv'
 export const TILT = 50, MAX_PITCH = 80
 /** the camera's angle of view from above, MapLibre's own at a tilt, and the tilt by which it has gone from the one to the other */
 const FLAT_FOV = 2, FOV = 36.87, FULL = 25
+/**
+ * From further out than this zoom, as the map's bar has it, the map is seen from above only: tilted, the whole world is a slab
+ * with the sky round it, and its edges walls. By the maintainer.
+ */
+const FLAT_UNDER = 10
+const farOut = (map: GlMap): boolean => map.getZoom() + 1 < FLAT_UNDER
 /** degrees for a pixel dragged with the middle button, and for one of two fingers */
 const TURN = 0.3, FINGERS = 0.25
 /** the setting that has two fingers on a trackpad turn the map: on until turned off */
@@ -117,6 +123,8 @@ export function dress(map: GlMap): void {
   map.once('remove', off)
   map.on('pitch', () => fit(map))
   map.on('resize', () => fit(map))
+  // zoomed out past the line while tilted, it levels; not on its own way in from there
+  map.on('zoom', () => { if (mapMode(map) === '3d' && farOut(map) && !glides.has(map) && !cameraOf(map).driven) setMapMode(map, '2d') })
   fit(map)
 }
 function note(map: GlMap, mode: MapMode): void {
@@ -136,7 +144,8 @@ export function setMapMode(map: GlMap, mode: MapMode): void {
   const rig = (m: MapMode) => m === 'chase' || m === 'fpv'
   if (!rig(was) && rig(mode)) cameraOf(map).zoom = map.getZoom()
   note(map, mode)
-  if (!rig(was) && !rig(mode)) settle(map)
+  // not while the camera is flown: what flies it takes it to the new view from where it is
+  if (!rig(was) && !rig(mode) && !cameraOf(map).driven) settle(map)
 }
 /** The zoom the map had before its camera went with a vehicle. */
 export const freeZoom = (map: GlMap): number | undefined => cameraOf(map).zoom
@@ -149,14 +158,16 @@ const halt = (map: GlMap): void => {
  * Tilts and turns the map over a while. Not MapLibre's own easing: the map that follows a vehicle is put in its place every
  * frame, which ends that one.
  */
-function glide(map: GlMap, to: { pitch: number; bearing?: number }, ms: number): void {
+function glide(map: GlMap, to: { pitch: number; bearing?: number; zoom?: number | undefined }, ms: number): void {
   halt(map)
-  const from = { pitch: map.getPitch(), bearing: map.getBearing(), roll: map.getRoll() }
+  const from = { pitch: map.getPitch(), bearing: map.getBearing(), roll: map.getRoll(), zoom: map.getZoom() }
   const turn = to.bearing === undefined ? 0 : ((to.bearing - from.bearing + 540) % 360) - 180
   const start = performance.now()
   const step = (now: number) => {
     const t = Math.min(1, Math.max(0, (now - start) / ms)), k = ease(t)
-    try { map.jumpTo({ pitch: from.pitch + (to.pitch - from.pitch) * k, bearing: from.bearing + turn * k, roll: from.roll * (1 - k) }) } catch { return }
+    try {
+      map.jumpTo({ pitch: from.pitch + (to.pitch - from.pitch) * k, bearing: from.bearing + turn * k, roll: from.roll * (1 - k), ...(to.zoom !== undefined && { zoom: from.zoom + (to.zoom - from.zoom) * k }) })
+    } catch { return }
     if (t < 1) return void glides.set(map, requestAnimationFrame(step))
     glides.delete(map)
   }
@@ -170,13 +181,15 @@ export function faceNorth(map: GlMap): void {
 export function settle(map: GlMap): void {
   fit(map)
   if (mapMode(map) === '2d') glide(map, { pitch: 0, bearing: 0 }, 900)
-  else if (mapMode(map) === '3d') glide(map, { pitch: TILT }, 900)
+  // from too far out for it, it comes in as it tilts
+  else if (mapMode(map) === '3d') glide(map, { pitch: TILT, zoom: farOut(map) ? FLAT_UNDER - 1 : undefined }, 900)
 }
 
 /** Turns the map about its middle. From above, that makes it the 3D view; turned all the way down again, it is the 2D one. */
 function orbit(map: GlMap, bearing: number, pitch: number): void {
   halt(map)
-  const to = Math.max(0, Math.min(MAX_PITCH, map.getPitch() + pitch))
+  // from far out it turns and does not tilt
+  const to = farOut(map) ? 0 : Math.max(0, Math.min(MAX_PITCH, map.getPitch() + pitch))
   if (mapMode(map) === '2d' && to > 0) note(map, '3d')
   else if (mapMode(map) === '3d' && to === 0) note(map, '2d')
   map.jumpTo({ bearing: map.getBearing() + bearing, pitch: to })

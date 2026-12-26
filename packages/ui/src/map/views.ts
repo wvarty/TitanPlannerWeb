@@ -20,9 +20,12 @@ const RAD = Math.PI / 180, AROUND = 40075016.686
 
 export const away = (from: { lat: number; lng: number }, bearing: number, meters: number): { lat: number; lng: number } =>
   ({ lat: from.lat + (Math.cos(bearing * RAD) * meters) / 111_320, lng: from.lng + (Math.sin(bearing * RAD) * meters) / (111_320 * Math.cos(from.lat * RAD)) })
-/** Where the eye is. */
+/** A place as the map can have it: within its latitudes, and once round. What is worked out by distances can be past either. */
+export const onMap = <P extends { lat: number; lng: number }>(p: P): P =>
+  ({ ...p, lat: Math.max(-85, Math.min(85, Number.isFinite(p.lat) ? p.lat : 0)), lng: Number.isFinite(p.lng) ? ((((p.lng + 180) % 360) + 360) % 360) - 180 : 0 })
+/** Where the eye is. From far out and at a tilt that is past the map's edge: it is kept on it. */
 export function eyeOf(v: View): { lat: number; lng: number; alt: number } {
-  return { ...away(v, v.bearing + 180, v.d * Math.sin(v.pitch * RAD)), alt: v.alt + v.d * Math.cos(v.pitch * RAD) }
+  return onMap({ ...away(v, v.bearing + 180, v.d * Math.sin(v.pitch * RAD)), alt: v.alt + v.d * Math.cos(v.pitch * RAD) })
 }
 /** MapLibre's zoom for an eye that far from the middle of a view `height` pixels high, and the distance for a zoom. */
 export const zoomOf = (d: number, fov: number, lat: number, height: number): number => Math.log2((AROUND * Math.cos(lat * RAD) * height) / 2 / (Math.tan((fov * RAD) / 2) * 512 * d))
