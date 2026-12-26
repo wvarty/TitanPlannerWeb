@@ -33,6 +33,8 @@ function useFast(key: string | undefined) {
 }
 
 /** What the HUD shows now, with the settings that go into it. `clear`: without the horizon, for over a picture. */
+/** The setting for the HUD's easing between reports, in every style: on until it is turned off. Ours */
+export const SMOOTH = 'HUD_SmoothMovement'
 /** `clear`: with nothing of its own behind the marks. `overMap`: what shows through then is the map, and not a video. */
 export function useHud(clear = false, overMap = false) {
   const vehicle = useSelectedVehicle()
@@ -95,6 +97,8 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
   const video = useHudVideo() && !overlay
   const { data, options, aspect, showCells, view, choices, itemsMenu } = useHud(overlay || video, overlay)
   const [marks] = useSetting(OVERLAY, true)
+  // ours: the HUD eased between the vehicle's reports, as its model on the map is, until it is turned off
+  const [smooth] = useSetting(SMOOTH, true)
   const [menu, setMenu] = useState<{ x: number; y: number }>()
   const [picking, setPicking] = useState(false)
   const [gps, setGps] = useState<Element>()
@@ -103,7 +107,7 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
   const plugins = usePluginHud(options)
 
   const { View } = view
-  if (overlay) return <View data={data} options={plugins.options} onPaint={plugins.onPaint} />
+  if (overlay) return <View data={data} options={plugins.options} onPaint={plugins.onPaint} smooth={smooth} of={vehicle} />
 
   // TP's, in its order: contextMenuStripHud
   const entries: MenuEntry[] = [
@@ -115,12 +119,13 @@ export function HudPane({ onSwap, popOut = false, overlay = false }: { onSwap?: 
     ...(onSwap ? [{ label: 'Swap With Map', onSelect: onSwap }] : []),
     ...(view.oneGround ? [] : [{ label: 'Alt Ground Color', checked: choices.altGround, onSelect: () => writeSetting(ALT, !choices.altGround) }]),
     { label: 'Battery Cell Voltage', checked: showCells, onSelect: () => { void toggleCells(showCells) } },
+    { label: 'Smooth movement', checked: smooth, onSelect: () => writeSetting(SMOOTH, !smooth) },
     ...pluginMenu('hudMenu'),
   ]
   return (
     <>
       <HudBackground free={aspect === 'free'} />
-      <View data={data} options={plugins.options} onPaint={plugins.onPaint} hidden={video && !marks}
+      <View data={data} options={plugins.options} onPaint={plugins.onPaint} hidden={video && !marks} smooth={smooth} of={vehicle}
         onZone={(zone, at) => {
           if (plugins.onZone(zone)) return
           // Snipes' GPS marks say what each receiver has
