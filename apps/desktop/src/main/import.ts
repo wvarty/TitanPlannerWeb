@@ -8,8 +8,6 @@ import { parseTpConfig, type Settings } from './settings.ts'
 
 const temporary = '.migrating'
 const margin = 512 * 1024 * 1024
-/** Set once the person has answered. */
-const answered = 'tp_import'
 /** Ones that mean something only on the computer, or to the program, they came from. */
 const own = /^(MainLocX|MainLocY|MainHeight|MainWidth|MainMaximised|update_check|beta_updates|update_tried|last_version|welcomed|tp_import|.*SplitterDistance)$/
 
@@ -30,30 +28,19 @@ export function lookIn(folder: string, names: readonly string[]): { settings: Re
 
 export class Importer {
   readonly #settings: Settings
-  readonly #documents: string
   readonly #to: string
   #running = false
   /** `to`: the data folder. From a folder that is that one, only the settings are taken */
-  constructor(settings: Settings, documents: string, to: string) {
+  constructor(settings: Settings, to: string) {
     this.#settings = settings
-    this.#documents = documents
     this.#to = to
   }
 
-  /** TP's folder, or that of the Mission Planner it replaced (Settings.PreviousAppConfigNames). */
-  async offer(): Promise<ImportOffer | null> {
-    if (this.#settings.get(answered) !== undefined) return null
-    const folder = ['TitanPlanner', 'Mission Planner'].map((n) => join(this.#documents, n)).find((f) => existsSync(join(f, 'config.xml')))
-    return folder === undefined ? null : this.look(folder)
-  }
   async look(folder: string): Promise<ImportOffer> {
     const names = await readdir(folder)
     if (!names.some((n) => /^config(_\w+)?\.xml$/.test(n))) throw new Error(`There is no config.xml in ${folder}. Choose Titan Planner's folder: in Windows it is Documents\\TitanPlanner.`)
     const { settings, profiles } = lookIn(folder, names)
     return { folder, settings: Object.keys(settings).length, profiles: [...profiles.keys()] }
-  }
-  decline(): void {
-    this.#settings.set({ [answered]: 'declined' })
   }
 
   /** Copies the files first: the settings may name them. What is here already stays, so one that was stopped goes on where it was. */
@@ -64,8 +51,7 @@ export class Importer {
       const { settings, profiles } = lookIn(folder, await readdir(folder))
       const { files, failed } = await this.#copy(folder, signal, onProgress)
       const added = [...profiles].filter(([name, values]) => this.#settings.addProfile(name, values)).map(([name]) => name)
-      // not marked as done: those that failed are tried again by the next one
-      this.#settings.set({ ...settings, ...(failed ? {} : { [answered]: 'done' }) })
+      this.#settings.set(settings)
       return { settings: Object.keys(settings).length, profiles: added, files, failed }
     } finally {
       this.#running = false

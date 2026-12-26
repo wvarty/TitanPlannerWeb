@@ -91,7 +91,7 @@ test('each Web Tool opens its own site, and one that asks for a device is given 
 })
 
 test.describe('beside Titan Planner', () => {
-  test('its settings are offered once, and imported', async () => {
+  test('a start does not ask for its settings; SETTINGS imports them', async () => {
     const { launch } = await import('./app.ts')
     const { mkdir, mkdtemp, readFile, rm, writeFile } = await import('node:fs/promises')
     const { tmpdir } = await import('node:os')
@@ -103,22 +103,24 @@ test.describe('beside Titan Planner', () => {
     await writeFile(join(theirs, 'config.xml'), config)
     await writeFile(join(theirs, 'param', 'quad.param'), 'A,1\n')
     await writeFile(join(userData, 'settings.json'), JSON.stringify({ offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal' }))
-    let running = await launch(userData, '')
+    const running = await launch(userData, '')
     try {
       const { page } = running
-      await expect(page.getByRole('alertdialog')).toContainText('Import 2 settings?')
+      await page.locator('.app').waitFor()
+      await page.waitForTimeout(1000)
+      await expect(page.getByRole('alertdialog')).toHaveCount(0)
+      await running.app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [p] }) }, theirs)
+      await go(page, 'SETTINGS')
+      await page.getByRole('button', { name: 'Import from Titan Planner…' }).click()
+      await expect(page.getByRole('alertdialog')).toContainText('Import 2 settings')
       await shot(page, 'import')
       await page.getByRole('button', { name: 'Import', exact: true }).click()
       await expect(page.getByRole('alertdialog')).toContainText('2 settings and 1 file were imported.')
       await running.stop()
       const settings = JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>
-      expect(settings).toMatchObject({ distunits: 'Feet', tp_import: 'done' })
+      expect(settings).toMatchObject({ distunits: 'Feet' })
       expect(await readFile(join(userData, 'TitanGCS', 'param', 'quad.param'), 'utf8')).toBe('A,1\n')
       expect(await readFile(join(theirs, 'config.xml'), 'utf8')).toBe(config)
-      running = await launch(userData, '')
-      await running.page.locator('.app').waitFor()
-      await running.page.waitForTimeout(1000)
-      await expect(running.page.getByRole('alertdialog')).toHaveCount(0)
     } finally {
       await running.stop().finally(() => rm(userData, { recursive: true, force: true }))
     }

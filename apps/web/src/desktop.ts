@@ -131,10 +131,8 @@ export function serveDesktop(port: Port, win: Window, { settings, mounts, lines,
     'update.check': notHere('Updates are installed'),
     'update.download': notHere('Updates are installed'),
     'update.install': notHere('Updates are installed'),
-    'import.offer': () => null,
     'import.look': notHere('Titan Planner’s settings are imported'),
     'import.run': notHere('Titan Planner’s settings are imported'),
-    'import.decline': () => undefined,
     'app.stayAwake': async ({ on }) => {
       if (on && 'wakeLock' in navigator) await (awake ??= navigator.wakeLock.request('screen'))
       else {

@@ -1,7 +1,7 @@
 /** The main window's part of what the desktop app does: the import of TP's settings, the notice of an update, staying awake. */
 import type { ImportOffer, ImportProgress, UpdateCheck } from '@tgcs/core/api/platform.ts'
 import { create } from 'zustand'
-import { ConfirmDialog, ProgressDialog } from '../components/index.ts'
+import { ProgressDialog } from '../components/index.ts'
 import { ask, confirm, showError, showMessage } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { inBrowser } from '../stores/browser.ts'
@@ -33,25 +33,15 @@ async function withProgress<T>(title: string, run: (signal: AbortSignal, onProgr
 }
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-/** Asked once, as the app is first started beside Titan Planner. DataFolderMigration.cs */
-async function offerImport(): Promise<void> {
-  const found = await desktop.call('import.offer', {})
-  if (!found) return
-  const yes = await ask<boolean>((done) => (
-    <ConfirmDialog title="Import from Titan Planner" action="Import" cancel="Don't Import" onAnswer={done}
-      text={`Titan Planner's settings were found in\n${found.folder}\n\nImport ${what(found)}? Titan Planner's own files are not changed. You can also import later, from HELP.`} />
-  ))
-  if (yes) await runImport(found)
-  else await desktop.call('import.decline', {})
-}
 const what = (o: ImportOffer) => [count(o.settings, 'setting'), ...(o.profiles.length ? [count(o.profiles.length, 'profile')] : [])].join(' and ')
 async function runImport({ folder }: ImportOffer): Promise<void> {
   const r = await withProgress('Importing from Titan Planner', (signal, onProgress) => desktop.call('import.run', { folder }, { signal, onProgress }))
-  if (!r) return void toast({ title: 'The import was canceled', text: 'Import again from HELP to go on with it.' })
+  if (!r) return void toast({ title: 'The import was canceled', text: 'Import again from SETTINGS to go on with it.' })
   const did = [`${count(r.settings, 'setting')}${r.profiles.length ? `, ${count(r.profiles.length, 'profile')} (${r.profiles.join(', ')})` : ''} and ${count(r.files, 'file')} were imported.`,
     ...(r.failed ? [`${count(r.failed, 'file')} could not be copied. Import again to try once more.`] : []), 'Some settings count from the next start.']
   await showMessage('Import from Titan Planner', did.join('\n'))
 }
+/** From SETTINGS alone: by the maintainer a start never asks, where Titan Planner's own does. DataFolderMigration.cs */
 export async function importFromFolder(): Promise<void> {
   try {
     const folder = await desktop.call('file.choosePath', { title: "Choose Titan Planner's folder (Documents\\TitanPlanner)", filters: [], directory: true })
@@ -139,5 +129,5 @@ export function startPlatform(): void {
   }
   setInterval(follow, 2000)
   // the server has the newest version, and the browser no folder of Titan Planner's
-  if (!inBrowser) void offerImport().catch((e: unknown) => showError('Import from Titan Planner', e)).then(welcome).then(lookOnceADay)
+  if (!inBrowser) void welcome().then(lookOnceADay)
 }

@@ -18,12 +18,9 @@ export const platformMethods = {
   'update.download': method(z.object({})).returns<{ install: boolean; file: string }, ImportProgress>(),
   /** Closes the app, puts the new one in its place and starts it. */
   'update.install': method(z.object({})).returns<void>(),
-  /** Titan Planner's settings on this computer, until they were imported or declined. */
-  'import.offer': method(z.object({})).returns<ImportOffer | null>(),
   /** What is in a folder the person chose. */
   'import.look': method(z.object({ folder: z.string() })).returns<ImportOffer>(),
   'import.run': method(z.object({ folder: z.string() })).returns<ImportResult, ImportProgress>(),
-  'import.decline': method(z.object({})).returns<void>(),
   /** A vehicle is armed: the screen stays on. */
   'app.stayAwake': method(z.object({ on: z.boolean() })).returns<void>(),
 } as const
