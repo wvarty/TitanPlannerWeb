@@ -19,7 +19,7 @@ import { keysText } from '../../shell/shortcut-list.ts'
 import { useShortcut } from '../../shell/shortcuts.ts'
 import { AreaSelect, MapView, PropagationLayer, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat, type MapViewProps } from '../../map/index.ts'
 import { desktop, fastRef, readField, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
-import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
+import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera, type Point } from './commands.tsx'
 import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
 import { MapSettings, TRACK } from './MapSettings.tsx'
 import { RemoteIdStatus } from '../../windows/outputs/RemoteIdStatus.tsx'
@@ -27,7 +27,9 @@ import { MapPictures } from '../../windows/outputs/web-images.ts'
 import { Airspace } from '../../map/airspace/Airspace.tsx'
 import { AdsbLayer } from '../../map/airspace/AdsbLayer.tsx'
 import { AisLayer } from '../../map/airspace/AisLayer.tsx'
-import { PoiLayer, poiMenu } from '../../map/poi/PoiLayer.tsx'
+import { clickTaken, takeClick } from '../../map/clicks.ts'
+import { pinMark } from '../../map/PointerMark.tsx'
+import { insertPoi, PoiLayer, poiMenu } from '../../map/poi/PoiLayer.tsx'
 import { KmlLayer } from '../../plan/kml-overlay.tsx'
 import { MissionOnMap, MissionProgressBar } from './MissionOnMap.tsx'
 import { OrbitLayer } from '../stacked-orbit/OrbitLayer.tsx'
@@ -43,11 +45,33 @@ recordTracks()
 /** The map of the FLY screen: TP's 2D map (FlightData.cs gMapControl1, DataMapOverlay.cs) and its 3D map (Controls/Map3D) in one (F-80). */
 export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the map now */ still: boolean; onHold(at: LngLat): void; children: ReactNode } } = {}) {
   const [provider] = useSetting('MapType', '')
-  const [doubleClick] = useSetting('DoubleClickFlyToHere', true)
   // only its button ends it: a map that is dragged away comes back to the vehicle (Director.tsx)
   const [follows, setFollows] = useSetting('CHK_autopan', true)
   const following = follows && !touch?.still
-  const [menu, setMenu] = useState<{ at: LngLat; x: number; y: number }>()
+  const [menu, setMenu] = useState<{ at: LngLat; x: number; y: number; quick?: true }>()
+  // a press on the bare map opens the few things of its menu that are done most, once it is clear that it is not the first of
+  // a double press, which flies there
+  const pressed = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(pressed.current), [])
+  // A press that closes a menu, or the box that asks for an altitude, does only that: it opens no menu where it fell, and
+  // is not the first of a double press that flies there. Known as it comes down, before the menu has heard of it.
+  const closing = useRef({ now: false, at: -Infinity })
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest('.map')) return
+      const open = document.querySelector('.pop.menu:not(.leaving)') !== null
+      closing.current = { now: open, at: open ? performance.now() : closing.current.at }
+    }
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [])
+  // The place something is asked about, a menu or a box, stays marked until it is answered: the map under it may move on with
+  // the vehicle (PointerMark.tsx pinMark)
+  const [asked, setAsked] = useState<LngLat>()
+  const keep = (at: LngLat) => (what: Promise<unknown>): void => {
+    setAsked(at)
+    void what.catch(() => undefined).finally(() => setAsked((a) => (a === at ? undefined : a)))
+  }
   const [settings, setSettings] = useState(false)
   const overlap = usePhotos((s) => s.overlap)
   const vehicle = useSelectedKey()
@@ -62,9 +86,24 @@ export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the 
       <GimbalStage>
       <MapView provider={provider} label="Map" tilt
         {...(!touch && { onDoubleClick: (at, e) => {
-          // a waypoint's own click is the one that counts there
-          if (doubleClick && !(e.originalEvent.target as Element).closest('.wpm')) void flyToHere(at)
-        }, onClick: (at, e) => { if (e.originalEvent.ctrlKey) void flyToHere(at) }, onContextMenu: (at, e) => setMenu({ at, x: e.clientX, y: e.clientY }) } satisfies Partial<MapViewProps>)}>
+          clearTimeout(pressed.current)
+          if (performance.now() - closing.current.at < CLOSED_MS) return
+          // a waypoint's own click is the one that counts there. Always, by the maintainer: TP has a setting for it
+          // (DoubleClickFlyToHere)
+          if (!(e.originalEvent.target as Element).closest('.wpm')) keep(at)(flyToHere(at, { x: e.originalEvent.clientX, y: e.originalEvent.clientY }))
+        }, onClick: (at, e) => {
+          const press = e.originalEvent
+          if (closing.current.now) return
+          if (press.ctrlKey) return keep(at)(flyToHere(at, { x: press.clientX, y: press.clientY }))
+          // not on a marker, and not one that a vehicle or an aircraft took, which is known once every listener has had it
+          if (!(press.target instanceof HTMLCanvasElement)) return
+          clearTimeout(pressed.current)
+          pressed.current = setTimeout(() => { if (!clickTaken(press)) setMenu({ at, x: press.clientX, y: press.clientY, quick: true }) }, DOUBLE_MS)
+        }, onContextMenu: (at, e) => {
+          clearTimeout(pressed.current)
+          setMenu({ at, x: e.clientX, y: e.clientY })
+        } } satisfies Partial<MapViewProps>)}>
+        <Held at={menu?.at ?? asked} />
         <AreaSelect />
         <PropagationLayer />
         <MapPictures />
@@ -110,7 +149,7 @@ export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the 
         </div>}
       </MapView>
       </GimbalStage>
-      {menu && <Menu anchor={menu} entries={mapMenu(menu.at, overlap, several, copter, dowding)} label="Map" onClose={() => setMenu(undefined)} />}
+      {menu && <Menu anchor={menu} entries={menu.quick ? quickMenu(menu.at, menu, keep(menu.at)) : mapMenu(menu.at, overlap, several, copter, dowding, menu, keep(menu.at))} label="Map" onClose={() => setMenu(undefined)} />}
       {settings && <MapSettings onClose={() => setSettings(false)} />}
     </>
   )
@@ -242,10 +281,34 @@ function Views({ vehicle, following }: { vehicle: string | undefined; following:
  * are connected. What plugins add comes after, as in TP: Dowding's two while it is enabled, and those of plugins that were
  * turned on. A fresh install has none, as TP's own build.
  */
-export function mapMenu(at: LngLat, overlap: boolean, several: boolean, copter: boolean, dowding: boolean): MenuEntry[] {
+/** how long a press waits for a second one, which with the first flies there, and what Go here says of that */
+const DOUBLE_MS = 250, DOUBLE = 'Double click'
+/** a double press this soon after a press that closed a menu has that press for its first */
+const CLOSED_MS = 700
+/**
+ * What a press on the map opens: the three of its menu that are done most. By the maintainer (F-105); TP's map has its menu on
+ * the right button alone, which has all of it here too.
+ */
+export const quickMenu = (at: LngLat, from?: Point, keep: (what: Promise<unknown>) => void = (what) => void what): MenuEntry[] => [
+  { label: 'Go here', shortcut: DOUBLE, onSelect: () => keep(flyToHere(at, from)) },
+  { label: 'Add POI', onSelect: () => keep(insertPoi(at)) },
+  { label: 'Point gimbal', onSelect: () => keep(pointCameraHere(at)) },
+]
+/** Holds the map's mark at a place while something is asked about it; lets it go with none. */
+function Held({ at }: { at: LngLat | undefined }) {
+  const map = useMap()
+  const lat = at?.lat, lng = at?.lng
+  useEffect(() => {
+    pinMark(map, lat === undefined || lng === undefined ? undefined : { lat, lng })
+    return () => pinMark(map, undefined)
+  }, [map, lat, lng])
+  return null
+}
+/** `from`: where on the screen the menu was asked for; what it asks next is asked there. `keep`: until that is answered. */
+export function mapMenu(at: LngLat, overlap: boolean, several: boolean, copter: boolean, dowding: boolean, from?: Point, keep: (what: Promise<unknown>) => void = (what) => void what): MenuEntry[] {
   return [
-    { label: 'Go here', onSelect: () => void flyToHere(at) },
-    { label: 'Set altitude', onSelect: () => void flyToHereAlt() },
+    { label: 'Go here', shortcut: DOUBLE, onSelect: () => keep(flyToHere(at, from)) },
+    { label: 'Set altitude', onSelect: () => keep(flyToHereAlt(from)) },
     { label: 'Go to coords', onSelect: () => void flyToCoords() },
     poiMenu(at),
     'divider',
@@ -327,13 +390,15 @@ function Vehicles() {
   const vehicle = useSelectedVehicle()
   useEffect(() => {
     if (!swap) return
-    const click = (e: { point: { x: number; y: number } }) => {
+    const click = (e: { point: { x: number; y: number }; originalEvent: Event }) => {
       // where each is drawn: at its height
       const hit = list.map((v) => ({ v, f: fastRef(v.key).current })).filter(({ f }) => f && (f.lat !== 0 || f.lng !== 0))
         .map(({ v, f }) => ({ v, p: project3(map, { lat: f!.lat, lng: f!.lng, alt: baseOf(v.key) + f!.alt }) })).map(({ v, p }) => ({ v, away: p ? Math.hypot(p.x - e.point.x, p.y - e.point.y) : Infinity }))
         // as far for a finger, whose vehicles are drawn smaller
         .filter((h) => h.away <= LEAST / 2 + 4).sort((a, b) => a.away - b.away)[0]
-      if (hit) void selectVehicle(hit.v.key)
+      if (!hit) return
+      takeClick(e.originalEvent)
+      void selectVehicle(hit.v.key)
     }
     map.on('click', click)
     return () => { map.off('click', click) }

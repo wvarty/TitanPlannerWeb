@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { takeClick } from '../clicks.ts'
 import { predict } from '@tgcs/core/outputs/adsb/index.ts'
 import { fastRef, readField, readUnits, useSelectedKey } from '../../stores/index.ts'
 import { MapMarker } from '../layers.tsx'
@@ -22,6 +23,8 @@ export function AdsbLayer() {
   // a press on a plane keeps its tooltip open, as TP's DisplayICAO does; it is closed by its x, and all of them by Esc and by a press
   // beside the planes: those have moved on when one of them is to be pressed again
   const [kept, setKept] = useState<readonly string[]>([])
+  const open = useRef(false)
+  useEffect(() => { open.current = kept.length > 0 }, [kept])
   const any = useTraffic((s) => s.planes.length > 0)
 
   useEffect(() => {
@@ -81,8 +84,10 @@ export function AdsbLayer() {
     }
     // the planes fly out from under a mouse that rests, and in
     const timer = setInterval(look, 250)
-    const click = (e: { point: { x: number; y: number } }) => {
+    const click = (e: { point: { x: number; y: number }; originalEvent: Event }) => {
       const id = at(e)
+      // on an aircraft, or one that closes the cards that are open: not a press on the bare map (clicks.ts)
+      if (id !== undefined || open.current) takeClick(e.originalEvent)
       setKept((k) => (id === undefined ? (k.length ? [] : k) : k.includes(id) ? k.filter((i) => i !== id) : [...k, id]))
     }
     map.on('mousemove', move)

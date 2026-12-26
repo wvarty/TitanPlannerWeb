@@ -237,7 +237,7 @@ test('each item of the map’s menu', async ({ started: { app, page, userData } 
 
   // points of interest: the rest is in fly-screen.spec
   const poi = page.getByRole('img', { name: 'POI Shed' }), points = join(userData, 'points.txt')
-  await menu('POI', 'Insert here')
+  await menu('POI', 'Add here')
   await answer(page, ['Name', 'Shed'])
   await expect(poi).toBeVisible()
   await files(app, [points], points)

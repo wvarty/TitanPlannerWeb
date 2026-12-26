@@ -38,7 +38,7 @@ function PoiDialog({ title, poi, onAnswer }: { title: string; poi: Poi; onAnswer
 }
 export async function insertPoi(at: LngLat): Promise<void> {
   const poi: Poi = { lat: at.lat, lng: at.lng, name: '', color: readSetting('poi_color', '') || undefined }
-  const p = await ask<Poi | null>((answer) => <PoiDialog title="Insert POI" poi={poi} onAnswer={answer} />)
+  const p = await ask<Poi | null>((answer) => <PoiDialog title="Add POI" poi={poi} onAnswer={answer} />)
   if (p) addPoi(p)
 }
 async function editPoi(index: number, poi: Poi): Promise<void> {
@@ -48,7 +48,8 @@ async function editPoi(index: number, poi: Poi): Promise<void> {
 /** TP PoiMenu.Fill: for the menus of both maps. */
 export const poiMenu = (at: LngLat): MenuEntry => ({
   label: 'POI', items: [
-    { label: 'Insert here', onSelect: () => void insertPoi(at) },
+    // TP's says Insert here; Add here by the maintainer
+    { label: 'Add here', onSelect: () => void insertPoi(at) },
     { label: 'Import', onSelect: () => void importPois() },
     { label: 'Export', disabled: !hasPois(), onSelect: () => void exportPois() },
     { label: 'Clear all', disabled: !hasPois(), onSelect: () => void clearPois() },

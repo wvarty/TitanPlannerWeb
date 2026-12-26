@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { CommandResult, VehicleInfo } from '@tgcs/core/api/link.ts'
 import { MAV_CMD, MAV_FRAME } from '@tgcs/core/mavlink/generated/enums.ts'
-import { Button, confirm, Dialog, Field, Labeled, Pad, prompt, Segmented, showError, showMessage, Slide } from '../../components/index.ts'
+import { Button, confirm, Dialog, Field, Pad, prompt, Segmented, Select, showError, showMessage, Slide } from '../../components/index.ts'
+import { Popover } from '../../components/Popover.tsx'
 import { ask } from '../../components/dialogs.tsx'
 import { link, readField, readSetting, readUnits, services, useLinks, useVehicles, writeSetting } from '../../stores/index.ts'
 import type { LngLat } from '../../map/MapView.tsx'
@@ -49,22 +50,36 @@ export function guidedAlt(v: VehicleInfo): GuidedAlt | undefined {
   return v.guided && v.guided.alt !== 0 ? { alt: v.guided.alt, frame: v.guided.frame } : undefined
 }
 
-function AltDialog({ value, frame, unit, onAnswer }: { value: string; frame: number; unit: string; onAnswer(a: { alt: string; frame: number } | null): void }) {
+/** A place on the screen: where the press was that asks for something. */
+export interface Point { x: number; y: number }
+/** the last press anywhere, for what is asked for from a menu of something else */
+let pressed: Point | undefined
+if (typeof window !== 'undefined') window.addEventListener('pointerdown', (e) => { pressed = { x: e.clientX, y: e.clientY } }, true)
+
+/**
+ * TP's Enter Guided Mode Alt (InputBox, with the frame beside it). By the maintainer it is small and where the press was, and
+ * not a window in the middle of the screen: one line, the frame a list, gone with Escape or a press beside it.
+ */
+function AltDialog({ value, frame, unit, at, onAnswer }: { value: string; frame: number; unit: string; at?: Point | undefined; onAnswer(a: { alt: string; frame: number } | null): void }) {
   const [alt, setAlt] = useState(value)
   const [f, setFrame] = useState(frame)
   const error = /^\s*-?\d+\s*$/.test(alt) ? undefined : 'This must be a whole number'
   const ok = () => { if (!error) onAnswer({ alt: alt.trim(), frame: f }) }
   if (isTouch()) return <AltPad value={value} frame={frame} unit={unit} onAnswer={onAnswer} />
   return (
-    <Dialog title="Enter Guided Mode Alt" width={360} onClose={() => onAnswer(null)}
-      onKeyDown={(e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) ok() }}
-      footer={<><Button variant="primary" disabled={error !== undefined} onClick={ok}>OK</Button><Button onClick={() => onAnswer(null)}>Cancel</Button></>}>
-      <div className="col g12">
-        <Segmented label="Altitude frame" value={f} onChange={setFrame} look="card"
+    <Popover anchor={at ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 }} onClose={() => onAnswer(null)} role="dialog" label="Enter Guided Mode Alt" className="menu" style={{ padding: 8, minWidth: 0 }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return
+        e.preventDefault()
+        ok()
+      }}>
+      <div className="fx g6">
+        <Select label="Altitude frame" value={f} onChange={setFrame} width={112} small
           options={[{ value: MAV_FRAME.GLOBAL as number, label: 'Absolute' }, { value: REL as number, label: 'Relative' }, { value: MAV_FRAME.GLOBAL_TERRAIN_ALT as number, label: 'Terrain' }]} />
-        <Labeled label="Altitude"><Field value={alt} onChange={setAlt} end={unit} error={error} data-autofocus autoFocus /></Labeled>
+        <Field value={alt} onChange={setAlt} end={unit} error={error} aria-label="Altitude" width={96} small data-autofocus />
+        <Button size="small" variant="primary" disabled={error !== undefined} onClick={ok}>OK</Button>
       </div>
-    </Dialog>
+    </Popover>
   )
 }
 
@@ -81,14 +96,14 @@ function AltPad({ value, frame, unit, onAnswer }: Parameters<typeof AltDialog>[0
   )
 }
 
-/** Set altitude. TP flyToHereAltToolStripMenuItem_Click: asks for it, and sends a vehicle already in Guided to it. */
-export async function flyToHereAlt(): Promise<GuidedAlt | undefined> {
+/** Set altitude. TP flyToHereAltToolStripMenuItem_Click: asks for it, where the press was, and sends a vehicle already in Guided to it. */
+export async function flyToHereAlt(from: Point | undefined = pressed): Promise<GuidedAlt | undefined> {
   const v = await target()
   if (!v) return undefined
   const { alt: unit } = readUnits()
   const text = readSetting('guided_alt', ((v.firmware === 'ArduCopter2' ? 10 : 100) * unit.multiplier).toFixed(0))
   const answer = await ask<{ alt: string; frame: number } | null>((done) =>
-    <AltDialog value={text} frame={readSetting('guided_alt_frame', REL as number)} unit={unit.name} onAnswer={done} />)
+    <AltDialog value={text} frame={readSetting('guided_alt_frame', REL as number)} unit={unit.name} at={from} onAnswer={done} />)
   if (!answer) return undefined
   writeSetting('guided_alt', answer.alt)
   writeSetting('guided_alt_frame', answer.frame)
@@ -102,12 +117,12 @@ export async function flyToHereAlt(): Promise<GuidedAlt | undefined> {
   return next
 }
 
-/** Go here. TP goHereToolStripMenuItem_Click: asks for the altitude first if there is none yet. */
-export async function flyToHere(at: LngLat): Promise<void> {
+/** Go here. TP goHereToolStripMenuItem_Click: asks for the altitude first if there is none yet, where the press was. */
+export async function flyToHere(at: LngLat, from: Point | undefined = pressed): Promise<void> {
   const v = await target()
   if (!v) return
   if (isTouch()) return begin(v, at)
-  const to = guidedAlt(v) ?? (await flyToHereAlt())
+  const to = guidedAlt(v) ?? (await flyToHereAlt(from))
   if (!to || to.alt === 0) return
   await run('Go here', () => link.call('vehicle.guided', { vehicle: v.key, lat: at.lat, lng: at.lng, alt: to.alt, frame: to.frame }))
 }

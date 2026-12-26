@@ -361,7 +361,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
     await page.mouse.click(x, y, { button: 'right' })
     await choose(page, ...names)
   }
-  const poi = page.getByRole('dialog', { name: 'Insert POI' }), marker = (name: string) => page.getByRole('img', { name: `POI ${name}` })
+  const poi = page.getByRole('dialog', { name: 'Add POI' }), marker = (name: string) => page.getByRole('img', { name: `POI ${name}` })
   // the vehicle is in the middle, once the map has come to it from where it was left. It flies on at 9 m/s while the menu is
   // gone through, so where it is is read first, and some 30 m are allowed
   const there = async (name: string) => Number(await poi.getByRole('spinbutton', { name }).inputValue())
@@ -369,7 +369,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
     await page.keyboard.press('Escape')
     if (await poi.count()) await poi.getByRole('button', { name: 'Cancel' }).click()
     const [lat = 0, lng = 0] = (await page.locator('.fly-where button.pill').innerText()).match(/-?\d+\.\d+/g)!.map(Number)
-    await menu(mid.x, mid.y, 'POI', 'Insert here')
+    await menu(mid.x, mid.y, 'POI', 'Add here')
     expect(Math.abs((await there('Latitude')) - lat)).toBeLessThan(0.0003)
     expect(Math.abs((await there('Longitude')) - lng)).toBeLessThan(0.0003)
   }).toPass({ timeout: 45_000 })
@@ -450,7 +450,7 @@ test('the map: it glides with the vehicle until it is dragged, zooms in steps to
   await expect.poll(() => pixels(page, map, track)).toBeLessThan(long / 3)
 
   // points: changed, dragged, written, and read without doubles
-  await menu(mid.x + 200, mid.y + 30, 'POI', 'Insert here')
+  await menu(mid.x + 200, mid.y + 30, 'POI', 'Add here')
   await poi.getByRole('textbox', { name: 'Name' }).fill('Gate')
   await page.keyboard.press('Enter')
   // on its name: a waypoint's mark may lie over its disc

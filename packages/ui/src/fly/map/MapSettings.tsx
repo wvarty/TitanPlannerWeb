@@ -24,7 +24,7 @@ const lines = [
 ] as const
 const tooltipDefault = '{alt}{altunit} {airspeed}{speedunit} id:{sysid} Sats:{satcount} HDOP:{gpshdop} Volts:{battery_voltage}'
 const keys = [
-  ...lines.map(([, key]) => key), LENGTH, 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'DoubleClickFlyToHere', 'Map2D_ClickWaypointGoThere',
+  ...lines.map(([, key]) => key), LENGTH, 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'Map2D_ClickWaypointGoThere',
   'Map2D_ShowWind', 'Map2D_ShowMissionProgress', 'Map2D_ShowPosition', 'Map2D_CoordinateSystem', 'NUM_tracklength', 'mapCache',
   'showairports', 'ShowNoFly', 'showtfr', 'enableadsb',
   keys3D.fov, keys3D.clouds, HAZE, keys3D.scale, keys3D.stlPath, keys3D.smooth, COLOR, TRACKPAD,
@@ -102,7 +102,6 @@ export function MapSettings({ onClose }: { onClose(): void }) {
             <TfrStatus />
           </Group>
           <Group title="On the Map">
-            <Toggle label="Double-click to go there" setting="DoubleClickFlyToHere" />
             <Toggle label="Click on a waypoint to go there" setting="Map2D_ClickWaypointGoThere" />
             <p className="s12 t3">Makes it the current waypoint and switches to Auto, after asking.</p>
             <Toggle label="Wind compass" setting="Map2D_ShowWind" />
