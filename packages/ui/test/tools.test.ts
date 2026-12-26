@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { encodeV2, MAV_FRAME } from '@tpn/core/mavlink/index.ts'
-import { newpos, distanceOf } from '@tpn/core/mission/geodesy.ts'
+import { encodeV2, MAV_FRAME } from '@tgcs/core/mavlink/index.ts'
+import { newpos, distanceOf } from '@tgcs/core/mission/geodesy.ts'
 import { toolList } from '../src/tools/list.ts'
 import { sensorRows } from '../src/tools/sensors.ts'
 import type { AppWindow } from '../src/windows/registry.ts'

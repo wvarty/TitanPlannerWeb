@@ -1,4 +1,4 @@
-import { MAV_GENERATOR_STATUS_FLAG } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_GENERATOR_STATUS_FLAG } from '@tgcs/core/mavlink/generated/enums.ts'
 import type { Control, Plugin } from '../api.ts'
 
 export interface GeneratorStatus { status: bigint | number; generator_speed: number; load_current: number; bus_voltage: number; runtime: number; time_until_maintenance: number }

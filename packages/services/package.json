@@ -1,5 +1,5 @@
 {
-  "name": "@tpn/services",
+  "name": "@tgcs/services",
   "version": "0.1.0",
   "private": true,
   "license": "GPL-3.0-only",
@@ -9,8 +9,8 @@
     "./*": "./src/*"
   },
   "dependencies": {
-    "@tpn/core": "workspace:*",
-    "@tpn/transports": "workspace:*",
+    "@tgcs/core": "workspace:*",
+    "@tgcs/transports": "workspace:*",
     "fast-png": "8.0.0",
     "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.4",

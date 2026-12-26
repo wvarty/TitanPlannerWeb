@@ -1,4 +1,4 @@
-import type { OutputState } from '@tpn/core/api/outputs.ts'
+import type { OutputState } from '@tgcs/core/api/outputs.ts'
 import { useUnits } from '../../stores/index.ts'
 
 export function GpsText({ gps }: { gps: OutputState['gps'] }) {

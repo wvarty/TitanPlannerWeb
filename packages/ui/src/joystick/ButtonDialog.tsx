@@ -4,8 +4,8 @@ import { ask } from '../components/dialogs.tsx'
 import { Dialog } from '../components/Dialog.tsx'
 import { NumberField } from '../components/NumberField.tsx'
 import { Select, type Option } from '../components/Select.tsx'
-import type { JoyButton } from '@tpn/core/joystick/config.ts'
-import { functionName, withDefaults } from '@tpn/core/joystick/functions.ts'
+import type { JoyButton } from '@tgcs/core/joystick/config.ts'
+import { functionName, withDefaults } from '@tgcs/core/joystick/functions.ts'
 import { About, Setting } from '../setup/pages/mandatory/parts.tsx'
 
 export interface Choices { modes: readonly string[]; mounts: readonly Option<number>[] }

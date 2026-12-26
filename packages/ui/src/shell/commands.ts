@@ -1,4 +1,4 @@
-import type { CommandResult, VehicleKey } from '@tpn/core/api/link.ts'
+import type { CommandResult, VehicleKey } from '@tgcs/core/api/link.ts'
 import { confirm, showMessage, showError } from '../components/dialogs.tsx'
 import { link } from '../stores/clients.ts'
 import { readSetting } from '../stores/settings.ts'

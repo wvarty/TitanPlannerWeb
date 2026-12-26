@@ -1,5 +1,5 @@
 /** LogMessages.xml of each vehicle, kept a week as TP does; an old one is better than none. */
-import { logDocVehicle, parseLogDocs, type MessageDoc } from '@tpn/core/logs/docs.ts'
+import { logDocVehicle, parseLogDocs, type MessageDoc } from '@tgcs/core/logs/docs.ts'
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { writeAtomic } from '../files.ts'

@@ -5,7 +5,7 @@
 import { watch, type FSWatcher } from 'node:fs'
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { themeId, type ThemeSource } from '@tpn/core/theme/index.ts'
+import { themeId, type ThemeSource } from '@tgcs/core/theme/index.ts'
 import schema from '../../../../packages/core/data/themes/theme.schema.json'
 
 const MOST = 1_000_000

@@ -8,15 +8,15 @@ import { asFolder, FakeFile, FakeFolder } from './storage.ts'
 beforeEach(() => setRoot(asFolder(new FakeFolder())))
 
 test('files are written, read, added to, moved and removed by path', async () => {
-  await mkdir('/TitanPlanner/logs', { recursive: true })
-  await writeFile('/TitanPlanner/logs/a.txt', 'one')
-  await appendFile('/TitanPlanner/logs/a.txt', ' two')
-  expect(await readFile('/TitanPlanner/logs/a.txt', 'utf8')).toBe('one two')
-  expect((await stat('/TitanPlanner/logs/a.txt')).size).toBe(7)
-  await rename('/TitanPlanner/logs/a.txt', '/TitanPlanner/b.txt')
-  expect(await readdir('/TitanPlanner')).toEqual(['b.txt', 'logs'])
-  await rm('/TitanPlanner', { recursive: true })
-  await expect(stat('/TitanPlanner')).rejects.toMatchObject({ code: 'ENOENT' })
+  await mkdir('/Titan GCS/logs', { recursive: true })
+  await writeFile('/Titan GCS/logs/a.txt', 'one')
+  await appendFile('/Titan GCS/logs/a.txt', ' two')
+  expect(await readFile('/Titan GCS/logs/a.txt', 'utf8')).toBe('one two')
+  expect((await stat('/Titan GCS/logs/a.txt')).size).toBe(7)
+  await rename('/Titan GCS/logs/a.txt', '/Titan GCS/b.txt')
+  expect(await readdir('/Titan GCS')).toEqual(['b.txt', 'logs'])
+  await rm('/Titan GCS', { recursive: true })
+  await expect(stat('/Titan GCS')).rejects.toMatchObject({ code: 'ENOENT' })
 })
 
 test('what is missing, or there already, is told as Node tells it', async () => {

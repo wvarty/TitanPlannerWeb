@@ -1,8 +1,8 @@
 /** Sending a stacked orbit, one aircraft at a time. TP Controls/SwarmControl.cs. Nothing here is sent twice by itself. */
-import type { VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
-import { plainFrame } from '@tpn/core/mission/items.ts'
-import { retryConflicts, sendOrder, type OrbitAircraft, type OrbitPlan, type OrbitSlot } from '@tpn/core/mission/stacked-orbit.ts'
-import type { LatLng } from '@tpn/core/mission/geodesy.ts'
+import type { VehicleInfo, VehicleKey } from '@tgcs/core/api/link.ts'
+import { plainFrame } from '@tgcs/core/mission/items.ts'
+import { retryConflicts, sendOrder, type OrbitAircraft, type OrbitPlan, type OrbitSlot } from '@tgcs/core/mission/stacked-orbit.ts'
+import type { LatLng } from '@tgcs/core/mission/geodesy.ts'
 
 export interface Plane extends OrbitAircraft { key: VehicleKey }
 /** What the sender asks of the app. */

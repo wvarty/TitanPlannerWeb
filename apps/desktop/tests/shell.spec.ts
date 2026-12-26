@@ -205,7 +205,7 @@ test.describe('main to the page', () => {
 })
 
 test('an error nobody caught in main ends the app under test, with no window about it', async () => {
-  const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+  const userData = await mkdtemp(join(tmpdir(), 'tgcs-e2e-'))
   const { app, stop } = await launch(userData, 'fake=0')
   const gone = once(app.process(), 'exit')
   await app.evaluate(() => {
@@ -256,7 +256,7 @@ test.describe('connecting', () => {
   })
 
   test('a link process that dies is started again, and the page is told', async ({ started: { app, page } }) => {
-    const pid = () => app.evaluate(() => (globalThis as unknown as { tpnHosts: { link: { pid?: number } } }).tpnHosts.link.pid)
+    const pid = () => app.evaluate(() => (globalThis as unknown as { tgcsHosts: { link: { pid?: number } } }).tgcsHosts.link.pid)
     await expect.poll(pid).toBeGreaterThan(0)
     const first = await pid()
     process.kill(first!, 'SIGKILL')
@@ -272,7 +272,7 @@ test.describe('services', () => {
   const picture = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64')
 
   test('a tile comes from the cache through tile://, and one that is not there is a 404', async ({ started: { page, userData } }) => {
-    const folder = join(userData, 'TitanPlanner', 'tiles', 'OpenStreetMap', '3', '2')
+    const folder = join(userData, 'Titan GCS', 'tiles', 'OpenStreetMap', '3', '2')
     await mkdir(folder, { recursive: true })
     await writeFile(join(folder, '1.jpg'), picture)
     const tile = (url: string) => page.evaluate(async (u) => {
@@ -299,7 +299,7 @@ test.describe('services', () => {
 
   test('they end with the app', async ({ started: { app, stop } }) => {
     const pids = await app.evaluate(() => {
-      const { link, services } = (globalThis as unknown as { tpnHosts: Record<'link' | 'services', { pid?: number }> }).tpnHosts
+      const { link, services } = (globalThis as unknown as { tgcsHosts: Record<'link' | 'services', { pid?: number }> }).tgcsHosts
       return [link.pid!, services.pid!]
     })
     await stop()
@@ -362,7 +362,7 @@ test.describe('with a vehicle', () => {
   })
 
   test('its window says that it is a development build', async ({ started: { app } }) => {
-    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle())).toBe('Titan Planner Web (dev build)')
+    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle())).toBe('Titan GCS (dev build)')
   })
   test('a pop-out has its own ports', async ({ started: { app, page } }) => {
     // the HUD and the rest come with their screens; any view will do

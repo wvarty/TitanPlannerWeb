@@ -1,7 +1,7 @@
 /** Files of secure boot, and firmware with parameters in it. TP ConfigSecureAP.cs, apj_tool.cs. */
-import { parseApj, writeDefaults } from '@tpn/core/firmware/apj.ts'
-import { toBase64 } from '@tpn/core/firmware/bytes.ts'
-import { keyPair, pemFile, privateKeyFile, publicKeyFile, readKey, signApj, signBootloader } from '@tpn/core/firmware/signing.ts'
+import { parseApj, writeDefaults } from '@tgcs/core/firmware/apj.ts'
+import { toBase64 } from '@tgcs/core/firmware/bytes.ts'
+import { keyPair, pemFile, privateKeyFile, publicKeyFile, readKey, signApj, signBootloader } from '@tgcs/core/firmware/signing.ts'
 import { randomBytes } from 'node:crypto'
 import { open, readFile, writeFile } from 'node:fs/promises'
 import { basename, join, parse } from 'node:path'

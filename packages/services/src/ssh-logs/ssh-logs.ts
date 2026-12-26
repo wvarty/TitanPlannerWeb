@@ -1,7 +1,7 @@
 /** TP Log/LogDownloadscp.cs, over SFTP as there. */
-import type { Handlers } from '@tpn/core/rpc/index.ts'
-import { KEY_CHANGED, type SshLog, type SshPlace, type sshLogsMethods } from '@tpn/core/api/services-ssh-logs.ts'
-import { openLog, validPosition } from '@tpn/core/logs/index.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
+import { KEY_CHANGED, type SshLog, type SshPlace, type sshLogsMethods } from '@tgcs/core/api/services-ssh-logs.ts'
+import { openLog, validPosition } from '@tgcs/core/logs/index.ts'
 import { createHash } from 'node:crypto'
 import { mkdir, rename, rm } from 'node:fs/promises'
 import { join, posix } from 'node:path'

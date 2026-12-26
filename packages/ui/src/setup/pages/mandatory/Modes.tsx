@@ -1,6 +1,6 @@
 /** TP ConfigFlightModes.cs and its Layout. */
-import { canBeSimple, isReceived, modeChannel, modeChannelParam, modeParam, modeRanges, parseOptions, positionOf, switchPlace, usualOptions } from '@tpn/core/setup/channels.ts'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import { canBeSimple, isReceived, modeChannel, modeChannelParam, modeParam, modeRanges, parseOptions, positionOf, switchPlace, usualOptions } from '@tgcs/core/setup/channels.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { useState } from 'react'
 import { Button, Card, Checkbox, Dialog } from '../../../components/index.ts'
 import { ParamControl, ParamSelect, useMeta, useParamValue } from '../../../params/index.ts'

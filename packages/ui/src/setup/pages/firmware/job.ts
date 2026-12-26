@@ -1,6 +1,6 @@
 /** The board that is being worked on. It is kept here because the work goes on when the page is left. */
-import type { BoardSeen, InstallProgress } from '@tpn/core/api/services-firmware.ts'
-import type { Progress } from '@tpn/core/api/link.ts'
+import type { BoardSeen, InstallProgress } from '@tgcs/core/api/services-firmware.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
 import { create } from 'zustand'
 import { useBlocked } from '../../../connection/block.ts'
 import { services } from '../../../stores/index.ts'

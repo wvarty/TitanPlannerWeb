@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import AntennaTracker, { testPulse } from '../src/setup/pages/optional/AntennaTracker.tsx'
 import { pages } from '../src/setup/pages/optional/optional.page.ts'
 

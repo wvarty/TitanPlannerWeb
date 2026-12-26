@@ -1,8 +1,8 @@
 import { createServer, type Socket } from 'node:net'
 import { expect, it } from 'vitest'
-import type { RemoteIdState } from '@tpn/core/api/remoteid.ts'
-import { Emitter } from '@tpn/core/util/event.ts'
-import { sentence } from '@tpn/core/outputs/nmea.ts'
+import type { RemoteIdState } from '@tgcs/core/api/remoteid.ts'
+import { Emitter } from '@tgcs/core/util/event.ts'
+import { sentence } from '@tgcs/core/outputs/nmea.ts'
 import { remoteid } from '../src/remoteid.ts'
 import { host, rest, until } from './host.ts'
 

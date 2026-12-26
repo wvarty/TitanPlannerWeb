@@ -1,5 +1,5 @@
 /** The app in Chrome as it is served: what a browser has, what it doesn't, and that the files of a flight are there after it. */
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
 import type { AddressInfo } from 'node:net'
 import { WebSocketServer } from 'ws'
 import { addWebSocket, expect, shot, test } from './app.ts'
@@ -28,7 +28,7 @@ test('a theme of one’s own, put in the themes folder', async ({ app: { page, e
   const files = page.getByRole('dialog', { name: 'Files in this browser' })
   await expect(files.getByText('theme.schema.json')).toBeVisible()
   await page.evaluate(async () => {
-    const folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('TitanPlanner')).getDirectoryHandle('themes')
+    const folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Titan GCS')).getDirectoryHandle('themes')
     const out = await (await folder.getFileHandle('my-own.json', { create: true })).createWritable()
     await out.write(JSON.stringify({ version: 1, name: 'My Own', extends: 'td' }))
     await out.close()
@@ -67,7 +67,7 @@ test('the first visit says what the browser version can’t do, once', async ({ 
   // the installer's address is GitHub's to say: not asked for in a test
   await page.route('https://api.github.com/**', (r) => r.fulfill({ json: { assets: ['-mac-arm64.dmg', '-win-x64-setup.exe', '-linux-x86_64.AppImage'].map((end) => ({ name: `T${end}`, browser_download_url: `https://example.com/T${end}` })) } }))
   await page.goto(url)
-  const notice = page.getByRole('dialog', { name: 'Welcome to Titan Planner Web' })
+  const notice = page.getByRole('dialog', { name: 'Welcome to Titan GCS' })
   await expect(notice.getByText('SITL', { exact: true })).toBeVisible()
   await expect(notice.getByRole('link', { name: /^Download/ })).toHaveAttribute('href', /example\.com\/T-|releases\/tag\/development-build/)
   await page.waitForTimeout(400) // it has come in
@@ -98,7 +98,7 @@ test('tiles are answered by the page, not the server', async ({ app: { page, url
 test('settings are kept, and shared between tabs', async ({ app: { page, url } }) => {
   await page.getByRole('button', { name: 'Use the light theme' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.waitForFunction(() => localStorage.getItem('tpn:settings')?.includes('light'))
+  await page.waitForFunction(() => localStorage.getItem('tgcs:settings')?.includes('light'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   const other = await page.context().newPage()

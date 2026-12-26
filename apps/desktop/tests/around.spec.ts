@@ -6,7 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
 import { addLink, closedPort, expect, go, shot, test } from './app.ts'
 import { path, pixels, theme } from './seen.ts'
 
@@ -157,7 +157,7 @@ test.describe('restrictions', () => {
   const square = ([dLat, dLng]: readonly [number, number]) => [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => ({ lat: here.lat + dLat + a! * 0.035, lng: here.lng + dLng + b! * 0.04 }))
 
   test('a person’s own no-fly zones, the FAA’s notices and the airports are on the map', async ({ started, relaunch }) => {
-    const data = join(started.userData, 'TitanPlanner')
+    const data = join(started.userData, 'Titan GCS')
     await mkdir(join(data, 'NoFly'), { recursive: true })
     const ring = square([0, -0.19])
     await writeFile(join(data, 'NoFly', 'mine.kml'), `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Quarry</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${
@@ -219,7 +219,7 @@ test.describe('restrictions', () => {
 })
 
 test.describe('on this network', () => {
-  test.use({ env: { TPN_DISCOVER: '1' } })
+  test.use({ env: { TGCS_DISCOVER: '1' } })
   test('a vehicle and a camera that announce themselves are offered, and connected to when wanted', async ({ started: { page } }) => {
     interface Responder { publish(o: object): unknown; unpublishAll(cb: () => void): void; destroy(cb: () => void): void }
     const { Bonjour } = createRequire(join(import.meta.dirname, '../../../packages/transports/package.json'))('bonjour-service') as { Bonjour: new () => Responder }
@@ -236,9 +236,9 @@ test.describe('on this network', () => {
     }))
     await new Promise<void>((done) => camera.listen(0, done))
     try {
-      there.publish({ name: 'tpn-test quad', type: 'mavlink', protocol: 'udp', port: craft.address().port })
-      there.publish({ name: 'tpn-test camera', type: 'rtsp', protocol: 'udp', port: (camera.address() as AddressInfo).port, txt: { path: 'main.264' } })
-      const ask = page.getByRole('dialog').or(page.getByRole('alertdialog')).filter({ hasText: 'A Mavlink stream has been detected, tpn-test quad' })
+      there.publish({ name: 'tgcs-test quad', type: 'mavlink', protocol: 'udp', port: craft.address().port })
+      there.publish({ name: 'tgcs-test camera', type: 'rtsp', protocol: 'udp', port: (camera.address() as AddressInfo).port, txt: { path: 'main.264' } })
+      const ask = page.getByRole('dialog').or(page.getByRole('alertdialog')).filter({ hasText: 'A Mavlink stream has been detected, tgcs-test quad' })
       await expect(ask).toBeVisible({ timeout: 40_000 })
       // it is not connected to by itself
       expect(heard.udp).toBe(0)
@@ -246,7 +246,7 @@ test.describe('on this network', () => {
       await page.getByRole('button', { name: 'Connection', exact: true }).click()
       await expect(page.getByText('Found on this network')).toBeVisible()
       await shot(page, 'network-found')
-      await page.getByRole('button', { name: 'Connect to tpn-test quad' }).click()
+      await page.getByRole('button', { name: 'Connect to tgcs-test quad' }).click()
       await expect.poll(() => heard.udp, { timeout: 10_000 }).toBeGreaterThan(0)
       await page.getByRole('button', { name: 'Cancel' }).click({ timeout: 3000 }).catch(() => undefined)
       await page.locator('dialog').getByRole('button', { name: 'Close' }).click({ timeout: 2000 }).catch(() => undefined)
@@ -254,7 +254,7 @@ test.describe('on this network', () => {
       const tab = page.getByRole('tab', { name: 'Video', exact: true })
       await tab.click()
       await page.getByRole('button', { name: 'Other streams' }).click()
-      await page.getByRole('menuitem', { name: /^tpn-test camera/ }).click()
+      await page.getByRole('menuitem', { name: /^tgcs-test camera/ }).click()
       await expect.poll(() => heard.rtsp, { timeout: 10_000 }).toMatch(/^(OPTIONS|DESCRIBE) rtsp:\/\/[\d.]+:\d+\/main\.264/)
       await expect(page.getByLabel('The stream’s URL')).toHaveValue(/^rtsp:\/\/[\d.]+:\d+\/main\.264$/)
     } finally {

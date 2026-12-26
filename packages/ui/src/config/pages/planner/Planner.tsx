@@ -1,5 +1,5 @@
 import './planner.css'
-import { languageOf, languages } from '@tpn/i18n'
+import { languageOf, languages } from '@tgcs/i18n'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, Card, Checkbox, NumberField, Segmented, Select, showError, type Option } from '../../../components/index.ts'
 import { useT } from '../../../components/text.ts'
@@ -149,7 +149,7 @@ export default function Planner() {
   const [gcs, setGcs] = useSetting('gcsid', 255)
   return (
     <>
-      <h1 className="h1">TitanPlanner</h1>
+      <h1 className="h1">Titan GCS</h1>
       <div className="planner">
         <div className="col">
           <General />

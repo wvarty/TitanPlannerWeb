@@ -1,5 +1,5 @@
 /** TP ConfigFrameType.cs: FRAME, before Copter 3.5. */
-import { MAV_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_TYPE } from '@tgcs/core/mavlink/generated/enums.ts'
 import { Button, Card } from '../../../components/index.ts'
 import { writeParam } from '../../../params/index.ts'
 import { useParam, useSelectedVehicle } from '../../../stores/index.ts'

@@ -1,6 +1,6 @@
 import './swarm.css'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import type { Offset } from '@tpn/core/swarm/formation.ts'
+import type { Offset } from '@tgcs/core/swarm/formation.ts'
 
 export interface GridPoint { key: string; label: string; at: Offset; fixed?: boolean; plane?: boolean }
 export interface GridImage { url: string; x: number; y: number; width: number; height: number }

@@ -1,6 +1,6 @@
 name: CI
 # Every push and pull request is packaged for the three systems; nothing is tested here. As in Titan Planner's main.yml, a push to
-# development also publishes the rolling development-build prerelease and a push to main the TitanPlannerWeb-<version>
+# development also publishes the rolling development-build prerelease and a push to main the TitanGCS-<version>
 # release; the in-app updater reads both (apps/desktop/src/main/updater.ts).
 on:
   push:
@@ -30,9 +30,9 @@ jobs:
     timeout-minutes: 15
     env:
       # where the packaged app looks for its updates: this repository's releases
-      TPN_UPDATE_URL: ${{ github.server_url }}/${{ github.repository }}/releases
+      TGCS_UPDATE_URL: ${{ github.server_url }}/${{ github.repository }}/releases
       # what the build is for, which the app's window title reads
-      TPN_CHANNEL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release' || 'development' }}
+      TGCS_CHANNEL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release' || 'development' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -100,10 +100,10 @@ jobs:
           mkdir notes
           if [ "$IS_DEV" = true ]; then
             channel=dev
-            export RELEASE_TITLE="Titan Planner Web $VERSION (development build)"
+            export RELEASE_TITLE="Titan GCS $VERSION (development build)"
           else
             channel=main
-            export RELEASE_TITLE="Titan Planner Web $VERSION"
+            export RELEASE_TITLE="Titan GCS $VERSION"
           fi
           bash .github/scripts/release-notes.sh "$channel" notes/release-notes.md notes/ChangeLog.txt
           cat notes/release-notes.md >> "$GITHUB_STEP_SUMMARY"
@@ -126,8 +126,8 @@ jobs:
         env:
           VERSION: ${{ steps.files.outputs.VERSION }}
         run: |
-          # fails if TitanPlannerWeb-$VERSION exists already: raise the version in apps/desktop/package.json first
-          gh release create "TitanPlannerWeb-$VERSION" --target "$GITHUB_SHA" --latest --title "Titan Planner Web $VERSION" \
+          # fails if TitanGCS-$VERSION exists already: raise the version in apps/desktop/package.json first
+          gh release create "TitanGCS-$VERSION" --target "$GITHUB_SHA" --latest --title "Titan GCS $VERSION" \
             --notes-file notes/release-notes.md \
             dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb \
             checksums.txt version.txt notes/ChangeLog.txt

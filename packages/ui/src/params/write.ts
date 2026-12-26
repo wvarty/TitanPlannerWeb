@@ -1,5 +1,5 @@
-import type { VehicleKey } from '@tpn/core/api/link.ts'
-import { ParamWriteQueue } from '@tpn/core/params/queue.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
+import { ParamWriteQueue } from '@tgcs/core/params/queue.ts'
 import { showMessage, toast } from '../components/index.ts'
 import { link } from '../stores/index.ts'
 import { useVehicles } from '../stores/vehicles.ts'

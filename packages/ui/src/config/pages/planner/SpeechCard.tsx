@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { speechDefaults, type SpeechConfig } from '@tpn/core/api/speech.ts'
+import { speechDefaults, type SpeechConfig } from '@tgcs/core/api/speech.ts'
 import { Button, Card, Checkbox, IconButton, prompt, Select } from '../../../components/index.ts'
 import { link, readSetting, readUnits, useSetting, writeSetting } from '../../../stores/index.ts'
 import { hush, say, voiceKey, voices } from '../../../speech/speaker.ts'

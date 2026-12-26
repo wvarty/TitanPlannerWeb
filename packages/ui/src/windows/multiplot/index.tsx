@@ -1,7 +1,7 @@
 import './multiplot.css'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { formatPlots, parsePlots, plotCells, plotColumns, plotId, type Plotted } from '@tpn/core/plots/multi-plot.ts'
+import { formatPlots, parsePlots, plotCells, plotColumns, plotId, type Plotted } from '@tgcs/core/plots/multi-plot.ts'
 import { Button, confirm, cx, Dialog, EmptyState, Field, IconButton } from '../../components/index.ts'
 import { watch } from '../../fly/inspector/watch.ts'
 import { followStatus, LiveGraph, ToolButtons, useGraphTools, type GraphTools } from '../../plots/index.ts'

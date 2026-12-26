@@ -3,7 +3,7 @@ import { createReadStream, createWriteStream, existsSync, readFileSync } from 'n
 import { link, mkdir, readdir, rm, stat, statfs } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { pipeline } from 'node:stream/promises'
-import type { ImportOffer, ImportProgress, ImportResult } from '@tpn/core/api/platform.ts'
+import type { ImportOffer, ImportProgress, ImportResult } from '@tgcs/core/api/platform.ts'
 import { parseTpConfig, type Settings } from './settings.ts'
 
 const temporary = '.migrating'
@@ -33,7 +33,7 @@ export class Importer {
   readonly #documents: string
   readonly #to: string
   #running = false
-  /** `to`: the data folder, which is TP's own where both are installed; then there is nothing to copy */
+  /** `to`: the data folder. From a folder that is that one, only the settings are taken */
   constructor(settings: Settings, documents: string, to: string) {
     this.#settings = settings
     this.#documents = documents

@@ -1,5 +1,5 @@
 import './missing.ts'
-import { mount } from '@tpn/ui'
+import { mount } from '@tgcs/ui'
 import { startHost } from './host.ts'
 
 /** Map tiles come by the service worker: the interface waits until it has this page. One that came by http has none, and its server answers. */

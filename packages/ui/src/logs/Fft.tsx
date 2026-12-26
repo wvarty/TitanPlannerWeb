@@ -1,7 +1,7 @@
 /** The frequencies of a flight's vibration. TP Controls/fftui.cs. */
 import './analysis.css'
 import { useEffect, useMemo, useState } from 'react'
-import type { FftResult, FftSource } from '@tpn/core/api/services-logs.ts'
+import type { FftResult, FftSource } from '@tgcs/core/api/services-logs.ts'
 import { Button, Checkbox, EmptyState, NumberField, ProgressBar, Select } from '../components/index.ts'
 import { plotColor, PlotLegend, TimePlot } from '../plots/index.ts'
 import { services } from '../stores/index.ts'

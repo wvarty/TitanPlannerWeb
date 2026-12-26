@@ -1,8 +1,8 @@
 /** The node that is picked: its parameters, firmware, files and counts. TP ConfigDroneCAN.Layout.cs, DroneCANParams.cs, DroneCANFileUI.cs. */
-import type { CanNodeState } from '@tpn/core/api/dronecan.ts'
-import type { CanFile } from '@tpn/core/dronecan/files.ts'
-import type { CanParam } from '@tpn/core/dronecan/params.ts'
-import { readParamFile } from '@tpn/core/params/files.ts'
+import type { CanNodeState } from '@tgcs/core/api/dronecan.ts'
+import type { CanFile } from '@tgcs/core/dronecan/files.ts'
+import type { CanParam } from '@tgcs/core/dronecan/params.ts'
+import { readParamFile } from '@tgcs/core/params/files.ts'
 import { useState } from 'react'
 import { Button, Checkbox, confirm, Field, NumberField, prompt, Segmented, Select, showError, showMessage, VirtualTable } from '../../../components/index.ts'
 import { useMeta } from '../../../params/index.ts'

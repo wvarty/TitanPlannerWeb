@@ -1,6 +1,6 @@
 /** TP ConfigTradHeli4.cs, with what ConfigTradHeli.cs has for older firmware. */
 import { useEffect, useRef } from 'react'
-import { isReceived } from '@tpn/core/setup/channels.ts'
+import { isReceived } from '@tgcs/core/setup/channels.ts'
 import { Button, Card, showError } from '../../../components/index.ts'
 import { ParamCheck, ParamNumber, ParamSelect, useMeta, writeParam } from '../../../params/index.ts'
 import { link, useParams, useSelectedKey } from '../../../stores/index.ts'

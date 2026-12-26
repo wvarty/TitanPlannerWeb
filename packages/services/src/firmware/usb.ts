@@ -1,6 +1,6 @@
 /// <reference types="w3c-web-usb" />
 /** USB beneath the serial ports: what devices call themselves, and DFU. See docs/adr for the library. */
-import { DfuDevice, dfuInterfaces, parseMemory, type DfuPort } from '@tpn/core/firmware/dfu.ts'
+import { DfuDevice, dfuInterfaces, parseMemory, type DfuPort } from '@tgcs/core/firmware/dfu.ts'
 
 export interface UsbInfo { id: string; vendorId: string; productId: string; product: string; serialNumber: string; dfu: boolean }
 export interface DfuHandle { device: DfuDevice; close(): Promise<void> }

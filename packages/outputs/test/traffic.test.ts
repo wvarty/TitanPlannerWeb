@@ -5,8 +5,8 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { HostContext } from '@tpn/core/host/feature.ts'
-import type { TrafficState } from '@tpn/core/api/traffic.ts'
+import type { HostContext } from '@tgcs/core/host/feature.ts'
+import type { TrafficState } from '@tgcs/core/api/traffic.ts'
 import { places, Tfrs } from '../src/places.ts'
 import { trafficWith } from '../src/traffic.ts'
 
@@ -39,7 +39,7 @@ describe('ADS-B feeds', () => {
     closers.push(() => server.close(), () => void f.stop!())
     await f.handlers['traffic.configure']({ on: true, server: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, port: 30003 }, rest)
     await until(() => sent.length > 0)
-    expect(asked[0]).toMatchObject({ url: '/v2/point/51/7/100', agent: 'TitanPlannerWeb' })
+    expect(asked[0]).toMatchObject({ url: '/v2/point/51/7/100', agent: 'TitanGCS' })
     // adsb.lol's pace is one in 3 s, doubled after the refusal
     expect(asked[1]!.at - asked[0]!.at).toBeGreaterThan(5900)
     expect(events.some((e) => e.failed && e.status.includes('too often'))).toBe(true)

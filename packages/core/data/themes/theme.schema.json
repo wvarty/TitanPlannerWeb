@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Titan Planner Web theme",
+  "title": "Titan GCS theme",
   "type": "object",
   "required": [
     "version",

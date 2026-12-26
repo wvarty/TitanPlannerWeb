@@ -1,6 +1,6 @@
 /** The main window's part in the simulated vehicles' cameras: it has a worker draw them, and brings the pictures to the services, which stream them. */
 import { create } from 'zustand'
-import type { CameraOptions, SitlCamera } from '@tpn/core/api/services-camera.ts'
+import type { CameraOptions, SitlCamera } from '@tgcs/core/api/services-camera.ts'
 import { showError } from '../../components/dialogs.tsx'
 import { services } from '../../stores/clients.ts'
 import { readField, useVehicles } from '../../stores/vehicles.ts'

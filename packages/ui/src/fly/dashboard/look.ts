@@ -1,7 +1,7 @@
 /** A tile's colors. TP Controls/Dashboard.cs DrawTile and DrawTrend, Controls/Look.cs. */
 import { useMemo } from 'react'
-import { readableOn, type TileLevel } from '@tpn/core/dashboard/tiles.ts'
-import { blend, brightness, hex, readColor, type Rgb } from '@tpn/core/theme/color.ts'
+import { readableOn, type TileLevel } from '@tgcs/core/dashboard/tiles.ts'
+import { blend, brightness, hex, readColor, type Rgb } from '@tgcs/core/theme/color.ts'
 import { amount, rgbOf, token, useTokens } from '../../theme/tokens.ts'
 
 export interface Theme {

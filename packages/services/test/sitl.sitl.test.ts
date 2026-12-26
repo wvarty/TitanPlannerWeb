@@ -1,10 +1,10 @@
 /**
- * Runs the real simulator through ServicesHost: TPN_SITL_DIR's, a built ArduPilot tree, or the one that comes with the
+ * Runs the real simulator through ServicesHost: TGCS_SITL_DIR's, a built ArduPilot tree, or the one that comes with the
  * app (macOS), or the one ArduPilot has to download (Windows, Linux).
  */
-import type { ServicesEvents, servicesMethods } from '@tpn/core/api/services.ts'
-import { encodeV2, FrameParser, MAV_TYPE, type MavFrame } from '@tpn/core/mavlink/index.ts'
-import { createClient } from '@tpn/core/rpc/index.ts'
+import type { ServicesEvents, servicesMethods } from '@tgcs/core/api/services.ts'
+import { encodeV2, FrameParser, MAV_TYPE, type MavFrame } from '@tgcs/core/mavlink/index.ts'
+import { createClient } from '@tgcs/core/rpc/index.ts'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -18,7 +18,7 @@ import { noFetch, portPair } from './helpers.ts'
 
 const resourcesDir = fileURLToPath(new URL('../../../apps/desktop/resources', import.meta.url))
 const bundled = existsSync(join(resourcesDir, 'sitl', `${process.platform}-${process.arch}`))
-const own = process.env['TPN_SITL_DIR']
+const own = process.env['TGCS_SITL_DIR']
 
 /** Reads frames from a port until `enough` is satisfied. It sends heartbeats: ArduPilot passes others' packets only to a link it has heard from. */
 function read(host: string, port: number, enough: (f: MavFrame) => boolean): Promise<MavFrame> {
@@ -43,7 +43,7 @@ function read(host: string, port: number, enough: (f: MavFrame) => boolean): Pro
 }
 
 describe.skipIf(process.platform === 'darwin' && !own && !bundled)('SITL through ServicesHost', () => {
-  const dataDir = mkdtempSync(join(tmpdir(), 'tpn sitl, '))
+  const dataDir = mkdtempSync(join(tmpdir(), 'tgcs sitl, '))
   const host = new ServicesHost({ dataDir, logDir: join(dataDir, 'logs'), resourcesDir, ...(bundled && !own ? { fetch: noFetch } : {}) })
   const [a, b] = portPair()
   host.attach(a)
@@ -95,7 +95,7 @@ const EXPECTED: Record<string, ['copter' | 'plane' | 'rover' | 'sub', number]> =
 }
 
 describe.skipIf(!bundled || !!own)('the simulators that come with the app', () => {
-  const dataDir = mkdtempSync(join(tmpdir(), 'tpn sitl, '))
+  const dataDir = mkdtempSync(join(tmpdir(), 'tgcs sitl, '))
   // whatever it would fetch fails
   const host = new ServicesHost({ dataDir, logDir: join(dataDir, 'logs'), resourcesDir, fetch: noFetch })
   const [a, b] = portPair()

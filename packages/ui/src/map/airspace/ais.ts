@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { AisVessel } from '@tpn/core/api/ais.ts'
+import type { AisVessel } from '@tgcs/core/api/ais.ts'
 import { link } from '../../stores/index.ts'
 
 /** The ships vehicles have told of, as the link host last said: once a second while there are any. TP AIS.Vessels. */

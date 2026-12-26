@@ -93,7 +93,7 @@ Read, with one conversion each: the polygon's offset, Tracker Home, the height o
 
 ## Not proven
 
-- None of the stops was tried on a real flight controller with motors. In the simulator the motors stop within about 0.2 s of closing the window, quitting, reloading the page and killing the window's process. That was seen with the built app and with a packaged one for macOS (`TPN_APP`); those for Windows and Linux were not tried. A package made before 07:22 on 18 December 2026 doesn't have this stop: there the motors go on.
+- None of the stops was tried on a real flight controller with motors. In the simulator the motors stop within about 0.2 s of closing the window, quitting, reloading the page and killing the window's process. That was seen with the built app and with a packaged one for macOS (`TGCS_APP`); those for Windows and Linux were not tried. A package made before 07:22 on 18 December 2026 doesn't have this stop: there the motors go on.
 - Where the whole app is killed at once, or the computer loses power, nobody is left to stop a motor test: in the simulator the motors went on turning. It ends after the time it was given, so keep that short. The same goes for a vehicle that is out of reach, and an output of a plane's motor has no end of its own.
 - Saving to a SiK radio or a Wi-Fi module restarts it, and with it the connection. Neither page looks whether the vehicle is armed, as in TP.
 - SiK and Wi-Fi modules were tried against made-up ones, CAN against the simulator, none on real hardware.

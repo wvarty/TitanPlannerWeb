@@ -1,4 +1,4 @@
-import type { Transport, TransportState } from '@tpn/core/link/transport.ts'
+import type { Transport, TransportState } from '@tgcs/core/link/transport.ts'
 import { createServer } from 'node:net'
 import { createSocket } from 'node:dgram'
 

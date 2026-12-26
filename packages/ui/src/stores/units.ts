@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { displayUnits, type DisplayUnits } from '@tpn/core/util/units.ts'
+import { displayUnits, type DisplayUnits } from '@tgcs/core/util/units.ts'
 import { readSetting, useSetting } from './settings.ts'
 
 /** The units chosen on CONFIG's Planner page. */

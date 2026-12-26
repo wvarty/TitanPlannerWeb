@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { OpenLogInfo } from '@tpn/core/api/services-logs.ts'
+import type { OpenLogInfo } from '@tgcs/core/api/services-logs.ts'
 import { thumbOf } from '../src/logs/thumb.ts'
 import { countText, progressText } from '../src/logs/vehicle-logs.ts'
 import { addLine, firstRow, keptLines, lineItem, lineLabel, nearestPlace, nearestPoint, overlays, restoreLines, rowTime, sinceText, treeLines } from '../src/logs/model.ts'

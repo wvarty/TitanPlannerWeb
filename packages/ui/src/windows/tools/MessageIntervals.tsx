@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { MAV_CMD, MSG_ID } from '@tpn/core/mavlink/index.ts'
-import type { CommandResult } from '@tpn/core/api/link.ts'
+import { MAV_CMD, MSG_ID } from '@tgcs/core/mavlink/index.ts'
+import type { CommandResult } from '@tgcs/core/api/link.ts'
 import { Button, Combobox, Labeled, NumberField } from '../../components/index.ts'
 import { withProgress } from '../../params/progress.tsx'
 import { link, useSelectedVehicle } from '../../stores/index.ts'

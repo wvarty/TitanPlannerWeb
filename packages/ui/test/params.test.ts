@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ParamMetadata, unpackMetadata, type MetaPack, type ParamMeta } from '@tpn/core/params/metadata.ts'
+import { ParamMetadata, unpackMetadata, type MetaPack, type ParamMeta } from '@tgcs/core/params/metadata.ts'
 import { formatFavorites, parseFavorites } from '../src/params/favorites.ts'
 import { optionsOf, suggestNames, withLinks } from '../src/params/format.ts'
 import { writeReport, type Written } from '../src/params/report.ts'

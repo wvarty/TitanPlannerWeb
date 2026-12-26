@@ -1,8 +1,8 @@
 /** Corrections from an NTRIP service. TP ExtLibs/Comms/CommsNTRIP.cs. */
 import { connect as connectTcp, type Socket } from 'node:net'
 import { connect as connectTls } from 'node:tls'
-import { GGA_EVERY, ggaSentence, NtripRefused, ntripRequest, NtripResponse, parseNtripUrl, type GgaFix } from '@tpn/core/rtcm/ntrip.ts'
-import { BaseTransport, CONNECT_TIMEOUT, netError } from '@tpn/transports/base.ts'
+import { GGA_EVERY, ggaSentence, NtripRefused, ntripRequest, NtripResponse, parseNtripUrl, type GgaFix } from '@tgcs/core/rtcm/ntrip.ts'
+import { BaseTransport, CONNECT_TIMEOUT, netError } from '@tgcs/transports/base.ts'
 
 export interface NtripOptions {
   v1?: boolean

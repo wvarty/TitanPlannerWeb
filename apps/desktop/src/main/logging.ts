@@ -1,7 +1,7 @@
 import { createWriteStream, mkdirSync, readdirSync, statSync, unlinkSync, type WriteStream } from 'node:fs'
 import { join } from 'node:path'
 import { format } from 'node:util'
-import type { LogLine } from '@tpn/core/api/desktop.ts'
+import type { LogLine } from '@tgcs/core/api/desktop.ts'
 
 /** How much each kind of the app's own logs may take up. TP DataCleanup.cs LogLimit. */
 export const logLimit = 100 * 1024 * 1024

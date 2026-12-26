@@ -1,6 +1,6 @@
 /** TP ConfigCompassMot.cs and its Layout. */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { CompassMotStatus } from '@tpn/core/api/compassmot.ts'
+import type { CompassMotStatus } from '@tgcs/core/api/compassmot.ts'
 import { Button, Card, showError } from '../../../components/index.ts'
 import { TimePlot, type PlotSeries } from '../../../plots/TimePlot.tsx'
 import { link, useMessages, useSelectedKey } from '../../../stores/index.ts'

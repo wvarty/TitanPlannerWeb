@@ -1,4 +1,4 @@
-import { predict } from '@tpn/core/outputs/adsb/index.ts'
+import { predict } from '@tgcs/core/outputs/adsb/index.ts'
 import { desktop, link, readSetting } from '../../stores/index.ts'
 import { onSettings } from '../../stores/settings.ts'
 import { trafficConfig, useTraffic } from '../../map/airspace/traffic.ts'

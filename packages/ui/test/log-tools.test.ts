@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { LOG_FORMATS, type FftSource } from '@tpn/core/api/services-logs.ts'
+import { LOG_FORMATS, type FftSource } from '@tgcs/core/api/services-logs.ts'
 import { formats, formatOf, takes } from '../src/logs/formats.ts'
 import { colorTable, paintSpectrogram, peakOf, sourcesOf } from '../src/logs/spectrum.ts'
 import { parseScp } from '../src/logs/ssh.ts'

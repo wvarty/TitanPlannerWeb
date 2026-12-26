@@ -1,6 +1,6 @@
 /** Where the dashboard's tiles go and how they look: TP Controls/Dashboard.cs. Their values, units and settings are core's (packages/core/test/dashboard). */
 import { describe, expect, it } from 'vitest'
-import { blend, brightness, contrast, hex, readColor, type Rgb } from '@tpn/core/theme/color.ts'
+import { blend, brightness, contrast, hex, readColor, type Rgb } from '@tgcs/core/theme/color.ts'
 import { arrange as arrangeIn, CLOSE, LEAST, fitNumber, fitTile, measure, nearest, roomFor, unitGap, unitPx, type WidthOf } from '../src/fly/dashboard/arrange.ts'
 import { lookOf, type Theme } from '../src/fly/dashboard/look.ts'
 import { addToTrend, leastSpan, trendPoints, TREND_MS, type TrendPoint } from '../src/fly/dashboard/trend-line.ts'

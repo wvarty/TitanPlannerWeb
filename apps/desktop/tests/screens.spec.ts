@@ -1,6 +1,6 @@
 /**
  * Every screen and main page, dark and light: no console error, nothing wider than its place, no text cut off or on top of other text,
- * no squashed control, readable text. Each is kept in test-results/screens/<theme>; with TPN_SHEETS they are put together in contact sheets
+ * no squashed control, readable text. Each is kept in test-results/screens/<theme>; with TGCS_SHEETS they are put together in contact sheets
  * beside the mocks (test-results/screens/sheets).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -9,8 +9,8 @@ import { join } from 'node:path'
 import { chromium, type Page } from '@playwright/test'
 import { expect, go, rail, resize, test } from './app.ts'
 
-/** another theme than the standard one: TPN_THEME=snipes */
-const themeId = process.env['TPN_THEME'] ?? ''
+/** another theme than the standard one: TGCS_THEME=snipes */
+const themeId = process.env['TGCS_THEME'] ?? ''
 const out = join(import.meta.dirname, '..', 'test-results', themeId ? `screens-${themeId}` : 'screens')
 const mocks = join(import.meta.dirname, '..', '..', '..', 'spec', 'design', 'mocks', 'png')
 
@@ -140,7 +140,7 @@ for (const theme of ['dark', 'light'] as const) {
 
     test.describe('a quad', () => {
       // nothing is asked of the real websites
-      test.use({ query: 'fake=1&flown=1', env: { TPN_WEB_TOOLS: JSON.stringify({ am32: 'http://127.0.0.1:9/', titanlrs: 'http://127.0.0.1:9/', backpack: 'http://127.0.0.1:9/', edgetx: 'http://127.0.0.1:9/' }) } })
+      test.use({ query: 'fake=1&flown=1', env: { TGCS_WEB_TOOLS: JSON.stringify({ am32: 'http://127.0.0.1:9/', titanlrs: 'http://127.0.0.1:9/', backpack: 'http://127.0.0.1:9/', edgetx: 'http://127.0.0.1:9/' }) } })
       test('FLY with each tab', async ({ started: { page } }) => {
         const errors = watch(page)
         await resize(page, 1440, 900)
@@ -274,13 +274,13 @@ for (const theme of ['dark', 'light'] as const) {
   })
 }
 
-/** Six to a sheet, drawn in a page: `TPN_SHEETS=1`. */
+/** Six to a sheet, drawn in a page: `TGCS_SHEETS=1`. */
 test.describe('contact sheets', () => {
-  test.skip(!process.env['TPN_SHEETS'], 'only for looking at')
+  test.skip(!process.env['TGCS_SHEETS'], 'only for looking at')
   test('ours and the mocks’', async () => {
     test.setTimeout(300_000)
     // a browser's path, where Playwright's own is not installed
-    const browser = await chromium.launch(process.env['TPN_CHROMIUM'] ? { executablePath: process.env['TPN_CHROMIUM'] } : {})
+    const browser = await chromium.launch(process.env['TGCS_CHROMIUM'] ? { executablePath: process.env['TGCS_CHROMIUM'] } : {})
     const page = await browser.newPage({ viewport: { width: 1920, height: 1290 } })
     await mkdir(join(out, 'sheets'), { recursive: true })
     for (const [kind, dir] of [['dark', join(out, 'dark')], ['light', join(out, 'light')], ['mock-dark', join(mocks, 'dark')], ['mock-light', join(mocks, 'light')]] as const) {

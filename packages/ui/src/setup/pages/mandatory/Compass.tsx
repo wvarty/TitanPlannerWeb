@@ -1,9 +1,9 @@
 /** TP ConfigHWCompass2.cs, ConfigHWCompass.cs (before COMPASS_PRIOn_ID), CompassCalibration.cs, MagCalib.cs. */
 import { useEffect, useRef, useState } from 'react'
-import { MAV_CMD, MAV_PROTOCOL_CAPABILITY } from '@tpn/core/mavlink/generated/enums.ts'
-import { barText, hasFailed, isDone, isHeard, isOpen, isRunning, needsReboot, noteOf, rebootText, tell, type CompassCalState } from '@tpn/core/setup/compass-cal.ts'
-import { compassesOf, moved, orderName, orderWrites, placeName, placeNames, stateOf, useName, USED } from '@tpn/core/setup/compass-list.ts'
-import { DIRECTIONS, type LiveFit } from '@tpn/core/setup/mag-fit.ts'
+import { MAV_CMD, MAV_PROTOCOL_CAPABILITY } from '@tgcs/core/mavlink/generated/enums.ts'
+import { barText, hasFailed, isDone, isHeard, isOpen, isRunning, needsReboot, noteOf, rebootText, tell, type CompassCalState } from '@tgcs/core/setup/compass-cal.ts'
+import { compassesOf, moved, orderName, orderWrites, placeName, placeNames, stateOf, useName, USED } from '@tgcs/core/setup/compass-list.ts'
+import { DIRECTIONS, type LiveFit } from '@tgcs/core/setup/mag-fit.ts'
 import { Button, Card, confirm, IconButton, NumberField, ProgressBar, prompt, Select, showError, showMessage } from '../../../components/index.ts'
 import { ParamCheck, ParamSelect, useMeta, writeParam } from '../../../params/index.ts'
 import { link, readParam, useParams, useSelectedKey, useSelectedVehicle } from '../../../stores/index.ts'

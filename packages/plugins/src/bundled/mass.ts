@@ -1,4 +1,4 @@
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 import type { CommandAnswer, LatLng, Plugin, PluginHost, VehicleRef } from '../api.ts'
 
 /** Asks, does it to every vehicle at once, and says what each answered. TP swallows what fails. */

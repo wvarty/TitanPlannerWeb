@@ -19,7 +19,7 @@ let timer: NodeJS.Timeout | undefined
 const unbuilt = new Set(nodeBuilds.map((b) => b.outfile))
 
 function start(): void {
-  const child = spawn(electron, ['.', ...process.argv.slice(2)], { cwd: root, stdio: 'inherit', env: { ...process.env, TPN_DEV_URL: url } })
+  const child = spawn(electron, ['.', ...process.argv.slice(2)], { cwd: root, stdio: 'inherit', env: { ...process.env, TGCS_DEV_URL: url } })
   app = child
   child.on('exit', (code) => {
     if (app === child) process.exit(code ?? 0) // closed by the person, not by a restart

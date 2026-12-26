@@ -1,5 +1,5 @@
 /** Against an SSH server of our own, which serves a folder of this computer. */
-import { KEY_CHANGED, type SshPlace } from '@tpn/core/api/services-ssh-logs.ts'
+import { KEY_CHANGED, type SshPlace } from '@tgcs/core/api/services-ssh-logs.ts'
 import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,7 +8,7 @@ import { sshLogsHandlers } from '../src/ssh-logs/ssh-logs.ts'
 import { sshServer, type SshServer } from './ssh-server.ts'
 
 const FLIGHT = join(import.meta.dirname, '../../../testdata/logs/copter-flight.bin')
-const remote = mkdtempSync(join(tmpdir(), 'tpn-ssh-')), local = mkdtempSync(join(tmpdir(), 'tpn-ssh-'))
+const remote = mkdtempSync(join(tmpdir(), 'tgcs-ssh-')), local = mkdtempSync(join(tmpdir(), 'tgcs-ssh-'))
 let server: SshServer
 let place: SshPlace
 const handlers = sshLogsHandlers(local)

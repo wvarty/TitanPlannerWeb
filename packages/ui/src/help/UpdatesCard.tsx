@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { AppInfo } from '@tpn/core/api/desktop.ts'
+import type { AppInfo } from '@tgcs/core/api/desktop.ts'
 import { Button, Card, Checkbox, LinkButton, showError, showMessage } from '../components/index.ts'
 import { checkForUpdate, update, useUpdate } from '../shell/platform.tsx'
 import { desktop, useSetting } from '../stores/index.ts'
+import { repository } from './links.ts'
 
-export const releasesUrl = 'https://github.com/Titan-Dynamics/TitanPlanner/releases'
+export const releasesUrl = `${repository}/releases`
 export const openPage = (url: string): void => void desktop.call('shell.openExternal', { url }).catch((e: unknown) => showError('The page was not opened', e))
 let known: AppInfo | undefined
 export function useAppInfo(): AppInfo | undefined {
@@ -25,7 +26,7 @@ export function UpdatesCard({ title = <span className="cap">Updates</span> }: { 
       <div className="col"><span className="n" style={{ fontWeight: 700 }}>{info?.version ?? '-'}</span><span className="s12 t2">{check?.running ?? (dev ? 'Development builds and releases' : 'Releases')}</span></div>
       {offered && (
         <div className="col g6" role="status">
-          <span className="bb">{offered.dev ? 'A new Dev build is available' : `Titan Planner ${offered.version} is available`}</span>
+          <span className="bb">{offered.dev ? 'A new Dev build is available' : `Titan GCS ${offered.version} is available`}</span>
           {offered.changes.length > 0 && <><span className="s12 t2">{offered.changes.length === 1 ? 'Latest change' : 'Latest changes'}</span><ul className="s12">{offered.changes.map((c) => <li key={c}>{c}</li>)}</ul></>}
           <LinkButton className="s12" onClick={() => openPage(offered.page)}>See all changes</LinkButton>
         </div>

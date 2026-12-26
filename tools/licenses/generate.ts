@@ -25,7 +25,7 @@ function walk(dir: string, own: boolean): void {
   for (const name of Object.keys({ ...m.dependencies, ...m.optionalDependencies })) {
     const at = find(name, dir)
     // a package for another system is not installed
-    if (at && !name.startsWith('@tpn/')) walk(at, false)
+    if (at && !name.startsWith('@tgcs/')) walk(at, false)
   }
 }
 for (const dir of [...readdirSync(join(root, 'packages')).map((p) => join(root, 'packages', p)), join(root, 'apps/desktop')]) if (existsSync(join(dir, 'package.json'))) walk(dir, true)

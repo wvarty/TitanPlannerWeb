@@ -1,6 +1,6 @@
 /** SETUP, Bluetooth Setup: an HC-05 or HC-06 on a USB adapter. TP ConfigHWBT.cs and its Layout. */
 import { useState } from 'react'
-import { bluetoothOrder } from '@tpn/core/modules/bluetooth.ts'
+import { bluetoothOrder } from '@tgcs/core/modules/bluetooth.ts'
 import { Button, Card, Field, Select, showError, showMessage } from '../../../components/index.ts'
 import { link, useSetting } from '../../../stores/index.ts'
 import { SetupPage, Setting } from '../mandatory/parts.tsx'

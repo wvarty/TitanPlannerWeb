@@ -1,6 +1,6 @@
 /** What Geotag Photos is set to and has found. It stays while the app runs, as a window closed by mistake would lose it. */
 import { create } from 'zustand'
-import type { GeotagMatch, GeotagProgress } from '@tpn/core/api/services-geotag.ts'
+import type { GeotagMatch, GeotagProgress } from '@tgcs/core/api/services-geotag.ts'
 import { showError } from '../../components/index.ts'
 import { desktop, link, readSetting, services } from '../../stores/index.ts'
 import { withProgress } from '../maps/progress.tsx'

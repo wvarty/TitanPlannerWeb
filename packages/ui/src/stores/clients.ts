@@ -1,7 +1,7 @@
-import type { desktopMethods, DesktopEvents } from '@tpn/core/api/desktop.ts'
-import type { LinkEvents, linkMethods } from '@tpn/core/api/link.ts'
-import type { servicesMethods, ServicesEvents } from '@tpn/core/api/services.ts'
-import { createClient, RemoteError, type AnyMethods, type Client, type Port } from '@tpn/core/rpc/index.ts'
+import type { desktopMethods, DesktopEvents } from '@tgcs/core/api/desktop.ts'
+import type { LinkEvents, linkMethods } from '@tgcs/core/api/link.ts'
+import type { servicesMethods, ServicesEvents } from '@tgcs/core/api/services.ts'
+import { createClient, RemoteError, type AnyMethods, type Client, type Port } from '@tgcs/core/rpc/index.ts'
 
 export interface Channel<M extends AnyMethods, E> extends Client<M, E> {
   /** a new port: the first, or the one to a process that was started again */
@@ -97,13 +97,13 @@ export function connectPorts({ except = [], onDown, onRestart }: ConnectOptions 
     if (e.source !== window || typeof e.data !== 'object' || !e.data.name || !Object.hasOwn(channels, e.data.name)) return
     const { type, name, restarted } = e.data
     if (except.includes(name)) return
-    if (type === 'tpn:down') {
+    if (type === 'tgcs:down') {
       channels[name].detach()
       onDown?.(name)
-    } else if (type === 'tpn:port' && e.ports[0]) {
+    } else if (type === 'tgcs:port' && e.ports[0]) {
       channels[name].attach(portOf(e.ports[0]), restarted)
       if (restarted) onRestart?.(name)
     }
   })
-  window.postMessage('tpn:ready', location.origin)
+  window.postMessage('tgcs:ready', location.origin)
 }

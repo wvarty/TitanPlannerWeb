@@ -41,7 +41,7 @@ test('the app asks by the relay where it must, and else directly', async () => {
   const of = (protocol: string) => webFetch(async (url, init) => {
     urls.push(String(url))
     expect(new Headers(init?.headers).has('user-agent')).toBe(false)
-    return new Response('', { headers: String(url).startsWith('http://app') ? { 'X-TPN-Relay': '1' } : {} })
+    return new Response('', { headers: String(url).startsWith('http://app') ? { 'X-TGCS-Relay': '1' } : {} })
   }, { origin: 'http://app', protocol })
   await of('http:')('https://firmware.ardupilot.org/a?b=1', { headers: { 'User-Agent': 'x' } })
   await of('http:')('http://mt1.google.com/vt')

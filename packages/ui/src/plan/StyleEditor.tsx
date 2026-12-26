@@ -1,7 +1,7 @@
 /** How the mission's lines and markers are drawn. TP Controls/MissionStyleEditor.cs, ExtLibs/Utilities/MissionStyleConfig.cs. */
 import { useMemo, useState } from 'react'
-import { DEFAULT_STYLE, readMissionStyle, writeMissionStyle, type MarkerRule, type MissionStyle, type SegmentRule } from '@tpn/core/mission/overlay.ts'
-import { SEGMENT, type SegmentKind } from '@tpn/core/mission/segments.ts'
+import { DEFAULT_STYLE, readMissionStyle, writeMissionStyle, type MarkerRule, type MissionStyle, type SegmentRule } from '@tgcs/core/mission/overlay.ts'
+import { SEGMENT, type SegmentKind } from '@tgcs/core/mission/segments.ts'
 import { Button, Checkbox, confirm, cx, Dialog, Field, IconButton, Labeled, LinkButton, NumberField, prompt, Select, showError, showMessage } from '../components/index.ts'
 import { ask } from '../components/dialogs.tsx'
 import { desktop, readSetting, useSettingsFrom, writeSetting } from '../stores/index.ts'

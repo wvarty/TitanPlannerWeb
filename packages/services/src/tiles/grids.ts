@@ -2,7 +2,7 @@
  * Tile grids that are not Web Mercator's: where a place is on them, and a Web Mercator tile made from their tiles.
  * TP shows such a map in its own projection (ExtLibs/GMap.NET.Core/GMap.NET.Projections); the map here draws Web Mercator only.
  */
-import type { MapArea } from '@tpn/core/api/services.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 import proj4 from 'proj4'
 import { crop, sample, type Raster } from './image.ts'
 import { pixelToLatLng, type TileRange } from './mercator.ts'

@@ -4,14 +4,14 @@ import { createServer, type Server, type Socket } from 'node:net'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { CanState } from '@tpn/core/api/dronecan.ts'
-import { linkMethods, type LinkEvents } from '@tpn/core/api/link.ts'
-import { decode, RTCM_STREAM, TransferReader } from '@tpn/core/dronecan/index.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { MAV_CMD } from '@tpn/core/mavlink/index.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { MulticastBus } from '@tpn/outputs/dronecan.ts'
-import { nodeFeatures } from '@tpn/outputs/index.ts'
+import type { CanState } from '@tgcs/core/api/dronecan.ts'
+import { linkMethods, type LinkEvents } from '@tgcs/core/api/link.ts'
+import { decode, RTCM_STREAM, TransferReader } from '@tgcs/core/dronecan/index.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/index.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { MulticastBus } from '@tgcs/outputs/dronecan.ts'
+import { nodeFeatures } from '@tgcs/outputs/index.ts'
 import { FakeNode } from '../../../packages/core/test/dronecan/fake-node.ts'
 import { Msm7, rtcm1005 } from '../../../packages/core/test/rtcm/frames.ts'
 import { sitlMissing, startSitl, type Sitl } from '../../../packages/transports/test/sitl.ts'
@@ -37,7 +37,7 @@ describe.skipIf(missing)(missing ? `CAN and RTK: SKIPPED, ${missing}` : 'CAN and
   const heard: number[] = []
   const node = (s: CanState, id: number) => s.nodes.find((n) => n.id === id)
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'tpn-can-'))
+    dir = mkdtempSync(join(tmpdir(), 'tgcs-can-'))
     bus = new MulticastBus(1, () => undefined)
     await bus.open(adapter!)
     gps = new FakeNode(bus, 42)

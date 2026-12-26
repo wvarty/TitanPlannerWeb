@@ -1,5 +1,5 @@
 /** Tools that ask and do, with no window of their own. TP temp.cs. */
-import { MAV_CMD } from '@tpn/core/mavlink/index.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/index.ts'
 import { confirm, showError, showMessage } from '../../components/index.ts'
 import { updateBootloader } from '../../setup/pages/firmware/bootloader.ts'
 import { useJob } from '../../setup/pages/firmware/job.ts'

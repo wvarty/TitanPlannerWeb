@@ -1,6 +1,6 @@
 /** The TitanLRS transmitter a simulated vehicle is flown through (services sitl/radio.ts): with the options of a start. */
 import type { ReactNode } from 'react'
-import { RADIO_POWERS, radioDefaults, type RadioOptions } from '@tpn/core/propagation/radio-link.ts'
+import { RADIO_POWERS, radioDefaults, type RadioOptions } from '@tgcs/core/propagation/radio-link.ts'
 import { Select } from '../components/index.ts'
 import { readSetting, useSetting } from '../stores/index.ts'
 import { OptionCard } from './OptionCard.tsx'

@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react'
-import { ALT, BUTTONS, clashes, CONTROL, defaultControls, isHeld, isModifierKey, keyNames, keyText, mouseNames, mouseText, parseControls, SHIFT, type Controls, type KeyKey, type MouseBinding, type MouseKey } from '@tpn/core/camera/controls.ts'
+import { ALT, BUTTONS, clashes, CONTROL, defaultControls, isHeld, isModifierKey, keyNames, keyText, mouseNames, mouseText, parseControls, SHIFT, type Controls, type KeyKey, type MouseBinding, type MouseKey } from '@tgcs/core/camera/controls.ts'
 import { Button, Checkbox, confirm, Dialog, NumberField } from '../components/index.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
 import { CONTROLS } from './gimbal.ts'

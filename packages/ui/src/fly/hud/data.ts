@@ -1,6 +1,6 @@
-import type { FastState } from '@tpn/core/api/link.ts'
-import type { Param } from '@tpn/core/params/param.ts'
-import type { DisplayUnits } from '@tpn/core/util/units.ts'
+import type { FastState } from '@tgcs/core/api/link.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
+import type { DisplayUnits } from '@tgcs/core/util/units.ts'
 import { emptyHud, type HudData } from '../../hud/data.ts'
 
 export interface HudSettings {

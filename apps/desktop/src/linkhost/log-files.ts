@@ -1,5 +1,5 @@
 /** Where downloaded dataflash logs are written: a .part beside a .have with what is in it, until the log is whole. */
-import type { LogFile, LogFiles } from '@tpn/core/host/logs.ts'
+import type { LogFile, LogFiles } from '@tgcs/core/host/logs.ts'
 import { closeSync, fstatSync, ftruncateSync, openSync, readSync, writeSync } from 'node:fs'
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join, normalize } from 'node:path'

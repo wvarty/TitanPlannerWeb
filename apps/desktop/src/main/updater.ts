@@ -10,8 +10,8 @@ import { access, chmod, constants, mkdir, mkdtemp, readdir, rename, rm } from 'n
 import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import type { ImportProgress, UpdateCheck } from '@tpn/core/api/platform.ts'
-import { compareVersions, isVersion, packageFor, parseChangeLog, parseChecksums } from '@tpn/core/updates/release.ts'
+import type { ImportProgress, UpdateCheck } from '@tgcs/core/api/platform.ts'
+import { compareVersions, isVersion, packageFor, parseChangeLog, parseChecksums } from '@tgcs/core/updates/release.ts'
 
 export interface UpdaterOptions {
   /** the releases page; '' turns updates off */

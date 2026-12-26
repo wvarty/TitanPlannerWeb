@@ -1,8 +1,8 @@
 /** P-CONN-12 against ArduPilot: the look that finds it must leave its port ready for the link that follows. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { linkMethods, type LinkEvents } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
 import { connectFeature, createTransport } from '../src/index.ts'
 import { sitlMissing, startSitl, type Sitl } from './sitl.ts'
 import { until } from './util.ts'

@@ -1,9 +1,9 @@
 /** A TCP port in front of the vehicle's GPS. TP temp.cs but_gpspassthrough_Click ("GPS Serial Passthrough"). */
 import { createServer, type Socket } from 'node:net'
-import type { passthroughMethods } from '@tpn/core/api/passthrough.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { SERIAL_CONTROL_DEV } from '@tpn/core/mavlink/index.ts'
-import { MavlinkPort } from '@tpn/core/sik/mavlink-port.ts'
+import type { passthroughMethods } from '@tgcs/core/api/passthrough.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { SERIAL_CONTROL_DEV } from '@tgcs/core/mavlink/index.ts'
+import { MavlinkPort } from '@tgcs/core/sik/mavlink-port.ts'
 
 export const passthrough: FeatureFactory<typeof passthroughMethods> = (ctx) => {
   let running = false

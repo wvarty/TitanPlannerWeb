@@ -1,7 +1,7 @@
 /** Rows of the windows' cards: a name, and what is set. */
 import type { ReactNode } from 'react'
 import { Checkbox, NumberField, Select } from '../../components/index.ts'
-import type { Unit } from '@tpn/core/util/units.ts'
+import type { Unit } from '@tgcs/core/util/units.ts'
 
 export function Cell({ name, hint, children }: { name: string; hint?: string | undefined; children: ReactNode }) {
   return <div className="kv" data-tip={hint}><span className="k">{name}</span>{children}</div>

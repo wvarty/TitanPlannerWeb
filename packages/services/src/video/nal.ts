@@ -1,5 +1,5 @@
 /** H.264 and H.265 as NAL units: found in a byte stream, put together into access units, described for WebCodecs. ITU-T H.264 and H.265, Annex B and 7.3. */
-import type { VideoPacket } from '@tpn/core/api/services-video.ts'
+import type { VideoPacket } from '@tgcs/core/api/services-video.ts'
 import { inOrder, isB } from './sps.ts'
 
 export type Codec = 'H264' | 'H265'

@@ -1,4 +1,4 @@
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 
 export type Position = 'low' | 'mid' | 'high'
 /** One command, and where it puts the output. */

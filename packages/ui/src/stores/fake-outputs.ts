@@ -1,13 +1,13 @@
 // The outputs of the link host, of the vehicles in fake.ts: nothing leaves this computer.
-import type { MirrorState, OutputsEvents, OutputState, outputsMethods, WebState } from '@tpn/core/api/outputs.ts'
-import type { RemoteIdEvents, remoteIdMethods, RemoteIdState } from '@tpn/core/api/remoteid.ts'
-import type { signingMethods } from '@tpn/core/api/signing.ts'
-import type { TrackerEvents, trackerMethods, TrackerState } from '@tpn/core/api/tracker.ts'
-import type { DowdingEvents, dowdingMethods, DowdingState } from '@tpn/core/api/dowding.ts'
-import type { TrafficEvents, trafficMethods, TrafficState } from '@tpn/core/api/traffic.ts'
-import { MAV_COLLISION_THREAT_LEVEL } from '@tpn/core/mavlink/generated/enums.ts'
-import type { Plane } from '@tpn/core/outputs/adsb/index.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { MirrorState, OutputsEvents, OutputState, outputsMethods, WebState } from '@tgcs/core/api/outputs.ts'
+import type { RemoteIdEvents, remoteIdMethods, RemoteIdState } from '@tgcs/core/api/remoteid.ts'
+import type { signingMethods } from '@tgcs/core/api/signing.ts'
+import type { TrackerEvents, trackerMethods, TrackerState } from '@tgcs/core/api/tracker.ts'
+import type { DowdingEvents, dowdingMethods, DowdingState } from '@tgcs/core/api/dowding.ts'
+import type { TrafficEvents, trafficMethods, TrafficState } from '@tgcs/core/api/traffic.ts'
+import { MAV_COLLISION_THREAT_LEVEL } from '@tgcs/core/mavlink/generated/enums.ts'
+import type { Plane } from '@tgcs/core/outputs/adsb/index.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 
 type Events = OutputsEvents & RemoteIdEvents & TrackerEvents & TrafficEvents & DowdingEvents
 type Emit = <K extends keyof Events>(event: K, data: Events[K]) => void

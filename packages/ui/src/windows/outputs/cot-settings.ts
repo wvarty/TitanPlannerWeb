@@ -1,5 +1,5 @@
-import type { Endpoint } from '@tpn/core/api/outputs.ts'
-import { defaultCotSettings, type CotRow, type CotSettings } from '@tpn/core/outputs/cot.ts'
+import type { Endpoint } from '@tgcs/core/api/outputs.ts'
+import { defaultCotSettings, type CotRow, type CotSettings } from '@tgcs/core/outputs/cot.ts'
 import type { readSetting } from '../../stores/index.ts'
 
 type Read = typeof readSetting

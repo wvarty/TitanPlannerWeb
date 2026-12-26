@@ -1,9 +1,9 @@
 /** Map Tool's own windows. TP FlightPlanner.cs ContextMeasure_Click, rotateMapToolStripMenuItem_Click, prefetchToolStripMenuItem_Click, FetchPath. */
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
-import { bearingOf, distanceOf, type LatLng } from '@tpn/core/mission/geodesy.ts'
-import { distanceText } from '@tpn/core/mission/polygons.ts'
-import type { MapArea } from '@tpn/core/api/services.ts'
+import { bearingOf, distanceOf, type LatLng } from '@tgcs/core/mission/geodesy.ts'
+import { distanceText } from '@tgcs/core/mission/polygons.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 import { Button, Dialog, Labeled, NumberField, ProgressDialog, prompt, showError, showMessage, toast } from '../components/index.ts'
 import { ask } from '../components/dialogs.tsx'
 import { collection, GeoLayer, lineFeature, MapMarker } from '../map/index.ts'

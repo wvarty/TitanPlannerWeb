@@ -1,7 +1,7 @@
 /** The device's end of a joined laptop: core/src/share/session.ts has what is said. No interface here, so that it can be tested against the server. */
-import { fromWire, toWire } from '@tpn/core/rpc/wire.ts'
-import type { Port } from '@tpn/core/rpc/index.ts'
-import { deviceKey, helloProof, hex, PING_MS, same, Sealer, SILENT_MS, tokenId, welcomeProof, type JoinCode, type Note, type Role } from '@tpn/core/share/session.ts'
+import { fromWire, toWire } from '@tgcs/core/rpc/wire.ts'
+import type { Port } from '@tgcs/core/rpc/index.ts'
+import { deviceKey, helloProof, hex, PING_MS, same, Sealer, SILENT_MS, tokenId, welcomeProof, type JoinCode, type Note, type Role } from '@tgcs/core/share/session.ts'
 
 export interface Laptop { hosts: readonly string[]; port: number; name: string; key: Uint8Array }
 export interface Self { id: string; name: string }

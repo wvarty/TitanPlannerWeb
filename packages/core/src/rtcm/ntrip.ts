@@ -28,7 +28,7 @@ export function parseNtripUrl(text: string): NtripTarget {
 }
 export function ntripRequest(t: NtripTarget, v1: boolean): string {
   const auth = t.user === undefined ? '' : `Authorization: Basic ${toBase64(enc.encode(`${t.user}:${t.password ?? ''}`))}\r\n`
-  const agent = 'User-Agent: NTRIP TitanPlanner/1.0\r\n'
+  const agent = 'User-Agent: NTRIP TitanGCS/1.0\r\n'
   const host = t.host.includes(':') ? `[${t.host}]` : t.host
   return v1 ? `GET ${t.path} HTTP/1.0\r\n${agent}${auth}Connection: close\r\n\r\n`
     : `GET ${t.path} HTTP/1.1\r\nHost: ${host}:${t.port}\r\nNtrip-Version: Ntrip/2.0\r\n${agent}${auth}Connection: close\r\n\r\n`

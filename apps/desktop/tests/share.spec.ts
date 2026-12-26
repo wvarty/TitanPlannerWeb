@@ -1,7 +1,7 @@
 /** A phone joins the app by the code on its screen, is given control, and gives it back. */
 import { createServer, type AddressInfo, type Server, type Socket } from 'node:net'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { readJoinLink, type Role } from '@tpn/core/share/session.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
+import { readJoinLink, type Role } from '@tgcs/core/share/session.ts'
 import decodeQR from 'qr/decode.js'
 import { dial, type Session } from '../../../packages/ui/src/connection/laptop-link.ts'
 import { addLink, expect, shot, test } from './app.ts'

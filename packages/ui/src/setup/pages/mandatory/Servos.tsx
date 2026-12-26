@@ -1,7 +1,7 @@
 /** TP ConfigRadioOutput.cs. */
 import { useEffect, useRef, useState } from 'react'
-import { isReceived } from '@tpn/core/setup/channels.ts'
-import { center, findOffset, isMotorFunction, LEAST, MOST, mostOffset, spread, testPath, type ServoRange, type ServoTest } from '@tpn/core/setup/servo-row.ts'
+import { isReceived } from '@tgcs/core/setup/channels.ts'
+import { center, findOffset, isMotorFunction, LEAST, MOST, mostOffset, spread, testPath, type ServoRange, type ServoTest } from '@tgcs/core/setup/servo-row.ts'
 import { Button, Checkbox, LinkButton, NumberField, showError, showMessage, Slider } from '../../../components/index.ts'
 import { ParamCheck, ParamSelect, useParamValue } from '../../../params/index.ts'
 import { link, useField, useParams, useSelectedKey, useSelectedVehicle } from '../../../stores/index.ts'

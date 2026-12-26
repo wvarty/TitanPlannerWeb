@@ -1,7 +1,7 @@
 /** Files opened with the app: from the system, the command line, or dropped on the window. Each kind belongs to one part of the app. */
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { LaunchRequest } from '@tpn/core/link/command-line.ts'
+import type { LaunchRequest } from '@tgcs/core/link/command-line.ts'
 import { showError, showMessage } from '../components/dialogs.tsx'
 import { desktop } from '../stores/clients.ts'
 import { openLog } from '../fly/tlogs/playback.ts'
@@ -39,7 +39,7 @@ export const canOpen = (path: string): boolean => openers.has(extensionOf(path))
 export async function openFile(path: string): Promise<void> {
   const name = path.split(/[\\/]/).pop() ?? path
   const open = openers.get(extensionOf(path))
-  if (!open) return showMessage(name, 'Titan Planner does not open files of this kind.')
+  if (!open) return showMessage(name, 'Titan GCS does not open files of this kind.')
   try {
     await open(path)
   } catch (e) {
@@ -87,7 +87,7 @@ export function followDrops(): void {
     e.preventDefault()
   })
   window.addEventListener('message', (e: MessageEvent<{ type?: string; paths?: string[] }>) => {
-    if (e.source !== window || e.data?.type !== 'tpn:files' || !e.data.paths) return
+    if (e.source !== window || e.data?.type !== 'tgcs:files' || !e.data.paths) return
     const take = target
     target = undefined
     if (!ours) return

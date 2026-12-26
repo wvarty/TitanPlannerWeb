@@ -2,12 +2,12 @@
 import { execFile } from 'node:child_process'
 import { mkdir, open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { geotagMethods, type GeotagProgress } from '@tpn/core/api/services-geotag.ts'
+import { geotagMethods, type GeotagProgress } from '@tgcs/core/api/services-geotag.ts'
 import {
   altitudeOf, estimateOffset, footprint, isJpeg, matchByCam, matchByTime, matchByTrigger, offsetIn, readPhoto, reportFiles, tagPhoto,
   type FlightLog, type PhotoFile, type ReportPhoto,
-} from '@tpn/core/geotag/index.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+} from '@tgcs/core/geotag/index.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 import type { Elevation } from '../elevation/elevation.ts'
 import { readFlight } from './log.ts'
 

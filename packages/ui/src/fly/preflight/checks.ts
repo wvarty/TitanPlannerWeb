@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import { isTicked, type Check, type Values } from '@tpn/core/preflight/checklist.ts'
+import { isTicked, type Check, type Values } from '@tgcs/core/preflight/checklist.ts'
 import { useAllFields, useParams, useSelectedKey, useUnits } from '../../stores/index.ts'
 import { checklist } from '../../windows/checklist/index.tsx'
 import { useStored } from '../../windows/checklist/stored.ts'

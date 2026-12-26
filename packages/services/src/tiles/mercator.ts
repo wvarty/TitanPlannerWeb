@@ -1,5 +1,5 @@
 /** Web Mercator tile arithmetic. TP GMap.NET.Projections/MercatorProjection.cs. */
-import type { MapArea } from '@tpn/core/api/services.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 
 const MAX_LAT = 85.05112878
 const TILE = 256

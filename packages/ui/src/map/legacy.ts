@@ -1,8 +1,8 @@
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
-import type { LatLngAlt } from '@tpn/core/mission/geodesy.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
-import type { MissionOverlay } from '@tpn/core/mission/overlay.ts'
-import { SEGMENT, type Segment } from '@tpn/core/mission/segments.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
+import type { LatLngAlt } from '@tgcs/core/mission/geodesy.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
+import type { MissionOverlay } from '@tgcs/core/mission/overlay.ts'
+import { SEGMENT, type Segment } from '@tgcs/core/mission/segments.ts'
 
 const isPoint = (i: MissionItem) => i.command > 0 && i.command < MAV_CMD.LAST && i.command !== MAV_CMD.DO_SET_ROI && i.command !== MAV_CMD.ROI && (i.lat !== 0 || i.lng !== 0)
 /**

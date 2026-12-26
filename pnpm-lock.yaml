@@ -212,19 +212,19 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@tpn/core':
+      '@tgcs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@tpn/outputs':
+      '@tgcs/outputs':
         specifier: workspace:*
         version: link:../../packages/outputs
-      '@tpn/services':
+      '@tgcs/services':
         specifier: workspace:*
         version: link:../../packages/services
-      '@tpn/transports':
+      '@tgcs/transports':
         specifier: workspace:*
         version: link:../../packages/transports
-      '@tpn/ui':
+      '@tgcs/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       serialport:
@@ -276,10 +276,10 @@ importers:
       '@capacitor/core':
         specifier: 9.2.1
         version: 9.2.1
-      '@tpn/ui':
+      '@tgcs/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@tpn/web':
+      '@tgcs/web':
         specifier: workspace:*
         version: link:../web
     devDependencies:
@@ -301,19 +301,19 @@ importers:
       '@noble/hashes':
         specifier: ^2.5.0
         version: 2.5.0
-      '@tpn/core':
+      '@tgcs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@tpn/outputs':
+      '@tgcs/outputs':
         specifier: workspace:*
         version: link:../../packages/outputs
-      '@tpn/services':
+      '@tgcs/services':
         specifier: workspace:*
         version: link:../../packages/services
-      '@tpn/transports':
+      '@tgcs/transports':
         specifier: workspace:*
         version: link:../../packages/transports
-      '@tpn/ui':
+      '@tgcs/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       buffer:
@@ -376,10 +376,10 @@ importers:
 
   packages/outputs:
     dependencies:
-      '@tpn/core':
+      '@tgcs/core':
         specifier: workspace:*
         version: link:../core
-      '@tpn/transports':
+      '@tgcs/transports':
         specifier: workspace:*
         version: link:../transports
       fast-xml-parser:
@@ -407,7 +407,7 @@ importers:
 
   packages/plugins:
     dependencies:
-      '@tpn/core':
+      '@tgcs/core':
         specifier: workspace:*
         version: link:../core
       zod:
@@ -420,10 +420,10 @@ importers:
 
   packages/services:
     dependencies:
-      '@tpn/core':
+      '@tgcs/core':
         specifier: workspace:*
         version: link:../core
-      '@tpn/transports':
+      '@tgcs/transports':
         specifier: workspace:*
         version: link:../transports
       fast-png:
@@ -472,7 +472,7 @@ importers:
 
   packages/transports:
     dependencies:
-      '@tpn/core':
+      '@tgcs/core':
         specifier: workspace:*
         version: link:../core
       bonjour-service:
@@ -494,13 +494,13 @@ importers:
       '@tanstack/react-virtual':
         specifier: ^3.15.3
         version: 3.15.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tpn/core':
+      '@tgcs/core':
         specifier: workspace:*
         version: link:../core
-      '@tpn/i18n':
+      '@tgcs/i18n':
         specifier: workspace:*
         version: link:../i18n
-      '@tpn/plugins':
+      '@tgcs/plugins':
         specifier: workspace:*
         version: link:../plugins
       '@xterm/addon-fit':

@@ -1,6 +1,6 @@
 import { readdir, realpath } from 'node:fs/promises'
 import { SerialPort } from 'serialport'
-import type { SerialPortInfo } from '@tpn/core/api/link.ts'
+import type { SerialPortInfo } from '@tgcs/core/api/link.ts'
 
 type Found = Awaited<ReturnType<typeof SerialPort.list>>[number] & { friendlyName?: string }
 

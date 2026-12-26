@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { stat } from 'node:fs/promises'
-import type { MapArea } from '@tpn/core/api/services.ts'
+import type { MapArea } from '@tgcs/core/api/services.ts'
 import { forEachLimit, walk } from '../files.ts'
 import { BLOCK, openGeoTiff, readBlock, type GeoFile } from '../geotiff.ts'
 import type { Fetch } from '../http.ts'

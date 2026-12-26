@@ -1,5 +1,5 @@
 // What the Link Stats window asks of the link host.
-import type { LinkInfo } from '@tpn/core/api/link.ts'
+import type { LinkInfo } from '@tgcs/core/api/link.ts'
 import { link } from '../stores/index.ts'
 
 /** The longest time between two packets since the link was opened, in ms. */

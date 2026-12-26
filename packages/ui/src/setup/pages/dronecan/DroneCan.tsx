@@ -1,9 +1,9 @@
 /** SETUP, DroneCAN/UAVCAN. TP ConfigDroneCAN.cs and its Layout. */
 import { AllowPort } from '../../../connection/AllowPort.tsx'
 import './dronecan.css'
-import type { CanWay } from '@tpn/core/api/dronecan.ts'
-import type { SerialPortInfo } from '@tpn/core/api/link.ts'
-import { typeNames, typeOf } from '@tpn/core/dronecan/dsdl.ts'
+import type { CanWay } from '@tgcs/core/api/dronecan.ts'
+import type { SerialPortInfo } from '@tgcs/core/api/link.ts'
+import { typeNames, typeOf } from '@tgcs/core/dronecan/dsdl.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Checkbox, confirm, cx, MenuButton, Select, showError, showMessage, useContextMenu, type MenuEntry } from '../../../components/index.ts'
 import { desktop, link, useSelectedVehicle, useSetting } from '../../../stores/index.ts'

@@ -3,11 +3,11 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import type { LinkEvents, linkMethods } from '@tpn/core/api/link.ts'
-import type { ServicesEvents, servicesMethods } from '@tpn/core/api/services.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { ServicesHost } from '@tpn/services/index.ts'
+import type { LinkEvents, linkMethods } from '@tgcs/core/api/link.ts'
+import type { ServicesEvents, servicesMethods } from '@tgcs/core/api/services.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { ServicesHost } from '@tgcs/services/index.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 
 const portOf = (p: MessagePort): Port => ({
@@ -20,10 +20,10 @@ const portOf = (p: MessagePort): Port => ({
   },
 })
 const resourcesDir = join(import.meta.dirname, '..', 'resources')
-const there = !!process.env['TPN_SITL_DIR'] || existsSync(join(resourcesDir, 'sitl', `${process.platform}-${process.arch}`))
+const there = !!process.env['TGCS_SITL_DIR'] || existsSync(join(resourcesDir, 'sitl', `${process.platform}-${process.arch}`))
 
 describe.skipIf(!there)('a simulator from the services host, connected through the link host', () => {
-  const dataDir = mkdtempSync(join(tmpdir(), 'tpn-planner-sitl-'))
+  const dataDir = mkdtempSync(join(tmpdir(), 'tgcs-planner-sitl-'))
   const services = new ServicesHost({ dataDir, logDir: join(dataDir, 'logs'), resourcesDir, fetch: () => Promise.reject(new Error('offline')) })
   const link = new LinkHost(nodePlatform())
   const [a, b] = [new MessageChannel(), new MessageChannel()]

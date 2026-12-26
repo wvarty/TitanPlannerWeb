@@ -1,5 +1,5 @@
 /** The themes there are: those that come with the app, and the person's own in the data folder's themes folder. docs/themes.md */
-import { readTheme, resolveTheme, type Theme, type ThemeSource } from '@tpn/core/theme/index.ts'
+import { readTheme, resolveTheme, type Theme, type ThemeSource } from '@tgcs/core/theme/index.ts'
 import { create } from 'zustand'
 import { toast } from '../components/toasts.ts'
 import { builtin, standard } from '../theme/builtin.ts'

@@ -1,10 +1,10 @@
 /** MAVFtp's downloads and uploads. TP Controls/MavFTPUI.cs. */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, parse } from 'node:path'
-import { ftpMethods, type FtpProgress } from '@tpn/core/api/ftp.ts'
-import { ftpCrc32, type FtpFileInfo, type MavFtp } from '@tpn/core/ftp/index.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { CancelledError } from '@tpn/core/link/index.ts'
+import { ftpMethods, type FtpProgress } from '@tgcs/core/api/ftp.ts'
+import { ftpCrc32, type FtpFileInfo, type MavFtp } from '@tgcs/core/ftp/index.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { CancelledError } from '@tgcs/core/link/index.ts'
 
 /**
  * The vehicle chooses these names: only the last part counts, without what Windows doesn't allow in one. Undefined for one

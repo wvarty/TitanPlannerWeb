@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { desktopMethods, type DesktopEvents } from '@tpn/core/api/desktop.ts'
-import { serve, type Handlers } from '@tpn/core/rpc/index.ts'
+import { desktopMethods, type DesktopEvents } from '@tgcs/core/api/desktop.ts'
+import { serve, type Handlers } from '@tgcs/core/rpc/index.ts'
 import { channel, portOf } from '../src/stores/clients.ts'
 import { linkQuality } from '../src/stores/connect.ts'
 import { formatSetting, parseSetting } from '../src/stores/settings.ts'

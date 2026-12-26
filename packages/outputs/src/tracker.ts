@@ -1,10 +1,10 @@
 /** Turns an antenna to the selected vehicle, ten times a second. TP Antenna/TrackerUI.cs. */
-import type { SerialOptions } from '@tpn/transports/index.ts'
-import { SerialTransport } from '@tpn/transports/index.ts'
-import type { trackerMethods, TrackerState } from '@tpn/core/api/tracker.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { LinkError } from '@tpn/core/link/index.ts'
-import { pointAt, trackerSetup, wrap180, type TrackerConfig } from '@tpn/core/outputs/tracker.ts'
+import type { SerialOptions } from '@tgcs/transports/index.ts'
+import { SerialTransport } from '@tgcs/transports/index.ts'
+import type { trackerMethods, TrackerState } from '@tgcs/core/api/tracker.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { LinkError } from '@tgcs/core/link/index.ts'
+import { pointAt, trackerSetup, wrap180, type TrackerConfig } from '@tgcs/core/outputs/tracker.ts'
 
 export const trackerWith = (o: { create?: SerialOptions['create']; /** for tests */ pace?: number } = {}): FeatureFactory<typeof trackerMethods> => (ctx) => {
   let port: SerialTransport | undefined, config: TrackerConfig | undefined, timer: NodeJS.Timeout | undefined

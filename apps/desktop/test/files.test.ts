@@ -6,7 +6,7 @@ import { readWithSidecars } from '../src/main/files.ts'
 
 let dir: string
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'tpn-files-'))
+  dir = await mkdtemp(join(tmpdir(), 'tgcs-files-'))
   for (const name of ['Field.shp', 'Field.DBF', 'field.prj', 'Field.shx', 'other.prj', 'a.waypoints']) await writeFile(join(dir, name), name)
 })
 afterAll(() => rm(dir, { recursive: true, force: true }))

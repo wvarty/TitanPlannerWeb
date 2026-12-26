@@ -24,6 +24,6 @@ export default ts.config(
   },
   {
     files: ['packages/ui/src/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [...coreBans, { group: ['@tpn/transports*', '@tpn/services*'], message: 'The renderer talks to these over rpc.' }] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [...coreBans, { group: ['@tgcs/transports*', '@tgcs/services*'], message: 'The renderer talks to these over rpc.' }] }] },
   },
 )

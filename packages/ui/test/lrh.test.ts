@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { BingoResult, BingoRow } from '@tpn/core/lrh/bingo.ts'
+import type { BingoResult, BingoRow } from '@tgcs/core/lrh/bingo.ts'
 import { bingoBanner } from '../src/lrh/Bingo.tsx'
 import { signed } from '../src/lrh/Compare.tsx'
 import { axisOf, LiveFlight, mean } from '../src/lrh/flight.ts'

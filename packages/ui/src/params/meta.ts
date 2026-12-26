@@ -4,8 +4,8 @@
  */
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import { ParamMetadata, unpackMetadata, type MetaFile, type MetaPack, type ParamMeta } from '@tpn/core/params/metadata.ts'
-import { versionOf } from '@tpn/core/params/version.ts'
+import { ParamMetadata, unpackMetadata, type MetaFile, type MetaPack, type ParamMeta } from '@tgcs/core/params/metadata.ts'
+import { versionOf } from '@tgcs/core/params/version.ts'
 import { services, useSelectedVehicle } from '../stores/index.ts'
 import backup from '../../assets/param-metadata.json?url'
 

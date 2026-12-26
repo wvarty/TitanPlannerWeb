@@ -1,8 +1,8 @@
 /** Starts the simulator and connects to it. TP SITL.cs StartSITL, StartSwarmChain, StartSwarmSeperate. */
 import { create } from 'zustand'
-import type { SitlStatus } from '@tpn/core/api/services.ts'
-import { cameraUrl, type CameraAtStart } from '@tpn/core/api/services-camera.ts'
-import type { RadioOptions } from '@tpn/core/propagation/radio-link.ts'
+import type { SitlStatus } from '@tgcs/core/api/services.ts'
+import { cameraUrl, type CameraAtStart } from '@tgcs/core/api/services-camera.ts'
+import type { RadioOptions } from '@tgcs/core/propagation/radio-link.ts'
 import { showMessage } from '../components/dialogs.tsx'
 import { writeParam } from '../params/write.ts'
 import { navigate } from '../shell/navigation.ts'

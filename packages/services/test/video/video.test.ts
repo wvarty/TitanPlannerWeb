@@ -7,8 +7,8 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { VideoPacket, VideoStatus } from '@tpn/core/api/services-video.ts'
-import type { VideoSource } from '@tpn/core/camera/stream.ts'
+import type { VideoPacket, VideoStatus } from '@tgcs/core/api/services-video.ts'
+import type { VideoSource } from '@tgcs/core/camera/stream.ts'
 import { downloadDefinition, redirectAddress } from '../../src/video/definition.ts'
 import { Multipart } from '../../src/video/http.ts'
 import { Video } from '../../src/video/index.ts'
@@ -162,7 +162,7 @@ it('sends the pictures of a TP pipeline to a port', () => {
 describe('sources', () => {
   let dir: string, video: Video, states: VideoStatus[], senders: ChildProcess[], servers: Server[]
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'tpn-video-'))
+    dir = await mkdtemp(join(tmpdir(), 'tgcs-video-'))
     states = []; senders = []; servers = []
     video = new Video({ dataDir: dir, logDir: join(dir, 'logs'), fetch, emit: (_, s) => states.push(s) })
   })

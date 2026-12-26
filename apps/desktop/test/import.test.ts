@@ -15,7 +15,7 @@ const put = (path: string, text: string) => {
 const config = (body: string) => `<?xml version="1.0" encoding="utf-8"?>\r\n<Config>${body}</Config>`
 const run = (i: Importer, from: string, signal = new AbortController().signal) => i.run(join(dir, from), signal, () => undefined)
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'tpn-import-'))
+  dir = mkdtempSync(join(tmpdir(), 'tgcs-import-'))
   settings = new Settings(join(dir, 'ours', 'settings.json'))
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
@@ -25,17 +25,19 @@ describe('the import of TP (DataFolderMigration.cs)', () => {
     put('Documents/TitanPlanner/config.xml', config('<distunits>Feet</distunits><COM7_BAUD>57600</COM7_BAUD><MainWidth>900</MainWidth><speechbattery>a &amp; b</speechbattery><x____y>1</x____y>'))
     put('Documents/TitanPlanner/config_night.xml', config('<distunits>Meters</distunits>'))
     const before = readFileSync(join(dir, 'Documents/TitanPlanner/config.xml'), 'utf8')
-    const i = new Importer(settings, join(dir, 'Documents'), join(dir, 'Documents', 'TitanPlanner'))
+    const i = new Importer(settings, join(dir, 'Documents'), join(dir, 'Documents', 'Titan GCS'))
     const offer = await i.offer()
     expect(offer).toMatchObject({ settings: 4, profiles: ['night'] })
-    // the data folder is TP's own: no file is copied
-    expect(await run(i, 'Documents/TitanPlanner')).toEqual({ settings: 4, profiles: ['night'], files: 0, failed: 0 })
+    put('Documents/TitanPlanner/logs/a.tlog', 'theirs')
+    expect(await run(i, 'Documents/TitanPlanner')).toEqual({ settings: 4, profiles: ['night'], files: 1, failed: 0 })
+    // a data folder of its own, beside TP's
+    expect(readFileSync(join(dir, 'Documents/Titan GCS/logs/a.tlog'), 'utf8')).toBe('theirs')
     expect(settings.all()).toMatchObject({ distunits: 'Feet', COM7_BAUD: '57600', speechbattery: 'a & b', 'x/y': '1' })
     expect(settings.get('MainWidth')).toBeUndefined()
     expect(settings.profiles()).toContain('night')
     expect(await i.offer()).toBeNull()
     expect(readFileSync(join(dir, 'Documents/TitanPlanner/config.xml'), 'utf8')).toBe(before)
-    expect(readdirSync(join(dir, 'Documents/TitanPlanner')).sort()).toEqual(['config.xml', 'config_night.xml'])
+    expect(readdirSync(join(dir, 'Documents/TitanPlanner')).sort()).toEqual(['config.xml', 'config_night.xml', 'logs'])
   })
   it('is not offered again once declined, and finds the Mission Planner that came before', async () => {
     put('Documents/Mission Planner/config.xml', config('<a>1</a>'))

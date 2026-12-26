@@ -8,7 +8,7 @@ let dir: string
 const at = (name: string) => join(dir, name)
 const json = (name: string) => JSON.parse(readFileSync(at(name), 'utf8')) as Record<string, string>
 const open = (defaults?: Record<string, string>) => new Settings(at('settings.json'), defaults)
-beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'tpn-settings-')) })
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'tgcs-settings-')) })
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
   vi.restoreAllMocks()

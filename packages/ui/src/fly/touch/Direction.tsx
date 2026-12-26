@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { bearing, distance } from '@tpn/core/state/geo.ts'
+import { bearing, distance } from '@tgcs/core/state/geo.ts'
 import { Button, Icon } from '../../components/index.ts'
 import type { LngLat } from '../../map/index.ts'
 import { useUnits } from '../../stores/index.ts'

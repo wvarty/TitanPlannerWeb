@@ -1,6 +1,6 @@
 /** The themes that come with the app: each folder of core/data/themes is one. */
 import base from '../../../core/data/themes/base/theme.json'
-import { readTheme, resolveTheme, type Theme, type ThemeSource } from '@tpn/core/theme/index.ts'
+import { readTheme, resolveTheme, type Theme, type ThemeSource } from '@tgcs/core/theme/index.ts'
 
 const of = (path: string): string => path.split('/').at(-2)!
 const styles = new Map(Object.entries(import.meta.glob<string>('../../../core/data/themes/*/theme.css', { eager: true, query: '?raw', import: 'default' })).map(([path, css]) => [of(path), css]))

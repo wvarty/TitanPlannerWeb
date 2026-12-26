@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { ParamMetadata, unpackMetadata } from '@tpn/core/params/metadata.ts'
+import { ParamMetadata, unpackMetadata } from '@tgcs/core/params/metadata.ts'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeFetch, hostWith, noFetch, put, tempDir } from './helpers.ts'
 

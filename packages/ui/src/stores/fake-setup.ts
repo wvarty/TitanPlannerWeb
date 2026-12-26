@@ -1,10 +1,10 @@
 // What SETUP's Mandatory Hardware pages see of the vehicles in fake.ts.
-import type { DriveEnd } from '@tpn/core/api/calibration.ts'
-import type { linkMethods, LinkEvents } from '@tpn/core/api/link.ts'
-import type { Param } from '@tpn/core/params/param.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
-import type { AccelEnd } from '@tpn/core/setup/accel-cal.ts'
-import { CompassTracker } from '@tpn/core/setup/compass-cal.ts'
+import type { DriveEnd } from '@tgcs/core/api/calibration.ts'
+import type { linkMethods, LinkEvents } from '@tgcs/core/api/link.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
+import type { AccelEnd } from '@tgcs/core/setup/accel-cal.ts'
+import { CompassTracker } from '@tgcs/core/setup/compass-cal.ts'
 
 const list = (o: Record<string, number>, type: number): Param[] => Object.entries(o).map(([name, value]) => ({ name, value, type, defaultValue: value }))
 const each = (n: number, of: (i: number) => Record<string, number>): Record<string, number> => Object.assign({}, ...Array.from({ length: n }, (_, i) => of(i + 1))) as Record<string, number>

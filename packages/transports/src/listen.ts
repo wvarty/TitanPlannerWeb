@@ -1,5 +1,5 @@
-import { FrameParser, type MavFrame } from '@tpn/core/mavlink/frame.ts'
-import type { Transport } from '@tpn/core/link/transport.ts'
+import { FrameParser, type MavFrame } from '@tgcs/core/mavlink/frame.ts'
+import type { Transport } from '@tgcs/core/link/transport.ts'
 
 /** Opens it, listens for a frame that will do, and closes it again: true when there was one in the time. */
 export async function hears(t: Transport, ms: number, wanted: (f: MavFrame) => boolean = () => true, signal?: AbortSignal): Promise<boolean> {

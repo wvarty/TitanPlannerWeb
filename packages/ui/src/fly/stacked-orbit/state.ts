@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import type { VehicleKey } from '@tpn/core/api/link.ts'
-import type { LatLng } from '@tpn/core/mission/geodesy.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
+import type { LatLng } from '@tgcs/core/mission/geodesy.ts'
 import { showWindow } from '../../windows/WindowHost.tsx'
 
 export const ORBIT = 'stackedorbit'

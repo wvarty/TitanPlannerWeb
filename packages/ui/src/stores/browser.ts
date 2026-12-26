@@ -7,7 +7,7 @@ const agent = typeof navigator === 'undefined' ? '' : navigator.userAgent
 export const inBrowser = /Mozilla/.test(agent) && !/Electron|jsdom/.test(agent)
 
 /** The Android app is the page of a browser with native parts (apps/mobile), which set this before the interface starts. */
-export const nativeLinks = (): boolean => (globalThis as { tpnNative?: unknown }).tpnNative !== undefined
+export const nativeLinks = (): boolean => (globalThis as { tgcsNative?: unknown }).tgcsNative !== undefined
 /** What there is here. */
 export const can = {
   /** UDP and TCP */

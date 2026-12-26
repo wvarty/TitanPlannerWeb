@@ -3,13 +3,13 @@
  * DowdingUI.cs, ExtLibs/WebAPIs/Dowding/Dowding.cs. ONVIF cameras are not ported: docs/parity/plugins.md.
  */
 import { WebSocket } from 'ws'
-import type { dowdingMethods, DowdingPart, DowdingState } from '@tpn/core/api/dowding.ts'
-import type { Endpoint } from '@tpn/core/api/outputs.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { defaultLinkConfig, Link, LinkError, resultName, setItem, type Vehicle } from '@tpn/core/link/index.ts'
-import { MAV_CMD, MAV_FRAME, MAV_MISSION_RESULT } from '@tpn/core/mavlink/index.ts'
-import { USER_AGENT } from '@tpn/core/outputs/adsb/api.ts'
-import { apiUrl, CotSplitter, cotTick, firstContacts, keyOf, positionFor, subscribe, tickOf, wsUrl, type Tick } from '@tpn/core/outputs/dowding.ts'
+import type { dowdingMethods, DowdingPart, DowdingState } from '@tgcs/core/api/dowding.ts'
+import type { Endpoint } from '@tgcs/core/api/outputs.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { defaultLinkConfig, Link, LinkError, resultName, setItem, type Vehicle } from '@tgcs/core/link/index.ts'
+import { MAV_CMD, MAV_FRAME, MAV_MISSION_RESULT } from '@tgcs/core/mavlink/index.ts'
+import { USER_AGENT } from '@tgcs/core/outputs/adsb/api.ts'
+import { apiUrl, CotSplitter, cotTick, firstContacts, keyOf, positionFor, subscribe, tickOf, wsUrl, type Tick } from '@tgcs/core/outputs/dowding.ts'
 import { nameOf, openEndpoint } from './endpoint.ts'
 
 const TIMEOUT = 20_000

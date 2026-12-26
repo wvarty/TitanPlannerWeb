@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type KeyboardEvent } from 'react'
-import { allValues, symbolIn, unitFor } from '@tpn/core/dashboard/values.ts'
-import type { PlannerUnits } from '@tpn/core/dashboard/units.ts'
+import { allValues, symbolIn, unitFor } from '@tgcs/core/dashboard/values.ts'
+import type { PlannerUnits } from '@tgcs/core/dashboard/units.ts'
 import { cx, Field, Popover, type Anchor, type Option } from '../../components/index.ts'
 
 /** Every value a tile can show, in sections by what they are about, with the unit each is in. TP DashboardTileWindow.ValueItems. */

@@ -1,5 +1,5 @@
 /** The link host's features that need Node: what the app sends on to others, and what it takes in beside MAVLink. */
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
 import { dronecan } from './dronecan.ts'
 import { rtk } from './rtk.ts'
 import { modules, sik, terminal } from './sik.ts'

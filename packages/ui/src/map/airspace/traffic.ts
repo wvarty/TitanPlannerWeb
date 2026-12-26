@@ -1,10 +1,10 @@
 import { create } from 'zustand'
-import { ADSB_EMITTER_TYPE as E } from '@tpn/core/mavlink/generated/enums.ts'
-import type { TrafficState } from '@tpn/core/api/traffic.ts'
-import { distanceOf } from '@tpn/core/mission/geodesy.ts'
-import { categoryName, DEFAULT_SERVER, emitterOf, migrateServer, predict, type Plane } from '@tpn/core/outputs/adsb/index.ts'
+import { ADSB_EMITTER_TYPE as E } from '@tgcs/core/mavlink/generated/enums.ts'
+import type { TrafficState } from '@tgcs/core/api/traffic.ts'
+import { distanceOf } from '@tgcs/core/mission/geodesy.ts'
+import { categoryName, DEFAULT_SERVER, emitterOf, migrateServer, predict, type Plane } from '@tgcs/core/outputs/adsb/index.ts'
 import { link } from '../../stores/index.ts'
-import type { DisplayUnits } from '@tpn/core/util/units.ts'
+import type { DisplayUnits } from '@tgcs/core/util/units.ts'
 import { token } from '../../theme/tokens.ts'
 
 /** The aircraft around, as the link host last told: once a second while there are any. */

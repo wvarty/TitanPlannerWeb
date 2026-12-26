@@ -1,9 +1,9 @@
 # 13. Phone and tablet
 
-Titan Planner Web on a phone or tablet, made for touch. It works in two ways:
+Titan GCS on a phone or tablet, made for touch. It works in two ways:
 
 1. **On its own.** A TitanLRS TX module is plugged into the device by USB, and the device has the MAVLink link. No laptop.
-2. **With the laptop.** The device joins a laptop that runs Titan Planner Web, to view or to fly through the laptop's link.
+2. **With the laptop.** The device joins a laptop that runs Titan GCS, to view or to fly through the laptop's link.
 
 Android first. Built on a branch off `development` (this was written against `d6da6f6`, 2026-12-26). It answers D-15 in
 `11-decisions-needed.md`.
@@ -260,4 +260,4 @@ Sun, gloves, heat, battery, an hour's flight, calls and other apps coming up, a 
 - Minimum Android version, and how the app is given out (Play Store, or an APK beside the desktop packages).
 
 **Not in this:** iPhone. It gives apps no USB serial, so it would need the module's Wi-Fi or a laptop. SITL, Python scripts, firmware upload and
-plugins on a phone: say "Needs Titan Planner on a laptop", as `More` does for SITL.
+plugins on a phone: say "Needs Titan GCS on a laptop", as `More` does for SITL.

@@ -1,4 +1,4 @@
-package com.titandynamics.titanplannerweb;
+package com.titandynamics.titangcs;
 
 import android.Manifest;
 import android.app.PendingIntent;
@@ -48,7 +48,7 @@ import java.util.concurrent.Executors;
 @CapacitorPlugin(name = "NativeLinks", permissions = @Permission(strings = { Manifest.permission.POST_NOTIFICATIONS }, alias = "notifications"))
 public class NativeLinksPlugin extends Plugin {
 
-    private static final String ALLOW = "com.titandynamics.titanplannerweb.USB";
+    private static final String ALLOW = "com.titandynamics.titangcs.USB";
     /** packets for a line that takes none; as many as packages/ui/src/connection/radios.ts lets wait */
     private static final int WAIT_MS = 1000;
 

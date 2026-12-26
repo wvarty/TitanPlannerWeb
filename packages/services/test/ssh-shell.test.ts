@@ -1,4 +1,4 @@
-import { KEY_CHANGED } from '@tpn/core/api/services-ssh-logs.ts'
+import { KEY_CHANGED } from '@tgcs/core/api/services-ssh-logs.ts'
 import { tmpdir } from 'node:os'
 import { expect, it } from 'vitest'
 import { sshHandlers } from '../src/ssh-logs/ssh-shell.ts'

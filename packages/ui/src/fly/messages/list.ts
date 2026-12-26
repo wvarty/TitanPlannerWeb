@@ -1,4 +1,4 @@
-import type { StatusMessage } from '@tpn/core/api/link.ts'
+import type { StatusMessage } from '@tgcs/core/api/link.ts'
 
 export const ROW = 27
 export const same = (a: StatusMessage, b: StatusMessage): boolean => a.time === b.time && a.severity === b.severity && a.text === b.text

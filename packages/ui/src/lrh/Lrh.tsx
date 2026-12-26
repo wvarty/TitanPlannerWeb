@@ -1,7 +1,7 @@
 import './lrh.css'
 import { useEffect, useState } from 'react'
 import { create } from 'zustand'
-import { maxAirspeed, minAirspeed, parsePps, type Pps } from '@tpn/core/lrh/pps.ts'
+import { maxAirspeed, minAirspeed, parsePps, type Pps } from '@tgcs/core/lrh/pps.ts'
 import { Button, showMessage, Tabs } from '../components/index.ts'
 import { desktop, readSetting, writeSetting } from '../stores/index.ts'
 import { Bingo, useMargin } from './Bingo.tsx'

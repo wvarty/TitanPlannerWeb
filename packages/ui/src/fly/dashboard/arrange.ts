@@ -1,6 +1,6 @@
 /** Where the tiles go and how large their texts are, by the room there is. TP Controls/Dashboard.cs. */
 import { token } from '../../theme/tokens.ts'
-import { plotCells, type Cell } from '@tpn/core/plots/multi-plot.ts'
+import { plotCells, type Cell } from '@tgcs/core/plots/multi-plot.ts'
 
 /** round all of them, and between them: the theme's */
 export interface Room { pad: number; gap: number; /** the most in a row; 0: as many as leave each nearest twice as wide as high */ columns: number }

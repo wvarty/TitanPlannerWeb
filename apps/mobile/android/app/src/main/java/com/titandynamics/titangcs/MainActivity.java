@@ -1,4 +1,4 @@
-package com.titandynamics.titanplannerweb;
+package com.titandynamics.titangcs;
 
 import android.os.Bundle;
 import android.webkit.ServiceWorkerClient;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { webTools, type WebDevice, type WebTool } from '@tpn/core/api/webview.ts'
+import { webTools, type WebDevice, type WebTool } from '@tgcs/core/api/webview.ts'
 import { Button, Dialog, EmptyState } from '../../../components/index.ts'
 import { anyLayer } from '../../../components/layer.ts'
 import { confirm, showError } from '../../../components/dialogs.tsx'
@@ -81,7 +81,7 @@ function ElectronPage({ tool, title, unreachable, first }: WebToolProps) {
     </div>
   )
 }
-const am32First = { tag: 'AM32 Configurator', text: 'Disconnect Titan Planner from the vehicle before using the AM32 configurator.' }
+const am32First = { tag: 'AM32 Configurator', text: 'Disconnect Titan GCS from the vehicle before using the AM32 configurator.' }
 export const Am32 = () => <WebToolPage tool="am32" title="AM32" first={am32First} />
 export const TitanLrs = () => <WebToolPage tool="titanlrs" title="TitanLRS" />
 export const Backpack = () => (

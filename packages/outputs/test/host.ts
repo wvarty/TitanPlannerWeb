@@ -1,5 +1,5 @@
-import { Emitter } from '@tpn/core/util/event.ts'
-import type { HostContext } from '@tpn/core/host/feature.ts'
+import { Emitter } from '@tgcs/core/util/event.ts'
+import type { HostContext } from '@tgcs/core/host/feature.ts'
 
 export const rest = { signal: new AbortController().signal, progress: () => {} }
 export const until = async (f: () => boolean, ms = 8000) => {

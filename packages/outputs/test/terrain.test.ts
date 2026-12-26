@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Link } from '@tpn/core/link/index.ts'
-import { distanceOf } from '@tpn/core/mission/geodesy.ts'
+import type { Link } from '@tgcs/core/link/index.ts'
+import { distanceOf } from '@tgcs/core/mission/geodesy.ts'
 import { block, terrainWith } from '../src/terrain.ts'
 import { host, until } from './host.ts'
 

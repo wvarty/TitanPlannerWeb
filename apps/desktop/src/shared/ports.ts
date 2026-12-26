@@ -1,6 +1,6 @@
 import type { MessagePortMain } from 'electron'
-import type { ServicesConfig } from '@tpn/core/api/services-config.ts'
-import type { Port } from '@tpn/core/rpc/index.ts'
+import type { ServicesConfig } from '@tgcs/core/api/services-config.ts'
+import type { Port } from '@tgcs/core/rpc/index.ts'
 
 /** Electron's port as the rpc's. Messages wait in it until somebody listens. */
 export function portOf(port: MessagePortMain): Port {

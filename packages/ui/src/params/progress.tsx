@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { create, type StoreApi, type UseBoundStore } from 'zustand'
-import type { Progress } from '@tpn/core/api/link.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
 import { ProgressDialog } from '../components/index.ts'
 import { ask } from '../components/dialogs.tsx'
 

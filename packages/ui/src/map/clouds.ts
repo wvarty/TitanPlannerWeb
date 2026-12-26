@@ -10,10 +10,10 @@ import {
 } from 'three'
 import {
   CLOUD_FADE, CLOUD_LAYERS, CLOUD_SEED, CLOUD_TEXTURE, cloudBase, cloudCoverages, cloudTexture, DEFAULT_DENSITY, DETAIL_DRIFT, DETAIL_WEIGHT, WEATHER_DRIFT, WEATHER_SCALE, WEATHER_STRENGTH,
-} from '@tpn/core/map3d/clouds.ts'
-import { toUtm, zoneFor } from '@tpn/core/map3d/frame.ts'
-import { multiply } from '@tpn/core/map3d/matrix.ts'
-import { fogRange, viewRadius } from '@tpn/core/map3d/tiles.ts'
+} from '@tgcs/core/map3d/clouds.ts'
+import { toUtm, zoneFor } from '@tgcs/core/map3d/frame.ts'
+import { multiply } from '@tgcs/core/map3d/matrix.ts'
+import { fogRange, viewRadius } from '@tgcs/core/map3d/tiles.ts'
 import { cloudFragment } from '../map3d/gl/shaders.ts'
 import { fastRef, readSetting } from '../stores/index.ts'
 import { useVehicles } from '../stores/vehicles.ts'

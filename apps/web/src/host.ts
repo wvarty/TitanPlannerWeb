@@ -2,11 +2,11 @@
  * What is behind the interface in a browser: the link host and the services, each in a worker, and what Electron's main process
  * does, in the page. A popped-out window has none of its own: it is given its ports by the window that opened it.
  */
-import type { LogLine, DesktopEvents } from '@tpn/core/api/desktop.ts'
-import { servicesConfig } from '@tpn/core/api/services-config.ts'
-import type { Server } from '@tpn/core/rpc/index.ts'
-import { link, portOf } from '@tpn/ui/stores/clients.ts'
-import type { Attach, BrowserHost } from '@tpn/ui/stores/browser-host.ts'
+import type { LogLine, DesktopEvents } from '@tgcs/core/api/desktop.ts'
+import { servicesConfig } from '@tgcs/core/api/services-config.ts'
+import type { Server } from '@tgcs/core/rpc/index.ts'
+import { link, portOf } from '@tgcs/ui/stores/clients.ts'
+import type { Attach, BrowserHost } from '@tgcs/ui/stores/browser-host.ts'
 import { serveDesktop } from './desktop.ts'
 import { dataDir, fileAt, type Picked } from './files.ts'
 import { showFolder } from './Folder.tsx'
@@ -18,14 +18,14 @@ const names = ['link', 'services'] as const
 type Name = (typeof names)[number]
 /** lines the Console shows, as many as the desktop app keeps */
 const LINES = 2000
-const hello = 'tpn:hello'
+const hello = 'tgcs:hello'
 
 /** A popped-out window's: the ports come from the main one. */
 function fromOpener(opener: Window): BrowserHost {
   return {
     connect(attach) {
       window.addEventListener('message', (e: MessageEvent<{ type?: string; name?: Parameters<Attach>[0] }>) => {
-        if (e.source === opener && e.origin === location.origin && e.data.type === 'tpn:port' && e.data.name && e.ports[0]) attach(e.data.name, portOf(e.ports[0]))
+        if (e.source === opener && e.origin === location.origin && e.data.type === 'tgcs:port' && e.data.name && e.ports[0]) attach(e.data.name, portOf(e.ports[0]))
       })
       opener.postMessage(hello, location.origin)
     },
@@ -118,7 +118,7 @@ export function startHost(): BrowserHost {
     const from = e.source as Window | null
     if (!from || from === window || e.origin !== location.origin || e.data !== hello) return
     popOuts.add(from)
-    connect(from, (name, port) => from.postMessage({ type: 'tpn:port', name }, location.origin, [port]))
+    connect(from, (name, port) => from.postMessage({ type: 'tgcs:port', name }, location.origin, [port]))
   })
   // a window that has closed doesn't say so
   setInterval(() => {
@@ -157,7 +157,7 @@ export function startHost(): BrowserHost {
     if (!all.length) return
     void Promise.all(all).then(async (found) => {
       const { paths } = await mounts.add(found.filter((h) => h !== null))
-      window.postMessage({ type: 'tpn:files', paths }, location.origin)
+      window.postMessage({ type: 'tgcs:files', paths }, location.origin)
     }).catch(console.error)
   })
 

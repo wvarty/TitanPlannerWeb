@@ -1,11 +1,11 @@
-import { poiInk } from '@tpn/core/poi/poi.ts'
+import { poiInk } from '@tgcs/core/poi/poi.ts'
 import { useState, type CSSProperties, type MouseEvent } from 'react'
 import { Button, Dialog, Field, Labeled, Menu, NumberField, type MenuEntry } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { readSetting, writeSetting } from '../../stores/index.ts'
 import { MapMarker } from '../layers.tsx'
 import type { LngLat } from '../MapView.tsx'
-import { hex, parseColor } from '@tpn/core/theme/color.ts'
+import { hex, parseColor } from '@tgcs/core/theme/color.ts'
 import { css, useToken } from '../../theme/tokens.ts'
 import { addPoi, changePoi, clearPois, deletePoi, exportPois, hasPois, importPois, usePois, type Poi } from './store.ts'
 

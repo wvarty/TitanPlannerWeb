@@ -1,5 +1,5 @@
-import type { SerialPortInfo } from '@tpn/core/api/link.ts'
-export { isFlightController } from '@tpn/core/link/auto-list.ts'
+import type { SerialPortInfo } from '@tgcs/core/api/link.ts'
+export { isFlightController } from '@tgcs/core/link/auto-list.ts'
 /** A serial port over Bluetooth: Windows' "Standard Serial over Bluetooth link", macOS's Bluetooth-… ports, Linux's rfcomm. */
 export const isBluetooth = (port: { path: string; description: string }): boolean => /bluetooth|rfcomm/i.test(`${port.path} ${port.description}`)
 

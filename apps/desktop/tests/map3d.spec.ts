@@ -12,7 +12,7 @@ import { pixels } from './seen.ts'
 const home = { lat: -27.7654, lng: 153.3301 }
 const PROVIDER = 'OpenStreetMap'
 /** A folder that keeps the real tiles and heights: the tests over real ground run then, and only they */
-const online = process.env['TPN_ONLINE']
+const online = process.env['TGCS_ONLINE']
 
 /** A tile's picture: a checkerboard of greens, its border in a color of its zoom. */
 function png(zoom: number): Buffer {
@@ -53,7 +53,7 @@ function heights(): Buffer {
   return out
 }
 const srtm = async (userData: string): Promise<void> => {
-  const folder = join(userData, 'TitanPlanner', 'srtm')
+  const folder = join(userData, 'Titan GCS', 'srtm')
   await mkdir(folder, { recursive: true })
   await writeFile(join(folder, 'S28E153.hgt'), heights())
 }
@@ -72,7 +72,7 @@ async function tiles(put: (path: string, picture: Buffer) => Promise<unknown>): 
 async function land(userData: string): Promise<void> {
   await srtm(userData)
   await tiles(async (path, picture) => {
-    const file = join(userData, 'TitanPlanner', 'tiles', path)
+    const file = join(userData, 'Titan GCS', 'tiles', path)
     await mkdir(join(file, '..'), { recursive: true })
     await writeFile(file, picture)
   })
@@ -81,13 +81,13 @@ async function land(userData: string): Promise<void> {
 const test = base.extend<{ look: Record<string, string>; map: Started; pane: ReturnType<Page['getByRole']> }>({
   look: [{}, { option: true }],
   map: async ({ look, query }, use) => {
-    const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+    const userData = await mkdtemp(join(tmpdir(), 'tgcs-e2e-'))
     await writeFile(join(userData, 'settings.json'), JSON.stringify({
       offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', MainWidth: '1440', MainHeight: '900', MapType: PROVIDER, map3d_stats_for_nerds: 'True', map3d_camera_dist: '3', map3d_camera_height: '0.8', ...look,
     }))
     if (online) {
       await mkdir(online, { recursive: true })
-      await symlink(online, join(userData, 'TitanPlanner'), 'junction')
+      await symlink(online, join(userData, 'Titan GCS'), 'junction')
     } else await land(userData)
     const app = await launch(userData, query)
     const problems: string[] = []
@@ -340,7 +340,7 @@ test.describe('without a vehicle', () => {
   })
 })
 
-// By hand, as it needs the internet: TPN_ONLINE=<folder>. The frame rate over the Alps in a window of its own, the pictures from Google as in TP.
+// By hand, as it needs the internet: TGCS_ONLINE=<folder>. The frame rate over the Alps in a window of its own, the pictures from Google as in TP.
 test.describe('over real ground', () => {
   test.skip(!online, 'needs the internet')
   test.use({ query: 'fake=3&view=window:map3d&home=46.0207,7.7491,1620', look: { offline: 'False', MapType: 'GoogleSatelliteMap' } })

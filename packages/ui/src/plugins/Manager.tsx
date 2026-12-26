@@ -1,6 +1,6 @@
 import './plugins.css'
 import { useEffect, useState } from 'react'
-import { permissions } from '@tpn/plugins'
+import { permissions } from '@tgcs/plugins'
 import { Button, Checkbox, Dialog, showError } from '../components/index.ts'
 import { confirm } from '../components/dialogs.tsx'
 import { desktop } from '../stores/index.ts'

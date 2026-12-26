@@ -1,7 +1,7 @@
 /** The logs on the vehicle: their list, and what is being done with them. It goes on while its page is not shown. TP Controls/Logs/DataflashLogs.cs. */
 import { create } from 'zustand'
-import type { LogDownloadProgress, VehicleLog } from '@tpn/core/api/logs.ts'
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { LogDownloadProgress, VehicleLog } from '@tgcs/core/api/logs.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import { confirm } from '../components/index.ts'
 import { durationText, sizeText } from '../fly/tlogs/log-index.ts'
 import { link, readField, useVehicles } from '../stores/index.ts'

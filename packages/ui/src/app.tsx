@@ -6,7 +6,7 @@ import './theme/glass.css'
 // the styles of every component, before those of the screens, so that a class works wherever it is used
 import './components/index.ts'
 import { createRoot } from 'react-dom/client'
-import { language, setLanguage } from '@tpn/i18n'
+import { language, setLanguage } from '@tgcs/i18n'
 import { DialogHost } from './components/dialogs.tsx'
 import { ToastHost } from './components/Toast.tsx'
 import { toast } from './components/toasts.ts'
@@ -67,7 +67,7 @@ export async function mount(root: HTMLElement, host?: BrowserHost): Promise<void
     }
     if (fake !== null) {
       // three at once, and none of them connected from here: the first one is the one being flown
-      if (fake === '3') sessionStorage.setItem('tpn:selected', 'serial:COM7/1/1')
+      if (fake === '3') sessionStorage.setItem('tgcs:selected', 'serial:COM7/1/1')
       const port = behind((p) => startFakeLink(p, fake === '3' ? 3 : fake === '0' ? 0 : 1))
       ownLinkHost(port)
       link.attach(port)

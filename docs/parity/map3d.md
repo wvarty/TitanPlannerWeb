@@ -72,7 +72,7 @@ Not as the 2D map had them: a leg's dashes (jumps and takeoff legs are solid), t
 
 Apple M4, macOS, a hidden window of 1440 by 900, Google satellite over Zermatt, three vehicles, Stats For Nerds open: 144 frames a second on average (the screen's rate), 113 to 118 in the slowest, 0.5 to 1.0 ms of the interface's time for each, while 30 to 50 tiles a second loaded. Repeat it with
 
-`TPN_ONLINE=<folder> corepack pnpm --filter @tpn/desktop test:e2e tests/map3d.spec.ts -g "60 frames"`
+`TGCS_ONLINE=<folder> corepack pnpm --filter @tgcs/desktop test:e2e tests/map3d.spec.ts -g "60 frames"`
 
 The folder keeps the tiles and heights. Not measured: Windows, Linux, weaker graphics, long flights.
 

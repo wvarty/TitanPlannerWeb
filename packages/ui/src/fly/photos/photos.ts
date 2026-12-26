@@ -1,7 +1,7 @@
 /** The photos the vehicles say they took, kept while the app runs. TP MAVLinkInterface.cs 5969, CurrentState camerapoints. */
 import { create } from 'zustand'
-import type { VehicleKey, WatchedMessage } from '@tpn/core/api/link.ts'
-import type { PhotoShot } from '@tpn/core/grid/photos.ts'
+import type { VehicleKey, WatchedMessage } from '@tgcs/core/api/link.ts'
+import type { PhotoShot } from '@tgcs/core/grid/photos.ts'
 import { link, useVehicles } from '../../stores/index.ts'
 
 const MOST = 20_000

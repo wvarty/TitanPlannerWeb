@@ -1,4 +1,4 @@
-import { circleSurvey, splineCircle, textWaypoints, wpCircle } from '@tpn/core/grid/circles.ts'
+import { circleSurvey, splineCircle, textWaypoints, wpCircle } from '@tgcs/core/grid/circles.ts'
 import type { PlanExtension } from '../context.ts'
 import { askNumbers, type Ask } from './forms.tsx'
 

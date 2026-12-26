@@ -4,9 +4,9 @@
  * has is used, as TP's setup(string[]) does. TP MavlinkNumericUpDown, MavlinkComboBox, MavlinkCheckBox, MavlinkCheckBoxBitMask.
  */
 import { useState, type ReactNode } from 'react'
-import { isBitSet, optionOf, toggleBit } from '@tpn/core/params/choices.ts'
-import { choicesOf, numberStep, type ParamMeta } from '@tpn/core/params/metadata.ts'
-import type { Param } from '@tpn/core/params/param.ts'
+import { isBitSet, optionOf, toggleBit } from '@tgcs/core/params/choices.ts'
+import { choicesOf, numberStep, type ParamMeta } from '@tgcs/core/params/metadata.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 import { Checkbox, confirm, NumberField, Select, Slider, Switch, type Option } from '../components/index.ts'
 import { useParams, useSelectedKey } from '../stores/index.ts'
 import { useMeta } from './meta.ts'

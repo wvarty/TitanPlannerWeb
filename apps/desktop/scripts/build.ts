@@ -10,7 +10,7 @@ import { config as web, layers } from '../../web/scripts/vite.ts'
 
 export const root = join(import.meta.dirname, '..')
 /** Where the build goes. scripts/e2e.ts gives each run of the tests one of its own, as a build starts by emptying this. */
-const dist = process.env['TPN_DIST'] ?? join(root, 'dist')
+const dist = process.env['TGCS_DIST'] ?? join(root, 'dist')
 
 const require = createRequire(import.meta.url)
 const desktop = createRequire(require.resolve('serialport'))
@@ -71,8 +71,8 @@ const node = (entry: string, out: string): BuildOptions => ({
   absWorkingDir: root, entryPoints: [entry], outfile: join(dist, out), bundle: true, platform: 'node', target: 'node24', format: 'esm',
   external: ['electron'],
   // the releases page updates come from; without one a build has no updates (spec D-14 is open)
-  // TPN_CHANNEL: 'release' for one from main; any other is a development build, and its window says so
-  define: { TPN_UPDATE_URL: JSON.stringify(process.env['TPN_UPDATE_URL'] ?? ''), TPN_CHANNEL: JSON.stringify(process.env['TPN_CHANNEL'] ?? '') },
+  // TGCS_CHANNEL: 'release' for one from main; any other is a development build, and its window says so
+  define: { TGCS_UPDATE_URL: JSON.stringify(process.env['TGCS_UPDATE_URL'] ?? ''), TGCS_CHANNEL: JSON.stringify(process.env['TGCS_CHANNEL'] ?? '') },
   plugins: [nativeLoader], sourcemap: true, logLevel: 'warning', legalComments: 'none',
   // for CommonJS packages that are bundled and require Node's modules
   banner: { js: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url); const __dirname = import.meta.dirname;" },
@@ -97,7 +97,7 @@ const unwritten: VitePlugin = {
   load: (id) => (id.startsWith('\0unwritten:') ? `export default () => { throw new Error(${JSON.stringify(`${id.slice(11)} is not written yet`)}) }` : null),
 }
 export const renderer: InlineConfig = {
-  configFile: false, root: join(root, 'renderer'), plugins: [layers, react(), ...(process.env['TPN_DIST'] ? [unwritten] : [])], logLevel: 'warn',
+  configFile: false, root: join(root, 'renderer'), plugins: [layers, react(), ...(process.env['TGCS_DIST'] ? [unwritten] : [])], logLevel: 'warn',
   worker: { format: 'es' },
   // a pre-bundled copy is not the one whose worker packages/ui/src/map/worker.ts names
   optimizeDeps: { exclude: ['maplibre-gl'] },

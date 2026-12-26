@@ -1,4 +1,4 @@
-import { rangeVerdict, WINDOW } from '@tpn/core/lrh/range.ts'
+import { rangeVerdict, WINDOW } from '@tgcs/core/lrh/range.ts'
 import { useField } from '../stores/index.ts'
 import { axisOf, mean, type LiveFlight, type SeriesName } from './flight.ts'
 import { css, type TokenName } from '../theme/tokens.ts'

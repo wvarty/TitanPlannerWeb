@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import { fastRef, readField, readSetting, useVehicles } from '../stores/index.ts'
 import type { LngLat } from './MapView.tsx'
 import { addPoint } from './track-math.ts'

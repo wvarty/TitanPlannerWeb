@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { MAV_ODID_DESC_TYPE, MAV_ODID_ID_TYPE, MAV_ODID_OPERATOR_ID_TYPE, MAV_ODID_UA_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
-import type { RemoteIdState } from '@tpn/core/api/remoteid.ts'
+import { MAV_ODID_DESC_TYPE, MAV_ODID_ID_TYPE, MAV_ODID_OPERATOR_ID_TYPE, MAV_ODID_UA_TYPE } from '@tgcs/core/mavlink/generated/enums.ts'
+import type { RemoteIdState } from '@tgcs/core/api/remoteid.ts'
 import { Button, Card, confirm, Dot, Field, Select, showError } from '../../components/index.ts'
 import { link, useSetting, useSettingsFrom } from '../../stores/index.ts'
 import { GpsText } from './GpsText.tsx'

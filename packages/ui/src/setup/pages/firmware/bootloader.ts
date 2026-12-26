@@ -1,5 +1,5 @@
 /** Updating the bootloader through the firmware that runs. TP ConfigFirmwareManifest.cs UpdateBootloader, ConfigFirmwareDisabled.cs, temp.cs. */
-import { MAV_CMD } from '@tpn/core/mavlink/index.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/index.ts'
 import { confirm, showError } from '../../../components/index.ts'
 import { link } from '../../../stores/index.ts'
 import { chooseBoard, portName, type Target } from './boards.tsx'

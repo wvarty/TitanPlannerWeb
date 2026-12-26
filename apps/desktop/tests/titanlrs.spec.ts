@@ -4,7 +4,7 @@
  * TitanLRS's MavParamServer: HEARTBEAT with MAV_AUTOPILOT_INVALID and "TLRS" as its custom_mode, PARAM_VALUE for each.
  */
 import { createSocket, type RemoteInfo } from 'node:dgram'
-import { encodeV2, FrameParser, type MavMessageName, type MavMessages } from '@tpn/core/mavlink/index.ts'
+import { encodeV2, FrameParser, type MavMessageName, type MavMessages } from '@tgcs/core/mavlink/index.ts'
 import { addLink, closedPort, expect, shot, test } from './app.ts'
 
 const TLRS = 0x544c5253

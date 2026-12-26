@@ -25,10 +25,10 @@ describe('tiles', () => {
       return new Response(png())
     })
     await host.tile('OpenSeaMapHybrid', 0, 0, 0)
-    expect(Object.fromEntries(headers!)).toEqual({ accept: '*/*', 'user-agent': 'TitanPlanner/0.1', referer: 'http://openseamap.org/' })
+    expect(Object.fromEntries(headers!)).toEqual({ accept: '*/*', 'user-agent': 'TitanGCS/0.1', referer: 'http://openseamap.org/' })
     // its policy asks an app for its name alone
     await host.tile('OpenStreetMap', 0, 0, 0)
-    expect(Object.fromEntries(headers!)).toEqual({ accept: '*/*', 'user-agent': 'TitanPlanner/0.1' })
+    expect(Object.fromEntries(headers!)).toEqual({ accept: '*/*', 'user-agent': 'TitanGCS/0.1' })
   })
   it("never takes OpenStreetMap's notice of a block for a map, and stops asking", async () => {
     const notice = readFileSync(join(import.meta.dirname, 'fixtures/osm-blocked.png'))

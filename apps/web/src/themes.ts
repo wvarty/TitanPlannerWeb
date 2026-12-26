@@ -1,6 +1,6 @@
 /** The person's own themes, in the browser's storage: the data folder's `themes`, as apps/desktop/src/main/themes.ts has them on a disk. docs/themes.md */
 import path from 'path-browserify'
-import { themeId, type ThemeSource } from '@tpn/core/theme/index.ts'
+import { themeId, type ThemeSource } from '@tgcs/core/theme/index.ts'
 import schema from '../../../packages/core/data/themes/theme.schema.json'
 import { dataDir, fileAt, list, makeFolder, write } from './files.ts'
 

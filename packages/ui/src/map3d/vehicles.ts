@@ -1,7 +1,7 @@
 /** What the link host knows of each vehicle for the 3D map. */
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { SceneVehicle } from '@tpn/core/api/map3d.ts'
+import type { SceneVehicle } from '@tgcs/core/api/map3d.ts'
 import { link } from '../stores/index.ts'
 
 const useScene = create<{ vehicles: readonly SceneVehicle[] }>(() => ({ vehicles: [] }))

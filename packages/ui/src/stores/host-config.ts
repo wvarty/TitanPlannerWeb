@@ -1,5 +1,5 @@
-import { loadTiles, SETTING, writeTiles } from '@tpn/core/dashboard/tiles.ts'
-import { plannerUnits } from '@tpn/core/dashboard/units.ts'
+import { loadTiles, SETTING, writeTiles } from '@tgcs/core/dashboard/tiles.ts'
+import { plannerUnits } from '@tgcs/core/dashboard/units.ts'
 import { create } from 'zustand'
 import { inBrowser } from './browser.ts'
 import { desktop, link } from './clients.ts'

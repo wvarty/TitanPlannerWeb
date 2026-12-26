@@ -1,8 +1,8 @@
 /** Where the plugins' additions show: tabs, pages, menus, the map and the HUD. */
 import './plugins.css'
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
-import type { Control, HudPart, MapMenuItem, Marker, MenuItem } from '@tpn/plugins'
-import type { Callback } from '@tpn/plugins/protocol.ts'
+import type { Control, HudPart, MapMenuItem, Marker, MenuItem } from '@tgcs/plugins'
+import type { Callback } from '@tgcs/plugins/protocol.ts'
 import { Button, Card, Checkbox, EmptyState, Field, Labeled, ProgressBar, Select, type MenuEntry } from '../components/index.ts'
 import type { HudOptions } from '../hud/data.ts'
 import { GeoLayer, MapMarker } from '../map/layers.tsx'

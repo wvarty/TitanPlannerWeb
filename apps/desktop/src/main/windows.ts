@@ -1,14 +1,14 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, BrowserWindow, MessageChannelMain, ipcMain, nativeTheme, screen, type BrowserWindowConstructorOptions, type Rectangle } from 'electron'
-import type { DesktopEvents } from '@tpn/core/api/desktop.ts'
-import type { Server } from '@tpn/core/rpc/index.ts'
+import type { DesktopEvents } from '@tgcs/core/api/desktop.ts'
+import type { Server } from '@tgcs/core/rpc/index.ts'
 import { portOf } from '../shared/ports.ts'
 import { underTest } from './errors.ts'
 import { folders, serveDesktop } from './desktop.ts'
 import type { Host, HostName } from './hosts.ts'
-import type { platformMethods } from '@tpn/core/api/platform.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { platformMethods } from '@tgcs/core/api/platform.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 import type { Flashing } from './flashing.ts'
 import type { Launches } from './launch.ts'
 import { platformHandlers } from './platform.ts'
@@ -17,7 +17,7 @@ import { origin } from './protocols.ts'
 import type { Settings } from './settings.ts'
 
 /** what the build is for: scripts/build.ts */
-declare const TPN_CHANNEL: string
+declare const TGCS_CHANNEL: string
 
 const onScreen = (x: number, y: number): boolean => screen.getAllDisplays().some(({ workArea: a }) => x >= a.x && y >= a.y && x < a.x + a.width && y < a.y + a.height)
 
@@ -75,7 +75,7 @@ export class Windows {
     settings.onChange((changed) => {
       for (const s of this.#served.values()) s.emit('settings', changed)
     })
-    ipcMain.on('tpn:ready', (e) => {
+    ipcMain.on('tgcs:ready', (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win || e.senderFrame !== e.sender.mainFrame || !e.senderFrame.url.startsWith(`${origin}/`)) return
       this.#connect(win)
@@ -86,7 +86,7 @@ export class Windows {
     for (const h of hosts) this.#hosts.set(h.name, h)
   }
   hostDown(name: HostName): void {
-    for (const win of this.#served.keys()) win.webContents.send('tpn:down', { name })
+    for (const win of this.#served.keys()) win.webContents.send('tgcs:down', { name })
   }
   hostRestarted(name: HostName): void {
     for (const win of this.#served.keys()) this.#connectHost(win, name, true)
@@ -96,7 +96,7 @@ export class Windows {
     this.#served.get(win)?.close()
     const { port1, port2 } = new MessageChannelMain()
     this.#served.set(win, serveDesktop(portOf(port2), win, this.#settings, this, this.#log, this.#launches, this.#platform))
-    win.webContents.postMessage('tpn:port', { name: 'desktop' }, [port1])
+    win.webContents.postMessage('tgcs:port', { name: 'desktop' }, [port1])
     for (const name of this.#hosts.keys()) this.#connectHost(win, name, false)
   }
   #connectHost(win: BrowserWindow, name: HostName, restarted: boolean): void {
@@ -104,7 +104,7 @@ export class Windows {
     if (!host?.running) return // its restart will connect the window
     const { port1, port2 } = new MessageChannelMain()
     host.connect(port2)
-    win.webContents.postMessage('tpn:port', { name, restarted }, [port1])
+    win.webContents.postMessage('tgcs:port', { name, restarted }, [port1])
   }
 
   #create(query: Record<string, string>, bounds: Partial<Rectangle>, title: string, bar: BrowserWindowConstructorOptions = {}): BrowserWindow {
@@ -138,7 +138,7 @@ export class Windows {
     const s = this.#settings
     const [x, y] = [s.int('MainLocX'), s.int('MainLocY')]
     const [width, height] = [s.int('MainWidth') ?? 1440, s.int('MainHeight') ?? 900]
-    const win = this.#create(query, { width, height, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, TPN_CHANNEL === 'release' ? 'Titan Planner Web' : 'Titan Planner Web (dev build)', ownTitleBar ? { titleBarStyle: 'hidden', titleBarOverlay: buttons(s) } : {})
+    const win = this.#create(query, { width, height, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, TGCS_CHANNEL === 'release' ? 'Titan GCS' : 'Titan GCS (dev build)', ownTitleBar ? { titleBarStyle: 'hidden', titleBarOverlay: buttons(s) } : {})
     if (ownTitleBar) {
       sized(win, width, height)
       const stop = s.onChange((changed) => {

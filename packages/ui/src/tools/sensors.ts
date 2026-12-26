@@ -1,5 +1,5 @@
 /** The vehicle's sensors as SYS_STATUS reports them. TP Controls/ControlSensorsStatus.cs. */
-import { MAV_SYS_STATUS_SENSOR } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_SYS_STATUS_SENSOR } from '@tgcs/core/mavlink/generated/enums.ts'
 
 const names: Readonly<Record<string, string>> = {
   '3D_GYRO': 'Gyro', '3D_ACCEL': 'Accelerometer', '3D_MAG': 'Compass', '3D_GYRO2': 'Gyro 2', '3D_ACCEL2': 'Accelerometer 2', '3D_MAG2': 'Compass 2',

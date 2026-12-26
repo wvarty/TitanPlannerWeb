@@ -1,4 +1,4 @@
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 import type { MissionItem, Plugin } from '../api.ts'
 
 const servo = (output: number, pwm: number): MissionItem => ({ command: MAV_CMD.DO_SET_SERVO, frame: 0, p1: output, p2: pwm, p3: 0, p4: 0, lat: 0, lng: 0, alt: 0 })

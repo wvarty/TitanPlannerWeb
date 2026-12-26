@@ -1,7 +1,7 @@
 /** The Log Index: every log under the log folder with what it says of its flight, kept so that a log is read once. TP Log/LogIndex.cs, LogIndexList.cs, LogIndexPictures.cs. */
-import type { LogIndexEntry, LogIndexProgress } from '@tpn/core/api/services-logs.ts'
-import { openLog } from '@tpn/core/logs/index.ts'
-import { summarizeLog } from '@tpn/core/logs/summary.ts'
+import type { LogIndexEntry, LogIndexProgress } from '@tgcs/core/api/services-logs.ts'
+import { openLog } from '@tgcs/core/logs/index.ts'
+import { summarizeLog } from '@tgcs/core/logs/summary.ts'
 import { readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { walk, writeAtomic } from '../files.ts'

@@ -1,6 +1,6 @@
 /** The services behind packages/core/src/api/services.ts. They need Node and nothing of Electron. */
-import { servicesMethods, type ElevationModel, type ServicesEvents } from '@tpn/core/api/services.ts'
-import { serve, type Handlers, type Port, type Server } from '@tpn/core/rpc/index.ts'
+import { servicesMethods, type ElevationModel, type ServicesEvents } from '@tgcs/core/api/services.ts'
+import { serve, type Handlers, type Port, type Server } from '@tgcs/core/rpc/index.ts'
 import { basename, join } from 'node:path'
 import { Elevation } from './elevation/elevation.ts'
 import { sight, terrainGrid } from './elevation/grid.ts'

@@ -62,7 +62,7 @@ test('a copter: tuned, fenced, and its files', async ({ page, sitl, started }) =
     await expect(page.getByRole('spinbutton', { name: 'No higher than, limit' })).toHaveValue('90')
   })
   await test.step('MAVFtp: a folder, an upload, its name, its checksum, a download and deletion', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'tpn-ftp-'))
+    const dir = mkdtempSync(join(tmpdir(), 'tgcs-ftp-'))
     try {
       const data = Buffer.alloc(40_000, 'titan')
       writeFileSync(join(dir, 'a.txt'), data)
@@ -75,12 +75,12 @@ test('a copter: tuned, fenced, and its files', async ({ page, sitl, started }) =
       }
       await expect(row('@SYS')).toBeVisible({ timeout: 20_000 })
       await page.getByRole('button', { name: 'New Folder', exact: true }).click()
-      await answer('tpn', 'Make')
-      await row('tpn').dblclick()
+      await answer('tgcs', 'Make')
+      await row('tgcs').dblclick()
       await expect(page.getByText('Empty folder', { exact: true })).toBeVisible()
       await page.getByLabel('Files to upload').setInputFiles(join(dir, 'a.txt'))
       await expect(row('a.txt')).toContainText('40.0 kB', { timeout: 30_000 })
-      expect(readFileSync(join(sitl.dir, 'tpn/a.txt')).equals(data)).toBe(true)
+      expect(readFileSync(join(sitl.dir, 'tgcs/a.txt')).equals(data)).toBe(true)
       await page.getByRole('button', { name: 'Rename', exact: true }).click()
       await answer('b.txt', 'Rename')
       await expect(row('b.txt')).toBeVisible()
@@ -92,12 +92,12 @@ test('a copter: tuned, fenced, and its files', async ({ page, sitl, started }) =
       await expect(page.getByText(/^Downloaded to /)).toBeVisible({ timeout: 30_000 })
       expect(readFileSync(join(dir, 'b.txt')).equals(data)).toBe(true)
       await page.getByRole('button', { name: 'Up a folder' }).click()
-      await row('tpn').click()
+      await row('tgcs').click()
       await page.getByRole('button', { name: 'Delete', exact: true }).click()
-      await expect(page.getByText("Delete the folder tpn and everything in it from the vehicle? This can't be undone.")).toBeVisible()
+      await expect(page.getByText("Delete the folder tgcs and everything in it from the vehicle? This can't be undone.")).toBeVisible()
       await page.getByRole('dialog').or(page.getByRole('alertdialog')).getByRole('button', { name: 'Delete', exact: true }).click()
-      await expect(row('tpn')).toHaveCount(0)
-      expect(existsSync(join(sitl.dir, 'tpn'))).toBe(false)
+      await expect(row('tgcs')).toHaveCount(0)
+      expect(existsSync(join(sitl.dir, 'tgcs'))).toBe(false)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

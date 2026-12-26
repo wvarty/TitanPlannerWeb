@@ -1,6 +1,6 @@
 /** Every mode of the list of each vehicle, by its name: it is in it then, or the person is told why not. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 import { sitlMissing, type SitlOptions } from '../../../packages/transports/test/sitl.ts'
 import { Bench, sleep } from './bench.ts'
 

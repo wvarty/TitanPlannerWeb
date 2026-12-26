@@ -1,7 +1,7 @@
 import { networkInterfaces } from 'node:os'
 import { isIPv4 } from 'node:net'
 import { Bonjour, type Service } from 'bonjour-service'
-import type { NetworkService } from '@tpn/core/api/connect.ts'
+import type { NetworkService } from '@tgcs/core/api/connect.ts'
 
 const EVERY = 30_000
 /** What a service says of itself, as something to connect to. Undefined without an address. ZeroConf.cs, MainV2.cs. */

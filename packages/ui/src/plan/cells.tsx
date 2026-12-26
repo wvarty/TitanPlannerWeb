@@ -1,7 +1,7 @@
 /** The parts of a waypoint's card, in the list and on the map: a value to type, and its command. TP FlightPlanner.cs Commands_*. */
 import { useState, type KeyboardEvent } from 'react'
-import { CELLS, UNKNOWN, type Cell, type CommandTable } from '@tpn/core/mission/commands.ts'
-import { parseCommandId, type PlanRow } from '@tpn/core/mission/editor.ts'
+import { CELLS, UNKNOWN, type Cell, type CommandTable } from '@tgcs/core/mission/commands.ts'
+import { parseCommandId, type PlanRow } from '@tgcs/core/mission/editor.ts'
 import { cx, prompt, Select, showError } from '../components/index.ts'
 import { editor } from './context.ts'
 import { pickRow } from './edit.ts'

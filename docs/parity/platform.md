@@ -28,7 +28,7 @@ Tests: `I` is `apps/desktop/test/import.test.ts`, `D` is `updater.test.ts` there
 
 ## Long run
 
-`tests/longrun.sitl.spec.ts` with `TPN_LONG=24`, on the packaged macOS app (arm64), hidden, connected by TCP to ArduPilot's copter at real speed, going through PLAN, CONFIG, SETUP and FLY: **passed** (24.5 min, 18 December). No console errors, and the flight mode still shown at the end. The memory each process kept, in MB, measured after a collection in the page and in its workers, at minutes 1, 12 and 24:
+`tests/longrun.sitl.spec.ts` with `TGCS_LONG=24`, on the packaged macOS app (arm64), hidden, connected by TCP to ArduPilot's copter at real speed, going through PLAN, CONFIG, SETUP and FLY: **passed** (24.5 min, 18 December). No console errors, and the flight mode still shown at the end. The memory each process kept, in MB, measured after a collection in the page and in its workers, at minutes 1, 12 and 24:
 
 | | 1 | 12 | 24 |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Earlier, the long run failed only on those 404 lines (the test machine has no in
 ## Differences
 
 - An update is the whole package, not the files that changed, so TP's tests for ranged zip downloads (`TheDirectoryGivesEachFileAndWhereItIs`, `TheChangedFilesComeOutOfTheirParts`, `NearFilesShareARequest`, `AZip64DirectoryIsFoundThroughItsRecord`) have nothing to test here.
-- There is no release host yet (D-14). `TPN_UPDATE_URL` at build time or the setting `update_url` gives its address, in GitHub's layout. Without one the app says that it has none.
+- There is no release host yet (D-14). `TGCS_UPDATE_URL` at build time or the setting `update_url` gives its address, in GitHub's layout. Without one the app says that it has none.
 - An update isn't installed while a vehicle is armed.
 - The portable Windows zip and the deb can't replace themselves. The download is shown in its folder.
-- The data folder is TP's own, `Documents/TitanPlanner`, so on a computer that has TP only the settings are imported. TP's map tiles and elevation in `%ProgramData%\TitanPlanner` aren't.
+- The data folder is `Documents/Titan GCS`, beside TP's `Documents/TitanPlanner`: the import copies TP's settings and files, and changes none of TP's. TP's map tiles and elevation in `%ProgramData%\TitanPlanner` aren't.

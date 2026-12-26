@@ -1,6 +1,6 @@
 /** Which vehicle a write goes to, and when forcing is offered. docs/parity/safety.md */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { LinkInfo, VehicleInfo } from '@tpn/core/api/link.ts'
+import type { LinkInfo, VehicleInfo } from '@tgcs/core/api/link.ts'
 import * as dialogs from '../src/components/dialogs.tsx'
 import { groundCommand } from '../src/config/pages/tuning/ateryx.tsx'
 import { compareAndWrite } from '../src/params/actions.ts'

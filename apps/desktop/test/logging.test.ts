@@ -6,7 +6,7 @@ import { AppLog, appLogs, clearLogs, errorLogs } from '../src/main/logging.ts'
 
 let dir: string
 const left = () => readdirSync(dir).sort()
-beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'tpn-logs-')) })
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'tgcs-logs-')) })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 function make(name: string, size: number, daysOld = 0) {
   writeFileSync(join(dir, name), Buffer.alloc(size))

@@ -1,7 +1,7 @@
 /** SETUP, ESP8266 Setup: the Wi-Fi bridge on the vehicle's telemetry port. TP ConfigHWESP8266.cs and its Layout. */
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import { useCallback, useEffect, useState } from 'react'
-import { espError, MOST_LETTERS, type EspSettings, type EspState } from '@tpn/core/modules/esp8266.ts'
+import { espError, MOST_LETTERS, type EspSettings, type EspState } from '@tgcs/core/modules/esp8266.ts'
 import { Button, Card, Checkbox, confirm, Field, NumberField, Select, showError, showMessage } from '../../../components/index.ts'
 import { link, useSelectedKey } from '../../../stores/index.ts'
 import { SetupPage, Setting } from '../mandatory/parts.tsx'

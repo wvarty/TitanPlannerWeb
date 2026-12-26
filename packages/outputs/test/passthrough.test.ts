@@ -1,6 +1,6 @@
 import { connect, createServer } from 'node:net'
 import { describe, expect, it } from 'vitest'
-import type { HostContext } from '@tpn/core/host/feature.ts'
+import type { HostContext } from '@tgcs/core/host/feature.ts'
 import { passthrough } from '../src/passthrough.ts'
 
 /** A link whose vehicle's GPS answers what it is sent, in capitals. */

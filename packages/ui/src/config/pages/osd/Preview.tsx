@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { captionOf } from '@tpn/core/osd/captions.ts'
-import { DJI, NTSC_ROWS, onScreen, type Grid, type OsdItem } from '@tpn/core/osd/config.ts'
+import { captionOf } from '@tgcs/core/osd/captions.ts'
+import { DJI, NTSC_ROWS, onScreen, type Grid, type OsdItem } from '@tgcs/core/osd/config.ts'
 import { token, useTokens } from '../../../theme/tokens.ts'
 import font from './clarity.png?url'
 

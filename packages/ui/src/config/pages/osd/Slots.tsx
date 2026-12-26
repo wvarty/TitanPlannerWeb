@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import type { OsdSlot, OsdSlotChange } from '@tpn/core/api/osd.ts'
-import { SLOT_TYPES } from '@tpn/core/osd/describe.ts'
-import type { Param } from '@tpn/core/params/param.ts'
+import type { OsdSlot, OsdSlotChange } from '@tgcs/core/api/osd.ts'
+import { SLOT_TYPES } from '@tgcs/core/osd/describe.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 import { Button, Combobox, Dialog, NumberField, Select, showMessage } from '../../../components/index.ts'
 import { link } from '../../../stores/index.ts'
 

@@ -5,18 +5,18 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer, type Server, type Socket as TcpSocket } from 'node:net'
 import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
-import { flashing } from '@tpn/core/host/flashing.ts'
-import type { CanMessage, CanState, CanWay, dronecanMethods } from '@tpn/core/api/dronecan.ts'
-import type { TransportSpec } from '@tpn/core/api/link.ts'
+import { flashing } from '@tgcs/core/host/flashing.ts'
+import type { CanMessage, CanState, CanWay, dronecanMethods } from '@tgcs/core/api/dronecan.ts'
+import type { TransportSpec } from '@tgcs/core/api/link.ts'
 import {
   CAN_STATS, crc16, DroneCan, frameLine, getParams, listFiles, LOG_MESSAGE, MavlinkBus, MOVING_BASELINE, NODE_STATUS, readFile as readNodeFile, RTCM_STREAM, setParam, SlcanBus, TARGETTED, textOf,
   TRANSFER_STATS, typeOf, updateFirmware, writeFile as writeNodeFile, type CanBus, type CanFrame, type DsdlStruct, type LogMessage, type Received, type Targetted,
-} from '@tpn/core/dronecan/index.ts'
-import type { FeatureFactory, HostContext } from '@tpn/core/host/feature.ts'
-import { LinkError, writeParam } from '@tpn/core/link/index.ts'
-import { ubx } from '@tpn/core/rtcm/ubx.ts'
-import { Emitter } from '@tpn/core/util/event.ts'
-import { createTransport } from '@tpn/transports/index.ts'
+} from '@tgcs/core/dronecan/index.ts'
+import type { FeatureFactory, HostContext } from '@tgcs/core/host/feature.ts'
+import { LinkError, writeParam } from '@tgcs/core/link/index.ts'
+import { ubx } from '@tgcs/core/rtcm/ubx.ts'
+import { Emitter } from '@tgcs/core/util/event.ts'
+import { createTransport } from '@tgcs/transports/index.ts'
 
 const MULTICAST = 57732
 const MAGIC = 0x2934

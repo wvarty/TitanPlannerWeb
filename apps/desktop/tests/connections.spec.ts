@@ -5,7 +5,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
 import { addLink, closedPort, expect, keepOutput, launch, shot, test, SMOKE } from './app.ts'
 
 const heartbeat = (armed = false) => Buffer.from(encodeV2('HEARTBEAT', { type: 2, autopilot: 3, base_mode: armed ? 81 | 128 : 81, custom_mode: 0, system_status: 3, mavlink_version: 3 }, { sysid: 1, compid: 1 }))
@@ -65,7 +65,7 @@ test('a link that was lost says why, and is dismissed or opened again', SMOKE, a
 test.describe('the command line', () => {
   test('connects, and a second start of the app opens what it was given', SMOKE, async () => {
     const v = await vehicle()
-    const userData = await mkdtemp(join(tmpdir(), 'tpn-e2e-'))
+    const userData = await mkdtemp(join(tmpdir(), 'tgcs-e2e-'))
     const settings = { offline: 'True', always_fullscreen: 'False', MainMaximised: 'Normal', TCP_host: '127.0.0.1', TCP_port: String(v.port), plan_cards_open: 'True' }
     await writeFile(join(userData, 'settings.json'), JSON.stringify(settings))
     await writeFile(join(userData, 'nothing.xyz'), '')

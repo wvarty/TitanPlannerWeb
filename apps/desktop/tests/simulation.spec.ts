@@ -10,7 +10,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 
 test.describe('one that will not start', () => {
   // Node in its place: it does not know a simulator's arguments, says so and ends
-  test.use({ query: '', env: { TPN_SITL_DIR: process.execPath } })
+  test.use({ query: '', env: { TGCS_SITL_DIR: process.execPath } })
   test('what it printed is in the map’s place, with the rest off, until Stop', async ({ started: { page } }) => {
     await open(page)
     await expect(map(page)).toBeVisible()
@@ -55,14 +55,14 @@ test.describe('one that will not start', () => {
   })
 })
 
-// a folder that simulators were downloaded to: Documents/TitanPlanner/sitl
-const downloads = process.env['TPN_SITL_DOWNLOADS']
+// a folder that simulators were downloaded to: Documents/Titan GCS/sitl
+const downloads = process.env['TGCS_SITL_DOWNLOADS']
 test.describe('a swarm of simulators', () => {
-  test.skip(!downloads, 'TPN_SITL_DOWNLOADS names no folder of downloaded simulators')
+  test.skip(!downloads, 'TGCS_SITL_DOWNLOADS names no folder of downloaded simulators')
   test.use({ query: '', settings: { sitl_download_version: '3', loadwpsonconnect: 'False' } })
   test('each has a tab with what it prints, and Stop brings the map back', async ({ started: { page, userData } }) => {
     test.setTimeout(120_000)
-    const to = join(userData, 'TitanPlanner', 'sitl')
+    const to = join(userData, 'Titan GCS', 'sitl')
     await mkdir(to, { recursive: true })
     for (const f of await readdir(downloads!)) if (/^ArduCopter|\.dll$/.test(f)) await cp(join(downloads!, f), join(to, f))
     await open(page)

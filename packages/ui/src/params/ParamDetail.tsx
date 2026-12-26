@@ -1,5 +1,5 @@
-import { choicesOf, numberStep } from '@tpn/core/params/metadata.ts'
-import { formatParam } from '@tpn/core/params/files.ts'
+import { choicesOf, numberStep } from '@tgcs/core/params/metadata.ts'
+import { formatParam } from '@tgcs/core/params/files.ts'
 import { IconButton, KeyValue, LinkButton, Slider } from '../components/index.ts'
 import { desktop } from '../stores/index.ts'
 import { BitTicks, change, OptionSelect, StepButtons, ValueInput, type EditProps } from './editors.tsx'

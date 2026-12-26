@@ -1,10 +1,10 @@
 /** Remote ID. It speaks to a vehicle once a transmitter was heard on it, and only then. TP Plugins/OpenDroneID2/OpenDroneID_Plugin.cs. */
-import type { Tone } from '@tpn/core/api/outputs.ts'
-import type { remoteIdMethods, RemoteIdState } from '@tpn/core/api/remoteid.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { LinkError, type Link, type Vehicle } from '@tpn/core/link/index.ts'
-import { MAV_COMPONENT, MAV_ODID_ARM_STATUS } from '@tpn/core/mavlink/generated/enums.ts'
-import { remoteIdMessages, remoteIdUpdate, type RemoteIdIdentity, type RemoteIdMessage } from '@tpn/core/outputs/opendroneid.ts'
+import type { Tone } from '@tgcs/core/api/outputs.ts'
+import type { remoteIdMethods, RemoteIdState } from '@tgcs/core/api/remoteid.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { LinkError, type Link, type Vehicle } from '@tgcs/core/link/index.ts'
+import { MAV_COMPONENT, MAV_ODID_ARM_STATUS } from '@tgcs/core/mavlink/generated/enums.ts'
+import { remoteIdMessages, remoteIdUpdate, type RemoteIdIdentity, type RemoteIdMessage } from '@tgcs/core/outputs/opendroneid.ts'
 import { GpsSource } from './streams.ts'
 import { nameOf } from './endpoint.ts'
 

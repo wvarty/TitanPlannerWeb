@@ -4,7 +4,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { FeatureFactory, HostContext } from '@tpn/core/host/feature.ts'
+import type { FeatureFactory, HostContext } from '@tgcs/core/host/feature.ts'
 import { openLink } from '../../core/test/link/fake.ts'
 import { rtcm1005 } from '../../core/test/rtcm/frames.ts'
 import { dronecan } from '../src/dronecan.ts'
@@ -37,7 +37,7 @@ it.each([
   expect(o.t.sent.length).toBe(before)
 })
 it('corrections', async () => {
-  const o = await vehicle(), before = o.t.sent.length, folder = await mkdtemp(join(tmpdir(), 'tpn-ro-'))
+  const o = await vehicle(), before = o.t.sent.length, folder = await mkdtemp(join(tmpdir(), 'tgcs-ro-'))
   stops.push(() => rm(folder, { recursive: true, force: true }))
   const server = createServer((s) => {
     s.on('error', () => undefined)

@@ -5,10 +5,10 @@ import { chmod, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/pro
 import { networkInterfaces } from 'node:os'
 import { join } from 'node:path'
 import { XMLParser } from 'fast-xml-parser'
-import type { signingMethods, SigningState, VehicleSigning } from '@tpn/core/api/signing.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
-import { IFLAG_SIGNED, type MavFrame } from '@tpn/core/mavlink/frame.ts'
-import { LinkError, setupSigning, type Vehicle } from '@tpn/core/link/index.ts'
+import type { signingMethods, SigningState, VehicleSigning } from '@tgcs/core/api/signing.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
+import { IFLAG_SIGNED, type MavFrame } from '@tgcs/core/mavlink/frame.ts'
+import { LinkError, setupSigning, type Vehicle } from '@tgcs/core/link/index.ts'
 
 const signed = (f: MavFrame): boolean => (f.incompatFlags & IFLAG_SIGNED) !== 0
 export type Keys = Map<string, Uint8Array>

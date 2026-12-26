@@ -219,7 +219,7 @@ test.describe('Find Location', () => {
   test.beforeAll(() => new Promise<void>((done) => server.listen(0, '127.0.0.1', done)))
   test.afterAll(() => void server.close())
   // where the geocoder is has to be known before the app starts, and the port only is when the server does
-  test.use({ settings: { offline: 'False', MapType: 'NoMap', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '12' }, query: 'fake=0', env: async ({ query: _ }, use) => use({ TPN_GEOCODER: `http://127.0.0.1:${(server.address() as AddressInfo).port}` }) })
+  test.use({ settings: { offline: 'False', MapType: 'NoMap', maplast_lat: '-27.7654', maplast_lng: '153.3301', maplast_zoom: '12' }, query: 'fake=0', env: async ({ query: _ }, use) => use({ TGCS_GEOCODER: `http://127.0.0.1:${(server.address() as AddressInfo).port}` }) })
   test('goes to a place by its name, and says when there is none', async ({ started: { page, userData } }) => {
     await page.keyboard.press('F3')
     const find = async (text: string) => {

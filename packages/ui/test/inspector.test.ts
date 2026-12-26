@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest'
-import { messageByName, type FieldDef } from '@tpn/core/mavlink/payload.ts'
+import { messageByName, type FieldDef } from '@tgcs/core/mavlink/payload.ts'
 import { componentName, dateText, fieldKeyName, fieldKeyTitle, fieldsOf, fieldValues, formatBandwidth, formatField, formatRate, isGraphable, isText, matches } from '../src/fly/inspector/fields.ts'
 import { csvName, csvOf, graphUnits, keptPoints, makeGraph, roomFor, smoothChoice, timeTicks } from '../src/fly/inspector/graph.ts'
 import { derivative, holdRange, linearFit, movingAverage, summarize, graphNumber, onLeastSteps, valueSteps } from '../src/fly/inspector/series-analysis.ts'

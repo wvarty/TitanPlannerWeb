@@ -1,7 +1,7 @@
 /** Where a radio or module is plugged in: a port of this computer with its speed, an address, or the vehicle. */
 import { useEffect, useState } from 'react'
-import type { SerialPortInfo, TransportSpec } from '@tpn/core/api/link.ts'
-import type { PortWay } from '@tpn/core/api/sik.ts'
+import type { SerialPortInfo, TransportSpec } from '@tgcs/core/api/link.ts'
+import type { PortWay } from '@tgcs/core/api/sik.ts'
 import { AllowPort } from '../../../connection/AllowPort.tsx'
 import { Field, Select } from '../../../components/index.ts'
 import { inBrowser } from '../../../stores/browser.ts'

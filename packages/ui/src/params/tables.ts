@@ -3,10 +3,10 @@
  * a table shows and each vehicle, so that one vehicle's changes never go to another, as TP's do.
  */
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
-import type { VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
-import type { ParamMeta } from '@tpn/core/params/metadata.ts'
-import { ParamList, type Param } from '@tpn/core/params/param.ts'
-import { ParamTable } from '@tpn/core/params/table.ts'
+import type { VehicleInfo, VehicleKey } from '@tgcs/core/api/link.ts'
+import type { ParamMeta } from '@tgcs/core/params/metadata.ts'
+import { ParamList, type Param } from '@tgcs/core/params/param.ts'
+import { ParamTable } from '@tgcs/core/params/table.ts'
 import { useLinks, useParams, useSelectedVehicle, useVehicles } from '../stores/index.ts'
 import { useFavorites } from './favorites.ts'
 import { useMeta } from './meta.ts'

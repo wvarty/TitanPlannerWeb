@@ -2,7 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { listSerialPorts } from '@tpn/transports'
+import { listSerialPorts } from '@tgcs/transports'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { apj, arduImage, noise } from '../../../packages/core/test/firmware/image.ts'
 import { expect, go, openSetup, resize, shot, SMOKE, test } from './app.ts'
@@ -16,7 +16,7 @@ const firmware = [...types.flatMap((t) => ['CubeOrangePlus', 'Pixhawk1'].map((p,
 
 /** The list as it is kept on disk: the tests are offline. */
 async function seed(app: ElectronApplication): Promise<string> {
-  const dir = join(await app.evaluate(({ app }) => app.getPath('documents')), 'TitanPlanner')
+  const dir = join(await app.evaluate(({ app }) => app.getPath('documents')), 'Titan GCS')
   await mkdir(join(dir, 'firmware'), { recursive: true })
   await writeFile(join(dir, 'firmware', 'manifest.json.gz'), gzipSync(JSON.stringify({ firmware })))
   return dir

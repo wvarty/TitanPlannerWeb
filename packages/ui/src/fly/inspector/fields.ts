@@ -1,6 +1,6 @@
-import { MAV_COMPONENT } from '@tpn/core/mavlink/generated/enums.ts'
-import { messageById, type FieldDef, type MessageDef } from '@tpn/core/mavlink/payload.ts'
-import { formatG } from '@tpn/core/mission/dotnet.ts'
+import { MAV_COMPONENT } from '@tgcs/core/mavlink/generated/enums.ts'
+import { messageById, type FieldDef, type MessageDef } from '@tgcs/core/mavlink/payload.ts'
+import { formatG } from '@tgcs/core/mission/dotnet.ts'
 
 /** A longer array, a payload, isn't graphed; each element of a shorter one is a line. */
 export const MAX_SERIES = 32

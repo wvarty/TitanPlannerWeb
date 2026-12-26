@@ -12,7 +12,7 @@ const { catchErrors, logError } = await import('../src/main/errors.ts')
 
 let dir: string
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'tpn-errors-'))
+  dir = mkdtempSync(join(tmpdir(), 'tgcs-errors-'))
 })
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 

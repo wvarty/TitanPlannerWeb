@@ -1,5 +1,5 @@
 import './tuning.css'
-import { shownSimple, simpleWrites } from '@tpn/core/tuning/simple.ts'
+import { shownSimple, simpleWrites } from '@tgcs/core/tuning/simple.ts'
 import { Card, cx, formatNumber, Slider } from '../../../components/index.ts'
 import { useSelectedKey } from '../../../stores/index.ts'
 import { Foot } from './controls.tsx'

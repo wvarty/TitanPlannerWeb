@@ -48,7 +48,7 @@ for (const [craft, query] of [['a quad', 'fake=1'], ['a plane', 'fake=3']] as co
       await clear(page)
       for (const title of PAGES) {
         await open(page, title)
-        if (process.env['TPN_SHOTS']) await page.waitForTimeout(400).then(() => shot(page, `optional-${craft}-${title.replace('/', '-')}`))
+        if (process.env['TGCS_SHOTS']) await page.waitForTimeout(400).then(() => shot(page, `optional-${craft}-${title.replace('/', '-')}`))
       }
       await go(page, 'FLY')
       await page.waitForTimeout(700)
@@ -117,7 +117,7 @@ test.describe('the joystick', () => {
     await expect(save).toHaveAttribute('aria-pressed', 'true')
     await save.click()
     await expect(save).toHaveAttribute('aria-pressed', 'false')
-    if (process.env['TPN_SHOTS']) {
+    if (process.env['TGCS_SHOTS']) {
       await shot(page, 'optional-joystick')
       await resize(page, 1000, 760)
       await shot(page, 'optional-joystick-narrow')
@@ -162,7 +162,7 @@ test.describe('the joystick', () => {
     await expect(own.getByRole('region', { name: 'Raw values' })).toContainText('12 buttons')
     // the title is the window's
     await expect(own.getByRole('heading', { name: 'Joystick', exact: true })).toHaveCount(0)
-    if (process.env['TPN_SHOTS']) await shot(own, 'optional-joystick-window')
+    if (process.env['TGCS_SHOTS']) await shot(own, 'optional-joystick-window')
 
     // enabled there, the main window flies
     await clear(page)
@@ -216,7 +216,7 @@ test.describe('the joystick', () => {
     const view = page.getByRole('dialog', { name: 'Raw Sensors' })
     await expect(view.getByRole('checkbox', { name: 'Gyro Z' })).toBeChecked()
     await page.waitForTimeout(800)
-    if (process.env['TPN_SHOTS']) await shot(page, 'optional-rawsensors')
+    if (process.env['TGCS_SHOTS']) await shot(page, 'optional-rawsensors')
     await view.getByText('Radio', { exact: true }).click()
     await expect(view).toContainText('Servo/Motor OUT')
     expect((await calls(page)).filter((n) => /^(params\.write|vehicle\.(command|arm|setMode))/.test(n))).toEqual([])

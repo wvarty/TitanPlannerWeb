@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { cx, Dialog, Icon, type IconName } from '../../components/index.ts'
 import { clearTrack } from '../../map/index.ts'
 import { useField, useItems, useUnits } from '../../stores/index.ts'

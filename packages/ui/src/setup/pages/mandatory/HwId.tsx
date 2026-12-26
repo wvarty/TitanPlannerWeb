@@ -1,5 +1,5 @@
 /** TP ConfigHWIDs.cs: the sensors the vehicle has found, by the IDs it keeps of them. */
-import { addressOf, busOf, sensorOf, typeOf } from '@tpn/core/setup/device-id.ts'
+import { addressOf, busOf, sensorOf, typeOf } from '@tgcs/core/setup/device-id.ts'
 import { Button, toast } from '../../../components/index.ts'
 import { useMeta } from '../../../params/index.ts'
 import { useParams } from '../../../stores/index.ts'

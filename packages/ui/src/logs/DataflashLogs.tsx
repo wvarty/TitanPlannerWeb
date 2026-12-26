@@ -1,7 +1,7 @@
 /** The logs on the vehicle: listed, downloaded and erased, and the tools for logs on this computer. TP Controls/Logs/DataflashLogs.cs. */
 import './dataflash.css'
 import { useState } from 'react'
-import type { VehicleLog } from '@tpn/core/api/logs.ts'
+import type { VehicleLog } from '@tgcs/core/api/logs.ts'
 import { Button, Checkbox, cx, EmptyState, IconButton, LinkButton, MenuButton, ProgressBar, showError, VirtualTable, type Column, type MenuEntry } from '../components/index.ts'
 import { sizeText } from '../fly/tlogs/log-index.ts'
 import { desktop, useField, useSelectedKey } from '../stores/index.ts'

@@ -1,7 +1,7 @@
-import type { CommandResult } from '@tpn/core/api/link.ts'
-import type { VehicleClass } from '@tpn/core/state/current-state.ts'
-import { flightSpeeds } from '@tpn/core/mission/estimate.ts'
-import { MAV_CMD, MAV_MODE_FLAG, PARACHUTE_ACTION, SCRIPTING_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import type { CommandResult } from '@tgcs/core/api/link.ts'
+import type { VehicleClass } from '@tgcs/core/state/current-state.ts'
+import { flightSpeeds } from '@tgcs/core/mission/estimate.ts'
+import { MAV_CMD, MAV_MODE_FLAG, PARACHUTE_ACTION, SCRIPTING_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 
 /** What an action sends. `int` goes as a COMMAND_INT, in the frame GLOBAL with no position. */
 export type Sends =

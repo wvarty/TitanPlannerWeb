@@ -1,4 +1,4 @@
-import type { RemoteIdIdentity } from '@tpn/core/outputs/opendroneid.ts'
+import type { RemoteIdIdentity } from '@tgcs/core/outputs/opendroneid.ts'
 import type { readSetting } from '../../stores/index.ts'
 
 type Read = typeof readSetting

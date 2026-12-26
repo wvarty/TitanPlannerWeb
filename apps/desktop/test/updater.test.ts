@@ -13,7 +13,7 @@ let address: string
 const served = new Map<string, string | Buffer>()
 const asked: string[] = []
 beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'tpn-update-'))
+  dir = mkdtempSync(join(tmpdir(), 'tgcs-update-'))
   served.clear()
   asked.length = 0
   server = createServer((q, r) => {
@@ -69,7 +69,7 @@ describe('the updater (TP Update.cs)', () => {
   })
   it('downloads, checks, and puts an AppImage in place of the old one', async () => {
     const body = Buffer.alloc(300_000, 7)
-    release('latest/download', '0.3.0', { 'Titan-Planner-Web-0.3.0-linux-x86_64.AppImage': body })
+    release('latest/download', '0.3.0', { 'Titan-GCS-0.3.0-linux-x86_64.AppImage': body })
     const installed = join(dir, 'app.AppImage')
     writeFileSync(installed, 'old')
     const u = updater({ installed })

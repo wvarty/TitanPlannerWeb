@@ -1,8 +1,8 @@
-import type { servicesMethods, ServicesEvents } from '@tpn/core/api/services.ts'
-import type { ServicesConfig } from '@tpn/core/api/services-config.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { portPair } from '@tpn/core/rpc/pair.ts'
-import { ServicesHost } from '@tpn/services/index.ts'
+import type { servicesMethods, ServicesEvents } from '@tgcs/core/api/services.ts'
+import type { ServicesConfig } from '@tgcs/core/api/services-config.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { portPair } from '@tgcs/core/rpc/pair.ts'
+import { ServicesHost } from '@tgcs/services/index.ts'
 import type { Tile } from '../shared/ports.ts'
 
 // main starts this process with the folders: TP's data and log directories

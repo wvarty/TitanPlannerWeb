@@ -1,5 +1,5 @@
 /** Where the gimbal's line of sight meets the ground. TP ExtLibs/ArduPilot/GimbalPoint.cs ProjectPoint. */
-import { DEG, newpos, type LatLng, type LatLngAlt } from '@tpn/core/mission/geodesy.ts'
+import { DEG, newpos, type LatLng, type LatLngAlt } from '@tgcs/core/mission/geodesy.ts'
 
 const STEP = 50
 const REACH = 1000

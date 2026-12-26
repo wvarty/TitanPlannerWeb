@@ -1,6 +1,6 @@
 /** Compass offsets worked out from a flight. TP MagCalib.cs ProcessLog, under Mag Offsets from Log. */
 import { useState } from 'react'
-import type { MagOffsets as Found } from '@tpn/core/api/services-logs.ts'
+import type { MagOffsets as Found } from '@tgcs/core/api/services-logs.ts'
 import { Button, showError } from '../components/index.ts'
 import { services } from '../stores/index.ts'
 import { withProgress } from '../windows/maps/progress.tsx'

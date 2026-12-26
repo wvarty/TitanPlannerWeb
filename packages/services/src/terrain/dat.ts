@@ -1,8 +1,8 @@
 /** TP Plugins/TerrainMakerPlugin createTerrainDataFile: one file of ArduPilot terrain for a degree, in the data folder's TerrainData. */
 import { mkdir, open, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Progress } from '@tpn/core/api/link.ts'
-import { blockCount, datName, makeBlock, type Ground } from '@tpn/core/mission/terrain-dat.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
+import { blockCount, datName, makeBlock, type Ground } from '@tgcs/core/mission/terrain-dat.ts'
 
 export async function writeDat(folder: string, lat: number, lon: number, spacing: number, ground: Ground, signal: AbortSignal, progress: (p: Progress) => void): Promise<string> {
   await mkdir(folder, { recursive: true })

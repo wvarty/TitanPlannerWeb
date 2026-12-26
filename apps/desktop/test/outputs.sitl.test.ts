@@ -4,14 +4,14 @@ import { createConnection, createServer, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { COPTER_MODE, MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
-import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
-import { distanceOf } from '@tpn/core/mission/geodesy.ts'
-import { sentence } from '@tpn/core/outputs/nmea.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { nodeFeatures } from '@tpn/outputs/index.ts'
+import { linkMethods, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { COPTER_MODE, MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
+import { encodeV2 } from '@tgcs/core/mavlink/frame.ts'
+import { distanceOf } from '@tgcs/core/mission/geodesy.ts'
+import { sentence } from '@tgcs/core/outputs/nmea.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { nodeFeatures } from '@tgcs/outputs/index.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl } from '../../../packages/transports/test/sitl.ts'
 
@@ -32,7 +32,7 @@ const freePort = () => new Promise<number>((r) => {
 })
 /** A ground station: a link host of its own, as the app has one. */
 async function station() {
-  const channel = new MessageChannel(), host = new LinkHost(nodePlatform(), nodeFeatures), dir = mkdtempSync(join(tmpdir(), 'tpn-outputs-'))
+  const channel = new MessageChannel(), host = new LinkHost(nodePlatform(), nodeFeatures), dir = mkdtempSync(join(tmpdir(), 'tgcs-outputs-'))
   host.attach(portOf(channel.port1))
   const client = createClient<typeof linkMethods, LinkEvents>(portOf(channel.port2)), state: Record<string, unknown> = {}
   client.on('state', ({ changed }) => { Object.assign(state, changed) })

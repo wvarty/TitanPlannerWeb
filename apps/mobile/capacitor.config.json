@@ -1,6 +1,6 @@
 {
-  "appId": "com.titandynamics.titanplannerweb",
-  "appName": "Titan Planner Web",
+  "appId": "com.titandynamics.titangcs",
+  "appName": "Titan GCS",
   "webDir": "dist",
   "loggingBehavior": "debug",
   "android": {

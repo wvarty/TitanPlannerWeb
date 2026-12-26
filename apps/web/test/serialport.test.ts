@@ -1,5 +1,5 @@
 /** Web Serial under packages/transports' own serial link, as the link worker has it. */
-import { SerialTransport } from '@tpn/transports/serial.ts'
+import { SerialTransport } from '@tgcs/transports/serial.ts'
 import { afterEach, expect, test, vi } from 'vitest'
 import { SerialPort } from '../src/shims/serialport.ts'
 

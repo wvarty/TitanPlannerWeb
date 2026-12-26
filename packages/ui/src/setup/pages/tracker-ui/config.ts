@@ -1,4 +1,4 @@
-import type { TrackerConfig, TrackerType } from '@tpn/core/outputs/tracker.ts'
+import type { TrackerConfig, TrackerType } from '@tgcs/core/outputs/tracker.ts'
 import type { readSetting } from '../../../stores/index.ts'
 
 type Read = typeof readSetting

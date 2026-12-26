@@ -12,4 +12,4 @@
 - `Relay.java` answers `/relay/<host>/`, for the same servers as `apps/web/scripts/relay.ts`. A test compares the lists.
 - Only a port with the USB ids of a module is sent heartbeats to find its speed.
 
-Building needs a JDK 21 and the Android SDK: `corepack pnpm --filter @tpn/mobile apk`.
+Building needs a JDK 21 and the Android SDK: `corepack pnpm --filter @tgcs/mobile apk`.

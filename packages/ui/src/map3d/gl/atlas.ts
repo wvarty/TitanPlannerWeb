@@ -3,7 +3,7 @@
  * they are drawn; the rally points' and the POIs'), the ring of a vehicle, and the characters of labels and of what is written on a marker.
  */
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from 'three'
-import { poiInk } from '@tpn/core/poi/poi.ts'
+import { poiInk } from '@tgcs/core/poi/poi.ts'
 import { amount, token } from '../../theme/tokens.ts'
 
 const SIZE = 1024

@@ -3,8 +3,8 @@
  * Chromium gives a pad it knows its "standard" layout, and any other its HID usages in order, from 0x30: X, Y, Z, Rx, Ry,
  * Rz, Slider, Dial, Wheel, Hat (device/gamepad/raw_input_gamepad_device_win.cc, gamepad_device_mac.mm).
  */
-import type { Axis } from '@tpn/core/joystick/config.ts'
-import type { Reading } from '@tpn/core/joystick/engine.ts'
+import type { Axis } from '@tgcs/core/joystick/config.ts'
+import type { Reading } from '@tgcs/core/joystick/engine.ts'
 
 export interface Pad {
   id: string

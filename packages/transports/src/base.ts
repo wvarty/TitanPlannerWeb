@@ -1,5 +1,5 @@
-import type { Transport, TransportState } from '@tpn/core/link/transport.ts'
-import { Emitter } from '@tpn/core/util/event.ts'
+import type { Transport, TransportState } from '@tgcs/core/link/transport.ts'
+import { Emitter } from '@tgcs/core/util/event.ts'
 
 /**
  * What the transports share. After `open` there is exactly one last state: 'closed' when `close` was called, or

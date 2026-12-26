@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { MapArea, MapProvider } from '@tpn/core/api/services.ts'
+import type { MapArea, MapProvider } from '@tgcs/core/api/services.ts'
 import { Button, Dialog, Field, Labeled, NumberField, showError, showMessage, Slider } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { missingTerrain, useMapArea, viewArea } from '../../map/area.ts'

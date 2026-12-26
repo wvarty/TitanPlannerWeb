@@ -1,6 +1,6 @@
 import { createWriteStream, existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { LogWriter } from '@tpn/core/host/link-host.ts'
+import type { LogWriter } from '@tgcs/core/host/link-host.ts'
 
 const two = (n: number) => String(n).padStart(2, '0')
 

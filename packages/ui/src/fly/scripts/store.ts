@@ -1,6 +1,6 @@
 /** The script that runs, as every window sees it. */
 import { create } from 'zustand'
-import type { ScriptRun } from '@tpn/core/api/scripts.ts'
+import type { ScriptRun } from '@tgcs/core/api/scripts.ts'
 import { say, hush } from '../../speech/speaker.ts'
 import { link } from '../../stores/clients.ts'
 import { readSetting } from '../../stores/settings.ts'

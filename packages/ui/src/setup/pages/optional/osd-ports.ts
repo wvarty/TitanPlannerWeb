@@ -1,5 +1,5 @@
 /** TP ConfigHWOSD.cs: a board that draws telemetry over the video gets it at 2 Hz at least, on every port. */
-import type { Param } from '@tpn/core/params/param.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 
 export const RATE = 2
 const STREAMS = /^((?:SR|MAV)\d+)_(EXT_STAT|EXTRA1|EXTRA2|EXTRA3|POSITION|RAW_CTRL|RAW_SENS|RC_CHAN)$/

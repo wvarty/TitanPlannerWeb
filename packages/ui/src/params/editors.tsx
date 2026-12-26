@@ -1,8 +1,8 @@
 /** The controls a parameter is changed with in the table and beside it. Nothing here writes: they change the table. */
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { isBitSet, numberText, toggleBit } from '@tpn/core/params/choices.ts'
-import { choicesOf, numberStep } from '@tpn/core/params/metadata.ts'
-import type { ParamRow, ParamTable, SetResult } from '@tpn/core/params/table.ts'
+import { isBitSet, numberText, toggleBit } from '@tgcs/core/params/choices.ts'
+import { choicesOf, numberStep } from '@tgcs/core/params/metadata.ts'
+import type { ParamRow, ParamTable, SetResult } from '@tgcs/core/params/table.ts'
 import { Button, Checkbox, confirm, cx, IconButton, Popover, Select, showMessage } from '../components/index.ts'
 import { stepped } from '../components/number.ts'
 

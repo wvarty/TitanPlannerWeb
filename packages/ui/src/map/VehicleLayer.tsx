@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { leastNow } from './ModelLayer.tsx'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { fastRef, useSelectedKey, useSetting, useVehicleList } from '../stores/index.ts'
 import { useMap } from './MapView.tsx'
 import { baseOf, posesOf } from './poses.ts'

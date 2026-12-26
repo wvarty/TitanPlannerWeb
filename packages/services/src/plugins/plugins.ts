@@ -1,8 +1,8 @@
 /** The plugins in {data}/plugins: a folder for each, with its plugin.json. TP PluginLoader.cs LoadAll. */
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { PluginFolder, pluginServicesMethods } from '@tpn/core/api/plugins.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
+import type { PluginFolder, pluginServicesMethods } from '@tgcs/core/api/plugins.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
 
 export async function listPlugins(path: string): Promise<PluginFolder[]> {
   await mkdir(path, { recursive: true })

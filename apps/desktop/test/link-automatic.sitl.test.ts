@@ -1,6 +1,6 @@
 /** As a copter arms, the link host reads its home back from it, mission item 0, as TP MainV2.cs SerialReader does. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
 import { sitlMissing } from '../../../packages/transports/test/sitl.ts'
 import { Bench, sleep } from './bench.ts'
 

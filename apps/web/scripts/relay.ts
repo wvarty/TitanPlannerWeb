@@ -31,7 +31,7 @@ export async function answer(q: IncomingMessage, r: ServerResponse, fetch: typeo
   if (q.headers['sec-fetch-site'] !== undefined && q.headers['sec-fetch-site'] !== 'same-origin') return refuse(403)
   const gone = new AbortController()
   r.on('close', () => gone.abort())
-  const from = await fetch(target, { method: q.method, signal: gone.signal, headers: { 'User-Agent': 'TitanPlanner/0.1', Accept: '*/*', 'Accept-Encoding': 'identity' } })
+  const from = await fetch(target, { method: q.method, signal: gone.signal, headers: { 'User-Agent': 'TitanGCS/0.1', Accept: '*/*', 'Accept-Encoding': 'identity' } })
   const encoded = from.headers.has('content-encoding')
   const headers: Record<string, string> = { [relayMark]: '1', ...inert, ...more(target, from.status) }
   for (const h of passed) {

@@ -1,5 +1,5 @@
 /** TP temp.cs StringToByteArray and but_packetbytes_Click: bytes as someone pasted them, and the packet in them. */
-import { FrameParser, type MavFrame } from '@tpn/core/mavlink/index.ts'
+import { FrameParser, type MavFrame } from '@tgcs/core/mavlink/index.ts'
 
 const hex = (pairs: readonly string[]): Uint8Array | undefined => (pairs.every((p) => /^[0-9a-f]{1,2}$/i.test(p)) ? Uint8Array.from(pairs, (p) => parseInt(p, 16)) : undefined)
 /** "fd0500001a0c1...", with or without spaces */

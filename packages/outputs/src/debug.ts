@@ -1,5 +1,5 @@
-import type { debugMethods } from '@tpn/core/api/debug.ts'
-import type { FeatureFactory } from '@tpn/core/host/feature.ts'
+import type { debugMethods } from '@tgcs/core/api/debug.ts'
+import type { FeatureFactory } from '@tgcs/core/host/feature.ts'
 
 const shown = (_: string, v: unknown) => (typeof v === 'bigint' ? String(v) : v instanceof Uint8Array ? [...v] : v)
 

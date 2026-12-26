@@ -1,4 +1,4 @@
-package com.titandynamics.titanplannerweb;
+package com.titandynamics.titangcs;
 
 import android.net.Uri;
 import android.webkit.WebResourceRequest;
@@ -60,7 +60,7 @@ final class Relay {
         c.setRequestMethod(method);
         c.setConnectTimeout(15_000);
         c.setReadTimeout(60_000);
-        c.setRequestProperty("User-Agent", "TitanPlanner/0.1");
+        c.setRequestProperty("User-Agent", "TitanGCS/0.1");
         c.setRequestProperty("Accept", "*/*");
         c.setRequestProperty("Accept-Encoding", "identity");
         int status = c.getResponseCode();
@@ -83,7 +83,7 @@ final class Relay {
 
     private static Map<String, String> marked() {
         Map<String, String> headers = new HashMap<>();
-        headers.put("X-TPN-Relay", "1");
+        headers.put("X-TGCS-Relay", "1");
         return headers;
     }
 

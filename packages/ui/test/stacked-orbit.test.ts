@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { planStackedOrbit } from '@tpn/core/mission/stacked-orbit.ts'
+import { planStackedOrbit } from '@tgcs/core/mission/stacked-orbit.ts'
 import { confirmText, orbitRadius, retryBlocked, sendStack, type Orbiter, type Plane } from '../src/fly/stacked-orbit/orbit.ts'
 
 const plane = (n: number, amsl: number): Plane => ({ key: `v${n}`, name: String(n), sysid: n, amsl, homeAmsl: 0 })

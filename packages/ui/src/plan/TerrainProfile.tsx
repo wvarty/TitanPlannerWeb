@@ -1,8 +1,8 @@
 /** The ground under the route, and how high over it the route goes. TP Controls/TerrainProfile/TerrainProfilePanel.cs, TerrainProfileView.cs. */
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { create } from 'zustand'
-import { FENCE_STATE_TEXT, isCircleEnforced, isLimitEnforced, type FenceLimit } from '@tpn/core/mission/fence-check.ts'
-import { axisText, conflictRuns, missionProfile, niceStep, plotRange, profileAt, routeDistanceText, routeUnit, type MissionProfile, type ProfilePoint } from '@tpn/core/mission/profile.ts'
+import { FENCE_STATE_TEXT, isCircleEnforced, isLimitEnforced, type FenceLimit } from '@tgcs/core/mission/fence-check.ts'
+import { axisText, conflictRuns, missionProfile, niceStep, plotRange, profileAt, routeDistanceText, routeUnit, type MissionProfile, type ProfilePoint } from '@tgcs/core/mission/profile.ts'
 import { cx, IconButton, LinkButton, Menu } from '../components/index.ts'
 import { MapMarker, useMap } from '../map/index.ts'
 import { mac } from '../shell/shortcuts.ts'

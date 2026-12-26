@@ -1,9 +1,9 @@
 // The transponder, warnings and the end of a flight of the vehicles in fake.ts.
-import { flyExtrasMethods, type FlightEnded, type FlyExtrasEvents } from '@tpn/core/api/fly-extras.ts'
-import type { FastState, VehicleInfo } from '@tpn/core/api/link.ts'
-import type { Handlers } from '@tpn/core/rpc/index.ts'
-import { displayUnits, SI_UNITS } from '@tpn/core/util/units.ts'
-import { parseWarnings, WarningEngine } from '@tpn/core/warnings/warnings.ts'
+import { flyExtrasMethods, type FlightEnded, type FlyExtrasEvents } from '@tgcs/core/api/fly-extras.ts'
+import type { FastState, VehicleInfo } from '@tgcs/core/api/link.ts'
+import type { Handlers } from '@tgcs/core/rpc/index.ts'
+import { displayUnits, SI_UNITS } from '@tgcs/core/util/units.ts'
+import { parseWarnings, WarningEngine } from '@tgcs/core/warnings/warnings.ts'
 
 type Emit = <K extends keyof FlyExtrasEvents>(event: K, data: FlyExtrasEvents[K]) => void
 export function flyExtras(emit: Emit) {

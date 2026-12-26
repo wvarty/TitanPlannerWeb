@@ -1,6 +1,6 @@
 /** TP ConfigHWPX4Flow.cs and its Layout. */
 import { useEffect, useRef, useState } from 'react'
-import type { FlowPicture } from '@tpn/core/api/px4flow.ts'
+import type { FlowPicture } from '@tgcs/core/api/px4flow.ts'
 import { Button, Card, showError } from '../../../components/index.ts'
 import { link, useSelectedKey } from '../../../stores/index.ts'
 import { Said, SetupPage } from '../mandatory/parts.tsx'

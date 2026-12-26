@@ -1,6 +1,6 @@
 /** The page's half of NativeLinksPlugin.java. */
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
-import type { NativeHost, NativePort } from '@tpn/ui/connection/native-radio.ts'
+import type { NativeHost, NativePort } from '@tgcs/ui/connection/native-radio.ts'
 
 interface NativeLinks {
   list(): Promise<{ ports: NativePort[]; addresses: string[] }>

@@ -1,8 +1,8 @@
 /** The boards on USB, and a serial port the flashing protocols can ask and wait on. */
-import { ByteQueue, type BytePort } from '@tpn/core/firmware/port.ts'
-import type { Transport } from '@tpn/core/link/transport.ts'
-import { listSerialPorts, SerialTransport } from '@tpn/transports'
-import type { SerialPortInfo } from '@tpn/core/api/link.ts'
+import { ByteQueue, type BytePort } from '@tgcs/core/firmware/port.ts'
+import type { Transport } from '@tgcs/core/link/transport.ts'
+import { listSerialPorts, SerialTransport } from '@tgcs/transports'
+import type { SerialPortInfo } from '@tgcs/core/api/link.ts'
 import { listUsb, openDfu, type DfuHandle, type UsbInfo } from './usb.ts'
 
 /** What this part needs of the computer; replaced in tests. */

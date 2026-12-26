@@ -1,5 +1,5 @@
 /** Draws and encodes the cameras of the simulated vehicles, all on one WebGL context, away from the interface. sitl_video.py Feed. */
-import { isAnalog, type CameraFeed } from '@tpn/core/api/services-camera.ts'
+import { isAnalog, type CameraFeed } from '@tgcs/core/api/services-camera.ts'
 import { Encoder } from './encoder.ts'
 import { HEIGHT, mercator, tileHeight, type Fetched } from './layers.ts'
 import { CAMERA_HEIGHT, Renderer, Shared, type Picture, type View } from './renderer.ts'

@@ -4,8 +4,8 @@ import { readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer, type Socket } from 'node:net'
 import type { Page } from '@playwright/test'
-import { encodeV2, FrameParser } from '@tpn/core/mavlink/frame.ts'
-import type { MavMessageName, MavMessages } from '@tpn/core/mavlink/generated/messages.ts'
+import { encodeV2, FrameParser } from '@tgcs/core/mavlink/frame.ts'
+import type { MavMessageName, MavMessages } from '@tgcs/core/mavlink/generated/messages.ts'
 import { addLink, closedPort, expect, resize, shot, test } from './app.ts'
 
 const has = (program: string): boolean => { try { execFileSync(program, ['-version'], { stdio: 'ignore' }); return true } catch { return false } }

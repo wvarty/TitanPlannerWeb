@@ -1,6 +1,6 @@
 /** How a parameter reads in the table and beside it. */
-import { nameOfValue, isBitSet } from '@tpn/core/params/choices.ts'
-import { choicesOf, type ParamMeta } from '@tpn/core/params/metadata.ts'
+import { nameOfValue, isBitSet } from '@tgcs/core/params/choices.ts'
+import { choicesOf, type ParamMeta } from '@tgcs/core/params/metadata.ts'
 
 /** "10 500" of the documentation as "10 to 500"; anything else as it is written. */
 export const rangeOf = (meta: ParamMeta | undefined): string => (meta?.range ? `${meta.range.min} to ${meta.range.max}` : meta?.rangeText ?? '')

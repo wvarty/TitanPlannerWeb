@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { MapProvider } from '@tpn/core/api/services.ts'
+import type { MapProvider } from '@tgcs/core/api/services.ts'
 import { Button, Select, showError } from '../components/index.ts'
 import { useSetting } from '../stores/index.ts'
 import { needsSetup, setUpMap } from '../windows/maps/setup.tsx'

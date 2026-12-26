@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { pipelineSource } from '@tpn/core/camera/stream.ts'
+import { pipelineSource } from '@tgcs/core/camera/stream.ts'
 import { Button, Dialog, Field, Labeled, Select, showError } from '../components/index.ts'
 import { writeSetting } from '../stores/settings.ts'
 import { STREAM, streams, useCameras } from './gimbal.ts'

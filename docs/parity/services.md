@@ -93,7 +93,7 @@ Elevation:
 
 SITL:
 
-- macOS has no build to download, so on Apple silicon the app brings its own (4.7.2; the version box makes no difference there). An Intel Mac needs a build of its own. `sitlDir` or `TPN_SITL_DIR` names a program, a folder or a built ArduPilot tree, on every system; a copy is run. A tree's own default parameters are used.
+- macOS has no build to download, so on Apple silicon the app brings its own (4.7.2; the version box makes no difference there). An Intel Mac needs a build of its own. `sitlDir` or `TGCS_SITL_DIR` names a program, a folder or a built ArduPilot tree, on every system; a copy is run. A tree's own default parameters are used.
 - When another program has 5760, the next free instance is used. Processes it did not start are never stopped.
 - A model that starts with `heli` or ends with `-heli` runs ArduHeli. TP runs whichever picture was clicked.
 - `tracker` runs AntennaTracker where there is one (macOS, or the user's own build). Windows and Linux still run it on the vehicle that was clicked, as TP does.

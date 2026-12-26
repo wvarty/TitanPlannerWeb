@@ -81,7 +81,7 @@ export const rtkMethods = {
   /** A Septentrio receiver is set up again with what changed. */
   'rtk.septentrio': method(z.object(septentrio).partial()).returns<void>(),
   'rtk.clearMessages': method(z.object({})).returns<void>(),
-  /** baseposlist.xml in the app's data folder, which Titan Planner reads too */
+  /** baseposlist.xml in the app's data folder, in Titan Planner's format */
   'rtk.positions': method(z.object({ dataDir: z.string() })).returns<BasePosition[]>(),
   'rtk.savePositions': method(z.object({ dataDir: z.string(), positions: z.array(basePosition) })).returns<void>(),
 } as const

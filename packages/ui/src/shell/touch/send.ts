@@ -1,4 +1,4 @@
-import type { VehicleKey } from '@tpn/core/api/link.ts'
+import type { VehicleKey } from '@tgcs/core/api/link.ts'
 import { readField } from '../../stores/vehicles.ts'
 import { armOrDisarm, setMode } from '../commands.ts'
 import { askSlide, clearTouch } from './state.ts'

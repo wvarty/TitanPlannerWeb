@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type KeyboardEvent, type Ref } from 'react'
-import type { LogRow } from '@tpn/core/logs/query.ts'
+import type { LogRow } from '@tgcs/core/logs/query.ts'
 import { cx } from '../components/index.ts'
 import { services } from '../stores/index.ts'
 import { firstRow, rowTime } from './model.ts'

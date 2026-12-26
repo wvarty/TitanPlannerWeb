@@ -51,7 +51,7 @@ export const showMessage = (title: string, text: string): Promise<void> => ask<v
 export async function showError(title: string, error: unknown): Promise<void> {
   const text = error instanceof Error ? error.message : String(error)
   console.error(title, error)
-  const version = await desktop.call('app.info', {}).then((i) => `Titan Planner Web ${i.version}, ${i.platform}`, () => '')
+  const version = await desktop.call('app.info', {}).then((i) => `Titan GCS ${i.version}, ${i.platform}`, () => '')
   await ask<void>((done) => <MessageDialog title={title} text={text} onClose={() => done()} copy={copy} copyText={[title, text, version].filter(Boolean).join('\n')} />)
 }
 

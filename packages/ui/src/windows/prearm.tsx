@@ -1,6 +1,6 @@
 import './status.css'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
 import { Button, Icon } from '../components/index.ts'
 import { link, readMessages, useField, useLinks, useSelectedVehicle } from '../stores/index.ts'
 import { NoVehicle } from './NoVehicle.tsx'

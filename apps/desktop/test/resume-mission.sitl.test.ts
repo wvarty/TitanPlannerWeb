@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { linkMethods, type LinkEvents } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { linkMethods, type LinkEvents } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
 import { resumeMission, stepsOn } from '../../../packages/ui/src/fly/actions/resume.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl } from '../../../packages/transports/test/sitl.ts'
@@ -25,7 +25,7 @@ const item = (command: number, north: number, alt: number, p1 = 0): MissionItem 
 
 const missing = await sitlMissing('copter')
 it.skipIf(missing)(missing ? `SKIPPED, ${missing}` : 'writes what is left of the mission, arms, takes off and flies it in Auto', async () => {
-  const logs = mkdtempSync(join(tmpdir(), 'tpn-logs-'))
+  const logs = mkdtempSync(join(tmpdir(), 'tgcs-logs-'))
   const sitl = await startSitl({ vehicle: 'copter', speedup: 10 })
   const host = new LinkHost(nodePlatform()), channel = new MessageChannel()
   const client = createClient<typeof linkMethods, LinkEvents>(portOf(channel.port2))

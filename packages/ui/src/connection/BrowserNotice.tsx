@@ -9,7 +9,7 @@ import { offersDesktop, useDesktopDownload } from './DesktopDownload.tsx'
 import { useLaptop } from './laptop.ts'
 
 /** By itself, not among the settings: a profile chosen or the settings reset does not bring it back. */
-const KEY = 'tpn:browser-notice'
+const KEY = 'tgcs:browser-notice'
 // a browser that keeps nothing for the site shows it at each visit
 const seen = (): boolean => { try { return localStorage.getItem(KEY) !== null } catch { return false } }
 const remember = (): void => { try { localStorage.setItem(KEY, 'dismissed') } catch (e) { console.warn('The browser keeps nothing for this site', e) } }
@@ -30,8 +30,8 @@ export function BrowserNotice() {
 function Notice({ onClose }: { onClose(): void }) {
   const t = useT(), download = useDesktopDownload()
   return (
-    <Dialog title="Welcome to Titan Planner Web" width={600} onClose={onClose}>
-      <p className="m0">{t('This is Titan Planner running in your browser. Plug in your vehicle or radio over USB and connect. The browser version has some limitations: no UDP or TCP connections, no SITL and no network video. The desktop app supports all of these.')}</p>
+    <Dialog title="Welcome to Titan GCS" width={600} onClose={onClose}>
+      <p className="m0">{t('This is Titan GCS running in your browser. Plug in your vehicle or radio over USB and connect. The browser version has some limitations: no UDP or TCP connections, no SITL and no network video. The desktop app supports all of these.')}</p>
       {!can.serial && <p className="m0 yl" role="alert">{t('This browser has no Web Serial, so it can’t connect to a vehicle over USB. Open this page in Chrome or Edge.')}</p>}
       <div className="bnote">
         <Way title="Browser" points={here}><Button size="large" onClick={onClose}>Continue in Browser</Button></Way>

@@ -3,18 +3,18 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { linkMethods, type FastState, type LinkEvents, type VehicleInfo } from '@tpn/core/api/link.ts'
-import { circleSurvey, splineCircle } from '@tpn/core/grid/circles.ts'
-import { FACE_MAP_DEFAULTS, faceMission, facePasses } from '@tpn/core/grid/face-map.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { layOutAutoland, recognizeAutoland } from '@tpn/core/mission/autoland.ts'
-import { CAMERAS } from '@tpn/core/mission/cameras.ts'
-import { distanceOf } from '@tpn/core/mission/geodesy.ts'
-import type { MissionItem } from '@tpn/core/mission/item.ts'
-import { planStackedOrbit } from '@tpn/core/mission/stacked-orbit.ts'
-import { SURVEY_DEFAULTS, surveyMission } from '@tpn/core/mission/survey-mission.ts'
-import { cameraSpacing, surveyPoints } from '@tpn/core/mission/survey.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { linkMethods, type FastState, type LinkEvents, type VehicleInfo } from '@tgcs/core/api/link.ts'
+import { circleSurvey, splineCircle } from '@tgcs/core/grid/circles.ts'
+import { FACE_MAP_DEFAULTS, faceMission, facePasses } from '@tgcs/core/grid/face-map.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { layOutAutoland, recognizeAutoland } from '@tgcs/core/mission/autoland.ts'
+import { CAMERAS } from '@tgcs/core/mission/cameras.ts'
+import { distanceOf } from '@tgcs/core/mission/geodesy.ts'
+import type { MissionItem } from '@tgcs/core/mission/item.ts'
+import { planStackedOrbit } from '@tgcs/core/mission/stacked-orbit.ts'
+import { SURVEY_DEFAULTS, surveyMission } from '@tgcs/core/mission/survey-mission.ts'
+import { cameraSpacing, surveyPoints } from '@tgcs/core/mission/survey.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
 import { sendStack, type Orbiter, type Plane } from '../../../packages/ui/src/fly/stacked-orbit/orbit.ts'
 import { nodePlatform } from '../src/linkhost/platform.ts'
 import { sitlMissing, startSitl, type Sitl, type SitlVehicle } from '../../../packages/transports/test/sitl.ts'
@@ -38,7 +38,7 @@ function flying(name: SitlVehicle, speedup: number) {
   let sitl: Sitl, host: LinkHost, logs: string
   const channel = new MessageChannel()
   beforeAll(async () => {
-    logs = mkdtempSync(join(tmpdir(), 'tpn-logs-'))
+    logs = mkdtempSync(join(tmpdir(), 'tgcs-logs-'))
     sitl = await startSitl({ vehicle: name, speedup })
     host = new LinkHost(nodePlatform())
     host.attach(portOf(channel.port1))

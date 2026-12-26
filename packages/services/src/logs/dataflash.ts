@@ -1,5 +1,5 @@
 /** Just enough of a dataflash log, binary or text, to tell whose it is, read a piece at a time. TP reads it with DFLogBuffer. */
-import { BinLog } from '@tpn/core/logs/index.ts'
+import { BinLog } from '@tgcs/core/logs/index.ts'
 import { createReadStream } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { FileSource } from './source.ts'

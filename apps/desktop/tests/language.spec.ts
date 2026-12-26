@@ -42,11 +42,11 @@ test('another language is shown at once, kept, and English again', async ({ star
   await page.getByRole('option', { name: '한국어' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko-KR')
   await expect(page.getByRole('button', { name: '저장', exact: true }).first()).toBeVisible()
-  if (process.env['TPN_SHOTS']) writeFileSync(`${process.env['TPN_SHOTS']}/english.json`, JSON.stringify(english))
+  if (process.env['TGCS_SHOTS']) writeFileSync(`${process.env['TGCS_SHOTS']}/english.json`, JSON.stringify(english))
   await page.screenshot({ path: test.info().outputPath('planner-ko.png') })
-  if (process.env['TPN_SHOTS']) copyFileSync(test.info().outputPath('planner-ko.png'), `${process.env['TPN_SHOTS']}/planner-ko.png`)
+  if (process.env['TGCS_SHOTS']) copyFileSync(test.info().outputPath('planner-ko.png'), `${process.env['TGCS_SHOTS']}/planner-ko.png`)
   const korean = await visit()
-  if (process.env['TPN_SHOTS']) writeFileSync(`${process.env['TPN_SHOTS']}/korean.json`, JSON.stringify(korean))
+  if (process.env['TGCS_SHOTS']) writeFileSync(`${process.env['TGCS_SHOTS']}/korean.json`, JSON.stringify(korean))
   for (const [i, s] of screens.entries()) {
     const now = korean[i]!
     const done = now.filter((x) => /[\uac00-\ud7af]/.test(x)).length

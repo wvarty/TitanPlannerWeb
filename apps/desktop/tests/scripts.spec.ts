@@ -7,7 +7,7 @@ import { expect, test } from './app.ts'
 test.use({ query: '' })
 test('Scripts: select, run, abort, edit', async ({ started }) => {
   const { app, page } = started
-  const file = join(mkdtempSync(join(tmpdir(), 'tpn scripts ')), 'survey then orbit.py')
+  const file = join(mkdtempSync(join(tmpdir(), 'tgcs scripts ')), 'survey then orbit.py')
   writeFileSync(file, 'import time\nprint("Start Script", cs.mode == "")\nwhile True:\n    time.sleep(0.1)\n')
   await app.evaluate(({ dialog }, path) => { dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths: [path] }) }, file)
   await page.getByRole('tab', { name: 'Scripts' }).click()

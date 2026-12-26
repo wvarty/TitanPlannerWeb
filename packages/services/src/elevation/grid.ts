@@ -1,6 +1,6 @@
 /** Heights for the propagation layers: a grid for the terrain colors, and the line of sight's. */
-import type { MapArea, TerrainGrid } from '@tpn/core/api/services.ts'
-import { coverage, type Coverage, type Sight } from '@tpn/core/propagation/index.ts'
+import type { MapArea, TerrainGrid } from '@tgcs/core/api/services.ts'
+import { coverage, type Coverage, type Sight } from '@tgcs/core/propagation/index.ts'
 import type { Elevation } from './elevation.ts'
 
 const breathe = (): Promise<void> => new Promise((r) => setImmediate(r))

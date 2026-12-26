@@ -1,7 +1,7 @@
 /** TP ConfigRadioInput.cs and its Layout. */
 import { useEffect, useRef, useState } from 'react'
-import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
-import { CHANNELS, channelFunction, channelNames, isReceived, RadioCalibration, sticksOf, type Range } from '@tpn/core/setup/channels.ts'
+import { MAV_CMD } from '@tgcs/core/mavlink/generated/enums.ts'
+import { CHANNELS, channelFunction, channelNames, isReceived, RadioCalibration, sticksOf, type Range } from '@tgcs/core/setup/channels.ts'
 import { Button, Card, showError } from '../../../components/index.ts'
 import { ParamCheck } from '../../../params/index.ts'
 import { link, useParams, useSelectedKey } from '../../../stores/index.ts'

@@ -1,6 +1,6 @@
 import './share.css'
 import { useEffect, useRef, useState } from 'react'
-import { readJoinLink, type JoinCode, type Role } from '@tpn/core/share/session.ts'
+import { readJoinLink, type JoinCode, type Role } from '@tgcs/core/share/session.ts'
 import { Button, Card, Dialog, Field, Icon, Segmented, Tag } from '../components/index.ts'
 import { showError } from '../components/dialogs.tsx'
 import { askControl, deviceName, giveControl, joinKnown, joinLaptop, leaveLaptop, setDeviceName, useLaptop, wordsOf } from './laptop.ts'
@@ -72,7 +72,7 @@ export function Join({ offer, onClose }: { offer?: JoinCode; onClose(): void }) 
       <span className="t2">On the laptop: Connection, Phones and Tablets.</span>
       <Camera onRead={read} />
       <label className="col g4"><span className="t2">Or paste the code’s address</span><Field value={text} onChange={read} placeholder="http://…/#join?…" /></label>
-      {text !== '' && <span className="rd" role="alert">That is not a code of Titan Planner Web.</span>}
+      {text !== '' && <span className="rd" role="alert">That is not a code of Titan GCS.</span>}
     </Dialog>
   )
   return (

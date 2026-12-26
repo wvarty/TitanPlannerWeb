@@ -1,6 +1,6 @@
 /** Plays H.264 and H.265 through a <video>, for a page without WebCodecs: one that came by http, as a phone's from a laptop. */
-import type { VideoPacket } from '@tpn/core/api/services-video.ts'
-import { fragment, SCALE, startFilm } from '@tpn/core/camera/fmp4.ts'
+import type { VideoPacket } from '@tgcs/core/api/services-video.ts'
+import { fragment, SCALE, startFilm } from '@tgcs/core/camera/fmp4.ts'
 import type { Picture } from './player.ts'
 
 type Source = typeof MediaSource

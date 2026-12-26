@@ -1,5 +1,5 @@
 /** Where downloaded dataflash logs are written: a .part beside a .have with what is in it, until the log is whole. As the desktop app's linkhost/log-files.ts. */
-import type { LogFile, LogFiles } from '@tpn/core/host/logs.ts'
+import type { LogFile, LogFiles } from '@tgcs/core/host/logs.ts'
 import path from 'path-browserify'
 import { fileAt, list, makeFolder, openSync, remove, rename, write } from '../files.ts'
 

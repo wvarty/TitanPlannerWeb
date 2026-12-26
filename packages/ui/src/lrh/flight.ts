@@ -1,9 +1,9 @@
 /** The selected vehicle, four times a second while the window is open. TP Controls/LRHDashboard.cs Sample. */
 import { useEffect, useState } from 'react'
-import { PpsDelta } from '@tpn/core/lrh/delta.ts'
-import type { Pps } from '@tpn/core/lrh/pps.ts'
-import { estimateRange, WINDOW, type FlightSample, type RangeEstimate } from '@tpn/core/lrh/range.ts'
-import { PackResistance } from '@tpn/core/lrh/resistance.ts'
+import { PpsDelta } from '@tgcs/core/lrh/delta.ts'
+import type { Pps } from '@tgcs/core/lrh/pps.ts'
+import { estimateRange, WINDOW, type FlightSample, type RangeEstimate } from '@tgcs/core/lrh/range.ts'
+import { PackResistance } from '@tgcs/core/lrh/resistance.ts'
 import { readField, readParam, useLinks, useVehicles } from '../stores/index.ts'
 
 const EVERY = 250

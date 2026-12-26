@@ -1,7 +1,7 @@
 import './messages.css'
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import type { StatusMessage, VehicleKey } from '@tpn/core/api/link.ts'
+import type { StatusMessage, VehicleKey } from '@tgcs/core/api/link.ts'
 import { cx, SeverityTag, useContextMenu } from '../../components/index.ts'
 import { desktop, useMessages, useSelectedKey } from '../../stores/index.ts'
 import { isMenuKey, openMenu } from '../dashboard/menu-key.ts'

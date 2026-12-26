@@ -9,7 +9,7 @@ import { Field } from './Field.tsx'
 import { ProgressBar } from './ProgressBar.tsx'
 
 /** Sent to the <dialog> of a window that is not modal, to bring it back into view. */
-export const RAISE = 'tpn-raise'
+export const RAISE = 'tgcs-raise'
 
 export interface DialogProps {
   title: string

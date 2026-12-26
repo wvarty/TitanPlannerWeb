@@ -42,12 +42,12 @@ test('connects to an NTRIP service, shows what comes in, and saves the base', as
     await name.fill('Home field')
     await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('Home field. Only right with the antenna where it was.')).toBeVisible()
-    await expect.poll(() => readFile(join(userData, 'TitanPlanner', 'baseposlist.xml'), 'utf8').catch(() => '')).toContain('<Tag>Home field</Tag>')
+    await expect.poll(() => readFile(join(userData, 'Titan GCS', 'baseposlist.xml'), 'utf8').catch(() => '')).toContain('<Tag>Home field</Tag>')
     await shot(page, 'rtk-saved')
     // at another place the saved position is forgotten, and stays in the list
     await page.getByRole('button', { name: 'Survey Again' }).click()
     await expect(page.getByText('Home field. Only right with the antenna where it was.')).toBeHidden()
-    expect(await readFile(join(userData, 'TitanPlanner', 'baseposlist.xml'), 'utf8')).toContain('<Tag>Home field</Tag>')
+    expect(await readFile(join(userData, 'Titan GCS', 'baseposlist.xml'), 'utf8')).toContain('<Tag>Home field</Tag>')
   } finally {
     sockets.forEach((s) => s.destroy())
     server.close()

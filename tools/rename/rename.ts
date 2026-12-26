@@ -1,0 +1,107 @@
+/**
+ * Gives the app its name, Titan GCS, everywhere it had the former one (until 0.4.0): `node tools/rename/rename.ts`. It can be run
+ * again: what has the name already stays. With `--repo owner/name`, the addresses of the repository too, once it has moved:
+ * GitHub sends the old ones on, not the new ones back.
+ *
+ * A branch from before the rename takes it in without its conflicts so, where SCRIPT is the commit that is this script and what it
+ * changed: `git merge SCRIPT^`, `git merge -s ours SCRIPT`, this script from SCRIPT and a commit, then `git merge` of the rest.
+ *
+ * What names Titan Planner itself stays: where the C# is cited, what is imported from it, and the formats of its files.
+ */
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+
+const root = join(import.meta.dirname, '../..')
+const at = process.argv.indexOf('--repo')
+const repo = at < 0 ? undefined : process.argv[at + 1]
+if (at >= 0 && !/^[\w.-]+\/[\w.-]+$/.test(repo ?? '')) throw new Error('--repo owner/name')
+
+/** the repository's address, until it has moved, and lines that tell of the former name */
+const kept = /wvarty\/TitanPlannerWeb|\bcd TitanPlannerWeb|^.*until 0\.4\.0.*$/gm
+const name: [RegExp, string][] = [
+  [/com\.titandynamics\.titanplannerweb/g, 'com.titandynamics.titangcs'],
+  [/com\/titandynamics\/titanplannerweb/g, 'com/titandynamics/titangcs'],
+  [/Titan ?Planner Web/g, 'Titan GCS'],
+  [/Titan-Planner-Web/g, 'Titan-GCS'],
+  [/TitanPlannerWeb/g, 'TitanGCS'],
+  [/titanplannerweb/g, 'titangcs'],
+  [/titan-planner-web/g, 'titan-gcs'],
+  [/@tpn\//g, '@tgcs/'],
+  [/\bTPN_(?=[A-Z])/g, 'TGCS_'],
+  [/\bTPNTEST/g, 'TGCSTEST'],
+  [/\btpn(?=Hosts\b|Native\b)/g, 'tgcs'],
+  [/\bX-TPN-/g, 'X-TGCS-'],
+  [/\btpn\b/g, 'tgcs'],
+]
+/** where the app called itself Titan Planner */
+const itself: [RegExp, string][] = [
+  // its data folder
+  [/((?:userData|\bdata|getPath\('documents'\)\)?), )'TitanPlanner'/g, "$1'Titan GCS'"],
+  [/\/home\/pilot\/TitanPlanner\b/g, '/home/pilot/Titan GCS'],
+  [/Documents\/TitanPlanner\/sitl/g, 'Documents/Titan GCS/sitl'],
+  // and in the browser's storage
+  [/(['"`])\/TitanPlanner\b/g, '$1/Titan GCS'],
+  [/getDirectoryHandle\('TitanPlanner'\)/g, "getDirectoryHandle('Titan GCS')"],
+  // to other computers
+  [/(['"])TitanPlanner\/0\.1(?=['"])/g, '$1TitanGCS/0.1'],
+  // a phone's link to a laptop, and what keeps the phone awake for it
+  [/\btitanplanner(?=:\/\/|:\\\/\\\/|:link")/g, 'titangcs'],
+  [/NTRIP TitanPlanner\/1\.0/g, 'NTRIP TitanGCS/1.0'],
+  // in files
+  [/creator="Titan Planner"/g, 'creator="Titan GCS"'],
+  [/written by Titan Planner'/g, "written by Titan GCS'"],
+  // on the screen
+  [/(NS\w+UsageDescription: )Titan Planner/g, '$1Titan GCS'],
+  [/serviceName: `Titan Planner/g, 'serviceName: `Titan GCS'],
+  [/<title>Titan Planner/g, '<title>Titan GCS'],
+  [/<h1>Titan Planner</g, '<h1>Titan GCS<'],
+  [/className="h1">TitanPlanner</g, 'className="h1">Titan GCS<'],
+  [/name: 'TitanPlanner', level: 1/g, "name: 'Titan GCS', level: 1"],
+  [/aria-label="TitanPlanner"/g, 'aria-label="Titan GCS"'],
+  [/settings: 'TitanPlanner planner /g, "settings: 'Titan GCS planner "],
+  [/TitanPlanner will close and start again/g, 'Titan GCS will close and start again'],
+  [/until Titan Planner is closed/g, 'until Titan GCS is closed'],
+  [/Titan Planner is free software/g, 'Titan GCS is free software'],
+  [/Titan Planner (\$\{[\w.]*offered\.version\}|99\.0\.0) is available/g, 'Titan GCS $1 is available'],
+  [/<Line name="Titan Planner">/g, '<Line name="Titan GCS">'],
+  [/Disconnect Titan Planner from/g, 'Disconnect Titan GCS from'],
+  [/Titan Planner does not open files/g, 'Titan GCS does not open files'],
+  [/This copy of Titan Planner can't/g, "This copy of Titan GCS can't"],
+  [/Updating closes Titan Planner/g, 'Updating closes Titan GCS'],
+  [/This is Titan Planner running in your browser/g, 'This is Titan GCS running in your browser'],
+  [/Needs Titan Planner on a laptop/g, 'Needs Titan GCS on a laptop'],
+  [/CONFIG's TitanPlanner page/g, "CONFIG's Titan GCS page"],
+  [/^( \* )TitanPlanner page/gm, '$1Titan GCS page'],
+  [/in CONFIG, TitanPlanner,/g, 'in CONFIG, Titan GCS,'],
+  [/for the TitanPlanner settings/g, 'for the Titan GCS settings'],
+]
+
+const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean)
+/** the test that knows the former name, and data of others, in which the letters mean something else */
+const others = /^(tools\/rename\/|apps\/desktop\/test\/name\.test\.ts$|testdata\/|packages\/outputs\/src\/data\/|packages\/core\/data\/.*\.(csv|xml)$|packages\/core\/src\/logs\/generated\/)/
+let files = 0, places = 0
+for (const file of new Set(git('ls-files', '-z', '--cached', '--others', '--exclude-standard'))) {
+  const path = join(root, file)
+  if (others.test(file) || !existsSync(path)) continue
+  const bytes = readFileSync(path)
+  if (bytes.includes(0)) continue
+  const before = bytes.toString('utf8')
+  const rules = file === 'pnpm-lock.yaml' ? name.filter(([, to]) => to === '@tgcs/') : [...name, ...itself]
+  const stays: string[] = []
+  let text = before.replace(kept, (s) => `\u0001${stays.push(s) - 1}\u0001`)
+  for (const [from, to] of rules) text = text.replace(from, (...m: string[]) => { places++; return to.replace('$1', () => m[1]!) })
+  // eslint-disable-next-line no-control-regex
+  text = text.replace(/\u0001(\d+)\u0001/g, (_, i: string) => stays[Number(i)]!)
+  if (repo) text = text.replaceAll('wvarty/TitanPlannerWeb', repo).replaceAll('cd TitanPlannerWeb', `cd ${repo.split('/')[1]}`)
+  if (text !== before) {
+    writeFileSync(path, text)
+    files++
+  }
+  const moved = file.replaceAll('titanplannerweb', 'titangcs')
+  if (moved !== file) {
+    mkdirSync(dirname(join(root, moved)), { recursive: true })
+    renameSync(path, join(root, moved))
+  }
+}
+console.log(`${places} places in ${files} files`)

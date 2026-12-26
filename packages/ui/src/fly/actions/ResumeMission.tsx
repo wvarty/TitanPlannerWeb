@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { confirm, ProgressDialog, prompt, showError, toast } from '../../components/index.ts'
 import { fastRef, link, readField } from '../../stores/index.ts'

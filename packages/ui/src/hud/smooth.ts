@@ -4,7 +4,7 @@
  * Scene/VehicleTracker.cs and SimpleKalmanFilter.cs): the horizon turns as the model does, and the tapes, the marks on them
  * and the arrows go with it, and not in the steps the reports come in. What is only written is left as it was reported.
  */
-import { Kalman } from '@tpn/core/map3d/tracker.ts'
+import { Kalman } from '@tgcs/core/map3d/tracker.ts'
 import type { HudData } from './data.ts'
 
 /** an angle that goes round, 0 to 360; one about level, -180 to 180; any other number */

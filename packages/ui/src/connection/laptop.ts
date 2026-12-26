@@ -1,7 +1,7 @@
 /** Joined to a laptop: its vehicles take the place of this device's own link host. spec/docs/13-mobile.md, "With the laptop" */
 import { create } from 'zustand'
-import type { Port } from '@tpn/core/rpc/index.ts'
-import { hex, readJoinLink, unhex, words, type JoinCode, type Role } from '@tpn/core/share/session.ts'
+import type { Port } from '@tgcs/core/rpc/index.ts'
+import { hex, readJoinLink, unhex, words, type JoinCode, type Role } from '@tgcs/core/share/session.ts'
 import { toast } from '../components/toasts.ts'
 import { link } from '../stores/clients.ts'
 import { useForm } from '../stores/form.ts'
@@ -29,7 +29,7 @@ interface State {
   /** its dashboard's tiles, as its setting has them */
   dashboard: string | undefined
 }
-const KEPT = 'tpn:laptop', SELF = 'tpn:device', AGAIN_MS = 2000
+const KEPT = 'tgcs:laptop', SELF = 'tgcs:device', AGAIN_MS = 2000
 const nobody = { status: 'none', name: '', role: 'view', controller: undefined, asked: false, since: 0, refused: undefined, dashboard: undefined } as const
 export const useLaptop = create<State>(() => ({ ...nobody, known: kept()?.name, offer: undefined }))
 export const joinedToLaptop = (): boolean => useLaptop.getState().status === 'joined' || useLaptop.getState().status === 'lost'

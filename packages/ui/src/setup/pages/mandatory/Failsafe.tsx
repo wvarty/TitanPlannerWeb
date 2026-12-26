@@ -1,7 +1,7 @@
 /** TP ConfigFailSafe.cs and its Layout: a card for each thing that can fail, read as a sentence. */
 import { useState, type ReactNode } from 'react'
-import { channelFunction, isReceived, sticksOf } from '@tpn/core/setup/channels.ts'
-import { failsafeNames, nameOf, whatHappens, type FailsafeSetting } from '@tpn/core/setup/failsafe.ts'
+import { channelFunction, isReceived, sticksOf } from '@tgcs/core/setup/channels.ts'
+import { failsafeNames, nameOf, whatHappens, type FailsafeSetting } from '@tgcs/core/setup/failsafe.ts'
 import { Button, Card, cx, Icon } from '../../../components/index.ts'
 import { ParamCheck, ParamNumber, ParamSelect } from '../../../params/index.ts'
 import { useParams } from '../../../stores/index.ts'

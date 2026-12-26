@@ -1,6 +1,6 @@
 /** The settings, under Titan Planner's keys, in the browser's local storage: one entry for each profile. As the desktop app's main/settings.ts. */
 type Listener = (changed: Record<string, string | null>) => void
-const first = 'Default', prefix = 'tpn:settings', current = 'tpn:profile'
+const first = 'Default', prefix = 'tgcs:settings', current = 'tgcs:profile'
 const keyOf = (profile: string): string => (profile === first ? prefix : `${prefix}:${profile}`)
 
 export class Settings {
@@ -56,7 +56,7 @@ export class Settings {
 
   get profile(): string { return this.#profile }
   profiles(): string[] {
-    const names = Array.from({ length: this.#store.length }, (_, i) => this.#store.key(i)!).flatMap((k) => /^tpn:settings:(\w+)$/.exec(k)?.[1] ?? [])
+    const names = Array.from({ length: this.#store.length }, (_, i) => this.#store.key(i)!).flatMap((k) => /^tgcs:settings:(\w+)$/.exec(k)?.[1] ?? [])
     return [first, ...names.sort((a, b) => a.localeCompare(b))]
   }
   saveAs(name: string): void {

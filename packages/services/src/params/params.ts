@@ -6,9 +6,9 @@
 import { readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import type { Progress } from '@tpn/core/api/link.ts'
-import type { ParamDocs } from '@tpn/core/api/services-params.ts'
-import { packMetadata, parsePdef, PDEF_VEHICLES, pdefUrl, pdefUrlVersioned, pdefVehicle, VERSIONED, type MetaFile } from '@tpn/core/params/metadata.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
+import type { ParamDocs } from '@tgcs/core/api/services-params.ts'
+import { packMetadata, parsePdef, PDEF_VEHICLES, pdefUrl, pdefUrlVersioned, pdefVehicle, VERSIONED, type MetaFile } from '@tgcs/core/params/metadata.ts'
 import { writeAtomic } from '../files.ts'
 import { get, HttpError, type Fetch } from '../http.ts'
 

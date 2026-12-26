@@ -1,4 +1,4 @@
-import type { MapArea, MapProvider, PackImport, PackInfo } from '@tpn/core/api/services.ts'
+import type { MapArea, MapProvider, PackImport, PackInfo } from '@tgcs/core/api/services.ts'
 
 export const spaced = (n: number): string => n.toLocaleString('en-US')
 export const plural = (n: number, one: string, many = `${one}s`): string => `${spaced(n)} ${n === 1 ? one : many}`

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { link } from '../src/stores/clients.ts'
 import { followLinkHost, useVehicles } from '../src/stores/vehicles.ts'
 

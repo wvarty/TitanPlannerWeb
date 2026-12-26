@@ -1,7 +1,7 @@
 import { createServer, type Server, type Socket } from 'node:net'
 import { createSocket } from 'node:dgram'
 import { afterEach, expect, it } from 'vitest'
-import type { VideoPacket, VideoStatus } from '@tpn/core/api/services-video.ts'
+import type { VideoPacket, VideoStatus } from '@tgcs/core/api/services-video.ts'
 import { Video } from '../../src/video/index.ts'
 import { DEAD, playRtsp } from '../../src/video/rtsp.ts'
 

@@ -5,7 +5,7 @@ export interface Place { name: string; lat: number; lng: number }
 // https://operations.osmfoundation.org/policies/nominatim/: no more than one a second, and only when a person asks
 const EVERY_MS = 1000
 // a test has its own
-const server = process.env['TPN_GEOCODER'] ?? 'https://nominatim.openstreetmap.org'
+const server = process.env['TGCS_GEOCODER'] ?? 'https://nominatim.openstreetmap.org'
 let last = 0
 
 export async function geocode(fetch: Fetch, query: string, signal?: AbortSignal): Promise<Place | null> {

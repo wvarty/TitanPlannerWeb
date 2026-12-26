@@ -1,8 +1,8 @@
 /** SETUP, RTK/GPS Inject. TP ConfigSerialInjectGPS.cs and its Layout. */
 import './rtk.css'
-import type { BasePosition, RtkStatus } from '@tpn/core/api/rtk.ts'
-import type { SerialPortInfo } from '@tpn/core/api/link.ts'
-import { parseBasePos } from '@tpn/core/rtcm/positions.ts'
+import type { BasePosition, RtkStatus } from '@tgcs/core/api/rtk.ts'
+import type { SerialPortInfo } from '@tgcs/core/api/link.ts'
+import { parseBasePos } from '@tgcs/core/rtcm/positions.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Checkbox, Field, NumberField, prompt, Select, showError } from '../../../components/index.ts'
 import { MapMarker, MapView, useMap, VehicleLayer } from '../../../map/index.ts'

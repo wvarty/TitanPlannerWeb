@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encodeV2, FrameParser } from '@tpn/core/mavlink/frame.ts'
+import { encodeV2, FrameParser } from '@tgcs/core/mavlink/frame.ts'
 import { findSpeed, looksLikeModule, portsOf } from '../src/connection/native.ts'
 import type { NativeOpen, NativePort } from '../src/connection/native-radio.ts'
 

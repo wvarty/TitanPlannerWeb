@@ -3,8 +3,8 @@ import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { Signer } from '@tpn/core/mavlink/frame.ts'
-import { Emitter } from '@tpn/core/util/event.ts'
+import { Signer } from '@tgcs/core/mavlink/frame.ts'
+import { Emitter } from '@tgcs/core/util/event.ts'
 import { keyOf, KeyStore, readTpKeys, signing } from '../src/signing.ts'
 import { host, rest } from './host.ts'
 

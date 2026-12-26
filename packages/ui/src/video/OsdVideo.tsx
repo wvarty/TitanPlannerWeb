@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, TlogFile, TlogPlayer } from '@tpn/core/link/index.ts'
+import { Link, TlogFile, TlogPlayer } from '@tgcs/core/link/index.ts'
 import { Button, Checkbox, NumberField, ProgressBar, showError, Slider, toast } from '../components/index.ts'
 import { hudData } from '../fly/hud/data.ts'
 import { css, token } from '../theme/tokens.ts'

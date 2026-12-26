@@ -1,6 +1,6 @@
 /** The camera in a simulated vehicle's nose: what it starts with, and the one of a vehicle that runs. The maintainer's ardupilot-sitl, sitl_gui.py. */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { cameraDefaults, cameraModes, cameraRates, cameraUrl, isAnalog, type CameraAtStart, type CameraMode, type CameraOptions, type SitlCamera } from '@tpn/core/api/services-camera.ts'
+import { cameraDefaults, cameraModes, cameraRates, cameraUrl, isAnalog, type CameraAtStart, type CameraMode, type CameraOptions, type SitlCamera } from '@tgcs/core/api/services-camera.ts'
 import { Button, Card, Field, NumberField, Segmented, Select, Slider, toast } from '../components/index.ts'
 import { desktop, readSetting, useSetting, writeSetting } from '../stores/index.ts'
 import { setCamera, useDrawn, watchPreview } from './camera/index.ts'

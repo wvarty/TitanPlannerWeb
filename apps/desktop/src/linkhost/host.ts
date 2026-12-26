@@ -1,18 +1,18 @@
-import { linkMethods, type LinkEvents } from '@tpn/core/api/link.ts'
-import { LinkHost } from '@tpn/core/host/link-host.ts'
-import { createClient, type Port } from '@tpn/core/rpc/index.ts'
-import { portPair } from '@tpn/core/rpc/pair.ts'
-import { nodeFeatures } from '@tpn/outputs'
-import { debug } from '@tpn/outputs/debug.ts'
-import { shareWith } from '@tpn/outputs/share.ts'
-import { relayVideo, type VideoClient } from '@tpn/outputs/share-video.ts'
-import { terrainWith } from '@tpn/outputs/terrain.ts'
-import { Elevation } from '@tpn/services/elevation/elevation.ts'
-import { TileService } from '@tpn/services/tiles/tiles.ts'
+import { linkMethods, type LinkEvents } from '@tgcs/core/api/link.ts'
+import { LinkHost } from '@tgcs/core/host/link-host.ts'
+import { createClient, type Port } from '@tgcs/core/rpc/index.ts'
+import { portPair } from '@tgcs/core/rpc/pair.ts'
+import { nodeFeatures } from '@tgcs/outputs'
+import { debug } from '@tgcs/outputs/debug.ts'
+import { shareWith } from '@tgcs/outputs/share.ts'
+import { relayVideo, type VideoClient } from '@tgcs/outputs/share-video.ts'
+import { terrainWith } from '@tgcs/outputs/terrain.ts'
+import { Elevation } from '@tgcs/services/elevation/elevation.ts'
+import { TileService } from '@tgcs/services/tiles/tiles.ts'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pages } from '../../../web/scripts/pages.ts'
-import { connectFeature, serialGate } from '@tpn/transports/index.ts'
+import { connectFeature, serialGate } from '@tgcs/transports/index.ts'
 import { nodePlatform } from './platform.ts'
 
 export type { LinkEvents }
@@ -34,7 +34,7 @@ function ground(): ((lat: number, lng: number) => Promise<number | null>) | unde
 
 /** The app's page for a phone's browser: built into the package, or by `web:build` in a checkout. */
 function page() {
-  const folder = [join(import.meta.dirname, 'web'), join(import.meta.dirname, '../../web/dist')].slice(process.env['TPN_DEV_URL'] ? 1 : 0).find((f) => existsSync(join(f, 'index.html')))
+  const folder = [join(import.meta.dirname, 'web'), join(import.meta.dirname, '../../web/dist')].slice(process.env['TGCS_DEV_URL'] ? 1 : 0).find((f) => existsSync(join(f, 'index.html')))
   const [dataDir, mode] = process.argv.slice(2)
   if (!folder || !dataDir) return undefined
   // the same folder as the services', so that what was downloaded for offline use is there for a phone
@@ -64,7 +64,7 @@ const sharing = shareWith({
   attach: (port) => host!.attach(port),
   file: process.argv[2] && join(process.argv[2], 'joined-devices.json'),
   // the tests run beside the real app
-  ...(process.env['TPN_TEST'] === '1' && { port: 0 }),
+  ...(process.env['TGCS_TEST'] === '1' && { port: 0 }),
 })
 
 function start(): LinkHost {
@@ -73,7 +73,7 @@ function start(): LinkHost {
     ...nodeFeatures, debug, share: sharing.feature,
     ...(heights && { terrain: terrainWith(heights) }),
     // the tests must not find the real aircraft beside them
-    connect: connectFeature({ quiet: process.env['TPN_TEST'] === '1', discover: process.env['TPN_DISCOVER'] === '1' }),
+    connect: connectFeature({ quiet: process.env['TGCS_TEST'] === '1', discover: process.env['TGCS_DISCOVER'] === '1' }),
   })
   const [toHost, hostEnd] = portPair()
   h.attach(hostEnd)

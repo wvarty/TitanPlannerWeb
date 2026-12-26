@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useField, useItems, useParams, useSelectedVehicle, useSetting, useUnits } from '../stores/index.ts'
-import type { LatLngAlt } from '@tpn/core/state/geo.ts'
+import type { LatLngAlt } from '@tgcs/core/state/geo.ts'
 import { editor, usePlanScreen, vehicleClassOf } from './context.ts'
 import { extraCommands, setPlanSettings } from './state.ts'
 

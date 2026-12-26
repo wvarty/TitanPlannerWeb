@@ -27,7 +27,7 @@ for (const [craft, query, pages] of [['a quad', 'fake=1', ['Frame Type', ...comm
       await page.evaluate(() => void ((globalThis as unknown as { fakeCalls: string[] }).fakeCalls.length = 0))
       for (const title of pages) {
         await open(page, title)
-        if (process.env['TPN_SHOTS']) await page.waitForTimeout(400).then(() => shot(page, `${craft}-${title}`))
+        if (process.env['TGCS_SHOTS']) await page.waitForTimeout(400).then(() => shot(page, `${craft}-${title}`))
       }
       // and leaving the last
       await go(page, 'FLY')
@@ -154,7 +154,7 @@ test.describe('what the pages do', () => {
       const view = await open(page, title)
       const over = await view.locator('.scroll:visible').first().evaluate((e) => e.scrollWidth - e.clientWidth)
       expect(over, title).toBeLessThanOrEqual(1)
-      if (process.env['TPN_SHOTS']) await shot(page, `narrow-${title}`)
+      if (process.env['TGCS_SHOTS']) await shot(page, `narrow-${title}`)
     }
     await look(page, 'light')
     await away(page)

@@ -1,11 +1,11 @@
 /** Where the 3D map's pictures, heights and models come from: the shared map tiles and the services, through workers. */
 import { BufferAttribute, BufferGeometry } from 'three'
-import { gridArea, loadTile, type Heights } from '@tpn/core/map3d/load.ts'
-import type { TileResult } from '@tpn/core/map3d/loader.ts'
-import type { TileMesh } from '@tpn/core/map3d/mesh.ts'
-import type { ModelName } from '@tpn/core/map3d/model.ts'
-import type { TileRequest } from '@tpn/core/map3d/quadtree.ts'
-import type { TileId } from '@tpn/core/map3d/tiles.ts'
+import { gridArea, loadTile, type Heights } from '@tgcs/core/map3d/load.ts'
+import type { TileResult } from '@tgcs/core/map3d/loader.ts'
+import type { TileMesh } from '@tgcs/core/map3d/mesh.ts'
+import type { ModelName } from '@tgcs/core/map3d/model.ts'
+import type { TileRequest } from '@tgcs/core/map3d/quadtree.ts'
+import type { TileId } from '@tgcs/core/map3d/tiles.ts'
 import { readSetting, services } from '../stores/index.ts'
 import type { Answer, Job } from './tile.worker.ts'
 

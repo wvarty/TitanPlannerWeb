@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { create } from 'zustand'
-import type { Progress } from '@tpn/core/api/link.ts'
+import type { Progress } from '@tgcs/core/api/link.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { ProgressDialog, showError } from '../../components/index.ts'
 

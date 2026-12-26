@@ -1,7 +1,7 @@
 /** What the optional hardware's pages share. TP ConfigurationView/PageParams.cs and its cells. */
 import './optional.css'
 import { useEffect, useState, type ReactNode } from 'react'
-import type { Param } from '@tpn/core/params/param.ts'
+import type { Param } from '@tgcs/core/params/param.ts'
 import { Card, Checkbox, confirm, Select, showError, type Option } from '../../../components/index.ts'
 import { ParamNumber, ParamSelect, useMeta, writeParam } from '../../../params/index.ts'
 import { link, useField, useParams, useSelectedKey, useVehicles } from '../../../stores/index.ts'

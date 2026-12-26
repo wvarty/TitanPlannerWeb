@@ -1,7 +1,7 @@
 /** SETUP, Install Firmware. TP ConfigFirmwareManifest.cs; while connected, ConfigFirmwareDisabled.cs. */
 import './firmware.css'
-import type { FirmwareFile, FirmwareList, FirmwareSource, InstallProgress, InstallStep } from '@tpn/core/api/services-firmware.ts'
-import type { FirmwareInfo, Release } from '@tpn/core/firmware/manifest.ts'
+import type { FirmwareFile, FirmwareList, FirmwareSource, InstallProgress, InstallStep } from '@tgcs/core/api/services-firmware.ts'
+import type { FirmwareInfo, Release } from '@tgcs/core/firmware/manifest.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, confirm, cx, Icon, ProgressBar, Segmented, showError } from '../../../components/index.ts'
 import { AllowPort } from '../../../connection/AllowPort.tsx'

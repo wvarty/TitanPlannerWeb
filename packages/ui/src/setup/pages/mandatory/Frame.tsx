@@ -1,6 +1,6 @@
 /** TP ConfigFrameClassType.cs and its Layout. */
 import { useState } from 'react'
-import { CLASS, classTiles, frameWarning, sameType, typeName, typesOf } from '@tpn/core/setup/motor-frame.ts'
+import { CLASS, classTiles, frameWarning, sameType, typeName, typesOf } from '@tgcs/core/setup/motor-frame.ts'
 import { Card } from '../../../components/index.ts'
 import { ParamSelect, useMeta } from '../../../params/index.ts'
 import { useParams } from '../../../stores/index.ts'

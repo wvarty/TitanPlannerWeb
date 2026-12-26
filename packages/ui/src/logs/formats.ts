@@ -1,6 +1,6 @@
 /** What logs can be turned into, in TP's words. TP FlightData.cs (the Logs tab's Tools), temp.Layout.cs, Log/MavlinkLog.cs. */
 import { create } from 'zustand'
-import type { LogFormatName } from '@tpn/core/api/services-logs.ts'
+import type { LogFormatName } from '@tgcs/core/api/services-logs.ts'
 
 export interface Format { to: LogFormatName; label: string; text: string; /** which logs it is made of */ of: readonly string[] }
 const BIN = ['bin'], FLASH = ['bin', 'log'], ALL = ['bin', 'log', 'tlog', 'ulg']

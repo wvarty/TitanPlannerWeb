@@ -2,7 +2,7 @@
  * The camera in the nose of one simulated vehicle: hears where the vehicle is, has the main window draw and encode what it
  * sees (packages/ui/src/sitl/camera), and serves that as an RTSP stream. The maintainer's ardupilot-sitl, sitl_video.py Feed.
  */
-import { cameraBitrate, type CameraFeed, type CameraOptions, type CameraPose, type SitlCamera } from '@tpn/core/api/services-camera.ts'
+import { cameraBitrate, type CameraFeed, type CameraOptions, type CameraPose, type SitlCamera } from '@tgcs/core/api/services-camera.ts'
 import { splitNals } from '../video/nal.ts'
 import { RtspServer } from '../video/rtsp-server.ts'
 import { hearFlightGear } from './flightgear.ts'

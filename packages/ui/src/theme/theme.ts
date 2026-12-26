@@ -1,4 +1,4 @@
-import { themeCss, type Panels, type Side, type Theme, type TileLayout } from '@tpn/core/theme/index.ts'
+import { themeCss, type Panels, type Side, type Theme, type TileLayout } from '@tgcs/core/theme/index.ts'
 import { create } from 'zustand'
 import { standard } from './builtin.ts'
 import { spread } from './motion.ts'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { VehicleInfo } from '@tpn/core/api/link.ts'
+import type { VehicleInfo } from '@tgcs/core/api/link.ts'
 import { Chip, Dot } from '../components/Pill.tsx'
 import { Tag } from '../components/Tag.tsx'
 import { cx } from '../components/cx.ts'

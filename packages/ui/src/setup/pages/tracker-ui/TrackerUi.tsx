@@ -1,6 +1,6 @@
 import './tracker-ui.css'
 import { useEffect, useRef, useState } from 'react'
-import type { TrackerState } from '@tpn/core/api/tracker.ts'
+import type { TrackerState } from '@tgcs/core/api/tracker.ts'
 import { Button, Card, Checkbox, Dot, NumberField, Select, showError, Slider } from '../../../components/index.ts'
 import { portName } from '../../../connection/format.ts'
 import { link, readSetting, useSetting, useUnits } from '../../../stores/index.ts'

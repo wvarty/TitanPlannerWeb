@@ -1,4 +1,4 @@
-import { Emitter } from '@tpn/core/util/event.ts'
+import { Emitter } from '@tgcs/core/util/event.ts'
 import { BaseTransport } from './base.ts'
 
 /**

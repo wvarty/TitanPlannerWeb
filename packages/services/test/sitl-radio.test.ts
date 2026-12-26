@@ -2,7 +2,7 @@
 import { createSocket, type Socket as UdpSocket } from 'node:dgram'
 import { createServer, type AddressInfo, type Server, type Socket } from 'node:net'
 import { afterEach, expect, it } from 'vitest'
-import { encodeV2, FrameParser, type MavFrame } from '@tpn/core/mavlink/index.ts'
+import { encodeV2, FrameParser, type MavFrame } from '@tgcs/core/mavlink/index.ts'
 import { SimulatedRadio } from '../src/sitl/radio.ts'
 
 const home = { lat: 34, lng: -118 }

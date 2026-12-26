@@ -1,14 +1,14 @@
 /** What Electron's main process does for a window, done by the page: settings, files, windows. apps/desktop/src/main/desktop.ts */
 import path from 'path-browserify'
-import { desktopMethods, type DesktopEvents, type LogLine } from '@tpn/core/api/desktop.ts'
-import { serve, type Port, type Server } from '@tpn/core/rpc/index.ts'
+import { desktopMethods, type DesktopEvents, type LogLine } from '@tgcs/core/api/desktop.ts'
+import { serve, type Port, type Server } from '@tgcs/core/rpc/index.ts'
 import { dataDir, fileAt, makeFolder } from './files.ts'
 import { download, pickFiles, pickFolder, pickSave, type Mounts } from './pick.ts'
 import type { Settings } from './settings.ts'
 import { system } from './system.ts'
 import { prepareThemes, readOwnThemes } from './themes.ts'
 
-declare const TPN_VERSION: string
+declare const TGCS_VERSION: string
 export const logDir = `${dataDir}/logs`
 const notHere = (what: string) => () => { throw new Error(`${what} in the desktop app only.`) }
 /** "Chrome 143" */
@@ -42,7 +42,7 @@ export function serveDesktop(port: Port, win: Window, { settings, mounts, lines,
   let awake: Promise<WakeLockSentinel> | undefined
   const one = async (all: Awaited<ReturnType<typeof pickFiles>>): Promise<string | null> => (all?.length ? (await mounts.add(all.slice(0, 1))).paths[0]! : null)
   return serve<typeof desktopMethods, DesktopEvents>(port, desktopMethods, {
-    'app.info': () => ({ version: TPN_VERSION, platform: system(), runtime: browserName(), dataDir, logDir, appLogDir: '' }),
+    'app.info': () => ({ version: TGCS_VERSION, platform: system(), runtime: browserName(), dataDir, logDir, appLogDir: '' }),
     'app.takeLaunches': () => [],
     'settings.all': () => settings.all(),
     'settings.set': ({ values }) => settings.set(values),
@@ -103,7 +103,7 @@ export function serveDesktop(port: Port, win: Window, { settings, mounts, lines,
     'window.popOut': ({ view, title, width, height }) => {
       const query = new URLSearchParams({ view, title })
       // one for each view: asked for again, it comes to the front
-      const opened = win.open(`${location.pathname}?${query}`, `tpn:${view}`, `popup,width=${Math.round(width)},height=${Math.round(height)}`)
+      const opened = win.open(`${location.pathname}?${query}`, `tgcs:${view}`, `popup,width=${Math.round(width)},height=${Math.round(height)}`)
       if (!opened) throw new Error('The browser blocked the window. Allow pop-ups for this site.')
       opened.focus()
     },
