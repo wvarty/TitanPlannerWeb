@@ -13,7 +13,7 @@
   .rails>.edge{position:absolute;left:0;top:0;bottom:0;z-index:19;width:6px}
 }
 .rl{width:58px;height:54px;border-radius:var(--r3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--tk-nav-text);font-size:10px;font-weight:var(--w7);letter-spacing:.06em;flex:none;position:relative;transition:color var(--quick)}
-.rl:hover:not(:disabled){color:var(--tk-nav-textActive)}
+.rl:hover:not(:disabled){color:var(--t1)}
 .rl[aria-current="page"]{color:var(--tk-nav-textActive)}
 .rl[aria-current="page"]::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--tk-nav-mark)}
 .rl>svg{transition:scale .18s var(--ease)}

@@ -49,8 +49,8 @@
     "nav": {
       "width": "68px",
       "text": "{text.secondary}",
-      "textActive": "{text.primary}",
-      "mark": "{surface.card}",
+      "textActive": "{accent.color}",
+      "mark": "rgba(0,0,0,0)",
       "background": "{glass.deep}",
       "shadow": "{outline.glass},{shadow.menu}"
     },

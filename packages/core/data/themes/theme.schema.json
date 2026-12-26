@@ -517,14 +517,14 @@
                 "string",
                 "number"
               ],
-              "default": "{text.primary}"
+              "default": "{accent.color}"
             },
             "mark": {
               "type": [
                 "string",
                 "number"
               ],
-              "default": "{surface.card}"
+              "default": "rgba(0,0,0,0)"
             },
             "background": {
               "type": [
