@@ -85,12 +85,14 @@ export function FlyMap() {
         <Views vehicle={vehicle} following={following} />
         <FpvHud />
         <div className="over">
-          <div className="fly-left col g8">
-            <Disc icon="wrench" label="Map Settings" onClick={() => setSettings(true)} />
-            <Disc icon="follow" label="Follow" pressed={following} className={following ? 'on' : ''} onClick={() => setFollows(!following)} />
+          {/* Two lines, the mission's strip beside the first, or one line without it: laid out, so that they are in line
+              whatever sizes a theme gives the buttons (fly.css) */}
+          <div className="fly-top">
+            <Disc icon="wrench" label="Map Settings" className="tool" onClick={() => setSettings(true)} />
+            <MissionProgressBar />
+            <Disc icon="follow" label="Follow" pressed={following} className={following ? 'follow on' : 'follow'} onClick={() => setFollows(!following)} />
+            <ViewSwitch vehicle={vehicle !== undefined} />
           </div>
-          <ViewSwitch vehicle={vehicle !== undefined} />
-          <MissionProgressBar />
           <Free><ZoomRail /></Free>
           <div className="fly-where col g6">
             {wind && <Wind />}
