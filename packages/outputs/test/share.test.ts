@@ -100,7 +100,8 @@ describe('a phone joined to a laptop', () => {
     await a.join(kept)
     // another device's id with a key that is not its own
     await expect(device('pixel').join({ ...kept, key: deviceKey(c.token, 'somebody') })).rejects.toBeInstanceOf(Refused)
-    expect((await stat(file)).mode & 0o077).toBe(0)
+    // for its owner alone, where a file has such rights: Windows has none of them to read back, and keeps the folder to its user
+    if (process.platform !== 'win32') expect((await stat(file)).mode & 0o077).toBe(0)
     expect(await readFile(file, 'utf8')).not.toContain(Buffer.from(c.token).toString('hex'))
   })
   it('has to read a new code when it was removed', async () => {
