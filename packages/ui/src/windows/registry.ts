@@ -17,7 +17,7 @@ export interface AppWindow {
   width?: number | string
   /** the size of its own window when popped out; without it the window can't be */
   popOut?: { width: number; height: number }
-  /** it opens in that window of its own from the start, and is never in the page */
+  /** it opens in that window of its own from the start, and is never in the page; in a browser it is as the others */
   own?: boolean
   /** where the Tools window lists it, and what it says about it there */
   tool?: {

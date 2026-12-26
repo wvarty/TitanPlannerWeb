@@ -4,6 +4,7 @@ import { autoVideoDefaults } from '@tpn/core/camera/auto.ts'
 import { addressSource, hereLinkUrl, nativeSource, pipelineSource, withScheme, type VideoSource } from '@tpn/core/camera/stream.ts'
 import { Button, Card, Checkbox, cx, Field, MenuButton, Select, showError, type MenuEntry } from '../../components/index.ts'
 import { useNetwork } from '../../connection/auto-connect.ts'
+import { DesktopDownload } from '../../connection/DesktopDownload.tsx'
 import { keysText } from '../../shell/shortcut-list.ts'
 import { inBrowser } from '../../stores/browser.ts'
 import { desktop, readSetting, services, useSetting, writeSetting } from '../../stores/index.ts'
@@ -100,7 +101,7 @@ function OwnVideo() {
         <div className="vrows">
           <Line name="Source"><Select onCard label="Source" options={kinds} value={kind} onChange={setKind} width="100%" /></Line>
           {kind === 'Camera' && <Devices devices={devices} />}
-          {inBrowser && <p className="t2 s12 m0 wide">RTSP, UDP, MJPEG and GStreamer video needs the desktop app.</p>}
+          {inBrowser && <p className="t2 s12 m0 wide">RTSP, UDP, MJPEG and GStreamer video needs the desktop app. <DesktopDownload /></p>}
           {kind === 'Rtsp' && (
             <Line name="URL" more={<span className="fx g6"><Button variant="accent" onClick={herelink}>HereLink</Button><Others start={(url, s, name) => { setRtsp(url); void start(s, name) }} /></span>}>
               <Field onCard className="grow" aria-label="The stream’s URL" placeholder="rtsp://host:8554/stream" value={rtsp} onChange={setRtsp} onKeyDown={onKey} />
