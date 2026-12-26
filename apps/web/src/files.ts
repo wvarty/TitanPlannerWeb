@@ -6,7 +6,7 @@
 import path from 'path-browserify'
 import { asFolder, MemoryFolder } from './memory.ts'
 
-export const dataDir = '/Titan GCS'
+export const dataDir = '/TitanGCS'
 /** Where a file goes that is written beside one that was picked: the browser gives no way to that folder. */
 const beside = '/.picked'
 

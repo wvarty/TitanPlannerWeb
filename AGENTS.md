@@ -4,7 +4,7 @@ This file provides guidance to coding agents (Claude Code, Codex, Copilot and ot
 
 ## What this is
 
-Titan GCS is a port of Titan Planner (Titan Dynamics' fork of Mission Planner, C# WinForms) to Electron, React
+TitanGCS is a port of Titan Planner (Titan Dynamics' fork of Mission Planner, C# WinForms) to Electron, React
 and TypeScript: a ground control station for ArduPilot vehicles over MAVLink, on Windows, macOS and Linux. The
 reference implementation is the Titan Planner clone at `../TitanPlanner` (branch `ui-overhaul`, commit `8beccac`). The
 spec is in `spec/`; read `spec/README.md` next.
@@ -128,13 +128,14 @@ docs/                  docs/adr (decisions), docs/parity (proof of each parity a
   hand. Components look texts up by their English.
 - **Colors and measures** are theme tokens (`packages/core/data/themes`, `docs/themes.md`): none is written into the interface, and no
   code asks which theme it is. A test holds both.
-- **Icons** are drawn in `packages/ui/src/theme/icon-shapes.ts` on a 24 × 24 grid, stroked in the text's color.
+- **Icons** are drawn in `packages/ui/src/theme/icon-shapes.ts` on a 24 × 24 grid, stroked in the text's color. The app's own icon is
+  `apps/desktop/resources/icon.svg`; `node apps/desktop/scripts/icon.ts` makes every picture of it, for each system, the README and Android.
 - **Third-party libraries** are checked (current documentation, licence, maintenance) before they are adopted, and the
   choice is recorded in `docs/adr/`. Every dependency must be compatible with GPL v3.
 - **No git commits, pushes or pull requests by agents.** Leave changes in the working tree; the maintainer commits.
   Nothing about AI goes into commits, files or comments.
 
-## Titan GCS notes
+## TitanGCS notes
 
 ### The three sources of truth
 
@@ -171,8 +172,8 @@ When they disagree: behaviour follows Titan Planner, appearance follows the mock
 - Before a feature: list the Titan Planner files you read. After: list the tests that prove it and update the parity
   matrix row.
 - Keep commits small and named for the parity ID they advance, for example `P-CONN-04: UDP client link`.
-- **Product identity and data folders.** The app is "Titan GCS", `com.titandynamics.titangcs`
+- **Product identity and data folders.** The app is "TitanGCS", `com.titandynamics.titangcs`
   (`apps/desktop/electron-builder.yml`). Its settings folder is the Electron user data folder named after it (on macOS
-  `~/Library/Application Support/Titan GCS`); its data folder (logs, parameters, tiles, SRTM) is
-  `Documents/Titan GCS`. It installs beside Titan Planner, whose settings and files it imports. A test keeps the former
+  `~/Library/Application Support/TitanGCS`); its data folder (logs, parameters, tiles, SRTM) is
+  `Documents/TitanGCS`. It installs beside Titan Planner, whose settings and files it imports. A test keeps the former
   name out (`apps/desktop/test/name.test.ts`): it was Titan Planner Web until 0.4.0.

@@ -35,8 +35,8 @@ export function catchErrors(file: string): void {
     if (!show || showing) return
     showing = true
     const text = `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n\nThis was written to ${file}`
-    if (!app.isReady()) dialog.showErrorBox('Titan GCS: something went wrong', text)
-    else void dialog.showMessageBox({ type: 'error', title: 'Titan GCS', message: 'Something went wrong', detail: text }).finally(() => {
+    if (!app.isReady()) dialog.showErrorBox('TitanGCS: something went wrong', text)
+    else void dialog.showMessageBox({ type: 'error', title: 'TitanGCS', message: 'Something went wrong', detail: text }).finally(() => {
       showing = false
     })
   }

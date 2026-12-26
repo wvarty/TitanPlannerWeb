@@ -173,7 +173,7 @@ function* kml(log: DataLog, files: Files): Steps {
 function* gpx(log: DataLog, files: Files): Steps {
   const { points } = flightPoints(log)
   const out = files('.gpx')
-  out.write('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Titan GCS" xmlns="http://www.topografix.com/GPX/1/1">\n')
+  out.write('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="TitanGCS" xmlns="http://www.topografix.com/GPX/1/1">\n')
   // a schema's order: points before tracks. One a second, as TP has for telemetry logs
   let second = NaN, n = 0
   for (const p of points) {
@@ -294,7 +294,7 @@ function* rinex(log: DataLog, files: Files): Steps {
 const matlabTime = (ms: number): number => (ms - new Date(ms).getTimezoneOffset() * 60_000) / 86_400_000 + 719_529
 
 function* mat(log: DataLog, files: Files): Steps {
-  const out = new MatWriter(files('.mat'), 'written by Titan GCS')
+  const out = new MatWriter(files('.mat'), 'written by TitanGCS')
   if (log.kind === 'tlog') return yield* telemetryMat(log, out)
   const seen = [...log.formats.values()].filter((f) => (log.counts.get(f.name) ?? 0) > 0 && f.name !== 'FMT')
   for (const f of log.formats.values()) if (f.name !== 'PARM') out.cells(`${f.name}_label`, f.fields.length + 1, 1, () => ['LineNo', ...f.fields].forEach((x) => out.cell(x)))

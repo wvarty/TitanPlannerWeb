@@ -1,4 +1,4 @@
-/** Every keyboard shortcut with where it works, for the Titan GCS settings, HELP and Search. A test keeps it as the code has them. */
+/** Every keyboard shortcut with where it works, for the TitanGCS settings, HELP and Search. A test keeps it as the code has them. */
 import { mac } from './shortcuts.ts'
 
 export const shortcutList: readonly { where: string; keys: string; text: string }[] = [

@@ -55,14 +55,14 @@ test.describe('one that will not start', () => {
   })
 })
 
-// a folder that simulators were downloaded to: Documents/Titan GCS/sitl
+// a folder that simulators were downloaded to: Documents/TitanGCS/sitl
 const downloads = process.env['TGCS_SITL_DOWNLOADS']
 test.describe('a swarm of simulators', () => {
   test.skip(!downloads, 'TGCS_SITL_DOWNLOADS names no folder of downloaded simulators')
   test.use({ query: '', settings: { sitl_download_version: '3', loadwpsonconnect: 'False' } })
   test('each has a tab with what it prints, and Stop brings the map back', async ({ started: { page, userData } }) => {
     test.setTimeout(120_000)
-    const to = join(userData, 'Titan GCS', 'sitl')
+    const to = join(userData, 'TitanGCS', 'sitl')
     await mkdir(to, { recursive: true })
     for (const f of await readdir(downloads!)) if (/^ArduCopter|\.dll$/.test(f)) await cp(join(downloads!, f), join(to, f))
     await open(page)

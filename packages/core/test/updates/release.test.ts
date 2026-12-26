@@ -41,9 +41,9 @@ describe('a release', () => {
   })
   it('TheChecksumsGiveEachFileFromTheInstallFolder, and the one for this computer', () => {
     const h = 'A'.repeat(64)
-    const sums = parseChecksums(`${h}  Titan-GCS-0.2.0-mac-arm64.zip\r\n${h} *Titan-GCS-0.2.0-win-x64-setup.exe\n${h}  dist/Titan-GCS-0.2.0-win-x64.zip\n${h}  Titan-GCS-0.2.0-linux-x86_64.AppImage\nnot a line\n`)
+    const sums = parseChecksums(`${h}  TitanGCS-0.2.0-mac-arm64.zip\r\n${h} *TitanGCS-0.2.0-win-x64-setup.exe\n${h}  dist/TitanGCS-0.2.0-win-x64.zip\n${h}  TitanGCS-0.2.0-linux-x86_64.AppImage\nnot a line\n`)
     expect(sums.size).toBe(4)
-    expect(sums.get('Titan-GCS-0.2.0-win-x64.zip')).toBe(h.toLowerCase())
+    expect(sums.get('TitanGCS-0.2.0-win-x64.zip')).toBe(h.toLowerCase())
     expect(packageFor(sums.keys(), 'win32', 'x64')).toMatch(/setup\.exe$/)
     expect(packageFor(sums.keys(), 'darwin', 'arm64')).toMatch(/mac-arm64\.zip$/)
     expect(packageFor(sums.keys(), 'darwin', 'x64')).toBeUndefined()

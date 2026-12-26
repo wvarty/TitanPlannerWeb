@@ -4,11 +4,11 @@
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "productName": "Titan GCS",
+  "productName": "TitanGCS",
   "description": "A ground control station for ArduPilot vehicles",
   "author": "Titan Dynamics",
   "homepage": "https://github.com/Titan-Dynamics",
-  "desktopName": "titan-gcs.desktop",
+  "desktopName": "titangcs.desktop",
   "main": "dist/main.mjs",
   "scripts": {
     "dev": "node scripts/dev.ts",

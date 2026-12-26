@@ -23,7 +23,7 @@ test('Search finds pages, parameters, modes and tools, and opens them by the key
   await open(page)
   await page.keyboard.type('telemetry rates')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Titan GCS Settings', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'TitanGCS Settings', level: 1 })).toBeVisible()
 
   await open(page)
   await page.keyboard.type('ekf status')

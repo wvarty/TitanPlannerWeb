@@ -272,7 +272,7 @@ test.describe('services', () => {
   const picture = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64')
 
   test('a tile comes from the cache through tile://, and one that is not there is a 404', async ({ started: { page, userData } }) => {
-    const folder = join(userData, 'Titan GCS', 'tiles', 'OpenStreetMap', '3', '2')
+    const folder = join(userData, 'TitanGCS', 'tiles', 'OpenStreetMap', '3', '2')
     await mkdir(folder, { recursive: true })
     await writeFile(join(folder, '1.jpg'), picture)
     const tile = (url: string) => page.evaluate(async (u) => {
@@ -362,7 +362,7 @@ test.describe('with a vehicle', () => {
   })
 
   test('its window says that it is a development build', async ({ started: { app } }) => {
-    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle())).toBe('Titan GCS (dev build)')
+    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle())).toBe('TitanGCS (dev build)')
   })
   test('a pop-out has its own ports', async ({ started: { app, page } }) => {
     // the HUD and the rest come with their screens; any view will do

@@ -1,5 +1,5 @@
 /** /hud.html: the vehicle in a browser, live over /websocket/server. TP's page of this name needs scripts from other sites, and files that don't come with it. */
-export const hudPage = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Titan GCS HUD</title>
+export const hudPage = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TitanGCS HUD</title>
 <style>body{margin:0;background:#101316;color:#fff;font:16px system-ui,sans-serif;height:100vh;display:grid;grid-template-rows:1fr auto}canvas{width:100%;height:100%;display:block;min-height:0}
 dl{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;padding:12px 18px}dt{color:#b2b8bf;font-size:12px}dd{margin:0;font-size:20px;font-variant-numeric:tabular-nums}</style>
 <canvas id="c" role="img" aria-label="Artificial horizon"></canvas><dl id="d"></dl><script>

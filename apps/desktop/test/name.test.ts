@@ -1,11 +1,11 @@
-/** The app is Titan GCS. Its former name doesn't come back, as with a branch from before: tools/rename/rename.ts gives that the new one. */
+/** The app is TitanGCS, in one word. Its former name doesn't come back, as with a branch from before: tools/rename/rename.ts gives that the new one. */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 
 const root = join(import.meta.dirname, '../../..')
-const former = /titan ?-?planner ?-?web|@tpn\/|\bTPN_[A-Z]|\btpn/i
+const former = /titan ?-?planner ?-?web|@tpn\/|\bTPN_[A-Z]|\btpn|titan[ -]gcs/i
 /** where the repository is until it has moved */
 const told = /wvarty\/TitanPlannerWeb|\bcd TitanPlannerWeb/g
 /** others' data, in which the letters mean something else */

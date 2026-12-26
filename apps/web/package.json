@@ -4,7 +4,7 @@
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "description": "Titan GCS in a browser",
+  "description": "TitanGCS in a browser",
   "scripts": {
     "dev": "node scripts/dev.ts",
     "build": "node scripts/build.ts",

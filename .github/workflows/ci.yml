@@ -100,10 +100,10 @@ jobs:
           mkdir notes
           if [ "$IS_DEV" = true ]; then
             channel=dev
-            export RELEASE_TITLE="Titan GCS $VERSION (development build)"
+            export RELEASE_TITLE="TitanGCS $VERSION (development build)"
           else
             channel=main
-            export RELEASE_TITLE="Titan GCS $VERSION"
+            export RELEASE_TITLE="TitanGCS $VERSION"
           fi
           bash .github/scripts/release-notes.sh "$channel" notes/release-notes.md notes/ChangeLog.txt
           cat notes/release-notes.md >> "$GITHUB_STEP_SUMMARY"
@@ -127,7 +127,7 @@ jobs:
           VERSION: ${{ steps.files.outputs.VERSION }}
         run: |
           # fails if TitanGCS-$VERSION exists already: raise the version in apps/desktop/package.json first
-          gh release create "TitanGCS-$VERSION" --target "$GITHUB_SHA" --latest --title "Titan GCS $VERSION" \
+          gh release create "TitanGCS-$VERSION" --target "$GITHUB_SHA" --latest --title "TitanGCS $VERSION" \
             --notes-file notes/release-notes.md \
             dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb \
             checksums.txt version.txt notes/ChangeLog.txt

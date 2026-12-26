@@ -24,7 +24,7 @@ export default function Help() {
   const [debug, setDebug] = useSetting('debug_log', false)
   // the guide beside the list: the first until another is chosen
   const [guide, setGuide] = useState(helpLinks[0]!)
-  const details = [`Titan GCS ${info?.version ?? ''}`, `${systems[info?.platform ?? ''] ?? info?.platform ?? ''}, ${info?.runtime ?? ''}`, ...(vehicle ? [`Vehicle: ${vehicle.firmware}`] : [])].join('\n')
+  const details = [`TitanGCS ${info?.version ?? ''}`, `${systems[info?.platform ?? ''] ?? info?.platform ?? ''}, ${info?.runtime ?? ''}`, ...(vehicle ? [`Vehicle: ${vehicle.firmware}`] : [])].join('\n')
   return (
     <div className="body">
       <div className={cx('pn help', inBrowser ? 'grow' : 'beside')}>

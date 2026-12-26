@@ -225,7 +225,7 @@ test.describe('terrain', () => {
     await openTool(page, 'Loaded DEMs')
     const dems = page.getByRole('dialog', { name: 'Loaded DEMs' })
     await expect(dems.getByText('None are loaded')).toBeVisible()
-    const folder = join(userData, 'Titan GCS', 'srtm')
+    const folder = join(userData, 'TitanGCS', 'srtm')
     await mkdir(folder, { recursive: true })
     // a hill as high as the vehicle, north-east of home
     await writeFile(join(folder, 'field.tif'), geoTiff(400, 153, -27.5, 0.0015, (x, y) => 12 + 90 * Math.exp(-((x - 225) ** 2 + (y - 173) ** 2) / 8) + Math.abs(y - 177) / 4))

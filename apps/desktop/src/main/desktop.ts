@@ -16,7 +16,7 @@ import type { Windows } from './windows.ts'
 
 /** The folders TP has (Settings.GetUserDataDirectory, GetDefaultLogDir), under this app's own name. */
 export function folders(settings: Settings): { dataDir: string; logDir: string } {
-  const dataDir = join(app.getPath('documents'), 'Titan GCS')
+  const dataDir = join(app.getPath('documents'), 'TitanGCS')
   return { dataDir, logDir: settings.get('logdirectory') || join(dataDir, 'logs') }
 }
 

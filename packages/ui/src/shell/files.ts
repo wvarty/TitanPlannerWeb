@@ -39,7 +39,7 @@ export const canOpen = (path: string): boolean => openers.has(extensionOf(path))
 export async function openFile(path: string): Promise<void> {
   const name = path.split(/[\\/]/).pop() ?? path
   const open = openers.get(extensionOf(path))
-  if (!open) return showMessage(name, 'Titan GCS does not open files of this kind.')
+  if (!open) return showMessage(name, 'TitanGCS does not open files of this kind.')
   try {
     await open(path)
   } catch (e) {

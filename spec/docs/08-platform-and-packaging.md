@@ -58,7 +58,7 @@ Next:
 | Data | Location | Shared with TP? |
 |---|---|---|
 | Settings, profiles | The OS's per-user application data folder for Next | No. Imported once (below). |
-| Tlogs, downloaded logs, missions, parameter files, recordings | `Documents/Titan GCS` on every OS, same subfolders as TP | No (D-14). Imported once (below). |
+| Tlogs, downloaded logs, missions, parameter files, recordings | `Documents/TitanGCS` on every OS, same subfolders as TP | No (D-14). Imported once (below). |
 | Tile cache, offline map registry, elevation | Application data folder | Import by copy or by `.mappack` |
 
 **First-run import:** detect a TP install; offer to import `config.xml` and profiles (map keys one to one), joystick settings, Dashboard layout, pinned modes, POIs, warnings, checklists, mission styles, signing keys, auto-connect list, and the tile cache. Show what was imported and what was not. Never modify TP's files.

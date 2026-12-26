@@ -107,7 +107,7 @@ if [ -n "$md_out" ]; then exec 3>"$md_out"; else exec 3>&1; fi
 {
   echo "$intro_md"
   if [ ${#commits[@]} -gt 0 ]; then
-    printf '\n### Titan GCS\n\n'
+    printf '\n### TitanGCS\n\n'
     list md "${commits[@]}" | md_escape
   fi
   if [ -n "$base" ] && [ "$base" != "$head" ]; then
@@ -120,7 +120,7 @@ if [ -n "$md_out" ]; then exec 3>"$md_out"; else exec 3>&1; fi
   [ -n "$title" ] && printf '%s\n\n' "$title"
   echo "$intro_txt"
   if [ ${#commits[@]} -gt 0 ]; then
-    printf '\nTitan GCS\n'
+    printf '\nTitanGCS\n'
     list txt "${commits[@]}"
   fi
   if [ -n "$base" ] && [ "$base" != "$head" ]; then

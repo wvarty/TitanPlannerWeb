@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Titan GCS</string>
-    <string name="title_activity_main">Titan GCS</string>
+    <string name="app_name">TitanGCS</string>
+    <string name="title_activity_main">TitanGCS</string>
     <string name="package_name">com.titandynamics.titangcs</string>
     <string name="custom_url_scheme">com.titandynamics.titangcs</string>
 </resources>

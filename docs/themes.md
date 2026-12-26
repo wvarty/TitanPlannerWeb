@@ -16,7 +16,7 @@ theme by its name.
 
 ## Adding one
 
-SETTINGS > Appearance > **Open Folder** opens `themes` in the data folder (`Documents/Titan GCS/themes`). A theme is a
+SETTINGS > Appearance > **Open Folder** opens `themes` in the data folder (`Documents/TitanGCS/themes`). A theme is a
 folder there:
 
 ```

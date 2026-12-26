@@ -1,4 +1,4 @@
-/** What a connect goes on with in the background, by the options of CONFIG's Titan GCS page. TP MainV2.cs doConnect, VehicleParamLoader.cs. */
+/** What a connect goes on with in the background, by the options of CONFIG's TitanGCS page. TP MainV2.cs doConnect, VehicleParamLoader.cs. */
 import { create } from 'zustand'
 import { isTouch } from './form.ts'
 import type { VehicleInfo, VehicleKey } from '@tgcs/core/api/link.ts'

@@ -82,11 +82,11 @@ export async function update(): Promise<void> {
     const got = await withProgress(`Downloading ${offered.version}`, (signal, onProgress) => desktop.call('update.download', {}, { signal, onProgress }))
     if (!got) return
     if (!got.install) {
-      await showMessage('Update', `Version ${offered.version} was downloaded. This copy of Titan GCS can't replace itself: close it, and install or unpack the file in its place.\n\n${got.file}`)
+      await showMessage('Update', `Version ${offered.version} was downloaded. This copy of TitanGCS can't replace itself: close it, and install or unpack the file in its place.\n\n${got.file}`)
       return await desktop.call('shell.showItem', { path: got.file })
     }
     if (armed()) return await showMessage('Update', 'A vehicle is armed. Install the update when it is disarmed.')
-    if (!(await confirm({ title: 'Install the update', text: 'Updating closes Titan GCS, installs the new version and starts it again. Links to vehicles are closed.', action: 'Install' }))) return
+    if (!(await confirm({ title: 'Install the update', text: 'Updating closes TitanGCS, installs the new version and starts it again. Links to vehicles are closed.', action: 'Install' }))) return
     if (armed()) return await showMessage('Update', 'A vehicle is armed. Install the update when it is disarmed.')
     await desktop.call('update.install', {})
   } catch (e) {
@@ -100,7 +100,7 @@ async function lookOnceADay(): Promise<void> {
   writeSetting('update_check', today)
   const check = await checkForUpdate().catch((e: unknown) => console.info(`No look for updates: ${e instanceof Error ? e.message : String(e)}`))
   if (check?.offered) toast({
-    key: 'update', duration: 20_000, title: check.offered.dev ? 'A new Dev build is available' : `Titan GCS ${check.offered.version} is available`,
+    key: 'update', duration: 20_000, title: check.offered.dev ? 'A new Dev build is available' : `TitanGCS ${check.offered.version} is available`,
     text: check.offered.changes[0], action: { label: 'Update', run: () => void update() },
   })
 }

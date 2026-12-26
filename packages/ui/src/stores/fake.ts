@@ -428,7 +428,7 @@ export function startFakeLink(port: Port, vehicles: 0 | 1 | 3): void {
 export function startFakeDesktop(port: Port): void {
   const stored = () => JSON.parse(localStorage.getItem('tgcs:settings') ?? '{}') as Record<string, string>
   const desktop: Server<DesktopEvents> = serve<typeof desktopMethods, DesktopEvents>(port, desktopSchema, {
-    'app.info': () => ({ version: '0.1.0', platform: 'linux', runtime: '', dataDir: '/home/pilot/Titan GCS', logDir: '/home/pilot/Titan GCS/logs', appLogDir: '' }),
+    'app.info': () => ({ version: '0.1.0', platform: 'linux', runtime: '', dataDir: '/home/pilot/TitanGCS', logDir: '/home/pilot/TitanGCS/logs', appLogDir: '' }),
     'settings.all': stored,
     'settings.set': ({ values }) => localStorage.setItem('tgcs:settings', JSON.stringify(Object.fromEntries(Object.entries({ ...stored(), ...values }).filter(([, v]) => v !== null)))),
     'profiles.list': () => ({ names: ['Default'], current: 'Default' }),

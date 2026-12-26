@@ -150,7 +150,7 @@ export default function Planner() {
   const [gcs, setGcs] = useSetting('gcsid', 255)
   return (
     <>
-      <h1 className="h1">Titan GCS Settings</h1>
+      <h1 className="h1">TitanGCS Settings</h1>
       <div className="planner">
         <div className="col">
           <General />

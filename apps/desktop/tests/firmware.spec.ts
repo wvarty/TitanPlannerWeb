@@ -16,7 +16,7 @@ const firmware = [...types.flatMap((t) => ['CubeOrangePlus', 'Pixhawk1'].map((p,
 
 /** The list as it is kept on disk: the tests are offline. */
 async function seed(app: ElectronApplication): Promise<string> {
-  const dir = join(await app.evaluate(({ app }) => app.getPath('documents')), 'Titan GCS')
+  const dir = join(await app.evaluate(({ app }) => app.getPath('documents')), 'TitanGCS')
   await mkdir(join(dir, 'firmware'), { recursive: true })
   await writeFile(join(dir, 'firmware', 'manifest.json.gz'), gzipSync(JSON.stringify({ firmware })))
   return dir

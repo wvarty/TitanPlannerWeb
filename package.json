@@ -1,8 +1,8 @@
 {
-  "name": "titan-gcs",
+  "name": "titangcs",
   "private": true,
   "version": "0.1.0",
-  "description": "Titan GCS: a ground control station for ArduPilot vehicles",
+  "description": "TitanGCS: a ground control station for ArduPilot vehicles",
   "license": "GPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@12.29.0",

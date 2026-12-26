@@ -138,7 +138,7 @@ export class Windows {
     const s = this.#settings
     const [x, y] = [s.int('MainLocX'), s.int('MainLocY')]
     const [width, height] = [s.int('MainWidth') ?? 1440, s.int('MainHeight') ?? 900]
-    const win = this.#create(query, { width, height, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, TGCS_CHANNEL === 'release' ? 'Titan GCS' : 'Titan GCS (dev build)', ownTitleBar ? { titleBarStyle: 'hidden', titleBarOverlay: buttons(s) } : {})
+    const win = this.#create(query, { width, height, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, TGCS_CHANNEL === 'release' ? 'TitanGCS' : 'TitanGCS (dev build)', ownTitleBar ? { titleBarStyle: 'hidden', titleBarOverlay: buttons(s) } : {})
     if (ownTitleBar) {
       sized(win, width, height)
       const stop = s.onChange((changed) => {

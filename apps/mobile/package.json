@@ -4,7 +4,7 @@
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
-  "description": "Titan GCS on Android",
+  "description": "TitanGCS on Android",
   "scripts": {
     "build": "node scripts/build.ts",
     "sync": "node scripts/build.ts && cap sync android",

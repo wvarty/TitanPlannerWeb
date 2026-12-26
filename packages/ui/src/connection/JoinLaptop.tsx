@@ -72,7 +72,7 @@ export function Join({ offer, onClose }: { offer?: JoinCode; onClose(): void }) 
       <span className="t2">On the laptop: Connection, Phones and Tablets.</span>
       <Camera onRead={read} />
       <label className="col g4"><span className="t2">Or paste the code’s address</span><Field value={text} onChange={read} placeholder="http://…/#join?…" /></label>
-      {text !== '' && <span className="rd" role="alert">That is not a code of Titan GCS.</span>}
+      {text !== '' && <span className="rd" role="alert">That is not a code of TitanGCS.</span>}
     </Dialog>
   )
   return (

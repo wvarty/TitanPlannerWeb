@@ -1,6 +1,6 @@
 # Run by scripts/package.ts, which makes the build first and checks the packages after.
 appId: com.titandynamics.titangcs
-productName: Titan GCS
+productName: TitanGCS
 copyright: GPL-3.0
 directories:
   output: release
@@ -40,10 +40,10 @@ mac:
   extraResources:
     - { from: resources/sitl, to: sitl }
   extendInfo:
-    NSBluetoothAlwaysUsageDescription: Titan GCS connects to telemetry radios over Bluetooth.
-    NSCameraUsageDescription: Titan GCS shows video from a capture device behind the HUD.
-    NSMicrophoneUsageDescription: Titan GCS records the sound of a capture device with its video.
-    NSLocalNetworkUsageDescription: Titan GCS connects to vehicles and video streams on your network.
+    NSBluetoothAlwaysUsageDescription: TitanGCS connects to telemetry radios over Bluetooth.
+    NSCameraUsageDescription: TitanGCS shows video from a capture device behind the HUD.
+    NSMicrophoneUsageDescription: TitanGCS records the sound of a capture device with its video.
+    NSLocalNetworkUsageDescription: TitanGCS connects to vehicles and video streams on your network.
     NSBonjourServices: [_mavlink._udp, _rtsp._udp]
     # the LRS backpack's own page, and vehicles' video and tiles, are plain http
     NSAppTransportSecurity: { NSAllowsArbitraryLoads: true }
@@ -61,7 +61,7 @@ nsis:
   # TP's own settings, logs and maps are in the person's folders and stay
   deleteAppDataOnUninstall: false
 linux:
-  executableName: titan-gcs
+  executableName: titangcs
   syncDesktopName: true
   maintainer: Titan Dynamics
   icon: resources/icon.png

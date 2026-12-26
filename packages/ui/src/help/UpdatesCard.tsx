@@ -26,7 +26,7 @@ export function UpdatesCard({ title = <span className="cap">Updates</span> }: { 
       <div className="col"><span className="n" style={{ fontWeight: 700 }}>{info?.version ?? '-'}</span><span className="s12 t2">{check?.running ?? (dev ? 'Development builds and releases' : 'Releases')}</span></div>
       {offered && (
         <div className="col g6" role="status">
-          <span className="bb">{offered.dev ? 'A new Dev build is available' : `Titan GCS ${offered.version} is available`}</span>
+          <span className="bb">{offered.dev ? 'A new Dev build is available' : `TitanGCS ${offered.version} is available`}</span>
           {offered.changes.length > 0 && <><span className="s12 t2">{offered.changes.length === 1 ? 'Latest change' : 'Latest changes'}</span><ul className="s12">{offered.changes.map((c) => <li key={c}>{c}</li>)}</ul></>}
           <LinkButton className="s12" onClick={() => openPage(offered.page)}>See all changes</LinkButton>
         </div>

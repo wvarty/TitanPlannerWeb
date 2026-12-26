@@ -69,7 +69,7 @@ describe('the updater (TP Update.cs)', () => {
   })
   it('downloads, checks, and puts an AppImage in place of the old one', async () => {
     const body = Buffer.alloc(300_000, 7)
-    release('latest/download', '0.3.0', { 'Titan-GCS-0.3.0-linux-x86_64.AppImage': body })
+    release('latest/download', '0.3.0', { 'TitanGCS-0.3.0-linux-x86_64.AppImage': body })
     const installed = join(dir, 'app.AppImage')
     writeFileSync(installed, 'old')
     const u = updater({ installed })

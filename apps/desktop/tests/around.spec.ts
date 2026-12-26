@@ -157,7 +157,7 @@ test.describe('restrictions', () => {
   const square = ([dLat, dLng]: readonly [number, number]) => [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => ({ lat: here.lat + dLat + a! * 0.035, lng: here.lng + dLng + b! * 0.04 }))
 
   test('a person’s own no-fly zones, the FAA’s notices and the airports are on the map', async ({ started, relaunch }) => {
-    const data = join(started.userData, 'Titan GCS')
+    const data = join(started.userData, 'TitanGCS')
     await mkdir(join(data, 'NoFly'), { recursive: true })
     const ring = square([0, -0.19])
     await writeFile(join(data, 'NoFly', 'mine.kml'), `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>Quarry</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${

@@ -24,6 +24,6 @@ export const defaultLinkConfig = (): LinkConfig => ({
   autoParamCommit: true,
   severity: 4,
   noRcReceiver: false,
-  appName: 'Titan GCS',
+  appName: 'TitanGCS',
   authKeys: [],
 })

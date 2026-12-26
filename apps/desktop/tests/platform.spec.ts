@@ -66,7 +66,7 @@ test('each Web Tool opens its own site, and one that asks for a device is given 
     for (const [id, name] of Object.entries(tools)) {
       await page.getByRole('button', { name, exact: true }).click()
       if (id === 'am32') {
-        await expect(page.getByRole('alertdialog')).toContainText('Disconnect Titan GCS from the vehicle before using the AM32 configurator.')
+        await expect(page.getByRole('alertdialog')).toContainText('Disconnect TitanGCS from the vehicle before using the AM32 configurator.')
         await page.getByRole('button', { name: 'OK', exact: true }).click()
       }
       // the site alone: no title over it, and no buttons
@@ -113,7 +113,7 @@ test.describe('beside Titan Planner', () => {
       await running.stop()
       const settings = JSON.parse(await readFile(join(userData, 'settings.json'), 'utf8')) as Record<string, string>
       expect(settings).toMatchObject({ distunits: 'Feet', tp_import: 'done' })
-      expect(await readFile(join(userData, 'Titan GCS', 'param', 'quad.param'), 'utf8')).toBe('A,1\n')
+      expect(await readFile(join(userData, 'TitanGCS', 'param', 'quad.param'), 'utf8')).toBe('A,1\n')
       expect(await readFile(join(theirs, 'config.xml'), 'utf8')).toBe(config)
       running = await launch(userData, '')
       await running.page.locator('.app').waitFor()
@@ -133,7 +133,7 @@ test.describe('updates', () => {
     const { createHash } = await import('node:crypto')
     const hash = createHash('sha256').update(body).digest('hex')
     const names = ['T-99.0.0-mac-arm64.zip', 'T-99.0.0-mac-x64.zip', 'T-99.0.0-win-x64-setup.exe', 'T-99.0.0-linux-x86_64.AppImage']
-    const files: Record<string, string> = { 'version.txt': '99.0.0\n', 'ChangeLog.txt': 'Titan GCS\n* Older (1111111)\n* Newer (2222222)\n', 'checksums.txt': names.map((n) => `${hash}  ${n}\n`).join(''), ...Object.fromEntries(names.map((n) => [n, body])) }
+    const files: Record<string, string> = { 'version.txt': '99.0.0\n', 'ChangeLog.txt': 'TitanGCS\n* Older (1111111)\n* Newer (2222222)\n', 'checksums.txt': names.map((n) => `${hash}  ${n}\n`).join(''), ...Object.fromEntries(names.map((n) => [n, body])) }
     host = createServer((q, r) => {
       const file = files[/^\/latest\/download\/(.+)$/.exec(q.url ?? '')?.[1] ?? '']
       if (file === undefined) r.writeHead(404).end()
@@ -159,7 +159,7 @@ test.describe('updates', () => {
     await app.evaluate(({ shell }) => { shell.showItemInFolder = () => undefined })
     await go(page, 'SETTINGS')
     await page.getByRole('button', { name: 'Check for Updates' }).click()
-    await expect(page.getByText('Titan GCS 99.0.0 is available')).toBeVisible()
+    await expect(page.getByText('TitanGCS 99.0.0 is available')).toBeVisible()
     await expect(page.getByRole('listitem').filter({ hasText: /^(Newer|Older)$/ })).toHaveText(['Newer', 'Older'])
     await shot(page, 'update')
     await page.getByRole('button', { name: 'Update', exact: true }).click()

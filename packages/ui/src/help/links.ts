@@ -10,7 +10,7 @@ export const helpLinks: readonly HelpLink[] = [
   guide('Plane', 'ardupilot.org', 'guide-plane', 'wiki documentation arduplane fixed wing'),
   guide('Copter', 'ardupilot.org', 'guide-copter', 'wiki documentation arducopter multirotor'),
   guide('Rover', 'ardupilot.org', 'guide-rover', 'wiki documentation ardurover boat'),
-  guide('Titan GCS', 'About the project', 'guide-titangcs', 'documentation readme download install'),
+  guide('TitanGCS', 'About the project', 'guide-titangcs', 'documentation readme download install'),
   guide('TitanLRS', 'Radio link', 'guide-titanlrs', 'radio elrs link firmware repository'),
 ]
 /** A new issue with the build's details in it. Nothing is sent: the person reads it in the browser, and sends it there. */

@@ -69,7 +69,7 @@ interface RowOf { p: ReportPhoto; lat: string; lng: string; alt: string; yaw: st
 /** GPX 1.0, which has a course, as TP writes one. */
 const gpx = (rows: readonly RowOf[]): string => ascii([
   '<?xml version="1.0" encoding="us-ascii"?>',
-  '<gpx version="1.0" creator="Titan GCS" xmlns="http://www.topografix.com/GPX/1/0"><trk><trkseg>',
+  '<gpx version="1.0" creator="TitanGCS" xmlns="http://www.topografix.com/GPX/1/0"><trk><trkseg>',
   ...rows.map((r) => `<trkpt lat="${r.lat}" lon="${r.lng}"><ele>${r.alt}</ele><time>${isoTime(r.p.time)}</time><course>${r.yaw}</course><compass>${r.yaw}</compass></trkpt>`),
   '</trkseg></trk></gpx>', '',
 ].join(EOL))

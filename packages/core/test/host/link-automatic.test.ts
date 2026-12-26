@@ -147,7 +147,7 @@ describe('the link by itself', () => {
     for (const seq of [0, 1]) t.feed(encodeV2('HEARTBEAT', { type: 2, autopilot: 3, mavlink_version: 3 }, { sysid: 1, compid: 1, seq }))
     await c
     const texts = t.sent.filter((f) => f.is('STATUSTEXT'))
-    expect(texts.map((f) => [f.as('STATUSTEXT').severity, f.as('STATUSTEXT').text])).toEqual([[6, 'Titan GCS'], [6, 'Titan GCS'], [6, 'Titan GCS']])
+    expect(texts.map((f) => [f.as('STATUSTEXT').severity, f.as('STATUSTEXT').text])).toEqual([[6, 'TitanGCS'], [6, 'TitanGCS'], [6, 'TitanGCS']])
     // TP getVersion's three ways, then DO_SEND_BANNER
     expect(t.of('COMMAND_LONG').map((x) => [x.command, x.param1])).toEqual(expect.arrayContaining([[512, 148], [520, 0], [42428, 0]]))
     expect(t.of('AUTOPILOT_VERSION_REQUEST')).toHaveLength(1)

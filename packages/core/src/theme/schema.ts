@@ -21,5 +21,5 @@ export function themeJsonSchema(base: string): Schema {
   const { $schema, properties, ...rest } = z.toJSONSchema(themeSchema, { io: 'input', unrepresentable: 'any' }) as { $schema: string; properties: Schema }
   delete (rest as Schema)['$defs']
   const part = { $ref: '#/$defs/tokens' }
-  return { $schema, title: 'Titan GCS theme', ...rest, properties: { ...properties, tokens: part, dark: part, light: part }, $defs: { tokens: all } }
+  return { $schema, title: 'TitanGCS theme', ...rest, properties: { ...properties, tokens: part, dark: part, light: part }, $defs: { tokens: all } }
 }

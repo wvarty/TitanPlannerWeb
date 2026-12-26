@@ -1,6 +1,6 @@
 {
   "appId": "com.titandynamics.titangcs",
-  "appName": "Titan GCS",
+  "appName": "TitanGCS",
   "webDir": "dist",
   "loggingBehavior": "debug",
   "android": {

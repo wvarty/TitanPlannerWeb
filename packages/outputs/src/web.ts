@@ -84,7 +84,7 @@ export function locationKml(ctx: Pick<HostContext, 'links' | 'selected'>): strin
     `<Placemark><name>P/Q ${s.altasl}</name><visibility>1</visibility><Model><altitudeMode>absolute</altitudeMode><Location><longitude>${s.lng}</longitude><latitude>${s.lat}</latitude><altitude>${s.altasl < 0 ? 0.01 : s.altasl}</altitude></Location><Orientation><heading>${s.yaw}</heading><tilt>${-s.pitch}</tilt><roll>${-s.roll}</roll></Orientation><Scale><x>2</x><y>2</y><z>2</z></Scale><Link><href>block_plane_0.dae</href></Link></Model></Placemark>`).join(''))
 }
 
-const index = `<!doctype html><meta charset="utf-8"><title>Titan GCS</title><h1>Titan GCS</h1><ul>${[
+const index = `<!doctype html><meta charset="utf-8"><title>TitanGCS</title><h1>TitanGCS</h1><ul>${[
   ['hud.html', 'The vehicle, live'], ['hud.jpg', 'The HUD, as a moving picture'], ['map.jpg', 'The map, as a moving picture'], ['both.jpg', 'The map and the HUD'], ['network.kml', 'For Google Earth: the vehicles and the plan'],
   ['location.kml', 'The vehicles, as KML'], ['wps.kml', 'The plan, as KML'], ['georefnetwork.kml', 'The geotagged pictures, as KML'], ['mavlink/', 'The latest messages, as JSON'], ['adsb', 'The aircraft around, as JSON'],
 ].map(([a, t]) => `<li><a href="/${a}">/${a}</a> ${t}</li>`).join('')}</ul><p>WebSockets: /websocket/server (the vehicle’s state, as JSON), /websocket/raw (MAVLink)</p>`

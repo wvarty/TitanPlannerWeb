@@ -118,7 +118,7 @@ export async function look(page: Page, name: 'light' | 'dark'): Promise<void> {
 }
 /**
  * Opens a screen by its button in the rail. 'CONFIG' is TP's: the section Software of SETUP, which it opens. 'SETTINGS' is the
- * Titan GCS page, which has the button at the rail's foot.
+ * TitanGCS page, which has the button at the rail's foot.
  */
 export async function go(page: Page, screen: string): Promise<void> {
   const config = screen === 'CONFIG'

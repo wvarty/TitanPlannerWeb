@@ -53,7 +53,7 @@ function heights(): Buffer {
   return out
 }
 const srtm = async (userData: string): Promise<void> => {
-  const folder = join(userData, 'Titan GCS', 'srtm')
+  const folder = join(userData, 'TitanGCS', 'srtm')
   await mkdir(folder, { recursive: true })
   await writeFile(join(folder, 'S28E153.hgt'), heights())
 }
@@ -72,7 +72,7 @@ async function tiles(put: (path: string, picture: Buffer) => Promise<unknown>): 
 async function land(userData: string): Promise<void> {
   await srtm(userData)
   await tiles(async (path, picture) => {
-    const file = join(userData, 'Titan GCS', 'tiles', path)
+    const file = join(userData, 'TitanGCS', 'tiles', path)
     await mkdir(join(file, '..'), { recursive: true })
     await writeFile(file, picture)
   })
@@ -87,7 +87,7 @@ const test = base.extend<{ look: Record<string, string>; map: Started; pane: Ret
     }))
     if (online) {
       await mkdir(online, { recursive: true })
-      await symlink(online, join(userData, 'Titan GCS'), 'junction')
+      await symlink(online, join(userData, 'TitanGCS'), 'junction')
     } else await land(userData)
     const app = await launch(userData, query)
     const problems: string[] = []

@@ -306,7 +306,7 @@ function OptionsDialog({ onClose }: { onClose(): void }) {
   return (
     <Dialog title="Connection Options" width={660} onClose={onClose} footer={<Button variant="primary" onClick={onClose}>OK</Button>}>
       <section className="col g8" aria-label="New links">
-        <h3 className="cap">New links, until Titan GCS is closed</h3>
+        <h3 className="cap">New links, until TitanGCS is closed</h3>
         <Checkbox checked={getParams} onChange={(on) => useConnectOptions.setState({ getParams: on })}>Get the parameters when connecting</Checkbox>
         <Checkbox checked={readOnly} onChange={(on) => useConnectOptions.setState({ readOnly: on })}>Listen only: send nothing to the vehicle</Checkbox>
       </section>

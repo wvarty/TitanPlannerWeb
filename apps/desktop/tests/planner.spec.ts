@@ -3,7 +3,7 @@ import { expect, go, rail, resize, shot, test } from './app.ts'
 
 const open = async (page: Page) => {
   await go(page, 'SETTINGS')
-  await expect(page.getByRole('heading', { name: 'Titan GCS Settings', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'TitanGCS Settings', level: 1 })).toBeVisible()
 }
 const pick = async (page: Page, name: string, option: string) => {
   await page.getByRole('combobox', { name, exact: true }).click()
@@ -78,7 +78,7 @@ test('the layout hides pages, and SETUP and CONFIG can be behind a password', as
   await go(page, 'SETTINGS')
   await page.getByLabel('Please enter your password').fill('fly')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Titan GCS Settings', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'TitanGCS Settings', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Use the light theme' }).click()
   await resize(page, 1024, 700)
   await shot(page, 'planner-light-1024')

@@ -1,5 +1,5 @@
 /**
- * Gives the app its name, Titan GCS, everywhere it had the former one (until 0.4.0): `node tools/rename/rename.ts`. It can be run
+ * Gives the app its name, TitanGCS, everywhere it had the former one (until 0.4.0): `node tools/rename/rename.ts`. It can be run
  * again: what has the name already stays. With `--repo owner/name`, the addresses of the repository too, once it has moved:
  * GitHub sends the old ones on, not the new ones back.
  *
@@ -20,13 +20,16 @@ if (at >= 0 && !/^[\w.-]+\/[\w.-]+$/.test(repo ?? '')) throw new Error('--repo o
 /** the repository's address, until it has moved, and lines that tell of the former name */
 const kept = /wvarty\/TitanPlannerWeb|\bcd TitanPlannerWeb|^.*until 0\.4\.0.*$/gm
 const name: [RegExp, string][] = [
+  // as it was written on its first day
+  [/Titan[ -]GCS/g, 'TitanGCS'],
+  [/titan-gcs/g, 'titangcs'],
   [/com\.titandynamics\.titanplannerweb/g, 'com.titandynamics.titangcs'],
   [/com\/titandynamics\/titanplannerweb/g, 'com/titandynamics/titangcs'],
-  [/Titan ?Planner Web/g, 'Titan GCS'],
-  [/Titan-Planner-Web/g, 'Titan-GCS'],
+  [/Titan ?Planner Web/g, 'TitanGCS'],
+  [/Titan-Planner-Web/g, 'TitanGCS'],
   [/TitanPlannerWeb/g, 'TitanGCS'],
   [/titanplannerweb/g, 'titangcs'],
-  [/titan-planner-web/g, 'titan-gcs'],
+  [/titan-planner-web/g, 'titangcs'],
   [/@tpn\//g, '@tgcs/'],
   [/\bTPN_(?=[A-Z])/g, 'TGCS_'],
   [/\bTPNTEST/g, 'TGCSTEST'],
@@ -37,44 +40,44 @@ const name: [RegExp, string][] = [
 /** where the app called itself Titan Planner */
 const itself: [RegExp, string][] = [
   // its data folder
-  [/((?:userData|\bdata|getPath\('documents'\)\)?), )'TitanPlanner'/g, "$1'Titan GCS'"],
-  [/\/home\/pilot\/TitanPlanner\b/g, '/home/pilot/Titan GCS'],
-  [/Documents\/TitanPlanner\/sitl/g, 'Documents/Titan GCS/sitl'],
+  [/((?:userData|\bdata|getPath\('documents'\)\)?), )'TitanPlanner'/g, "$1'TitanGCS'"],
+  [/\/home\/pilot\/TitanPlanner\b/g, '/home/pilot/TitanGCS'],
+  [/Documents\/TitanPlanner\/sitl/g, 'Documents/TitanGCS/sitl'],
   // and in the browser's storage
-  [/(['"`])\/TitanPlanner\b/g, '$1/Titan GCS'],
-  [/getDirectoryHandle\('TitanPlanner'\)/g, "getDirectoryHandle('Titan GCS')"],
+  [/(['"`])\/TitanPlanner\b/g, '$1/TitanGCS'],
+  [/getDirectoryHandle\('TitanPlanner'\)/g, "getDirectoryHandle('TitanGCS')"],
   // to other computers
   [/(['"])TitanPlanner\/0\.1(?=['"])/g, '$1TitanGCS/0.1'],
   // a phone's link to a laptop, and what keeps the phone awake for it
   [/\btitanplanner(?=:\/\/|:\\\/\\\/|:link")/g, 'titangcs'],
   [/NTRIP TitanPlanner\/1\.0/g, 'NTRIP TitanGCS/1.0'],
   // in files
-  [/creator="Titan Planner"/g, 'creator="Titan GCS"'],
-  [/written by Titan Planner'/g, "written by Titan GCS'"],
+  [/creator="Titan Planner"/g, 'creator="TitanGCS"'],
+  [/written by Titan Planner'/g, "written by TitanGCS'"],
   // on the screen
-  [/(NS\w+UsageDescription: )Titan Planner/g, '$1Titan GCS'],
-  [/serviceName: `Titan Planner/g, 'serviceName: `Titan GCS'],
-  [/<title>Titan Planner/g, '<title>Titan GCS'],
-  [/<h1>Titan Planner</g, '<h1>Titan GCS<'],
-  [/className="h1">TitanPlanner</g, 'className="h1">Titan GCS<'],
-  [/name: 'TitanPlanner', level: 1/g, "name: 'Titan GCS', level: 1"],
-  [/aria-label="TitanPlanner"/g, 'aria-label="Titan GCS"'],
-  [/settings: 'TitanPlanner planner /g, "settings: 'Titan GCS planner "],
-  [/TitanPlanner will close and start again/g, 'Titan GCS will close and start again'],
-  [/until Titan Planner is closed/g, 'until Titan GCS is closed'],
-  [/Titan Planner is free software/g, 'Titan GCS is free software'],
-  [/Titan Planner (\$\{[\w.]*offered\.version\}|99\.0\.0) is available/g, 'Titan GCS $1 is available'],
-  [/<Line name="Titan Planner">/g, '<Line name="Titan GCS">'],
-  [/Disconnect Titan Planner from/g, 'Disconnect Titan GCS from'],
-  [/Titan Planner does not open files/g, 'Titan GCS does not open files'],
-  [/This copy of Titan Planner can't/g, "This copy of Titan GCS can't"],
-  [/Updating closes Titan Planner/g, 'Updating closes Titan GCS'],
-  [/This is Titan Planner running in your browser/g, 'This is Titan GCS running in your browser'],
-  [/Needs Titan Planner on a laptop/g, 'Needs Titan GCS on a laptop'],
-  [/CONFIG's TitanPlanner page/g, "CONFIG's Titan GCS page"],
-  [/^( \* )TitanPlanner page/gm, '$1Titan GCS page'],
-  [/in CONFIG, TitanPlanner,/g, 'in CONFIG, Titan GCS,'],
-  [/for the TitanPlanner settings/g, 'for the Titan GCS settings'],
+  [/(NS\w+UsageDescription: )Titan Planner/g, '$1TitanGCS'],
+  [/serviceName: `Titan Planner/g, 'serviceName: `TitanGCS'],
+  [/<title>Titan Planner/g, '<title>TitanGCS'],
+  [/<h1>Titan Planner</g, '<h1>TitanGCS<'],
+  [/className="h1">TitanPlanner</g, 'className="h1">TitanGCS<'],
+  [/name: 'TitanPlanner', level: 1/g, "name: 'TitanGCS', level: 1"],
+  [/aria-label="TitanPlanner"/g, 'aria-label="TitanGCS"'],
+  [/settings: 'TitanPlanner planner /g, "settings: 'TitanGCS planner "],
+  [/TitanPlanner will close and start again/g, 'TitanGCS will close and start again'],
+  [/until Titan Planner is closed/g, 'until TitanGCS is closed'],
+  [/Titan Planner is free software/g, 'TitanGCS is free software'],
+  [/Titan Planner (\$\{[\w.]*offered\.version\}|99\.0\.0) is available/g, 'TitanGCS $1 is available'],
+  [/<Line name="Titan Planner">/g, '<Line name="TitanGCS">'],
+  [/Disconnect Titan Planner from/g, 'Disconnect TitanGCS from'],
+  [/Titan Planner does not open files/g, 'TitanGCS does not open files'],
+  [/This copy of Titan Planner can't/g, "This copy of TitanGCS can't"],
+  [/Updating closes Titan Planner/g, 'Updating closes TitanGCS'],
+  [/This is Titan Planner running in your browser/g, 'This is TitanGCS running in your browser'],
+  [/Needs Titan Planner on a laptop/g, 'Needs TitanGCS on a laptop'],
+  [/CONFIG's TitanPlanner page/g, "CONFIG's TitanGCS page"],
+  [/^( \* )TitanPlanner page/gm, '$1TitanGCS page'],
+  [/in CONFIG, TitanPlanner,/g, 'in CONFIG, TitanGCS,'],
+  [/for the TitanPlanner settings/g, 'for the TitanGCS settings'],
 ]
 
 const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean)

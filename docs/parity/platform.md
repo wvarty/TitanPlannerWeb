@@ -52,4 +52,4 @@ Earlier, the long run failed only on those 404 lines (the test machine has no in
 - There is no release host yet (D-14). `TGCS_UPDATE_URL` at build time or the setting `update_url` gives its address, in GitHub's layout. Without one the app says that it has none.
 - An update isn't installed while a vehicle is armed.
 - The portable Windows zip and the deb can't replace themselves. The download is shown in its folder.
-- The data folder is `Documents/Titan GCS`, beside TP's `Documents/TitanPlanner`: the import copies TP's settings and files, and changes none of TP's. TP's map tiles and elevation in `%ProgramData%\TitanPlanner` aren't.
+- The data folder is `Documents/TitanGCS`, beside TP's `Documents/TitanPlanner`: the import copies TP's settings and files, and changes none of TP's. TP's map tiles and elevation in `%ProgramData%\TitanPlanner` aren't.

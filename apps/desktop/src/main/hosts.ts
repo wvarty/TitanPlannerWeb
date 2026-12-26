@@ -25,7 +25,7 @@ export class Host {
 
   #start(): void {
     const started = Date.now()
-    const child = utilityProcess.fork(this.#entry, this.#args(), { serviceName: `Titan GCS ${this.name}`, stdio: 'pipe' })
+    const child = utilityProcess.fork(this.#entry, this.#args(), { serviceName: `TitanGCS ${this.name}`, stdio: 'pipe' })
     this.#child = child
     for (const [out, from] of [[process.stdout, child.stdout], [process.stderr, child.stderr]] as const) from?.on('data', (d: Buffer) => {
       out.write(d)

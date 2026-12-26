@@ -28,7 +28,7 @@ test('a theme of one’s own, put in the themes folder', async ({ app: { page, e
   const files = page.getByRole('dialog', { name: 'Files in this browser' })
   await expect(files.getByText('theme.schema.json')).toBeVisible()
   await page.evaluate(async () => {
-    const folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Titan GCS')).getDirectoryHandle('themes')
+    const folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('TitanGCS')).getDirectoryHandle('themes')
     const out = await (await folder.getFileHandle('my-own.json', { create: true })).createWritable()
     await out.write(JSON.stringify({ version: 1, name: 'My Own', extends: 'td' }))
     await out.close()
@@ -67,7 +67,7 @@ test('the first visit says what the browser version can’t do, once', async ({ 
   // the installer's address is GitHub's to say: not asked for in a test
   await page.route('https://api.github.com/**', (r) => r.fulfill({ json: { assets: ['-mac-arm64.dmg', '-win-x64-setup.exe', '-linux-x86_64.AppImage'].map((end) => ({ name: `T${end}`, browser_download_url: `https://example.com/T${end}` })) } }))
   await page.goto(url)
-  const notice = page.getByRole('dialog', { name: 'Welcome to Titan GCS' })
+  const notice = page.getByRole('dialog', { name: 'Welcome to TitanGCS' })
   await expect(notice.getByText('SITL', { exact: true })).toBeVisible()
   await expect(notice.getByRole('link', { name: /^Download/ })).toHaveAttribute('href', /example\.com\/T-|releases\/tag\/development-build/)
   await page.waitForTimeout(400) // it has come in
