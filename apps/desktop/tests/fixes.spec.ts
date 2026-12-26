@@ -70,7 +70,7 @@ test.describe('with a vehicle', () => {
   test('P-FIX-40: a dashboard item changes at once by its menu, and the panel stays in its tab', async ({ started: { page } }) => {
     const tile = page.locator('.dash .tile').first()
     await tile.click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Edit Tile...' }).click()
+    await page.getByRole('menuitem', { name: 'Edit', exact: true }).click()
     const edit = page.getByRole('dialog', { name: 'Dashboard Tile' })
     await edit.getByRole('combobox', { name: 'Range', exact: true }).click()
     await page.getByRole('option', { name: 'Bar', exact: true }).click()
