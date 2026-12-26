@@ -25,17 +25,22 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
     ...(profile?.outsideFence.length ? [`Outside fence: ${profile.outsideFence.map((p) => p.label).join(', ')}`] : []),
     ...(profile?.conflict ? [`Below terrain ${(profile.conflict.meters * units.alt.multiplier).toFixed(0)} ${units.alt.name}`] : []),
   ]
+  // which plan the list and the map's clicks are of: TP's SegmentBox at the head of its table bar
+  const kind = (
+    <Segmented value={type} label="Plan" look="accent" options={PLAN_NAMES.map((label, i) => {
+      const value = i as MissionType
+      // no mark on a changed one, by the maintainer: its tip says it
+      return vehicle && editor.isChanged(value) ? { value, label, tip: 'Not written to the vehicle yet' } : { value, label }
+    })} onChange={choosePlan} />
+  )
+  // Beside the map the panel is narrow, and it is over all the rest, across the panel; under the map there is room for it at the
+  // head of the bar, where it takes no height of its own
+  const beside = docking === 'Right'
   return (
     <>
-    {/* which plan the list and the map's clicks are of, over all the rest: TP's SegmentBox at the head of its table bar */}
-    <div className="plan-kind">
-      <Segmented value={type} label="Plan" look="accent" options={PLAN_NAMES.map((label, i) => {
-        const value = i as MissionType
-        // no mark on a changed one, by the maintainer: its tip says it
-        return vehicle && editor.isChanged(value) ? { value, label, tip: 'Not written to the vehicle yet' } : { value, label }
-      })} onChange={choosePlan} />
-    </div>
+    {beside && <div className="plan-kind">{kind}</div>}
     <div className="plan-bar">
+      {!beside && <div className="plan-kind inline">{kind}</div>}
       {type !== 2 && meters('WP Radius', s.wpRadius, units.dist, 76, type === 1 ? 'The radius a circle placed on the map starts with' : 'How near the vehicle has to come to a waypoint', (wpRadius) => setPlanSettings({ wpRadius }), 0)}
       {type === 0 && (!vehicle || vehicleClass === 'Plane') && meters('Loiter Radius', s.loiterRadius, units.dist, 76, 'The radius of a circle that has none of its own', (loiterRadius) => setPlanSettings({ loiterRadius }))}
       {type !== 1 && meters('Default Alt', s.defaultAlt, units.alt, 80, 'The altitude of what is added to the plan', (defaultAlt) => setPlanSettings({ defaultAlt }))}

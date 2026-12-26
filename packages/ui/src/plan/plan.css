@@ -73,6 +73,9 @@
 /* across its panel */
 .plan-kind{flex:none;padding:8px 8px 0}
 .plan-kind>.seg{width:100%}
+/* at the head of the bar, as wide as its words */
+.plan-kind.inline{padding:0;margin-right:4px}
+.plan-kind.inline>.seg{width:auto}
 .plan-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-height:44px;padding:5px 8px;flex:none}
 .plan-list{flex:1;min-height:0;display:flex;flex-direction:column;container:plan-list/inline-size}
 .plan-list>.head{display:flex;align-items:center;gap:10px;height:28px;flex:none;padding:0 14px 0 16px}
