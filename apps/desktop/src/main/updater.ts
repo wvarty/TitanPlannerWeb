@@ -12,6 +12,15 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { ImportProgress, UpdateCheck } from '@tgcs/core/api/platform.ts'
 import { compareVersions, isVersion, packageFor, parseChangeLog, parseChecksums } from '@tgcs/core/updates/release.ts'
+import { repository } from '@tgcs/core/api/webview.ts'
+
+/**
+ * Where updates come from: this repository's releases, as TP's are written into its app.config (UpdateLocationVersion and
+ * BetaUpdateLocationVersion, the latest release and the development build of Titan-Dynamics/TitanPlanner). The build may say another
+ * (`built`: TGCS_UPDATE_URL, which CI sets to the repository it runs in), and the setting `update_url` goes before both. One that is
+ * run from source, or by a test, has none: it is not the package an update would replace, and a test asks nothing of the internet.
+ */
+export const updateAddress = (built: string, packaged: boolean, tested: boolean): string => built || (packaged && !tested ? `${repository}/releases` : '')
 
 export interface UpdaterOptions {
   /** the releases page; '' turns updates off */

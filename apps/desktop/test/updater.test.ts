@@ -5,7 +5,17 @@ import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Updater, type UpdaterOptions } from '../src/main/updater.ts'
+import { updateAddress, Updater, type UpdaterOptions } from '../src/main/updater.ts'
+
+it('a packaged app looks at the repository’s releases, as TP’s app.config has its own; the build may say another, and one from source or under a test has none', () => {
+  const releases = 'https://github.com/Titan-Dynamics/TitanGCS/releases'
+  expect(updateAddress('', true, false)).toBe(releases)
+  expect(updateAddress('https://example.com/releases', true, false)).toBe('https://example.com/releases')
+  expect([updateAddress('', false, false), updateAddress('', true, true), updateAddress('', false, true)]).toEqual(['', '', ''])
+  // GitHub's layout, which TP's addresses have too: UpdateLocationVersion and BetaUpdateLocationVersion
+  expect(`${releases}/latest/download/version.txt`).toBe('https://github.com/Titan-Dynamics/TitanPlanner/releases/latest/download/version.txt'.replace('TitanPlanner', 'TitanGCS'))
+  expect(`${releases}/download/development-build/version.txt`).toBe('https://github.com/Titan-Dynamics/TitanPlanner/releases/download/development-build/version.txt'.replace('TitanPlanner', 'TitanGCS'))
+})
 
 let dir: string
 let server: Server

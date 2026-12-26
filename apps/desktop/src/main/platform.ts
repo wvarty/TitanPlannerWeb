@@ -8,7 +8,7 @@ import type { Flashing } from './flashing.ts'
 import { Importer } from './import.ts'
 import { clearLogs, logLimit } from './logging.ts'
 import type { Settings } from './settings.ts'
-import { Updater } from './updater.ts'
+import { updateAddress, Updater } from './updater.ts'
 import { underTest } from './errors.ts'
 
 declare const TGCS_UPDATE_URL: string
@@ -32,7 +32,7 @@ export function keepCrashes(): void {
 
 export function platformHandlers(settings: Settings, dataDir: string, flashing: Flashing): Handlers<typeof platformMethods> {
   const updater = new Updater({
-    address: () => settings.get('update_url') ?? TGCS_UPDATE_URL,
+    address: () => settings.get('update_url') ?? updateAddress(TGCS_UPDATE_URL, app.isPackaged, underTest),
     version: app.getVersion(), folder: join(app.getPath('userData'), 'update'), fetch: ((url: string, o: RequestInit) => net.fetch(url, o)) as typeof fetch,
     installed: installed(),
     restart(program) {
