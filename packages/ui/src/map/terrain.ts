@@ -3,6 +3,7 @@
  * which MapLibre drapes everything it draws over. The same heights as the profile's and the old 3D map's.
  */
 import { addProtocol, type Map as GlMap, type RasterDEMSourceSpecification, type RasterDEMTileSource } from 'maplibre-gl'
+import { isTouch } from '../stores/form.ts'
 import { services } from '../stores/index.ts'
 
 export const DEM = 'dem'
@@ -13,8 +14,13 @@ const AGAIN_MS = 4000
 const maps = new Set<GlMap>()
 let version = 0, again: ReturnType<typeof setTimeout> | undefined
 
+/**
+ * From how far out the ground has its heights. The map is flat from further out than zoom 10 (camera.ts), and there each tile
+ * takes cells of 26 MB that a phone has no memory for.
+ */
+const lowest = (): number => (isTouch() ? 9 : 5)
 const tiles = (): string[] => [`dem://${version}/{z}/{x}/{y}`]
-export const demSource = (): RasterDEMSourceSpecification => ({ type: 'raster-dem', tiles: tiles(), tileSize: 256, encoding: 'terrarium', minzoom: 5, maxzoom: 13 })
+export const demSource = (): RasterDEMSourceSpecification => ({ type: 'raster-dem', tiles: tiles(), tileSize: 256, encoding: 'terrarium', minzoom: lowest(), maxzoom: 13 })
 
 const lngOf = (x: number, z: number): number => (x / 2 ** z) * 360 - 180
 const latOf = (y: number, z: number): number => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI

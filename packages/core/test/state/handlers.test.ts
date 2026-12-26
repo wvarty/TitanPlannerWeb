@@ -34,6 +34,36 @@ describe('whose packets count', () => {
     near(cs, { rssi: 190, remrssi: 150, txbuffer: 90, rxerrors: 3, noise: 57, remnoise: 55, fixedp: 4, localsnrdb: 70, remotesnrdb: 50 })
     expect(cs.datetime).toBeLessThan(0)
   })
+  const stats = {
+    flags: 1 | 2 | 32 | 64, rx_LQ_rc: 98, rx_LQ_ser: 255, rx_rssi1: 62, rx_rssi2: 255, rx_snr1: 9, rx_snr2: 127,
+    tx_LQ_ser: 87, tx_rssi1: 71, tx_rssi2: 74, tx_snr1: -4, tx_snr2: 127,
+  }
+  it("takes a TitanLRS transmitter's report, a component of the vehicle", () => {
+    const { cs, read } = bind(new Rig())
+    expect([cs.mlrs_lq_up, cs.mlrs_mode]).toEqual([NaN, ''])
+    // as its src/tx_mavlink.cpp fills them in: what it doesn't know has the message's number for that
+    read('MLRS_RADIO_LINK_STATS', stats, 0, { sysid: 1, compid: 241 })
+    expect(cs).toMatchObject({
+      mlrs_lq_up: 98, mlrs_lq_up_mav: NaN, mlrs_rssi_up1: -62, mlrs_rssi_up2: NaN, mlrs_snr_up1: 9, mlrs_snr_up2: NaN,
+      mlrs_lq_down: 87, mlrs_rssi_down1: -71, mlrs_rssi_down2: -74, mlrs_snr_down1: -4, mlrs_snr_down2: NaN, mlrs_antenna_rx: 2, mlrs_antenna_tx: 3, mlrs_frequency1: NaN,
+    })
+    read('MLRS_RADIO_LINK_INFORMATION', {
+      type: 5, mode: 3, tx_power: 20, rx_power: 127, tx_frame_rate: 100, rx_frame_rate: 50, mode_str: '100HzF', band_str: 'FCC915', tx_receive_sensitivity: 112, rx_receive_sensitivity: 112,
+    }, 0, { sysid: 1, compid: 241 })
+    expect(cs).toMatchObject({
+      mlrs_type: 5, mlrs_power_tx: 20, mlrs_power_rx: NaN, mlrs_rate_up: 100, mlrs_rate_down: 50, mlrs_mode: '100HzF', mlrs_band: 'FCC915', mlrs_sensitivity_up: -112, mlrs_sensitivity_down: -112, mlrs_serial_up: NaN,
+    })
+    // out of reach
+    read('MLRS_RADIO_LINK_STATS', { ...stats, rx_LQ_rc: 0, rx_rssi1: 0 }, 0, { sysid: 1, compid: 241 })
+    expect([cs.mlrs_lq_up, cs.mlrs_rssi_up1]).toEqual([0, NaN])
+  })
+  it("another vehicle's radio is not this one's, and an RSSI not in dBm is not shown as dBm", () => {
+    const { cs, read } = bind(new Rig())
+    read('MLRS_RADIO_LINK_STATS', stats, 0, { sysid: 2, compid: 241 })
+    expect(cs.mlrs_lq_up).toBeNaN()
+    read('MLRS_RADIO_LINK_STATS', { ...stats, flags: 0, target_system: 1 }, 0, { sysid: 51, compid: 68 })
+    expect([cs.mlrs_lq_up, cs.mlrs_rssi_up1]).toEqual([98, NaN])
+  })
   it("in playback the vehicle's clock is the log's", () => {
     const rig = new Rig((v) => (v.playback = true))
     rig.read('ATTITUDE', {}, 5000)

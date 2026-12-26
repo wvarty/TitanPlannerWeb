@@ -13,6 +13,7 @@ import { Combobox } from '../components/Select.tsx'
 import { Tag } from '../components/Tag.tsx'
 import { useFlip } from '../theme/motion.ts'
 import { Icon } from '../theme/Icon.tsx'
+import { can, inBrowser, nativeLinks } from '../stores/browser.ts'
 import { link } from '../stores/clients.ts'
 import { baudKey, connect, connectAuto, disconnect, leave, linkQuality, reopen, useConnectOptions, useConnects, type Connecting } from '../stores/connect.ts'
 import { readSetting, useSetting } from '../stores/settings.ts'
@@ -22,6 +23,14 @@ import { useShellActions } from '../shell/actions.ts'
 import { AddedLinks, useEntries } from './AddLink.tsx'
 import { AutoListEditor, NetworkDiscovery } from './AutoListEditor.tsx'
 import { connectToService, networkLabel, useNetwork } from './auto-connect.ts'
+import { SendToLaptop } from './SendToLaptop.tsx'
+import { LaptopCard } from './JoinLaptop.tsx'
+import { useLaptop } from './laptop.ts'
+import { ShareCard } from './ShareCard.tsx'
+import { useTouch } from '../stores/form.ts'
+import { AllowPort } from './AllowPort.tsx'
+import { DesktopDownload } from './DesktopDownload.tsx'
+import { connectNative, useNativePorts } from './native.ts'
 import { listUsbRadios } from './radios.ts'
 import { bauds, isBluetooth, isFlightController, portName, qualityTone, rate } from './format.ts'
 
@@ -45,6 +54,7 @@ export function ConnectionPanel({ ref, going, onClose }: { ref?: Ref<HTMLElement
   const [auto, setAuto] = useSetting('auto_connect_usb', true) // TP's key
   const [dialog, setDialog] = useState<'options'>()
   const { ports, error } = useSerialPorts()
+  const touch = useTouch(), joined = useLaptop((s) => s.status === 'joined' || s.status === 'lost')
   const any = links.length > 0
   const free = ports.filter((p) => !links.some((l) => l.state !== 'closed' && l.label === p.path))
 
@@ -81,6 +91,11 @@ export function ConnectionPanel({ ref, going, onClose }: { ref?: Ref<HTMLElement
             </LinkCard>
           ))}
         </>}
+        {touch && <LaptopCard />}
+        {nativeLinks() && any && !joined && <SendToLaptop />}
+        {!inBrowser && any && <ShareCard />}
+        {/* the links are the laptop's while this device is joined to it */}
+        {!joined && <>
         {/* one that has no link yet: AUTO, and a radio that is being opened */}
         {connects.filter((c) => (c.quiet || c.canceling) && c.linkId === undefined).map((c) => (
           <Card key={c.id} className="lcard">
@@ -91,11 +106,17 @@ export function ConnectionPanel({ ref, going, onClose }: { ref?: Ref<HTMLElement
         ))}
         <Section title="Available endpoints:">{free.length > 0 && <LinkButton className="s12" data-tip="Listen on every serial port for a vehicle" disabled={connects.length > 0} onClick={() => void connectAuto()}>AUTO</LinkButton>}</Section>
         {free.map((p, i) => <SerialCard key={p.path} port={p} main={!any && i === 0 && isFlightController(p)} />)}
-        {free.length === 0 && <span className="s12 t2" role="status">{error ?? (ports.length ? 'All serial ports in use' : 'No serial ports')}</span>}
+        {nativeLinks() && <NativePorts />}
+        {!can.serial && <span className="s12 yl" role="status">{isSecureContext ? 'This browser can’t open serial ports. Use Chrome or Edge on a computer, or the desktop app.' : 'Serial ports need a page that came by https, or the desktop app.'}</span>}
+        {can.serial && free.length === 0 && !nativeLinks() && <span className="s12 t2" role="status">{error ?? (ports.length ? 'All serial ports in use' : inBrowser ? 'No serial ports allowed for this site' : 'No serial ports')}</span>}
+        {can.askPorts && can.serial && <div><AllowPort /></div>}
         <UsbRadios ports={ports} />
         <AddedLinks list={added} />
-        {!any && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
+        {!can.net && <span className="s12 t2">UDP and TCP links need the desktop app.</span>}
+        {!can.net && <DesktopDownload />}
+        {!any && can.serial && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
         <Announced />
+        </>}
         {(!options.getParams || options.readOnly) && (
           <span className="s12 yl">{[!options.getParams && 'Parameters not read', options.readOnly && 'Listen only'].filter(Boolean).join(', ')}</span>
         )}
@@ -160,7 +181,7 @@ function VehicleCard({ vehicle, active, onSwitch }: { vehicle: VehicleInfo; acti
   )
 }
 
-const kinds: Record<string, string> = { serial: 'Serial', tcp: 'TCP', udp: 'UDP, listening', udpcl: 'UDP client', ws: 'WebSocket', ble: 'Bluetooth', winusb: 'WinUSB' }
+const kinds: Record<string, string> = { serial: 'Serial', tcp: 'TCP', udp: 'UDP, listening', udpcl: 'UDP client', ws: 'WebSocket', ble: 'Bluetooth', winusb: 'WinUSB', native: 'USB or network' }
 /** A component of the link itself, as a TitanLRS TX or receiver: chosen as a vehicle is, for its parameters. */
 function LinkPart({ part, active, onSwitch }: { part: VehicleInfo; active: boolean; onSwitch(): void }) {
   return (
@@ -178,6 +199,7 @@ function LinkCard({ link: l, connecting, port, children }: { link: LinkInfo; con
   // nothing comes over a lost link: its count of what came is no quality any more
   const quality = lost ? 0 : linkQuality(l)
   const again = lost ? reopen(l.id) : undefined
+  const theirs = useLaptop((s) => s.status === 'joined' || s.status === 'lost')
   return (
     <Card data-flip={l.id} className="lcard" aria-label={l.label}>
       <div className="fx g8" style={{ height: 26 }}>
@@ -185,7 +207,7 @@ function LinkCard({ link: l, connecting, port, children }: { link: LinkInfo; con
         <span className="bb el">{port && portName(port) !== l.label ? `${portName(port)} on ${l.label}` : l.label}</span>
         <span className="grow" />
         {again && <Button size="small" onClick={() => void again()}>Connect</Button>}
-        {connecting ? <Button size="small" disabled={connecting.canceling} onClick={() => connecting.cancel()}>Cancel</Button>
+        {theirs ? null : connecting ? <Button size="small" disabled={connecting.canceling} onClick={() => connecting.cancel()}>Cancel</Button>
           : <Button size="small" onClick={() => void (lost ? disconnect(l.id) : leave(l.id))}>{lost ? 'Dismiss' : l.state === 'playback' ? 'Close' : 'Disconnect'}</Button>}
       </div>
       {connecting ? <>
@@ -246,6 +268,19 @@ function Announced() {
     </>
   )
 }
+/** What the Android app has plugged in: a module is woken at its own speed, an autopilot is opened as it is. */
+function NativePorts() {
+  const ports = useNativePorts((s) => s.ports), links = useLinkList(), busy = useNativePorts((s) => s.busy)
+  const free = ports.filter((p) => !links.some((l) => l.state !== 'closed' && l.label === p.label))
+  if (!free.length) return <span className="s12 t2" role="status">{ports.length ? 'All USB devices in use' : 'Plug in a TitanLRS TX or an autopilot by USB'}</span>
+  return free.map((p) => (
+    <Card row key={p.id}>
+      <Icon name={p.net ? 'net' : 'plug'} className="t2" />
+      <div className="col grow"><span className="bb el">{p.label}</span><span className="s12 t2 el">{busy === p.id ? 'Looking for its speed' : p.net ? 'UDP over USB' : 'USB serial'}</span></div>
+      <Button size="small" variant="primary" busy={busy === p.id} disabled={busy !== undefined} aria-label={`Connect to ${p.label}`} onClick={() => void connectNative(p)}>Connect</Button>
+    </Card>
+  ))
+}
 /** Devices whose driver is WinUSB, on Windows: TP's WINUSB_VID_… ports. */
 function UsbRadios({ ports }: { ports: SerialPortInfo[] }) {
   const links = useLinkList()
@@ -275,8 +310,7 @@ function OptionsDialog({ onClose }: { onClose(): void }) {
         <Checkbox checked={getParams} onChange={(on) => useConnectOptions.setState({ getParams: on })}>Get the parameters when connecting</Checkbox>
         <Checkbox checked={readOnly} onChange={(on) => useConnectOptions.setState({ readOnly: on })}>Listen only: send nothing to the vehicle</Checkbox>
       </section>
-      <NetworkDiscovery />
-      <AutoListEditor />
+      {!inBrowser && <><NetworkDiscovery /><AutoListEditor /></>}
     </Dialog>
   )
 }

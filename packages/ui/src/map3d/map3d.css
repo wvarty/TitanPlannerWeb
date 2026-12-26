@@ -2,6 +2,8 @@
 .m3d:active{cursor:grabbing}
 .m3d .tools{position:absolute;inset:12px 12px auto;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
 .m3d .tools>*{pointer-events:auto;flex:none}
+/* on glass over the sky the secondary text is too faint */
+.m3d .tools .sg:not(.sel){color:var(--t1)}
 .m3d .hudover{position:absolute;inset:0;pointer-events:none}
 .m3d .adsb-tip{position:absolute;pointer-events:none;background:var(--tk-overlay-background);border-radius:var(--r3);padding:6px 9px;white-space:pre;font-size:12px;line-height:1.45;color:var(--t1);box-shadow:var(--shade-toast)}
 .m3d .nerds{position:absolute;right:12px;top:56px;width:248px;max-height:calc(100% - 68px);overflow:auto;background:var(--glass-dark);color:var(--tk-stats-text);border-radius:var(--r3);padding:10px 12px;font-size:12px;line-height:1.4;cursor:default}

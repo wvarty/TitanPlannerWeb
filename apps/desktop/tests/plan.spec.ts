@@ -211,11 +211,19 @@ test('picking with a box, deleting, the menu and the plan that stays', async ({ 
   await page.getByRole('button', { name: 'Add a waypoint between 1 and 2' }).click()
   await expect(rows(page)).toHaveCount(4)
   await page.keyboard.press(undo)
-  // a card dragged by its handle, past the last
-  const first = (await page.locator('.wp-card .hold').nth(0).boundingBox())!, last = (await page.locator('.wp-card').nth(2).boundingBox())!
+  await expect(rows(page)).toHaveCount(3)
+  // a card dragged by its handle, past the last: at the lower edge the rest of the list comes by
+  const list = page.locator('.wp-list')
+  await list.evaluate((l) => { l.scrollTop = 0 })
+  await page.waitForTimeout(300)
+  const first = (await page.locator('.wp-card .hold').nth(0).boundingBox())!, box = (await list.boundingBox())!
   await page.mouse.move(first.x + 8, first.y + 10)
   await page.mouse.down()
-  await page.mouse.move(first.x + 8, last.y + last.height, { steps: 5 })
+  await page.mouse.move(first.x + 8, box.y + box.height - 4, { steps: 5 })
+  await expect.poll(() => list.evaluate((l) => {
+    const top = (n: number) => l.querySelector(`[aria-posinset="${n}"]`)?.getBoundingClientRect().top ?? 0
+    return top(1) - top(3)
+  })).toBeGreaterThan(0)
   await page.mouse.up()
   expect([await lat(1), await lat(2), await lat(3)]).toEqual([before[1], before[2], before[0]])
   await page.keyboard.press(undo)
@@ -306,10 +314,13 @@ test('home, measuring, the polygon’s card, the profile, the style and the dock
   await style.getByRole('button', { name: 'OK' }).click()
   await expect(style).toBeHidden()
 
-  await page.getByRole('button', { name: 'Switch Docking' }).click()
-  await expect(page.getByRole('separator', { name: 'Size of the list' })).toHaveAttribute('aria-orientation', 'vertical')
-  await expect(rows(page)).toHaveCount(2)
+  // beside the map at first, and under it when asked
+  const size = page.getByRole('separator', { name: 'Size of the list' })
+  await expect(size).toHaveAttribute('aria-orientation', 'vertical')
   await shot(page, 'plan-right')
+  await page.getByRole('button', { name: 'Switch Docking' }).click()
+  await expect(size).toHaveAttribute('aria-orientation', 'horizontal')
+  await expect(rows(page)).toHaveCount(2)
 })
 
 test.describe('with a vehicle', () => {
@@ -416,7 +427,7 @@ test.describe('the cards beside the map', () => {
       const a = (await card(from).locator('.hold').boundingBox())!, b = (await card(to).boundingBox())!
       await page.mouse.move(a.x + 6, a.y + a.height / 2)
       await page.mouse.down()
-      await page.mouse.move(a.x + 6, to > from ? b.y + b.height - 6 : b.y + 6, { steps: 8 })
+      await page.mouse.move(a.x + 6, b.y + b.height / 2, { steps: 8 })
       await page.waitForTimeout(280)
       await end()
       await page.waitForTimeout(280)
@@ -428,6 +439,8 @@ test.describe('the cards beside the map', () => {
       expect(second.y).toBeLessThan(held.y)
       await shot(page, 'plan-cards-drag')
       await page.keyboard.press('Escape')
+      // let go of once it is back: over it, that would be a click, which opens it
+      await page.waitForTimeout(280)
       await page.mouse.up()
     })
     expect(await alts()).toBe('10 20 30 40 50 60')

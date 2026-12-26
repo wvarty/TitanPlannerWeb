@@ -5,7 +5,7 @@
 import type { MavFrame } from '../mavlink/frame.ts'
 import {
   EKF_STATUS_FLAGS, ESTIMATOR_STATUS_FLAGS, FENCE_BREACH, GPS_FIX_TYPE, HL_FAILURE_FLAG, MAV_FRAME, MAV_MODE_FLAG,
-  MAV_POWER_STATUS, MAV_SENSOR_ORIENTATION, MAV_STATE, MAV_TYPE, PID_TUNING_AXIS,
+  MAV_POWER_STATUS, MAV_SENSOR_ORIENTATION, MAV_STATE, MAV_TYPE, MLRS_RADIO_LINK_STATS_FLAGS, PID_TUNING_AXIS,
 } from '../mavlink/generated/enums.ts'
 import type { MavMessageName, MavMessages } from '../mavlink/payload.ts'
 import type { CurrentState } from './current-state.ts'
@@ -27,6 +27,9 @@ export function isForVehicle(cs: CurrentState, frame: MavFrame): boolean {
   const { sysid, compid } = cs.vehicle
   if (frame.sysid === sysid && frame.compid === compid) return true
   if (frame.is('RADIO') || frame.is('RADIO_STATUS')) return true
+  // a radio's own report: TitanLRS sends it as a component of the vehicle, mLRS under a number of its own and names the vehicle
+  if (frame.is('MLRS_RADIO_LINK_STATS')) return frame.sysid === sysid || frame.as('MLRS_RADIO_LINK_STATS').target_system === sysid
+  if (frame.is('MLRS_RADIO_LINK_INFORMATION')) return frame.sysid === sysid || frame.as('MLRS_RADIO_LINK_INFORMATION').target_system === sysid
   return frame.sysid === sysid && frame.is('NAMED_VALUE_FLOAT') && cs.options.propagateNamedFloats
 }
 
@@ -176,6 +179,51 @@ function radio(cs: CurrentState, m: MavMessages['RADIO_STATUS']): void {
   cs.noise = m.noise
   cs.remnoise = m.remnoise
   cs.fixedp = m.fixed
+}
+
+const U8_MAX = 255
+const I8_MAX = 127
+/** NaN in place of the number a message has for "unknown". */
+const unless = (unknown: number, v: number): number => (v === unknown ? NaN : v)
+
+/**
+ * tools/mavgen/message_definitions/storm32.xml MLRS_RADIO_LINK_STATS. "Rx" is the vehicle's end, so what it receives is the uplink.
+ * Without RSSI_DBM the RSSI is in units of the radio's own, from 0 to 254, and is not shown as dBm.
+ */
+function radioLinkStats(cs: CurrentState, m: MavMessages['MLRS_RADIO_LINK_STATS']): void {
+  const has = (flag: number) => (m.flags & flag) !== 0
+  // 0 is no reception
+  const dbm = (v: number) => (!has(MLRS_RADIO_LINK_STATS_FLAGS.RSSI_DBM) || v === 0 || v === U8_MAX ? NaN : -v)
+  cs.mlrs_lq_up = unless(U8_MAX, m.rx_LQ_rc)
+  cs.mlrs_lq_up_mav = unless(U8_MAX, m.rx_LQ_ser)
+  cs.mlrs_rssi_up1 = dbm(m.rx_rssi1)
+  cs.mlrs_rssi_up2 = dbm(m.rx_rssi2)
+  cs.mlrs_snr_up1 = unless(I8_MAX, m.rx_snr1)
+  cs.mlrs_snr_up2 = unless(I8_MAX, m.rx_snr2)
+  cs.mlrs_lq_down = unless(U8_MAX, m.tx_LQ_ser)
+  cs.mlrs_rssi_down1 = dbm(m.tx_rssi1)
+  cs.mlrs_rssi_down2 = dbm(m.tx_rssi2)
+  cs.mlrs_snr_down1 = unless(I8_MAX, m.tx_snr1)
+  cs.mlrs_snr_down2 = unless(I8_MAX, m.tx_snr2)
+  cs.mlrs_antenna_rx = has(MLRS_RADIO_LINK_STATS_FLAGS.RX_RECEIVE_ANTENNA2) ? 2 : 1
+  // 3 for both; with neither the first is assumed
+  cs.mlrs_antenna_tx = (has(MLRS_RADIO_LINK_STATS_FLAGS.TX_TRANSMIT_ANTENNA1) ? 1 : 0) + (has(MLRS_RADIO_LINK_STATS_FLAGS.TX_TRANSMIT_ANTENNA2) ? 2 : 0) || 1
+  cs.mlrs_frequency1 = unless(0, m.frequency1)
+  cs.mlrs_frequency2 = unless(0, m.frequency2)
+}
+/** The same file's MLRS_RADIO_LINK_INFORMATION: "tx" is from the ground, but for a sensitivity, which is of the end that receives. */
+function radioLinkInformation(cs: CurrentState, m: MavMessages['MLRS_RADIO_LINK_INFORMATION']): void {
+  cs.mlrs_type = m.type
+  cs.mlrs_mode = m.mode_str
+  cs.mlrs_band = m.band_str
+  cs.mlrs_power_tx = unless(I8_MAX, m.tx_power)
+  cs.mlrs_power_rx = unless(I8_MAX, m.rx_power)
+  cs.mlrs_rate_up = unless(0, m.tx_frame_rate)
+  cs.mlrs_rate_down = unless(0, m.rx_frame_rate)
+  cs.mlrs_serial_up = unless(0, m.tx_ser_data_rate)
+  cs.mlrs_serial_down = unless(0, m.rx_ser_data_rate)
+  cs.mlrs_sensitivity_up = -unless(0, m.rx_receive_sensitivity)
+  cs.mlrs_sensitivity_down = -unless(0, m.tx_receive_sensitivity)
 }
 
 const PID_SRATE: Readonly<Record<number, keyof StateFields>> = {
@@ -541,6 +589,8 @@ const handlers: { readonly [N in MavMessageName]?: Handler<N> } = {
     cs.aspd_error = m.aspd_error / 100
     cs.xtrack_error = m.xtrack_error
   },
+  MLRS_RADIO_LINK_STATS: radioLinkStats,
+  MLRS_RADIO_LINK_INFORMATION: radioLinkInformation,
   RPM(cs, m) {
     cs.rpm1 = m.rpm1
     cs.rpm2 = m.rpm2

@@ -8,7 +8,7 @@ export interface Transport {
   readonly id: string
   /** as the Connection panel shows it */
   readonly label: string
-  readonly kind: 'serial' | 'tcp' | 'udp' | 'udpcl' | 'ws' | 'file' | 'ble' | 'winusb' | 'mavlink' | 'test'
+  readonly kind: 'serial' | 'tcp' | 'udp' | 'udpcl' | 'ws' | 'file' | 'ble' | 'winusb' | 'native' | 'mavlink' | 'test'
   open(): Promise<void>
   close(): Promise<void>
   write(data: Uint8Array): Promise<void>

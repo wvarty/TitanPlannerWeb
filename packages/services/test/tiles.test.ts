@@ -137,16 +137,18 @@ describe('tiles', () => {
       const net = slow(30, true)
       const { host, client } = hostWith(net.fetch)
       await client.call('services.configure', { customUrl: 'https://tiles.example/{z}/{x}/{y}' })
-      const all = Array.from({ length: 300 }, (_, i) => host.tile('Custom', 9, i, 0).then(() => 'loaded', () => 'dropped'))
-      await expect.poll(() => net.asked.length).toBe(8)
-      await sleep(50)
+      let dropped = 0
+      const all = Array.from({ length: 300 }, (_, i) => host.tile('Custom', 9, i, 0).then(() => 'loaded', () => (dropped++, 'dropped')))
+      // 8 are loading and 64 wait
+      await expect.poll(() => dropped, { timeout: 5000 }).toBe(300 - 8 - 64)
+      expect(net.asked.length).toBe(8)
       net.release()
       const got = await Promise.all(all)
-      // the first 8 were already loading; of the rest, the newest are kept
-      expect(got.slice(0, 8).every((g) => g === 'loaded')).toBe(true)
-      expect(got.slice(8, 300 - 64).every((g) => g === 'dropped')).toBe(true)
-      expect(got.slice(300 - 64).every((g) => g === 'loaded')).toBe(true)
-      expect(net.asked.length).toBeLessThan(80)
+      expect(got.filter((g) => g === 'loaded').length).toBe(8 + 64)
+      expect(net.asked.length).toBe(8 + 64)
+      // each is looked for on disk first, and a few of those answers overtake others: the newest are kept, but for some at the border
+      expect(got.slice(24, 300 - 64 - 24).every((g) => g === 'dropped')).toBe(true)
+      expect(got.slice(300 - 64 + 24).every((g) => g === 'loaded')).toBe(true)
     })
     it('gives up on a server that does not answer within 5 seconds, as TP, and goes on with the others', async () => {
       const base = await localServer((req, res) => {

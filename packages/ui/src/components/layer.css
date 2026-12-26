@@ -1,0 +1,6 @@
+/* a browser without popovers (layer.ts) */
+@supports not selector(:popover-open){
+  [popover]{position:fixed;z-index:1000}
+  [popover]:not([data-shown]){display:none!important}
+  .sheet-scrim[data-shown]{display:flex}
+}

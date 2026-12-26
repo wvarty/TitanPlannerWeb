@@ -10,3 +10,4 @@ playwright-report/
 .builds/
 .cache/
 release/
+.vercel/

@@ -1,3 +1,4 @@
+import { useForm } from '../../stores/form.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fieldInfo, itemList } from '@tpn/core/state/field-info.ts'
 import { unitMultiplier } from '@tpn/core/util/units.ts'
@@ -47,6 +48,8 @@ export function useHud(clear = false, overMap = false) {
   const units = useUnits()
   const fast = useFast(vehicle?.key)
   const aspect = useAspect()
+  // a phone has both right beside it
+  const phone = useForm((s) => s.form === 'phone')
   const items = useSettingsFrom(ITEM)
   const [warnVolts] = useSetting('speechbatteryvolt', 0)
   const [warnPercent] = useSetting('speechbatterypercent', 0)
@@ -87,8 +90,8 @@ export function useHud(clear = false, overMap = false) {
   const choices = useMemo<HudChoices>(() => ({ textSize: textSizes.find((s) => s.label === textName)?.id ?? 'medium', altGround: brown, vignette, color }), [textName, brown, vignette, color])
   const options = useMemo<HudOptions>(() => {
     const own = view.options(choices)
-    return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...(overMap && { overMap }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide]) }
-  }, [view, choices, clear, overMap, tokens, parts])
+    return { ...defaultHudOptions, ...(clear && { background: 'none' as const }), ...(overMap && { overMap }), ...own, hide: new Set([...(own.hide ?? []), ...parts.hide, ...(phone ? ['battery', 'link'] as const : [])]) }
+  }, [view, choices, clear, overMap, tokens, parts, phone])
   return { data: shown, options, aspect, showCells, view, choices, itemsMenu: parts.menu }
 }
 

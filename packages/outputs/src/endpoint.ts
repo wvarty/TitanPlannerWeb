@@ -5,7 +5,7 @@ import { networkInterfaces } from 'node:os'
 import type { Endpoint, Tone } from '@tpn/core/api/outputs.ts'
 import type { Transport, TransportState } from '@tpn/core/link/transport.ts'
 import { BaseTransport, netError } from '@tpn/transports/base.ts'
-import { SerialTransport, TcpTransport, UdpClientTransport, UdpTransport } from '@tpn/transports/index.ts'
+import { RadioTransport, SerialTransport, TcpTransport, UdpClientTransport, UdpTransport } from '@tpn/transports/index.ts'
 
 /** A TCP server: everyone who connects gets all of it. It is open while there is somebody. */
 export class TcpHost extends BaseTransport {
@@ -118,6 +118,7 @@ export function openEndpoint(to: Endpoint): Transport {
     case 'tcplisten': return new TcpHost(to.port, to.local)
     case 'udp': return new UdpTransport(to.port)
     case 'udpcl': return new UdpClientTransport(to.host, to.port)
+    case 'native': return new RadioTransport('native', to.id, to.label)
     case 'multicast': return new MulticastTransport(to)
   }
 }
@@ -127,6 +128,7 @@ export function nameOf(to: Endpoint): string {
     case 'serial': return to.path
     case 'tcplisten': return `TCP port ${to.port}`
     case 'udp': return `UDP port ${to.port}`
+    case 'native': return to.label
     case 'multicast': return `${to.group}:${to.port}`
     default: return `${to.host}:${to.port}`
   }

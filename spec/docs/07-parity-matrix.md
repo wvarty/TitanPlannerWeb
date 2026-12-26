@@ -422,6 +422,26 @@ Blocked on D-03 and D-04.
 | P-SYS-06 | Start-up: window appears whole and soon | `MainV2.cs` |  | `desktop` | performance budget | 2 |<!--s--> todo |  |
 | P-SYS-07 | CI: build, test, package, checksums, release notes | `.github/workflows/main.yml` |  | `ci` | CI green | 0 |<!--s--> todo |  |
 
+## P-MOB. Phone and tablet
+
+Not in TP: an agreed addition (D-15). The phases are those of `13-mobile.md`, M0 to M7, and the mocks are in `reference/mobile/`.
+
+| ID | Feature | TP source | Mock | Module | Proof | Phase | Status | Proven by |
+|---|---|---|---|---|---|---|---|---|
+| P-MOB-01 | The base: the app in a browser, on `development`, with the desktop app as it was |  |  | `web` | U; E: `check`, `test:e2e`, `test:web` | M0 |<!--s--> in progress: E missing | web.spec and check pass; the desktop app's pictures were not compared with those from before |
+| P-MOB-02 | A TitanLRS TX module on the phone's USB: found, woken, connected at its speed, and again after the cable was out |  | `Connect`, `Found`, `Link` | `mobile`, `core/link` | U; H on a phone, with a handset and without | M1 |<!--s--> in progress: H missing | native.test: a made-up module is woken and its speed found. The Android project has not been compiled |
+| P-MOB-03 | Parameters in the background: flying never waits for them |  | `Ready` | `core/params`, `ui` | E; H on a phone | M1 |<!--s--> in progress: H missing | Params_BG is on for touch; no phone was tried |
+| P-MOB-04 | Layout by the device: desktop, phone or tablet, with a setting over it; every screen of the rail and every FLY tab within reach |  | `More`, `AllTabs`, `Tools` | `ui` | E at five sizes; V: the desktop unchanged | M2 |<!--s--> in progress: V missing | touch.test; touch.spec |
+| P-MOB-05 | Shared parts for touch: sheets, stepper, number pad, safe areas, the least sizes |  | `TouchRules`, `Altitude` | `ui/components` | E: every screen at five sizes, no target under 44 | M2 |<!--s--> in progress: E missing | touch.spec covers the frame and FLY, not every screen; docs/parity/mobile.md has the gaps |
+| P-MOB-06 | The slide: sends at 90% of its way, and nothing when let go sooner or canceled |  | `Slide`, `Arm`, `Modes` | `ui/components` | U; E | M2 |<!--s--> done | touch.test: 90% of the way; touch.spec: sent at the end, and nothing when let go sooner or canceled |
+| P-MOB-07 | FLY on a phone, upright and on its side: top bar, HUD, map, panel, commands, the ring, Go here |  | `Fly`, `Dashboard`, `Tile`, `Actions`, `PressAndHold`, `GoHere`, `LandscapeFly`, `LandscapeVideo` | `ui/fly` | S: a flight with touch alone; H over the module | M3 |<!--s--> in progress: H missing | touch.sitl.spec: armed, taken off, sent to a point, brought home and disarmed with touch alone; touch.spec |
+| P-MOB-08 | What shows when the cable, the aircraft or the laptop is lost; no heartbeats once the app has stopped |  | `CableOut`, `NoAircraft`, `NoLaptop` | `ui/fly`, `mobile` | S; H on a phone | M3 |<!--s--> in progress: S, H missing | NoLaptop seen with the server stopped; the direction to the aircraft is built and not tested |
+| P-MOB-09 | FLY and video on a tablet, both ways up, and at 8 inches |  | `TabletFly`, `TabletUpright`, `TabletVideo`, `Tablet8` | `ui/fly` | S at three sizes; H | M4 |<!--s--> in progress: S, H missing | touch.spec at two tablet sizes, with a made-up vehicle |
+| P-MOB-10 | PLAN with touch: a waypoint under the crosshair, the list, Read and Write, Offline Maps |  | `Plan`, `PlanAdd`, `OfflineMaps`, `TabletPlan` | `ui/plan` | S: made, written, read back and flown | M5 |<!--s--> in progress: S missing | seen with a made-up vehicle |
+| P-MOB-11 | SETUP, TOOLS, PreFlight, the surface check read out loud, Search and parameters with touch |  | `Setup`, `Tools`, `PreFlight`, `Surfaces`, `Search`, `Param`, `TabletParams` | `ui` | S: a parameter found, changed and written | M5 |<!--s--> in progress: S missing | seen with a made-up vehicle; the surface check read out loud is built and not tested |
+| P-MOB-12 | Joined to a laptop: view or control, one in control at a time, and what a viewer may call decided by the server |  | `LaptopConnection`, `Join`, `Joined` | `desktop`, `ui` | U: a viewer refused by the server; S with the Wi-Fi cut | M6 |<!--s--> done | share.test: a viewer and a tampered message refused by the server; share.sitl.test: flown by the device, which then drops off; share.spec: the code read from the screen, handed over, taken back |
+| P-MOB-13 | In the field: sun, gloves, heat, battery, an hour's flight, a phone that goes to sleep |  |  | `mobile` | H | M7 |<!--s--> todo |  |
+
 ## P-FIX. Fixes the fork made over upstream
 
 Each line below is behaviour TP corrected. A rewrite can reintroduce any of them. **Write one regression test per line**, in the phase that builds the feature it concerns. The text is from `reference/TP_CHANGES.md`.

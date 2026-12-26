@@ -7,6 +7,7 @@
  * press goes to what is there now.
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { showLayer } from '../components/layer.ts'
 import { token } from './tokens.ts'
 
 /** The theme's times, in ms, and how things slow down. Each movement asks for them as it starts. */
@@ -96,9 +97,9 @@ function leave(el: HTMLElement, way: Leaving): void {
   copy.classList.add('leaving')
   copy.inert = true
   copy.ariaHidden = 'true'
-  copy.popover = 'manual'
+  copy.setAttribute('popover', 'manual')
   document.body.append(copy)
-  copy.showPopover()
+  showLayer(copy)
   const { to, share } = ways[way]
   const gone = () => copy.remove()
   const delay = fillUp(copy)
@@ -270,7 +271,7 @@ export function usePanel(box: RefObject<HTMLElement | null>, open: boolean, done
 /** Changes every color at once, the new ones spreading from the last press. `change` is always run, whatever can be shown. */
 export function spread(change: () => void): void {
   const from = lastPress()
-  if (still() || !from) return change()
+  if (still() || !from || !('startViewTransition' in document)) return change() // Safari before 18
   const far = Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y))
   const view = document.startViewTransition(change)
   view.ready.then(() => {

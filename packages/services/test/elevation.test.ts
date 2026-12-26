@@ -93,6 +93,20 @@ describe('SRTM downloads', () => {
     return new Uint8Array(readFileSync(file))
   }
   const links = (...names: string[]) => new Response(names.map((n) => `<a href="${n}">${n}</a>`).join('\n'))
+  it('reads a cell once for all the points that waited for it', async () => {
+    const zip = await cell()
+    const e = service(tempDir(), fakeFetch((url) => (url === SRTM1_URL ? links('S36E149.hgt.zip') : new Response(zip))).fetch)
+    let read = 0
+    const get = e.grids.get.bind(e.grids)
+    e.grids.get = (key, load) => get(key, async () => {
+      const g = await load()
+      if (g && key === 'S36E149.hgt') read++
+      return g
+    })
+    const heights = await Promise.all(Array.from({ length: 200 }, (_, i) => e.altitude(-35.5, 149.1 + i / 1000)))
+    expect(heights.every((h) => h?.alt === 600)).toBe(true)
+    expect(read).toBe(1)
+  })
   it('looks in SRTM1, then in the SRTM3 folders, and unpacks the cell', async () => {
     const zip = await cell()
     const net = fakeFetch((url) => {

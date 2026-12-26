@@ -287,15 +287,14 @@ test('each item of the map’s menu', async ({ started: { app, page, userData } 
   await land.getByRole('button', { name: 'Remove sequence' }).click()
   await expect(land).toHaveCount(0)
   for (const name of all.filter((x) => x.startsWith('Insert > Advanced > ')).map((x) => x.split(' > ')[2]!)) {
-    if (name === 'Fix mission top/bottom') continue // a plugin's: plugins.spec
     await menu('Insert', 'Advanced', name)
     const w = page.getByRole('dialog').or(page.getByRole('alertdialog')).last()
     await expect(w, name).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog').or(page.getByRole('alertdialog')), name).toHaveCount(0)
   }
-  // plugins' items, each pressed in its own test: plugins.spec, plugins-tools.spec
-  expect(all.filter((x) => !pressed.has(x))).toEqual(['Insert > Advanced > Fix mission top/bottom', 'Map Tool > Make Terrain DAT'])
+  // a plugin's item, pressed in its own test: plugins-tools.spec. Fix mission top/bottom is there once its plugin is turned on
+  expect(all.filter((x) => !pressed.has(x))).toEqual(['Map Tool > Make Terrain DAT'])
 
   // what a fence and the rally points have under Insert
   const tab = (name: RegExp) => page.getByRole('radio', { name }).click()

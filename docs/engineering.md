@@ -14,6 +14,8 @@ pnpm is not assumed to be on the PATH; `corepack pnpm …` uses the version pinn
 | `corepack pnpm typecheck` / `lint` / `test` | Checks; `check` runs all three |
 | `corepack pnpm test:sitl` | Integration tests against ArduPilot SITL (`TPN_SITL_DIR`, see `packages/transports/test/sitl.ts`) |
 | `corepack pnpm test:e2e` | Playwright driving the built Electron app |
+| `corepack pnpm web` / `web:build` / `web:start` | The app for a browser: from source, built, or the build served |
+| `corepack pnpm test:web` | Playwright driving it in this computer's Chrome, hidden |
 | `corepack pnpm gen:mavlink` | Regenerate the MAVLink dialect |
 
 ## Processes and packages
@@ -23,6 +25,8 @@ renderer (packages/ui)  ──MessagePort──  link host (apps/desktop/src/lin
         │  └────────────MessagePort──  services (apps/desktop/src/services): tiles, elevation, SITL, logs, firmware
         └──────────────MessagePort──  main (apps/desktop/src/main): windows, dialogs, settings, files
 ```
+
+In a browser (`apps/web`) the link host and the services are web workers, and the page does what main does: `docs/adr/0015-browser.md`.
 
 - `packages/core` has no Node, Electron or DOM imports (lint enforces it). Everything about MAVLink and vehicles is here, as plain classes and functions with tests.
 - `packages/transports` implements core's `Transport` on Node. `packages/services` is the Node-side services. `packages/ui` is React, and knows only `core`.

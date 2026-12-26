@@ -2,6 +2,7 @@ import './Toast.css'
 import { useLayoutEffect, useRef } from 'react'
 import { Icon } from '../theme/Icon.tsx'
 import { useFlip, useLeave } from '../theme/motion.ts'
+import { hideLayer, layerShown, showLayer } from './layer.ts'
 import { LinkButton } from './Button.tsx'
 import { dismissToast, useToasts, type ShownToast } from './toasts.ts'
 
@@ -32,8 +33,8 @@ export function ToastHost() {
     // again for each: the last thing shown is on top, above a window opened meanwhile
     const box = el.current
     if (!box) return
-    if (box.matches(':popover-open')) box.hidePopover()
-    if (toasts.length) box.showPopover()
+    if (layerShown(box)) hideLayer(box)
+    if (toasts.length) showLayer(box)
   }, [toasts])
   useFlip(el)
   return <div className="toasts" ref={el} popover="manual">{toasts.map((t) => <Toast key={t.id} toast={t} />)}</div>

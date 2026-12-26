@@ -6,6 +6,7 @@ import type { BuildOptions, Plugin } from 'esbuild'
 import { build } from 'esbuild'
 import { build as viteBuild, type InlineConfig, type Plugin as VitePlugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { config as web } from '../../web/scripts/vite.ts'
 
 export const root = join(import.meta.dirname, '..')
 /** Where the build goes. scripts/e2e.ts gives each run of the tests one of its own, as a build starts by emptying this. */
@@ -124,6 +125,8 @@ export async function copyPython(): Promise<void> {
 
 export async function run(): Promise<void> {
   await rm(dist, { recursive: true, force: true })
-  await Promise.all([...nodeBuilds.map((o) => build(o)), viteBuild(renderer), copyNative(), copyPython()])
+  await Promise.all([...nodeBuilds.map((o) => build(o)), viteBuild(renderer),
+    // the page that a phone joined to this app gets
+    viteBuild({ ...web, build: { ...web.build, outDir: join(dist, 'web'), sourcemap: false } }), copyNative(), copyPython()])
 }
 if (import.meta.main) await run()

@@ -6,6 +6,7 @@ import { createContext, use, useEffect, useRef, useState, type MouseEvent as Rea
 import { AJAXError, config, Map as GlMap, type MapMouseEvent, type StyleSpecification } from 'maplibre-gl'
 import type { MapProvider } from '@tpn/core/api/services.ts'
 import { IconButton, Pill } from '../components/index.ts'
+import { tileUrl } from '../stores/browser.ts'
 import { readSetting, services, writeSetting } from '../stores/index.ts'
 import { blenderControls, dress, sky } from './camera.ts'
 import { scaleBar } from './scale.ts'
@@ -63,7 +64,7 @@ const BLOCKED = 'blocks this app'
 export function providerStyle(p: MapProvider | undefined): StyleSpecification {
   const ids = p ? (p.layers?.length ? p.layers : [p.id]) : []
   const source = (id: string, maxzoom: number) => ({
-    type: 'raster' as const, tiles: [`tile://${encodeURIComponent(id)}/{z}/{x}/{y}`], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom,
+    type: 'raster' as const, tiles: [tileUrl(id, '{z}', '{x}', '{y}')], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom,
     ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
   })
   // Under the map's own pictures, the same from far fewer and coarser tiles, which are there at once and stay: the ground is

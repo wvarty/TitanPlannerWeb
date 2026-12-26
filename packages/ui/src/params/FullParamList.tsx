@@ -5,9 +5,10 @@ import { formatParam } from '@tpn/core/params/files.ts'
 import type { ParamNode } from '@tpn/core/params/names.ts'
 import type { ParamRow } from '@tpn/core/params/table.ts'
 import {
-  Button, Checkbox, cx, EmptyState, IconButton, MenuButton, Icon, showMessage, Splitter, Tree, useContextMenu, VirtualTable, type Column, type MenuEntry, type TreeNode, type VirtualTableHandle,
+  Button, Checkbox, cx, Dialog, EmptyState, IconButton, MenuButton, Icon, showMessage, Splitter, Tree, useContextMenu, VirtualTable, type Column, type MenuEntry, type TreeNode, type VirtualTableHandle,
 } from '../components/index.ts'
 import { useShortcut } from '../shell/shortcuts.ts'
+import { useForm } from '../stores/form.ts'
 import { useDisplay } from '../stores/display.ts'
 import { desktop, useParams, useSelectedVehicle, useSetting, useSettingsFrom, writeSetting } from '../stores/index.ts'
 import { useOpenedParams } from '../shell/files.ts'
@@ -63,17 +64,17 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
   const t = useOpenTable(embedded ? 'fly' : 'config')
   const { table, version } = t
   const { displayParamCommitButton } = useDisplay()
-  const [main, width] = useWidth()
+  const [main, width] = useWidth(), phone = useForm((s) => s.form === 'phone')
 
   const [search, setSearch] = useState('')
   const typed = useDeferredValue(search)
-  const [group, setGroup] = useState(ALL)
+  const [group, setGroup] = useState(ALL), [sheet, setSheet] = useState(false)
   const [only, setOnly] = useState<'modified' | 'nonDefault'>()
   const [selected, select] = useState<string>()
   const [editing, setEditing] = useState<{ name: string; start?: string | undefined }>()
   const [collapsed, setCollapsed] = useSetting('rawparam_panel1collapsed', false)
   const [embeddedGroups, setEmbeddedGroups] = useState(false)
-  const groups = embedded ? embeddedGroups : !collapsed
+  const groups = phone ? false : embedded ? embeddedGroups : !collapsed
   const listWidth = width - (groups ? 144 : 0)
   const [widths, setWidth] = useWidths()
   const grid = useRef<VirtualTableHandle>(null)
@@ -137,7 +138,10 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
     e.preventDefault()
   }
   const row44 = !embedded
-  const columns: Column<ParamRow>[] = [
+  const columns: Column<ParamRow>[] = phone ? [
+    { id: 'name', header: 'Name', width: 160, grow: true, sort: (r) => r.name, render: (r) => <span className="col"><span className="id el">{r.name}</span><span className="t2 s12 el">{r.meta?.humanName ?? r.meta?.description}</span></span> },
+    { id: 'value', header: 'Value', width: 118, align: 'right', sort: (r) => r.value, render: (r) => <span className="col tparam-value"><span className={cx('n s14 el', r.state === 'failed' ? 'rd' : r.state !== 'same' && 'gn')}>{r.text} {r.meta?.units}</span><span className="t2 s12 el">{choicesOf(r.meta) && optionsOf(r.meta, r.value).now}</span></span> },
+  ] : [
     { id: 'name', header: 'Name', width: 154, resizable: true, sort: (r) => r.name, render: (r) => <span className="id sel-text" data-tip={r.meta?.description}>{r.name}</span> },
     {
       id: 'value', header: 'Value', width: embedded ? 110 : 84, align: embedded ? 'left' : 'right', resizable: true, sort: (r) => r.value,
@@ -220,7 +224,7 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
   }
   const list = (
     <VirtualTable
-      ref={grid} rows={rows} columns={columns} rowKey={(r) => r.name} label="Parameters" rowHeight={row44 ? 44 : 34} selected={current?.name} onSelect={(r) => select(r.name)} onActivate={(r) => edit(r)} onKey={keys}
+      ref={grid} rows={rows} columns={columns} rowKey={(r) => r.name} label="Parameters" rowHeight={phone ? 60 : row44 ? 44 : 34} selected={current?.name} onSelect={(r) => { select(r.name); if (phone) setSheet(true) }} onActivate={(r) => { if (!phone) edit(r) }} onKey={keys}
       onRowContextMenu={(r, e) => {
         select(r.name)
         onContextMenu(e)
@@ -242,7 +246,7 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
       {!embedded && <WriteKey write={write} />}
       <div className="col grow" ref={main}>
         <div className={cx('fx tools nw', roomy ? 'g4' : 'g6')}>
-          <IconButton icon="list" filled label={groups ? 'Hide the groups' : 'Show the groups'} aria-expanded={groups} onClick={() => showGroups(!groups)} />
+          {!phone && <IconButton icon="list" filled label={groups ? 'Hide the groups' : 'Show the groups'} aria-expanded={groups} onClick={() => showGroups(!groups)} />}
           <SearchBox value={search} onChange={setSearch} label="Search parameters" width={embedded ? 150 : 304} suggest={(text) => suggestNames(params.keys(), text)} />
           {roomy && <Checkbox small checked={only === 'modified'} onChange={toggle('modified')}>Modified</Checkbox>}
           {roomy && hasDefaults && <Checkbox small checked={only === 'nonDefault'} onChange={toggle('nonDefault')}>Not Default</Checkbox>}
@@ -271,7 +275,11 @@ export function FullParamList({ embedded = false }: { embedded?: boolean }) {
         ) : list}
         {menu}
       </div>
-      {!embedded && current && <aside className="detail col g12" aria-label={current.name}><ParamDetail table={table} row={current} onVehicle={params.get(current.name)?.value ?? current.value} offline={!vehicle} /></aside>}
+      {phone && sheet && current && <Dialog title={current.name} onClose={() => setSheet(false)} footer={<>
+        {current.defaultText !== undefined && !current.meta?.readOnly && <Button size="large" disabled={current.defaultText === current.text} onClick={() => void change(table, current.name, current.defaultText!)}>Default</Button>}
+        <Button size="large" variant="primary" disabled={!online || changes === 0} busy={t.writing} onClick={() => { write(); setSheet(false) }}>{changes > 1 ? `Write ${changes} changes` : `Write ${current.text}`}</Button>
+      </>}><div className="param-list tparam col g12"><ParamDetail table={table} row={current} onVehicle={params.get(current.name)?.value ?? current.value} offline={!vehicle} /></div></Dialog>}
+      {!embedded && !phone && current && <aside className="detail col g12" aria-label={current.name}><ParamDetail table={table} row={current} onVehicle={params.get(current.name)?.value ?? current.value} offline={!vehicle} /></aside>}
     </div>
   )
 }

@@ -23,7 +23,7 @@ export const windows: AppWindow[] = [
     tool: { group, text: 'Copy a folder of tiles (zoom/y/x.jpg) into the Custom map' },
   },
   {
-    id: 'gdal-imagery', title: 'Custom GDAL Imagery', View: none, keywords: 'geotiff tif orthophoto raster elevation', run: () => import('./files.tsx').then((m) => m.openImagery()).catch(tell),
+    id: 'gdal-imagery', title: 'Custom GDAL Imagery', desktopOnly: true, View: none, keywords: 'geotiff tif orthophoto raster elevation', run: () => import('./files.tsx').then((m) => m.openImagery()).catch(tell),
     tool: { group, text: 'Load GeoTIFFs as imagery and elevation' },
   },
   {

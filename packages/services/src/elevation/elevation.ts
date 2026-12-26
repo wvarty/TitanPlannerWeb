@@ -203,7 +203,6 @@ export class Elevation {
     const got = await coming
     if (got === 'ocean') return { alt: 0, source: 'Ocean' }
     if (got === 'missing') return null
-    this.grids.drop(name)
     const fresh = await this.#cell(name)
     return fresh ? found(sampleGrid(fresh, lat, lng), 'SRTM') : null
   }
@@ -227,6 +226,8 @@ export class Elevation {
       getting = this.#downloads.get(name).catch(() => 'missing' as const).then((r) => {
         if (r === 'missing') this.#failed.set(name, Date.now() + RETRY_MS)
         else this.#failed.delete(name)
+        // here, once: every point that waited reading its 26 MB again took gigabytes
+        this.grids.drop(name)
         return r
       }).finally(() => this.#getting.delete(name))
       this.#getting.set(name, getting)

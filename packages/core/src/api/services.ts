@@ -200,7 +200,9 @@ export const servicesMethods = {
   'sitl.start': method(z.object({
     vehicle: z.enum(['copter', 'plane', 'rover', 'sub']), model: z.string(), lat: z.number(), lng: z.number(), alt: z.number(), heading: z.number(),
     speedup: z.number().default(1), wipe: z.boolean().default(false), extra: z.string().default(''), release: sitlRelease.optional(), ...sitlConditions,
-  })).returns<{ host: string; port: number }, Progress>(),
+    /** flown through a simulated TitanLRS transmitter of so many mW (propagation/radio-link.ts) */
+    radio: z.object({ power: z.number() }).optional(),
+  })).returns<{ host: string; port: number; /** the transmitter's, UDP */ radio?: number }, Progress>(),
   /**
    * Several vehicles `spacing` meters apart along the heading, with system ids from 1. With `oneLink` each passes the next one's MAVLink
    * on and they all arrive on the first port; otherwise there is a port for each.

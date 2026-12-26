@@ -45,7 +45,7 @@
 /* three by two, each picture as large as its tile: TP ConfigAccelerometerCalibration.Layout.cs PositionGrid */
 .poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 /* TP ConfigAccelerometerCalibration.Layout.cs PositionGrid: the one the vehicle asks for lit, the rest gray and faint, as they all are while none is asked for */
-.pose{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;padding:18px;border-radius:var(--r3);background:color-mix(in srgb,var(--p2),var(--t1) 4%);color:color-mix(in srgb,var(--p2),var(--t1) 45%);min-width:0}
+.pose{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;padding:18px;border-radius:var(--r3);background:color-mix(in srgb,var(--p2),var(--t1) 4%);color:color-mix(in srgb,var(--p2),var(--t1) 50%);min-width:0}
 .pose img{width:100%;height:150px;object-fit:contain;filter:grayscale(1);opacity:.3}
 .pose.now{background:color-mix(in srgb,var(--p2),var(--cy) 14%);box-shadow:inset 0 0 0 2px var(--cy);color:var(--t1);font-weight:var(--w7)}
 .pose.now img{filter:none;opacity:1}

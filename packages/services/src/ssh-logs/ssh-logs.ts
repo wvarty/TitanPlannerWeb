@@ -51,7 +51,7 @@ async function withSftp<T>(place: SshPlace, signal: AbortSignal, run: (sftp: SFT
 
 /** When the log's first GPS fix was, as TP names its file; undefined without one. */
 async function firstFix(path: string, signal: AbortSignal): Promise<string | undefined> {
-  const source = new FileSource(path)
+  const source = await FileSource.open(path)
   try {
     const log = await openLog(source, 'log.bin', { signal, pause })
     if (log.bootTime === undefined) return undefined
@@ -65,7 +65,7 @@ async function firstFix(path: string, signal: AbortSignal): Promise<string | und
     // it is kept under its own name, for who wants to look at it
     signal.throwIfAborted()
   } finally {
-    source.close()
+    await source.close()
   }
   return undefined
 }

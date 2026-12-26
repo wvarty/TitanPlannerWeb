@@ -5,7 +5,7 @@ const coreBans = [
   { group: ['node:*', 'electron', 'electron/*'], message: 'core runs in browsers and workers too.' },
 ]
 export default ts.config(
-  { ignores: ['**/dist/**', '.cache/**', '**/.tsbuild/**', '**/generated/**', 'spec/**', 'testdata/**', '**/release/**', '**/.builds/**', '.cache/**', '**/test-results/**'] },
+  { ignores: ['**/dist/**', '.cache/**', '**/.tsbuild/**', '**/generated/**', 'spec/**', 'testdata/**', '**/release/**', '**/.builds/**', '.vercel/**', '.cache/**', '**/test-results/**'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   {

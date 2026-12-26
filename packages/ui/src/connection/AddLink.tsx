@@ -8,10 +8,11 @@ import { Field } from '../components/Field.tsx'
 import { MenuButton } from '../components/Menu.tsx'
 import { NumberField } from '../components/NumberField.tsx'
 import { Icon } from '../theme/Icon.tsx'
+import { can, inBrowser } from '../stores/browser.ts'
 import { connect, useConnectOptions } from '../stores/connect.ts'
 import { readSetting } from '../stores/settings.ts'
 import { formatEndpoint, parseEndpoint } from './format.ts'
-import { chooseBluetooth, findBluetooth, useBluetooth } from './radios.ts'
+import { askBluetooth, chooseBluetooth, findBluetooth, useBluetooth } from './radios.ts'
 
 const names = { udp: 'UDP', tcp: 'TCP', udpcl: 'UDP client', ws: 'WebSocket', ble: 'Bluetooth' }
 type Kind = keyof typeof names
@@ -41,6 +42,15 @@ function add(kind: Kind): void {
   }
   added = next++
   useEntries.setState((s) => ({ list: [...s.list, { id: added!, kind, ...lastOf(kind) }] }))
+}
+/** A browser looks for them in a list of its own, over the page, so that there is no card for it here. */
+async function askAndConnect(): Promise<void> {
+  try {
+    const radio = await askBluetooth()
+    if (radio) await connect({ kind: 'ble', id: radio.id, label: radio.label }, radio.label, useConnectOptions.getState())
+  } catch (e) {
+    await showError('Bluetooth', e)
+  }
 }
 const look = () => void findBluetooth().catch((e: unknown) => showError('Bluetooth', e))
 
@@ -141,11 +151,13 @@ export function AddedLinks({ list }: { list: readonly Entry[] }) {
       <MenuButton
         className="btn addlink"
         entries={[
-          { label: names.udp, end: 'Listen on a port', onSelect: () => add('udp') },
-          { label: names.tcp, end: 'Connect to a host', onSelect: () => add('tcp') },
-          { label: names.udpcl, end: 'Send to a host', onSelect: () => add('udpcl') },
+          ...(!can.net ? [] : [
+            { label: names.udp, end: 'Listen on a port', onSelect: () => add('udp') },
+            { label: names.tcp, end: 'Connect to a host', onSelect: () => add('tcp') },
+            { label: names.udpcl, end: 'Send to a host', onSelect: () => add('udpcl') },
+          ]),
           { label: names.ws, end: 'Connect to an address', onSelect: () => add('ws') },
-          { label: names.ble, end: 'Look for radios', onSelect: () => add('ble') },
+          { label: names.ble, end: 'Look for radios', onSelect: () => (inBrowser ? void askAndConnect() : add('ble')) },
         ]}
       ><Icon name="plus" />Add link</MenuButton>
     </>

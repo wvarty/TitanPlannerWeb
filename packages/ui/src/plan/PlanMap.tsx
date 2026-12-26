@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from
 import type { MapMouseEvent } from 'maplibre-gl'
 import { Button, Disc, Icon, IconButton, Menu, Pill, type IconName, type MenuEntry } from '../components/index.ts'
 import { useT } from '../components/text.ts'
+import { mapMode, setMapMode } from '../map/camera.ts'
 import { ModelLayer } from '../map/ModelLayer.tsx'
 import { NorthButton } from '../map/NorthButton.tsx'
 import { TiltButton } from '../map/TiltButton.tsx'
@@ -11,6 +12,9 @@ import { PoiLayer } from '../map/poi/PoiLayer.tsx'
 import { Airspace } from '../map/airspace/Airspace.tsx'
 import { useSetting, useUnits } from '../stores/index.ts'
 import { mac } from '../shell/shortcuts.ts'
+import { isTouch, useForm, useTouch } from '../stores/form.ts'
+import { Hold } from '../fly/touch/Hold.tsx'
+import { useTouchPlan } from './touch-plan.ts'
 import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
 import { editor, plan, usePlan, usePlanScreen } from './context.ts'
 import { Estimate, HomePill, PointerCard, PolygonCard, WaypointCard } from './cards.tsx'
@@ -52,7 +56,8 @@ function click(at: LngLat, e: MapMouseEvent): void {
   if (extensions.some((x) => x.onMapClick?.(plan(), place))) return
   const hit = outlineAt(outlines(e), e.point)
   if (hit) return plan().selectPolygon(hit)
-  void addHere(place)
+  // with a finger the map is moved, and Add has the place under its crosshair
+  if (!isTouch()) void addHere(place)
 }
 
 /** Hands the map to the screen's state while it is there. */
@@ -74,11 +79,15 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
   const [button, setButton] = useState<{ anchor: Element; label: string; entries: () => MenuEntry[] }>()
   const [card, setCard] = useState<number>()
   const [grid, setGrid] = useState(false)
+  const touch = useTouch(), phone = useForm((s) => s.form === 'phone'), adding = useTouchPlan((s) => s.adding)
+  // over a phone's map there is no room for it until it is asked for
+  const [terrain, setTerrain] = useState(false)
+  const profileShown = !touch || (terrain && !adding)
   const [saved, save] = useSetting('plan_terrain_profile_height', 142)
   const [live, setLive] = useState<number>()
   const [open] = useSetting('plan_terrain_profile_open', true)
   const height = live ?? saved
-  const foot = 12 + (open ? height : PROFILE_HEAD) + 10
+  const foot = profileShown ? 12 + (open ? height : PROFILE_HEAD) + 10 : 10
   useEffect(() => { below.height = foot }, [foot])
   useEffect(() => setCard(undefined), [type])
   const opened = useRef(false)
@@ -93,6 +102,14 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
     },
   }
   const show = (label: string, entries: () => MenuEntry[]) => (e: MouseEvent<HTMLElement>) => setButton({ anchor: e.currentTarget, label, entries })
+  const [type_, setType] = useSetting('MapType', ''), providers = useProviders()
+  const mapMenu: MenuEntry[] = !touch ? [] : [
+    { label: 'Map type', items: providers.map((p) => ({ label: p.name, checked: p.id === pickProvider(providers, type_)?.id, onSelect: () => setType(p.id) })) },
+    { label: 'Zoom to', items: zoomEntries() }, { label: 'Find Location', onSelect: () => void findLocation() },
+    ...(plan().map ? [{ label: '3D', checked: mapMode(plan().map!) !== '2d', onSelect: () => setMapMode(plan().map!, mapMode(plan().map!) === '2d' ? '3d' : '2d') }] : []),
+    { label: 'Terrain Profile', checked: terrain, onSelect: () => setTerrain(!terrain) }, { label: 'Grid', checked: grid, onSelect: () => setGrid(!grid) }, 'divider',
+    { label: 'Offline Maps', onSelect: offlineMaps }, { label: 'Inject Custom Map', onSelect: () => void injectCustomMap() },
+  ]
   return (
     <div className={`plan-map${drawing || pick ? ' aiming' : ''}`} style={{ '--foot': `${foot}px` } as CSSProperties} onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault() }} onDrop={(e) => {
       if (!e.dataTransfer.files.length) return
@@ -108,10 +125,12 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
         }}
         onDoubleClick={(_, e) => { if (useDrawing.getState().corners && !onMarker(e)) finishDrawing() }}
         onContextMenu={(at, e) => {
+          if (touch) return
           if (useDrawing.getState().corners) return finishDrawing()
           setMenu({ at: { lat: at.lat, lng: at.lng }, x: e.clientX, y: e.clientY, target: undefined })
         }}>
         <Share />
+        {touch && <Hold skip=".maplibregl-marker" onHold={(at, x, y) => { if (useDrawing.getState().corners) finishDrawing(); else setMenu({ at, x, y, target: undefined }) }} />}
         <Airspace plan />
         {grid && <Grid />}
         <AreaSelect />
@@ -128,7 +147,16 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
         <MarkedArea /><Drawn /><Measure /><Boxes />
         <ProfileMark profile={profile} />
         <div className="over">
-          <div className="plan-top">
+          {touch && <>
+            {adding && <svg className="tplan-aim" viewBox="-50 -50 100 100" aria-hidden><circle r="24" /><circle className="dot" r="2.5" /><path d="M0 -50V-14M0 50V14M-50 0H-14M50 0H14" /></svg>}
+            <div className="tmap-right col g8">
+              <button type="button" className="tmap" disabled={!editor.canUndo} onClick={() => editor.undo()}><Icon name="undo" size={22} />Undo</button>
+              <button type="button" className="tmap" onClick={show('Map', () => mapMenu)}><Icon name="layers" size={22} />Map</button>
+              {!adding && <button type="button" className="tmap" onClick={show('Survey', () => [...polygonEntries(centerOf()), 'divider', ...partEntries('map', centerOf())])}><Icon name="poly" size={22} />Survey</button>}
+              {!adding && <button type="button" className="tmap" onClick={show('Plan', () => [...loadEntries(), { label: 'Save File', onSelect: () => void savePlan() }, 'divider', { label: 'How to write', items: methodEntries() }])}><Icon name="folder" size={22} />File</button>}
+            </div>
+          </>}
+          {!touch && <div className="plan-top">
             <Pill className="plan-tools">
               <Tool icon="folder" label="Load File" look="pri" onClick={show('Load File', loadEntries)} />
               <Tool icon="save" label="Save File" look="pri" onClick={() => void savePlan()} />
@@ -145,32 +173,31 @@ export function PlanMap({ profile }: { profile: MissionProfile | undefined }) {
               <Tool icon="ul" label="Write" look="write" worded disabled={!vehicle} onClick={() => void writePlan()} />
               <Method onClick={show('How to write', methodEntries)} />
             </Pill>
-          </div>
-          <div className="plan-left col g8">
+          </div>}
+          {!touch && <div className="plan-left col g8">
             <Disc icon="poly" label="Polygon" onClick={show('Polygon', () => polygonEntries(centerOf()))} />
             <Disc icon="tgt" label="Zoom to" onClick={show('Zoom to', zoomEntries)} />
             <Disc icon="layers" label="Map" onClick={show('Map', () => [{ label: 'Grid', checked: grid, onSelect: () => setGrid(!grid) }, 'divider', { label: 'Inject Custom Map', onSelect: () => void injectCustomMap() }])} />
             <TiltButton />
             <NorthButton />
             <Parts />
-          </div>
-          <ZoomRail />
-          <MapType />
+          </div>}
+          {!touch && <><ZoomRail /><MapType /></>}
           {!polygon ? null : <PolygonCard />}
           {card !== undefined && type === 0 && editor.row(card) && <WaypointCard key={card} rowKey={card} onClose={() => setCard(undefined)} />}
-          {(pick ?? drawing) && <div className="pill plan-prompt s14">{pick ? pick.prompt : 'Click to place each corner'}
+          {(pick ?? drawing) && <div className="pill plan-prompt s14">{pick ? pick.prompt : touch ? 'Tap to place each corner' : 'Click to place each corner'}
             {pick ? <Button size="small" onClick={() => pick.done(undefined)}>Cancel</Button> : <><Button size="small" variant="primary" onClick={finishDrawing}>Done</Button></>}</div>}
-          <div className="plan-scale" style={{ bottom: foot + 72 }}><MapScale /></div>
-          <PointerCard bottom={foot + 36} />
-          <Estimate bottom={foot} />
-          <HomePill bottom={foot} />
-          <TerrainProfile profile={profile} height={height} onHeight={(h, done) => {
+          {!touch && <div className="plan-scale" style={{ bottom: foot + 72 }}><MapScale /></div>}
+          {!touch && <PointerCard bottom={foot + 36} />}
+          {!adding && <Estimate bottom={foot} />}
+          {!phone && <HomePill bottom={foot} />}
+          {profileShown && <TerrainProfile profile={profile} height={height} onHeight={(h, done) => {
             const most = (plan().map?.getContainer().clientHeight ?? 600) - 220
             const next = Math.min(Math.max(120, most), h)
             if (!done) return setLive(next)
             setLive(undefined)
             save(Math.round(next))
-          }} />
+          }} />}
         </div>
       </MapView>
       {menu && <Menu anchor={menu} entries={mapEntries(menu.at, menu.target)} label="Plan map" onClose={() => setMenu(undefined)} />}

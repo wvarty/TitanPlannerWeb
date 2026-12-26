@@ -1,0 +1,42 @@
+.tplan{flex:1 1 0;min-width:0;min-height:0;display:flex;--foot:12px}
+.tplan-map{position:relative;flex:1 1 0;min-width:0;min-height:0}
+.tplan-side{display:flex;flex-direction:column;min-height:0;min-width:0;width:min(400px,46%);background:var(--p1)}
+.tplan[data-upright]{flex-direction:column}
+.tplan[data-upright] .tplan-side{width:100%;flex:0 1 auto;border-radius:var(--r4) var(--r4) 0 0;margin-top:-12px;z-index:4}
+.tplan-list{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.tplan[data-upright] .tplan-list{height:38vh;flex:none;transition:height var(--normal) var(--ease)}
+.tplan[data-upright][data-tall] .tplan-list{height:62vh}
+.tplan .plan-kind{display:flex;gap:8px;align-items:center;padding:0 8px 6px}
+.tplan:not([data-upright]) .plan-kind{padding-top:8px}
+.tplan .plan-kind>.seg{flex:1 1 0;width:auto;min-width:0}
+.tplan .plan-kind>.ib{width:52px;height:52px;border-radius:var(--r3)}
+.tplan-list:not(.settings) .plan-bar>:not(span:has(.tag),.tag){display:none}
+.tplan-list:not(.settings) .plan-bar{min-height:0;padding:0 8px 4px}
+.tplan-list.settings .plan-bar{max-height:50%;overflow:auto}
+.tplan .plan-list>.head{height:44px}
+.tplan .plan-map .credit{bottom:46px;left:12px;right:auto;font-size:9px}
+.tplan .tmap-right{--foot:auto;top:8px;bottom:auto}
+.tplan .tmap:disabled{opacity:.5}
+.tplan .tmap{width:56px;height:56px}
+.tplan .plan-profile{right:12px}
+.tplan-aim{position:absolute;left:calc(50% - 50px);top:calc(50% - 50px);width:100px;height:100px;fill:none;stroke:var(--tk-map-label);stroke-width:2.5;pointer-events:none!important;filter:drop-shadow(0 0 2px var(--k))}
+.tplan-aim .dot{fill:var(--cy);stroke:none}
+.tplan-adding{display:flex;flex-direction:column;gap:12px;padding:16px 12px 8px}
+.tplan-adding .ib{width:56px;height:56px;border-radius:var(--r3)}
+.tplan-adding .fld.select{height:56px;flex:1 1 0;min-width:0}
+.tplan:not([data-upright]) .tplan-adding{flex:1 1 0;overflow:auto}
+.tcmd.write{background:var(--tk-planTool-write);color:var(--tk-planTool-writeText)}
+.tcmd.tplan-add{flex:1.8 1 0}
+.body.plan>.plan-panel{position:absolute;inset:0;width:100%!important;max-width:none;z-index:6}
+/* the cards at the size of a finger */
+.tplan .wp-card{padding:4px 4px 8px 4px;gap:2px 4px}
+.tplan .wp-card>.hold{height:44px;padding:0 6px;gap:8px}
+.tplan .wp-card .num{min-width:28px;height:28px;font-size:14px}
+.tplan .wp-card>.cmd .fld.select{height:44px;font-size:15px}
+.tplan .wp-card .ib{width:44px;height:44px}
+.tplan .wp-card .cell{height:44px;font-size:16px}
+.tplan .wp-card>.line .alt{height:44px}
+.tplan .wp-card>.line .fld.select{height:44px}
+.tplan .wp-card>.line{padding-right:10px}
+.tplan .wp-card>.line .alt>.unit{font-size:13px}
+.tplan .wp-card .vals>label{font-size:13px}

@@ -44,7 +44,7 @@ export function outputsHandlers(emit: Emit): Handlers<typeof outputsMethods & ty
       mirror = {
         links: [...mirror.links, {
           id: String(++n), type: serial ? 'Serial' : to.kind.startsWith('tcp') ? 'TCP' : 'UDP', direction: serial ? '' : waits ? 'Inbound' : 'Outbound',
-          address: to.kind === 'serial' ? `${to.path}, ${to.baud}` : 'host' in to ? `${to.host}:${to.port}` : `Port ${to.port}`, status: waits ? 'Waiting for the other end' : 'Connected', tone: waits ? 'caution' : 'good', write, bytesOut: waits ? 0 : 48_200, bytesIn: 0,
+          address: to.kind === 'serial' ? `${to.path}, ${to.baud}` : 'host' in to ? `${to.host}:${to.port}` : to.kind === 'native' ? to.label : `Port ${to.port}`, status: waits ? 'Waiting for the other end' : 'Connected', tone: waits ? 'caution' : 'good', write, bytesOut: waits ? 0 : 48_200, bytesIn: 0,
         }],
         log: [...mirror.log, `12:00:0${n}  Link ${n} added`],
       }

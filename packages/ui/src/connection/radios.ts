@@ -84,7 +84,7 @@ export function followRadios(): void {
   })
 }
 /** One write after another; a failure loses that packet only, as on any radio. */
-function queue(send: (d: Uint8Array) => Promise<unknown>): (d: Uint8Array) => Promise<void> {
+export function queue(send: (d: Uint8Array) => Promise<unknown>): (d: Uint8Array) => Promise<void> {
   let last: Promise<unknown> = Promise.resolve()
   let waiting = 0
   return (d) => {
@@ -152,6 +152,19 @@ export function bluetoothRadio(d: BluetoothDevice): Radio {
 export const useBluetooth = create<{ looking: boolean; found: { id: string; name: string }[] }>(() => ({ looking: false, found: [] }))
 let choosing: Promise<BluetoothDevice> | undefined
 
+/** In a browser: its own list, over the page, ends with the radio that was chosen, or with none. */
+export async function askBluetooth(bluetooth = (navigator as { bluetooth?: Bluetooth }).bluetooth): Promise<Radio | undefined> {
+  if (!bluetooth) throw new Error('This browser has no Web Bluetooth. Use Chrome or Edge, or the desktop app.')
+  if (!(await bluetooth.getAvailability())) throw new Error('Bluetooth is off, or this computer has none.')
+  try {
+    const radio = bluetoothRadio(await bluetooth.requestDevice({ filters: [{ services: [NUS.service] }] }))
+    knowRadio(radio)
+    return radio
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'NotFoundError') return undefined
+    throw e
+  }
+}
 /** Looks for radios with the UART service. It goes on until one is chosen or it is stopped. From a press only: the browser insists. */
 export async function findBluetooth(bluetooth = (navigator as { bluetooth?: Bluetooth }).bluetooth): Promise<void> {
   if (useBluetooth.getState().looking) return

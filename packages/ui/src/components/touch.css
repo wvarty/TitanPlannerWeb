@@ -1,0 +1,62 @@
+/* What a finger needs of the shared parts: 56 for commands and what is in sheets, 48 for the rest, 44 for Close and tabs; text of 13 or
+   more. spec/docs/13-mobile.md, "The rules of touch". The desktop has none of it */
+[data-touch]{
+  --tk-font-size:15px;
+  body{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+  *{scrollbar-width:none}
+  .cap,.s11,.s12{font-size:13px}
+  .h2{font-size:18px}
+  .h1{font-size:22px}
+  .h3{font-size:15px}
+  .kbd,.tip{display:none}
+
+  .btn,.btn.sm,.btn.lg{height:48px;padding:0 16px;font-size:15px;border-radius:var(--r3)}
+  .btn.gh{padding:0 8px}
+  .ib{width:44px;height:44px}
+  .ib>svg{width:20px;height:20px}
+  .lk{min-height:44px;display:inline-flex;align-items:center}
+  .fld,.fld.sm{height:48px;font-size:15px;padding:0 12px}
+  .fld>.unit{font-size:13px}
+  /* under 16 px a phone zooms in on what is typed in */
+  .fld>input,textarea{font-size:16px}
+  .ckl,.rdl,.ckl.small{min-height:48px;gap:12px;font-size:15px}
+  .ck,.rdm{width:22px;height:22px}
+  .ckl>input,.rdl>input{inset:0;width:100%;height:100%}
+  .rdl.box{padding:4px 14px}
+  .sw{width:52px;height:30px;border-radius:15px}
+  .sw>i{width:24px;height:24px;top:3px;left:3px}
+  .sw[aria-checked="true"]>i,.sw[aria-checked="true"]:active:not(:disabled)>i{left:25px;width:24px}
+  .sw::after{content:'';position:absolute;inset:-9px -4px}
+  .sld{height:44px}
+  .sld::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}
+  .seg,.seg.small,.seg.wide,.seg.acc{height:52px;padding:4px;max-width:100%;overflow-x:auto}
+  .seg>.sg,.seg.small>.sg,.seg.wide>.sg,.seg.acc>.sg{height:44px;font-size:14px;padding:0 14px}
+  .chip{height:48px;font-size:15px;border-radius:var(--r3)}
+  .tabs{height:44px}
+  .tab{font-size:15px;padding:0 12px}
+  .mi{height:auto;min-height:52px;padding:0 12px;gap:14px;font-size:16px;border-radius:var(--r3)}
+  .mi>.txt{min-width:0;white-space:normal;padding:6px 0}
+  .mi.fact{min-height:36px;font-size:15px}
+  .mi>svg{width:20px;height:20px;flex:none}
+  .mh{padding:10px 12px 4px}
+  .opts{max-height:none}
+  .row{min-height:48px;height:auto}
+  .kv{min-height:40px}
+  .toast{max-width:100%;animation-name:toast-up}
+  .toasts{inset:auto 12px calc(150px + env(safe-area-inset-bottom)) 12px;align-items:center}
+
+  /* a window is a sheet with its buttons at the thumb */
+  .win{max-width:min(600px,calc(100vw - 32px))}
+  .win>.wt{height:60px;padding:0 10px 0 18px}
+  .win>.wf{flex-wrap:wrap;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .win>.wf>.btn{height:56px;flex:1 1 0;min-width:110px}
+  .win>.wf>.grow{display:none}
+  .win.free{max-width:calc(100vw - 32px)}
+}
+[data-form="phone"]{
+  .win:not(.free){width:100%!important;max-width:100%;margin:auto 0 0;border-radius:var(--r4) var(--r4) 0 0;max-height:calc(100% - 40px - env(safe-area-inset-top));animation-name:sheet-in}
+  .win.free{inset:0!important;width:100%!important;max-width:100%;height:100%;max-height:100%;border-radius:0;animation-name:sheet-in;background:var(--k);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .win.free>.wt{padding:0 8px}
+  .win.free>.wb{flex:1 1 0;padding:0 12px calc(16px + env(safe-area-inset-bottom))}
+}
+@keyframes toast-up{from{opacity:0;transform:translateY(20px)}}

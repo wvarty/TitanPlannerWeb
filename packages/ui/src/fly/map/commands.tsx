@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import type { CommandResult, VehicleInfo } from '@tpn/core/api/link.ts'
 import { MAV_CMD, MAV_FRAME } from '@tpn/core/mavlink/generated/enums.ts'
-import { Button, confirm, Dialog, Field, Labeled, prompt, Segmented, showError, showMessage } from '../../components/index.ts'
+import { Button, confirm, Dialog, Field, Labeled, Pad, prompt, Segmented, showError, showMessage, Slide } from '../../components/index.ts'
 import { ask } from '../../components/dialogs.tsx'
 import { link, readField, readSetting, readUnits, services, useLinks, useVehicles, writeSetting } from '../../stores/index.ts'
 import type { LngLat } from '../../map/MapView.tsx'
 import { parseCoords } from './coords.ts'
+import { isTouch } from '../../stores/form.ts'
+import { askSlide, useTouchState } from '../../shell/touch/state.ts'
+import { navigate } from '../../shell/navigation.ts'
 
 const REL = MAV_FRAME.GLOBAL_RELATIVE_ALT
 const failed = (r: CommandResult) => r.outcome === 'rejected' || r.outcome === 'timeout'
@@ -51,6 +54,7 @@ function AltDialog({ value, frame, unit, onAnswer }: { value: string; frame: num
   const [f, setFrame] = useState(frame)
   const error = /^\s*-?\d+\s*$/.test(alt) ? undefined : 'This must be a whole number'
   const ok = () => { if (!error) onAnswer({ alt: alt.trim(), frame: f }) }
+  if (isTouch()) return <AltPad value={value} frame={frame} unit={unit} onAnswer={onAnswer} />
   return (
     <Dialog title="Enter Guided Mode Alt" width={360} onClose={() => onAnswer(null)}
       onKeyDown={(e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) ok() }}
@@ -60,6 +64,19 @@ function AltDialog({ value, frame, unit, onAnswer }: { value: string; frame: num
           options={[{ value: MAV_FRAME.GLOBAL as number, label: 'Absolute' }, { value: REL as number, label: 'Relative' }, { value: MAV_FRAME.GLOBAL_TERRAIN_ALT as number, label: 'Terrain' }]} />
         <Labeled label="Altitude"><Field value={alt} onChange={setAlt} end={unit} error={error} data-autofocus autoFocus /></Labeled>
       </div>
+    </Dialog>
+  )
+}
+
+const altFrames = [{ value: REL as number, label: 'Above home' }, { value: MAV_FRAME.GLOBAL as number, label: 'Absolute' }, { value: MAV_FRAME.GLOBAL_TERRAIN_ALT as number, label: 'Terrain' }]
+/** The same on touch: number keys, and a slide. */
+function AltPad({ value, frame, unit, onAnswer }: Parameters<typeof AltDialog>[0]) {
+  const [alt, setAlt] = useState(value), [f, setFrame] = useState(frame), [fresh, setFresh] = useState(true)
+  return (
+    <Dialog title="Set altitude" subtitle={<span className="pad-number">{alt || '0'} <small>{unit}</small></span>} onClose={() => onAnswer(null)}
+      footer={<Slide disabled={!/^-?\d+$/.test(alt)} onSent={() => onAnswer({ alt, frame: f })}>Slide to set</Slide>}>
+      <Segmented label="Altitude frame" value={f} onChange={setFrame} look="card" options={altFrames} />
+      <Pad text={alt} fresh={fresh} minus onChange={(t) => { setAlt(t); setFresh(false) }} />
     </Dialog>
   )
 }
@@ -89,9 +106,24 @@ export async function flyToHereAlt(): Promise<GuidedAlt | undefined> {
 export async function flyToHere(at: LngLat): Promise<void> {
   const v = await target()
   if (!v) return
+  if (isTouch()) return begin(v, at)
   const to = guidedAlt(v) ?? (await flyToHereAlt())
   if (!to || to.alt === 0) return
   await run('Go here', () => link.call('vehicle.guided', { vehicle: v.key, lat: at.lat, lng: at.lng, alt: to.alt, frame: to.frame }))
+}
+
+/** On touch nothing goes there yet: the point is shown with the altitude, to be moved, and a slide sends it. */
+function begin(v: VehicleInfo, at: LngLat): void {
+  const known = guidedAlt(v), unit = readUnits().alt
+  // flying, it starts with the altitude it is at: one kept from another day would send it down
+  const now = readField<number>('alt', v.key) ?? 0, flies = readField<boolean>('armed', v.key) === true && now > 2
+  const alt = known?.alt ?? (flies ? Math.round(now * unit.multiplier) : Number(readSetting('guided_alt', ''))) / unit.multiplier
+  navigate('fly')
+  useTouchState.setState({ ring: undefined, up: false, going: { at, alt: alt || (v.firmware === 'ArduCopter2' ? 10 : 100), frame: known?.frame ?? (flies ? REL : readSetting('guided_alt_frame', REL as number)) } })
+}
+/** What the slide of Go here sends. */
+export async function sendTo(vehicle: string, at: LngLat, alt: number, frame: number): Promise<boolean> {
+  return run('Go here', () => link.call('vehicle.guided', { vehicle, lat: at.lat, lng: at.lng, alt, frame }))
 }
 
 /** Go to coords: 'lat;long;alt' in the planner's unit, or 'lat;long' at the altitude of the last Fly To. */
@@ -108,6 +140,10 @@ export async function flyToCoords(): Promise<void> {
   const to = p.alt === undefined ? known ?? (await flyToHereAlt())
     : { alt: p.alt / readUnits().alt.multiplier, frame: known?.frame ?? readSetting('guided_alt_frame', REL as number) }
   if (!to || to.alt === 0) return
+  if (isTouch()) {
+    navigate('fly')
+    return useTouchState.setState({ going: { at: p, alt: to.alt, frame: to.frame } })
+  }
   await run('Go to coords', () => link.call('vehicle.guided', { vehicle: v.key, lat: p.lat, lng: p.lng, alt: to.alt, frame: to.frame }))
 }
 
@@ -126,7 +162,7 @@ export async function takeoff(): Promise<void> {
 export async function goToWaypoint(seq: number): Promise<void> {
   const v = await target()
   if (!v) return
-  const yes = await confirm({
+  const yes = isTouch() ? await askSlide(`Slide to waypoint ${seq}`) : await confirm({
     title: 'Go to Waypoint', text: `Go to waypoint ${seq}?\n\nIt becomes the current waypoint and the vehicle switches to Auto.`,
     action: 'Go to Waypoint', showAgain: 'Map2DClickWaypointGoThere',
   })

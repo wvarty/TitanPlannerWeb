@@ -7,9 +7,11 @@ import { AircraftIcon } from '../../../fly/map/MapSettings.tsx'
 import { UpdatesCard, useAppInfo } from '../../../help/UpdatesCard.tsx'
 import { protect } from '../../../shell/password.tsx'
 import { ShortcutGrid } from '../../../shell/ShortcutGrid.tsx'
+import { inBrowser } from '../../../stores/browser.ts'
 import { layoutNames, parseLayout, presets, useLayout, writeLayout, type LayoutName } from '../../../stores/display.ts'
 import { useDebugMavlink } from '../../../stores/host-config.ts'
 import { desktop, useSetting, writeSetting } from '../../../stores/index.ts'
+import { FORM, forms } from '../../../stores/form.ts'
 import { chooseTheme, chosenTheme, modeKey, openThemesFolder, themeKey, useThemes } from '../../../stores/themes.ts'
 import { useAutoHide } from '../../../theme/panels.ts'
 import { showWindow } from '../../../windows/WindowHost.tsx'
@@ -81,7 +83,7 @@ function Language() {
 }
 
 function Appearance() {
-  const [theme] = useSetting(themeKey, '')
+  const [theme] = useSetting(themeKey, ''), [form, setForm] = useSetting<string>(FORM, 'Auto')
   const [mode, setMode] = useSetting(modeKey, 'dark')
   const { list: themes, refused } = useThemes()
   const [wide, setWide] = useSetting('HUD_SixteenXNine', true)
@@ -98,6 +100,7 @@ function Appearance() {
     <Card>
       <span className="cap">Appearance</span>
       <Language />
+      <Line name="Interface"><Select label="Interface" onCard width={170} value={form} onChange={setForm} options={forms.map((f) => ({ value: f, label: f }))} /></Line>
       <Line name="Theme"><Button size="small" title="Open the themes folder" onClick={openThemesFolder}>Open Folder</Button><Select label="Theme" onCard width={170} value={chosenTheme(theme)} onChange={chooseTheme} options={themes.map((t) => ({ value: t.id, label: t.problem ? `${t.name} (error)` : t.name }))} /></Line>
       {refused && <span className="s12 yl" role="alert">{refused}</span>}
       <Line name="Light or dark"><Select label="Light or dark" onCard width={170} value={mode} onChange={setMode} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'System' }]} /></Line>
@@ -129,7 +132,7 @@ function General() {
   return (
     <Card>
       <span className="cap">General</span>
-      <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>
+      {!inBrowser && <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>}
       <Checkbox checked={autoHide} onChange={setAutoHide} tip="A press on the logo shows it. Choosing a theme sets it to the theme's.">Auto hide left panel when connected</Checkbox>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
       <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and SETTINGS</Checkbox>
@@ -171,7 +174,7 @@ export default function Planner() {
             <Line name="GCS ID"><NumberField aria-label="GCS ID" onCard width={130} min={1} max={4294967295} value={gcs} onChange={(v) => setGcs(Math.trunc(v))} /></Line>
           </Card>
         </div>
-        <div className="col"><SpeechCard /><General /><UpdatesCard /></div>
+        <div className="col"><SpeechCard /><General />{!inBrowser && <UpdatesCard />}</div>
       </div>
       <Card><span className="cap">Keyboard Shortcuts</span><ShortcutGrid columns={4} /></Card>
     </>

@@ -37,7 +37,7 @@ const OTHER = 'Other', VEHICLES = 'Vehicle’s Own'
 
 /** the Status tab's groups in words, in the order they are listed; the rest after them, by name */
 const groups: readonly (readonly [string, string])[] = [
-  ['Position', 'Position'], ['Attitude', 'Attitude'], ['NAV', 'Navigation'], ['Battery', 'Battery'], ['Telem', 'Telemetry'], ['Sensor', 'Sensors'], ['ESC', 'ESC'],
+  ['Position', 'Position'], ['Attitude', 'Attitude'], ['NAV', 'Navigation'], ['Battery', 'Battery'], ['Telem', 'Telemetry'], ['RadioLink', 'Radio Link'], ['Sensor', 'Sensors'], ['ESC', 'ESC'],
   ['Hardware', 'Hardware'], ['MCU', 'Hardware'], ['EKF', 'EKF'], ['Vibe', 'Vibration'], ['Terrain', 'Terrain'], ['RadioIn', 'RC Input'], ['RadioOut', 'Servo Output'],
   ['Software', 'Software'], ['Enviromental', 'Environment'], ['Flow', 'Optical Flow'], ['Transponder Status', 'Transponder'],
 ]
@@ -178,6 +178,33 @@ const known: readonly Known[] = [
   fixed('remotesnrdb', 'Radio Remote SNR', 'dB', 0),
   fixed('txbuffer', 'Radio TX Buffer', '%', 0),
   measured('DistRSSIRemain', 'Radio Range Left', 'distance', { longWay: true }),
+  // Radio Link: what TitanLRS and mLRS radios report
+  fixed('mlrs_lq_up', 'Uplink LQ', '%', 0),
+  fixed('mlrs_lq_up_mav', 'Uplink MAVLink LQ', '%', 0),
+  fixed('mlrs_rssi_up1', 'Uplink RSSI 1', 'dBm', 0),
+  fixed('mlrs_rssi_up2', 'Uplink RSSI 2', 'dBm', 0),
+  fixed('mlrs_snr_up1', 'Uplink SNR 1', 'dB', 0),
+  fixed('mlrs_snr_up2', 'Uplink SNR 2', 'dB', 0),
+  fixed('mlrs_lq_down', 'Downlink LQ', '%', 0),
+  fixed('mlrs_rssi_down1', 'Downlink RSSI 1', 'dBm', 0),
+  fixed('mlrs_rssi_down2', 'Downlink RSSI 2', 'dBm', 0),
+  fixed('mlrs_snr_down1', 'Downlink SNR 1', 'dB', 0),
+  fixed('mlrs_snr_down2', 'Downlink SNR 2', 'dB', 0),
+  { ...base, name: 'mlrs_mode', label: 'Radio Mode', text: true },
+  { ...base, name: 'mlrs_band', label: 'Radio Band', text: true },
+  fixed('mlrs_rate_up', 'Uplink Packet Rate', 'Hz', 0),
+  fixed('mlrs_rate_down', 'Downlink Packet Rate', 'Hz', 0),
+  fixed('mlrs_power_tx', 'TX Power', 'dBm', 0),
+  fixed('mlrs_power_rx', 'RX Power', 'dBm', 0),
+  named('mlrs_antenna_rx', 'RX Antenna', ['', '1', '2']),
+  named('mlrs_antenna_tx', 'TX Antenna', ['', '1', '2', '1 + 2']),
+  fixed('mlrs_sensitivity_up', 'Uplink Sensitivity', 'dBm', 0),
+  fixed('mlrs_sensitivity_down', 'Downlink Sensitivity', 'dBm', 0),
+  fixed('mlrs_serial_up', 'Uplink Serial Rate', 'B/s', 0),
+  fixed('mlrs_serial_down', 'Downlink Serial Rate', 'B/s', 0),
+  fixed('mlrs_frequency1', 'Radio Frequency 1', 'MHz', 2, 1e-6),
+  fixed('mlrs_frequency2', 'Radio Frequency 2', 'MHz', 2, 1e-6),
+  named('mlrs_type', 'Radio Type', ['Unknown', 'HereLink', 'Dragon Link', 'RFD900', 'Crossfire', 'ExpressLRS', 'mLRS']),
   // EKF
   measured('ekfposhoracc', 'EKF Horizontal Accuracy', 'distance', { decimals: 2 }),
   measured('ekfposvertacc', 'EKF Vertical Accuracy', 'distance', { decimals: 2 }),
@@ -269,7 +296,7 @@ export function bare(text: string): string {
   const t = text.trim(), open = t.lastIndexOf('(')
   return t.endsWith(')') && open > 0 ? t.slice(0, open).trim() : t
 }
-const canShow = (name: string) => Object.hasOwn(fieldInfo, name) && (name === 'mode' || ['float', 'int', 'bool'].includes(fieldInfo[name]!.type))
+const canShow = (name: string) => Object.hasOwn(fieldInfo, name) && (['mode', 'mlrs_mode', 'mlrs_band'].includes(name) || ['float', 'int', 'bool'].includes(fieldInfo[name]!.type))
 
 const made = new Map<string, DashboardValue | undefined>()
 /** The value by its name; undefined for one the state doesn't have, or that can't be shown. */

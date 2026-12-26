@@ -14,7 +14,6 @@ const inView = async (page: Page, w: Locator) => {
 }
 
 test('EKF Status, moved to a corner and the app made smaller, comes back into view when asked for again', async ({ started: { app, page } }) => {
-  // one that opens in the page: Link Stats has a window of its own
   const button = page.getByRole('button', { name: 'EKF Status' })
   await button.click()
   const w = page.getByRole('dialog', { name: 'EKF Status' })
@@ -44,7 +43,6 @@ test('EKF Status, moved to a corner and the app made smaller, comes back into vi
 })
 
 test('a window that is open but was closed underneath is shown again when asked for', async ({ started: { page } }) => {
-  // one that opens in the page: Link Stats has a window of its own
   const button = page.getByRole('button', { name: 'EKF Status' })
   await button.click()
   const w = page.getByRole('dialog', { name: 'EKF Status' })

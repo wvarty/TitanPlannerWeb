@@ -1,0 +1,4 @@
+{ "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "./.tsbuild", "rootDir": "../..", "types": ["node", "vite/client", "w3c-web-serial"], "lib": ["ES2024", "DOM", "DOM.Iterable", "DOM.AsyncIterable"], "jsx": "react-jsx" },
+  "include": ["src", "scripts", "test"],
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/ui" }, { "path": "../web" }] }

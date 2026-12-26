@@ -39,3 +39,7 @@ FFT Setup's buttons for the FFT and Spectrogram windows show once windows with t
 | ConfigCompassMot.cs | Sent the start twice, so the second was refused; sent an acknowledgement on leaving even when nothing ran | Asks again only without an answer; stops only what runs |
 | ConfigHWPX4Flow.cs | Wrote `VIDEO_ONLY` to any vehicle on leaving the page | Only after focus mode was on |
 | OpticalFlow.cs | Showed pictures with parts missing | Leaves them out |
+
+## Bugs of the port fixed here
+
+- OSD and CONFIG's Onboard OSD had the same page id, so on a vehicle with OSD parameters OSD opened Onboard OSD, and its own page could not be reached. Each has its own id now (setup-optional.test).

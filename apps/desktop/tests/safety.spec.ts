@@ -156,7 +156,13 @@ for (const [craft, query] of [['a quad', 'fake=1'], ['a plane', 'fake=3']] as co
       await expect(pages.first()).toBeVisible()
       const count = await pages.count()
       expect(count).toBeGreaterThan(3)
-      for (let i = 0; i < count; i++) await pages.nth(i).click()
+      // what a page asks on opening, as AM32 does of the connection
+      const asks = page.locator('dialog[open]')
+      for (let i = 0; i < count; i++) {
+        await pages.nth(i).click()
+        await page.waitForTimeout(100)
+        if (await asks.count()) await asks.getByRole('button', { name: 'Cancel', exact: true }).click()
+      }
       await go(page, 'FLY')
       await page.waitForTimeout(700)
       const made = await page.evaluate(() => (globalThis as unknown as { fakeCalls: string[] }).fakeCalls)
@@ -282,7 +288,7 @@ test.describe('feet and knots', () => {
     await page.mouse.click(box.x + box.width / 2 - 100, box.y + box.height / 2)
     await page.waitForTimeout(350)
     await page.mouse.click(box.x + box.width / 2 + 100, box.y + box.height / 2)
-    const alt = page.getByRole('grid', { name: 'Waypoints' }).getByRole('textbox', { name: 'Alt (ft) of 2' })
+    const alt = page.getByRole('list', { name: 'Waypoints' }).getByRole('textbox', { name: 'Alt (ft) of 2' })
     await expect(alt).toHaveValue('300')
     await alt.fill('400')
     await alt.press('Enter')

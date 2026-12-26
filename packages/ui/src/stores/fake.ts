@@ -145,7 +145,10 @@ export function startFakeLink(port: Port, vehicles: 0 | 1 | 3): void {
       sensors_present: sensed(0x1021BC2F), sensors_enabled: sensed(0x1021AC2F), sensors_health: sensed(0x1021BC2F),
       satcount: 18, gpsstatus: 6, gpshdop: 0.62, gpsvdop: 0.91, satcount2: 16, gpsstatus2: 3, gpshdop2: 0.8,
       battery_voltage: round(volts, 2), current: round(current, 2), watts: round(volts * current, 0), battery_remaining: Math.round(c.battery), battery_usedmah: Math.round((100 - c.battery) * 52),
-      battery_mahperkm: 310.24, linkqualitygcs: c.info.sysid === 1 ? 100 : 98, rxrssi: 98, wpno: c.mode === 'Auto' ? 5 : 0, wp_dist: 620 - ((t * 8) % 500), DistToHome: 180, distTraveled: Math.round(flown * c.path.v),
+      battery_mahperkm: 310.24, linkqualitygcs: c.info.sysid === 1 ? 100 : 98, rxrssi: 98,
+      mlrs_lq_up: 100, mlrs_rssi_up1: -62, mlrs_rssi_up2: -65, mlrs_snr_up1: 9, mlrs_lq_down: 99, mlrs_rssi_down1: -58, mlrs_snr_down1: 10, mlrs_mode: '100Hz', mlrs_band: 'FCC915',
+      mlrs_rate_up: 100, mlrs_rate_down: 50, mlrs_power_tx: 20, mlrs_antenna_rx: 1, mlrs_antenna_tx: 1, mlrs_type: 5,
+      wpno: c.mode === 'Auto' ? 5 : 0, wp_dist: 620 - ((t * 8) % 500), DistToHome: 180, distTraveled: Math.round(flown * c.path.v),
       timeInAir: Math.round(flown), timeInAirMinSec: Math.floor(flown / 60) + Math.floor(flown % 60) / 100, wind_dir: 48, wind_vel: 6.2, ekfstatus: 0.2, vibex: 8, vibey: 7, vibez: 12, ch3percent: c.armed ? 46 : 0,
       HomeLocation: home, ch1in: 1500, ch2in: 1498, ch3in: 1503, ch4in: 1500, ch8in: 1295, ...setupState(c.plane), ...extras.state(c.info.key),
       // a test has the first vehicle be in a state it is never in by itself
@@ -425,7 +428,7 @@ export function startFakeLink(port: Port, vehicles: 0 | 1 | 3): void {
 export function startFakeDesktop(port: Port): void {
   const stored = () => JSON.parse(localStorage.getItem('tpn:settings') ?? '{}') as Record<string, string>
   const desktop: Server<DesktopEvents> = serve<typeof desktopMethods, DesktopEvents>(port, desktopSchema, {
-    'app.info': () => ({ version: '0.1.0', platform: 'linux', electron: '', dataDir: '/home/pilot/TitanPlanner', logDir: '/home/pilot/TitanPlanner/logs', appLogDir: '' }),
+    'app.info': () => ({ version: '0.1.0', platform: 'linux', runtime: '', dataDir: '/home/pilot/TitanPlanner', logDir: '/home/pilot/TitanPlanner/logs', appLogDir: '' }),
     'settings.all': stored,
     'settings.set': ({ values }) => localStorage.setItem('tpn:settings', JSON.stringify(Object.fromEntries(Object.entries({ ...stored(), ...values }).filter(([, v]) => v !== null)))),
     'profiles.list': () => ({ names: ['Default'], current: 'Default' }),

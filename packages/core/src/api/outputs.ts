@@ -11,6 +11,8 @@ export const endpoint = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('tcplisten'), port, local: z.boolean().optional() }),
   z.object({ kind: z.literal('udp'), port }),
   z.object({ kind: z.literal('udpcl'), host, port }),
+  /** one that the Android app has open (docs/adr/0016-android.md) */
+  z.object({ kind: z.literal('native'), id: z.string(), label: z.string() }),
   /** `adapter`: the address of one, '' for the one the internet is on, '*' for all */
   z.object({ kind: z.literal('multicast'), group: z.ipv4(), port, adapter: z.string() }),
 ])

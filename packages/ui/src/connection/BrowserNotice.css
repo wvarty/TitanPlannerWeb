@@ -1,0 +1,7 @@
+.bnote{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bnote>section{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:var(--r3);background:var(--p2);box-shadow:var(--line)}
+.bnote h3{font-size:14px;font-weight:var(--w7);margin:0}
+.bnote ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1}
+.bnote li{display:flex;gap:8px;align-items:flex-start}
+.bnote li svg{flex:none;margin-top:1px}
+.bnote .btn{justify-content:center;width:100%}

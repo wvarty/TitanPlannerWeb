@@ -24,7 +24,8 @@ export function createTransport(spec: TransportSpec): Transport {
     case 'udpcl': return new UdpClientTransport(spec.host, spec.port)
     case 'ws': return new WebSocketTransport(spec.url)
     case 'ble':
-    case 'winusb': return new RadioTransport(spec.kind, spec.id, spec.label)
+    case 'winusb':
+    case 'native': return new RadioTransport(spec.kind, spec.id, spec.label)
   }
 }
 export { serialGate } from './serial-gate.ts'

@@ -6,6 +6,8 @@ import { parseBasePos } from '@tpn/core/rtcm/positions.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Checkbox, Field, NumberField, prompt, Select, showError } from '../../../components/index.ts'
 import { MapMarker, MapView, useMap, VehicleLayer } from '../../../map/index.ts'
+import { AllowPort } from '../../../connection/AllowPort.tsx'
+import { inBrowser } from '../../../stores/browser.ts'
 import { desktop, link, useField, useSelectedVehicle, useSetting } from '../../../stores/index.ts'
 import { Setting, SetupPage, Table, Tr } from '../mandatory/parts.tsx'
 import { keys, levels, networks, Septentrio, septentrioCorrections, septentrioPosition, setPosition, start, surveyOptions, Ublox, Unicore, useNtrip, useRtkStatus } from './start.ts'
@@ -41,7 +43,7 @@ function Source({ status, on }: { status: RtkStatus | undefined; on: boolean }) 
     const t = setInterval(() => void ask(), 3000)
     return () => clearInterval(t)
   }, [])
-  const options = [...ports.map((p) => ({ value: p.path, label: p.description || p.path })), ...Object.entries(networks).map(([value, label]) => ({ value, label }))]
+  const options = [...ports.map((p) => ({ value: p.path, label: p.description || p.path })), ...(inBrowser ? [] : Object.entries(networks).map(([value, label]) => ({ value, label })))]
   if (source && !options.some((o) => o.value === source)) options.unshift({ value: source, label: `${source} (not there)` })
   const press = async () => {
     if (on) return link.call('rtk.stop', {})
@@ -52,6 +54,7 @@ function Source({ status, on }: { status: RtkStatus | undefined; on: boolean }) 
   return (
     <Card title="Where the corrections come from">
       <Setting name="Source"><Select label="Source" width={220} value={source || undefined} options={options} onChange={setSource} disabled={on} placeholder="Choose one" /></Setting>
+      {inBrowser && !on && <Setting name=""><AllowPort /></Setting>}
       {source === 'NTRIP' && <>
         <Setting name="Address"><Field aria-label="Address" width={220} value={ntrip} onChange={setNtrip} disabled={on} placeholder="http://user:password@host:2101/mount" /></Setting>
         <Setting name={<Checkbox checked={gga} disabled={on} onChange={(v) => useNtrip.setState({ gga: v })}>Send the vehicle's position</Checkbox>} hint="Sends where the vehicle is (NMEA GGA), or home until its GPS has a fix. A service that makes up a base station near you (VRS) needs it." />

@@ -77,7 +77,7 @@ test('a copter: tuned, fenced, and its files', async ({ page, sitl, started }) =
       await page.getByRole('button', { name: 'New Folder', exact: true }).click()
       await answer('tpn', 'Make')
       await row('tpn').dblclick()
-      await expect(page.getByText('This folder is empty.')).toBeVisible()
+      await expect(page.getByText('Empty folder', { exact: true })).toBeVisible()
       await page.getByLabel('Files to upload').setInputFiles(join(dir, 'a.txt'))
       await expect(row('a.txt')).toContainText('40.0 kB', { timeout: 30_000 })
       expect(readFileSync(join(sitl.dir, 'tpn/a.txt')).equals(data)).toBe(true)

@@ -15,14 +15,22 @@ import { startJoysticks } from './joystick/session.ts'
 import './search/register.ts'
 import { PopOut, Shell } from './shell/Shell.tsx'
 import { followAutoConnect } from './connection/auto-connect.ts'
+import { BrowserNotice } from './connection/BrowserNotice.tsx'
+import { JoinOffer } from './connection/JoinLaptop.tsx'
+import { followJoinLink, ownLinkHost } from './connection/laptop.ts'
+import { followShare } from './connection/ShareCard.tsx'
+import { followNative } from './connection/native.ts'
 import { followRadios } from './connection/radios.ts'
 import { followDrops } from './shell/files.ts'
 import { startPlatform } from './shell/platform.tsx'
-import { connectPorts, desktop, link, portOf } from './stores/clients.ts'
+import { inBrowser } from './stores/browser.ts'
+import type { BrowserHost } from './stores/browser-host.ts'
+import { channels, connectPorts, desktop, link, portOf } from './stores/clients.ts'
 import { loadOthers } from './stores/after-connect.ts'
 import { reopenLinks } from './stores/connect.ts'
 import { configureLinkHost } from './stores/host-config.ts'
 import { startSpeech } from './speech/speaker.ts'
+import { startForm } from './stores/form.ts'
 import { loadSettings, onSettings, readSetting } from './stores/settings.ts'
 import { startThemes } from './stores/themes.ts'
 import { followAltAmsl } from './fly/actions/alt-amsl.ts'
@@ -37,16 +45,19 @@ import { WindowHost } from './windows/WindowHost.tsx'
 import { followWarnings } from './windows/warnings/follow.ts'
 import { followFlights } from './fly/summary/index.tsx'
 
-/** Starts the interface. `?view=` makes it one pop-out; `?fake=` puts made-up vehicles behind it (stores/fake.ts). */
-export async function mount(root: HTMLElement): Promise<void> {
+/**
+ * Starts the interface. `?view=` makes it one pop-out; `?fake=` puts made-up vehicles behind it (stores/fake.ts). In the desktop app
+ * its processes are behind it, in a browser `host`; a browser without one gets made-up settings and files, to look at the interface.
+ */
+export async function mount(root: HTMLElement, host?: BrowserHost): Promise<void> {
   const query = new URLSearchParams(location.search)
   const view = query.get('view')
   const fake = query.get('fake')
   const title = query.get('title')
   if (title) document.title = title
 
-  const inElectron = navigator.userAgent.includes('Electron')
-  const faked = [...(fake !== null ? ['link' as const] : []), ...(inElectron ? [] : ['desktop' as const])]
+  const fakeDesktop = inBrowser && !host
+  const faked: (keyof typeof channels)[] = [...(fake !== null ? ['link' as const] : []), ...(fakeDesktop ? ['desktop' as const] : [])]
   if (faked.length) {
     const { startFakeLink, startFakeDesktop } = await import('./stores/fake.ts')
     const behind = (start: (port: ReturnType<typeof portOf>) => void) => {
@@ -57,11 +68,18 @@ export async function mount(root: HTMLElement): Promise<void> {
     if (fake !== null) {
       // three at once, and none of them connected from here: the first one is the one being flown
       if (fake === '3') sessionStorage.setItem('tpn:selected', 'serial:COM7/1/1')
-      link.attach(behind((p) => startFakeLink(p, fake === '3' ? 3 : fake === '0' ? 0 : 1)))
+      const port = behind((p) => startFakeLink(p, fake === '3' ? 3 : fake === '0' ? 0 : 1))
+      ownLinkHost(port)
+      link.attach(port)
     }
-    if (!inElectron) desktop.attach(behind(startFakeDesktop))
+    if (fakeDesktop) desktop.attach(behind(startFakeDesktop))
   }
-  connectPorts({
+  host?.connect((name, port) => {
+    if (faked.includes(name)) return
+    if (name === 'link') ownLinkHost(port)
+    channels[name].attach(port)
+  })
+  if (!host) connectPorts({
     except: faked,
     onRestart(name) {
       if (view !== null) return // the main window says it, and opens the links
@@ -80,6 +98,7 @@ export async function mount(root: HTMLElement): Promise<void> {
   } catch (e) {
     console.error('The settings could not be read', e)
   }
+  if (view === null) startForm()
   await startThemes(view === null)
   await speak().catch((e: unknown) => { console.error('The language could not be read', e) })
   onSettings(() => { speak().catch(console.error) })
@@ -93,6 +112,9 @@ export async function mount(root: HTMLElement): Promise<void> {
   followLinkHost()
   if (view === null) {
     followRadios()
+    followNative()
+    if (inBrowser) followJoinLink()
+    else followShare()
     startJoysticks(true)
     followDrops()
     followAutoConnect()
@@ -113,6 +135,8 @@ export async function mount(root: HTMLElement): Promise<void> {
       {view === null ? <Shell /> : <PopOut view={view} />}
       {view === null && <VideoHost />}
       <WindowHost />
+      {view === null && inBrowser && <JoinOffer />}
+      {view === null && host && <BrowserNotice />}
       {view === null && <PluginShortcuts />}
       <DialogHost />
       <ToastHost />

@@ -1,7 +1,7 @@
 /** Where the dashboard's tiles go and how they look: TP Controls/Dashboard.cs. Their values, units and settings are core's (packages/core/test/dashboard). */
 import { describe, expect, it } from 'vitest'
 import { blend, brightness, contrast, hex, readColor, type Rgb } from '@tpn/core/theme/color.ts'
-import { arrange as arrangeIn, CLOSE, fitNumber, fitTile, measure, nearest, unitGap, unitPx, type WidthOf } from '../src/fly/dashboard/arrange.ts'
+import { arrange as arrangeIn, CLOSE, LEAST, fitNumber, fitTile, measure, nearest, roomFor, unitGap, unitPx, type WidthOf } from '../src/fly/dashboard/arrange.ts'
 import { lookOf, type Theme } from '../src/fly/dashboard/look.ts'
 import { addToTrend, leastSpan, trendPoints, TREND_MS, type TrendPoint } from '../src/fly/dashboard/trend-line.ts'
 
@@ -68,6 +68,21 @@ describe('the texts are alike in every tile', () => {
   it('a tile too low for a label has its number alone', () => {
     expect(measure(arrange(15, 300, 240), widthOf)).toMatchObject({ labeled: false, line: 0 })
     expect(measure(arrange(15, 1500, 60), widthOf)).toMatchObject({ labeled: false, line: 0, number: 19 })
+  })
+  it('under a finger every tile keeps its label, and those there is no room for are scrolled', () => {
+    const room = { pad: 0, gap: 2, columns: 0 }, cells = arrangeIn(15, 440, 240, room), low = measure(cells, widthOf, { low: true })
+    expect(rowsOf(cells)).toHaveLength(5)
+    expect(low).toMatchObject({ labeled: true, low: true, label: 11 })
+    expect(low.number).toBeGreaterThanOrEqual(18)
+    expect(roomFor(15, 440, 240, room)).toEqual({ height: 240, room })
+    const all = roomFor(30, 440, 240, room), many = arrangeIn(30, 440, all.height, all.room)
+    expect(all.height).toBeGreaterThan(240)
+    expect(rowsOf(many).map((r) => r.length)).toEqual(Array(10).fill(3))
+    expect(Math.min(...many.map((c) => c.bottom - c.top))).toBeGreaterThanOrEqual(LEAST)
+    // three across on the smaller phones too, in a theme with room round its tiles
+    for (const width of [360, 390, 440]) expect(roomFor(15, width, 265, { pad: 6, gap: 6, columns: 0 }).room.columns).toBe(0)
+    // with room enough it is as with a mouse
+    expect(measure(arrange(15, 900, 300), widthOf, { low: true })).toEqual(measure(arrange(15, 900, 300), widthOf))
   })
   it('never smaller than can be read, nor larger than a tile of TP’s', () => {
     expect(measure([{ left: 0, top: 0, right: 3000, bottom: 2000 }], widthOf)).toEqual({ label: 17, labeled: true, line: 23, number: 160 })

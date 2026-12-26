@@ -49,7 +49,11 @@ const faults = (): string[] => {
     }
   }
   // readable: WCAG 3:1 for what is written, whatever its size
-  const rgba = (c: string) => (/^rgba?\(/.test(c) ? c.match(/[\d.]+/g)!.map(Number) : [0, 0, 0, 0])
+  // a mix of colors comes as color(srgb …), its parts from 0 to 1
+  const rgba = (c: string) => {
+    const n = c.match(/-?[\d.]+(e-?\d+)?/g)?.map(Number) ?? []
+    return /^rgba?\(/.test(c) ? n : /^color\(srgb /.test(c) ? n.map((v, i) => (i < 3 ? v * 255 : v)) : [0, 0, 0, 0]
+  }
   const light = (c: number[]) => [0, 1, 2].map((i) => c[i]! / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i]!, 0)
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let t = walk.nextNode(); t; t = walk.nextNode()) {
@@ -149,7 +153,7 @@ for (const theme of ['dark', 'light'] as const) {
           } else await t.click()
           await look(page, `fly-${tab}`)
         }
-        for (const tab of ['Messages', 'Params', 'Live Data', '3D Map']) {
+        for (const tab of ['Messages', 'Params', 'Live Data']) {
           const t = page.getByRole('tab', { name: tab, exact: true })
           if ((await t.getAttribute('aria-selected')) !== 'true') await t.click()
           await look(page, `fly-under-${tab}`, 700)

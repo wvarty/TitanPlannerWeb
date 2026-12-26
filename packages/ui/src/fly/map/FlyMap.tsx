@@ -3,20 +3,21 @@ import { DowdingLayer, dowdingMenu } from '../dowding/index.tsx'
 import { speechConversion } from '@tpn/core/state/speech.ts'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import type { CurrentState } from '@tpn/core/state/current-state.ts'
-import { Checkbox, Disc, Menu, Segmented, type MenuEntry } from '../../components/index.ts'
-import { useMapMode } from '../../map/camera.ts'
+import { Checkbox, Disc, Icon, Menu, Segmented, type MenuEntry } from '../../components/index.ts'
+import { useMapMode, type MapMode } from '../../map/camera.ts'
 import { NorthButton } from '../../map/NorthButton.tsx'
 import { LEAST, ModelLayer } from '../../map/ModelLayer.tsx'
 import { baseOf, posesOf } from '../../map/poses.ts'
 import { smoothTrack } from '../../map/track-math.ts'
 import { project3, sceneOf } from '../../map/scene3d.ts'
+import { Hold } from '../touch/Hold.tsx'
 import { Director, FLIGHT } from './Director.tsx'
 import { HudPane } from '../hud/HudPane.tsx'
 import { defaults as in3D, keys as keys3D } from '../../map3d/settings.ts'
 import { isShown, toggleOverlay, useVideo } from '../../video/store.ts'
 import { keysText } from '../../shell/shortcut-list.ts'
 import { useShortcut } from '../../shell/shortcuts.ts'
-import { AreaSelect, MapView, PropagationLayer, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat } from '../../map/index.ts'
+import { AreaSelect, MapView, PropagationLayer, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat, type MapViewProps } from '../../map/index.ts'
 import { desktop, fastRef, readField, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
 import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
 import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
@@ -40,11 +41,12 @@ import { css, token } from '../../theme/tokens.ts'
 recordTracks()
 
 /** The map of the FLY screen: TP's 2D map (FlightData.cs gMapControl1, DataMapOverlay.cs) and its 3D map (Controls/Map3D) in one (F-80). */
-export function FlyMap() {
+export function FlyMap({ touch }: { touch?: { /** the vehicle does not move the map now */ still: boolean; onHold(at: LngLat): void; children: ReactNode } } = {}) {
   const [provider] = useSetting('MapType', '')
   const [doubleClick] = useSetting('DoubleClickFlyToHere', true)
   // only its button ends it: a map that is dragged away comes back to the vehicle (Director.tsx)
-  const [following, setFollows] = useSetting('CHK_autopan', true)
+  const [follows, setFollows] = useSetting('CHK_autopan', true)
+  const following = follows && !touch?.still
   const [menu, setMenu] = useState<{ at: LngLat; x: number; y: number }>()
   const [settings, setSettings] = useState(false)
   const overlap = usePhotos((s) => s.overlap)
@@ -59,12 +61,10 @@ export function FlyMap() {
     <>
       <GimbalStage>
       <MapView provider={provider} label="Map" tilt
-        onDoubleClick={(at, e) => {
+        {...(!touch && { onDoubleClick: (at, e) => {
           // a waypoint's own click is the one that counts there
           if (doubleClick && !(e.originalEvent.target as Element).closest('.wpm')) void flyToHere(at)
-        }}
-        onClick={(at, e) => { if (e.originalEvent.ctrlKey) void flyToHere(at) }}
-        onContextMenu={(at, e) => setMenu({ at, x: e.clientX, y: e.clientY })}>
+        }, onClick: (at, e) => { if (e.originalEvent.ctrlKey) void flyToHere(at) }, onContextMenu: (at, e) => setMenu({ at, x: e.clientX, y: e.clientY }) } satisfies Partial<MapViewProps>)}>
         <AreaSelect />
         <PropagationLayer />
         <MapPictures />
@@ -83,8 +83,15 @@ export function FlyMap() {
         <VehicleLayer />
         <Vehicles />
         <Views vehicle={vehicle} following={following} />
-        <FpvHud />
-        <div className="over">
+        {/* touch has the HUD on the screen already */}
+        {!touch && <FpvHud />}
+        {touch && <Hold onHold={touch.onHold} />}
+        {touch?.children}
+        {touch ? <div className="over"><div className="tmap-right col g8">
+          <button type="button" className="tmap" onClick={() => setSettings(true)}><Icon name="layers" size={22} />Map</button>
+          <button type="button" className="tmap" aria-pressed={follows} onClick={() => setFollows(!follows)}><Icon name="follow" size={22} />Follow</button>
+          <TouchViews vehicle={vehicle !== undefined} />
+        </div></div> : <div className="over">
           {/* Two lines, the mission's strip beside the first, or one line without it: laid out, so that they are in line
               whatever sizes a theme gives the buttons (fly.css) */}
           <div className="fly-top">
@@ -100,7 +107,7 @@ export function FlyMap() {
             <Free><MapScale /></Free>
             {where && <Where />}
           </div>
-        </div>
+        </div>}
       </MapView>
       </GimbalStage>
       {menu && <Menu anchor={menu} entries={mapMenu(menu.at, overlap, several, copter, dowding)} label="Map" onClose={() => setMenu(undefined)} />}
@@ -129,6 +136,18 @@ function ViewSwitch({ vehicle }: { vehicle: boolean }) {
         ]} />
       {mode === 'fpv' && <Checkbox checked={hud} onChange={setHud} tip={`HUD Overlay (${keysText('Alt+H')})`}>HUD</Checkbox>}
     </div>
+  )
+}
+const VIEWS: [MapMode, string][] = [['2d', '2D'], ['3d', '3D'], ['chase', 'Chase'], ['fpv', 'FPV']]
+/** The same views for a finger: one button, which says the view there is. */
+function TouchViews({ vehicle }: { vehicle: boolean }) {
+  const [mode, setMode] = useMapMode()
+  const [anchor, setAnchor] = useState<Element>()
+  return (
+    <>
+      <button type="button" className="tmap" aria-label="View" onClick={(e) => setAnchor(e.currentTarget)}><Icon name="cube" size={22} />{VIEWS.find(([m]) => m === mode)![1]}</button>
+      {anchor && <Menu anchor={anchor} label="View" onClose={() => setAnchor(undefined)} entries={VIEWS.map(([m, label]) => ({ label, checked: m === mode, disabled: !vehicle && (m === 'chase' || m === 'fpv'), onSelect: () => { setMode(m); setAnchor(undefined) } }))} />}
+    </>
   )
 }
 /** TP's HUD Overlay of its 3D map (Map3D.cs:527, map3d_hud_overlay): the HUD's marks over the view from the vehicle, which is where they are of it. */
@@ -223,7 +242,7 @@ function Views({ vehicle, following }: { vehicle: string | undefined; following:
  * are connected. What plugins add comes after, as in TP: Dowding's two while it is enabled, and those of plugins that were
  * turned on. A fresh install has none, as TP's own build.
  */
-function mapMenu(at: LngLat, overlap: boolean, several: boolean, copter: boolean, dowding: boolean): MenuEntry[] {
+export function mapMenu(at: LngLat, overlap: boolean, several: boolean, copter: boolean, dowding: boolean): MenuEntry[] {
   return [
     { label: 'Go here', onSelect: () => void flyToHere(at) },
     { label: 'Set altitude', onSelect: () => void flyToHereAlt() },

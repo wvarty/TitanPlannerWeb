@@ -1,6 +1,8 @@
 import { ALT_MODES } from '@tpn/core/mission/items.ts'
 import type { MissionType } from '@tpn/core/mission/item.ts'
 import { Button, Checkbox, IconButton, LinkButton, NumberField, Segmented, Select, Tag } from '../components/index.ts'
+import { useTouch } from '../stores/form.ts'
+import { useTouchPlan } from './touch-plan.ts'
 import { useSetting } from '../stores/index.ts'
 import { Icon } from '../theme/Icon.tsx'
 import { editor, usePlan } from './context.ts'
@@ -11,7 +13,7 @@ import { PLAN_NAMES, problemText } from './table-cells.ts'
 
 /** What is over the table. TP FlightPlanner.Table.cs ShowPlanSettings says which plan has which of them. */
 export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
-  const plan = usePlan()
+  const plan = usePlan(), touch = useTouch(), open = useTouchPlan((s) => s.settings)
   const { type, settings: s, units, vehicle, vehicleClass } = plan
   // by the maintainer beside the map on a new install: TP's is under it
   const [docking, setDocking] = useSetting('FP_docking', 'Right')
@@ -36,10 +38,12 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
   )
   // Beside the map the panel is narrow, and it is over all the rest, across the panel; under the map there is room for it at the
   // head of the bar, where it takes no height of its own
-  const beside = docking === 'Right'
+  const beside = touch || docking === 'Right'
   return (
     <>
-    {beside && <div className="plan-kind">{kind}</div>}
+    {beside && <div className="plan-kind">{kind}
+      {touch && <IconButton icon="gear" label="Plan settings" filled pressed={open} onClick={() => useTouchPlan.setState({ settings: !open })} />}
+    </div>}
     <div className="plan-bar">
       {!beside && <div className="plan-kind inline">{kind}</div>}
       {type !== 2 && meters('WP Radius', s.wpRadius, units.dist, 76, type === 1 ? 'The radius a circle placed on the map starts with' : 'How near the vehicle has to come to a waypoint', (wpRadius) => setPlanSettings({ wpRadius }), 0)}
@@ -56,7 +60,7 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
       <LinkButton className="s12" data-tip="Add a row below the selected one" onClick={() => void addBelow()}>Add</LinkButton>
       <LinkButton className="s12" disabled={editor.rows.length === 0} onClick={clearAll}>Clear All</LinkButton>
       {/* the picture of where it goes: under the map, or beside it */}
-      <IconButton icon={docking === 'Right' ? 'dockfoot' : 'dockside'} label="Switch Docking" onClick={() => setDocking(docking === 'Right' ? 'Bottom' : 'Right')} />
+      {!touch && <IconButton icon={docking === 'Right' ? 'dockfoot' : 'dockside'} label="Switch Docking" onClick={() => setDocking(docking === 'Right' ? 'Bottom' : 'Right')} />}
     </div>
     </>
   )

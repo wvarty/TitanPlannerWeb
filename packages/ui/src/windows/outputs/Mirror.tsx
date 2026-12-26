@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { Endpoint, MirrorState } from '@tpn/core/api/outputs.ts'
 import { Button, Card, Checkbox, Dot, Field, IconButton, NumberField, Select, showError } from '../../components/index.ts'
+import { AllowPort } from '../../connection/AllowPort.tsx'
 import { portName } from '../../connection/format.ts'
+import { inBrowser } from '../../stores/browser.ts'
 import { link, useSelectedKey, useSetting } from '../../stores/index.ts'
 import { Bar, Row, serialBauds, useSerialPorts } from './parts.tsx'
 
 const kb = (n: number) => `${(n / 1024).toFixed(1)} kB`
 type Type = 'TCP' | 'UDP' | 'Serial'
+const types: readonly Type[] = inBrowser ? ['Serial'] : ['TCP', 'UDP', 'Serial']
 /** Copies the vehicle's connection to other programs. TP Controls/SerialOutputPass.cs. */
 export default function Mirror() {
   const [state, setState] = useState<MirrorState>({ links: [], log: [] })
@@ -16,7 +19,7 @@ export default function Mirror() {
   }, [])
   const vehicle = useSelectedKey() !== undefined
   const ports = useSerialPorts()
-  const [type, setType] = useState<Type>('TCP')
+  const [type, setType] = useState<Type>(types[0]!)
   const [inbound, setInbound] = useState(false)
   const [host, setHost] = useState('127.0.0.1')
   const [port, setPort] = useState(14550)
@@ -36,9 +39,10 @@ export default function Mirror() {
   return (
     <div className="col g8">
       <Card title="Add a link">
-        <Row name="Type"><Select onCard label="Type" width={230} value={type} options={(['TCP', 'UDP', 'Serial'] as const).map((v) => ({ value: v, label: v }))} onChange={setType} /></Row>
+        <Row name="Type"><Select onCard label="Type" width={230} value={type} options={types.map((v) => ({ value: v, label: v }))} onChange={setType} /></Row>
         {serial ? <>
           <Row name="Serial port" hint={ports.length ? undefined : 'No serial port found'}><Select onCard label="Serial port" width={230} value={path || undefined} placeholder="Choose one" options={ports.map((p) => ({ value: p.path, label: portName(p) }))} onChange={setPath} /></Row>
+          {inBrowser && <Row name=""><AllowPort /></Row>}
           <Row name="Baud rate"><Select onCard label="Baud rate" width={230} value={baud} options={serialBauds.map((b) => ({ value: b, label: String(b) }))} onChange={setBaud} /></Row>
         </> : <>
           <Row name="Direction"><Select onCard label="Direction" width={230} value={inbound ? 'in' : 'out'} options={[{ value: 'out', label: 'Connect to the other end' }, { value: 'in', label: 'Wait for the other end' }]} onChange={(v) => setInbound(v === 'in')} /></Row>

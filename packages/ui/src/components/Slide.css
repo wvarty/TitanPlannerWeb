@@ -1,0 +1,6 @@
+.slide{position:relative;height:60px;border-radius:var(--r4);background:var(--p3);box-shadow:var(--line);flex:1 1 auto;min-width:200px;touch-action:none;overflow:hidden}
+.slide>.words{position:absolute;inset:0 8px 0 84px;display:grid;place-items:center;font-size:16px;font-weight:var(--w7);text-align:center;pointer-events:none}
+.slide>.knob{position:absolute;left:4px;top:4px;bottom:4px;width:76px;border-radius:var(--r3);background:var(--cy);color:var(--on-cy);display:grid;place-items:center;touch-action:none;cursor:grab}
+.slide>.knob.rests{transition:transform var(--normal) var(--ease)}
+.slide.danger>.knob{background:var(--tk-status-armed);color:var(--tk-text-onArmed)}
+.slide.off{opacity:.45}

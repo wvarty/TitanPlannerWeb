@@ -1,6 +1,6 @@
 import './PagedScreen.css'
 import { Activity, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
-import { EmptyState, Fold, Icon } from '../components/index.ts'
+import { EmptyState, Field, Fold, Icon, IconButton } from '../components/index.ts'
 import { useArrive, useGlide } from '../theme/motion.ts'
 import { useT } from '../components/text.ts'
 import { preload } from '../components/lazy.ts'
@@ -8,6 +8,8 @@ import { cx } from '../components/cx.ts'
 import { useDisplay, type Display, type DisplayFlag } from '../stores/display.ts'
 import { useLinks, useParams, useSelectedVehicle } from '../stores/index.ts'
 import { parseSetting, readSetting, useSettingsFrom, writeSetting } from '../stores/settings.ts'
+import { useForm } from '../stores/form.ts'
+import { useTouchState } from './touch/state.ts'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { usePage, type Screen } from './navigation.ts'
 
@@ -74,20 +76,37 @@ export function PagedScreen({ screen, pages, first, label }: { screen: Screen; p
   const list = useRef<HTMLElement>(null)
   useGlide(list, '.tr.on', [{ of: '::before' }, { of: '::after' }])
 
+  const phone = useForm((s) => s.form === 'phone'), listing = useTouchState((s) => s.listing)
+  const [find, setFind] = useState(''), [part, setPart] = useState<string>()
+  if (phone && listing) {
+    const words = find.trim().toLowerCase(), chosen = part ?? sections.find((s) => s !== undefined)
+    const open = (p: Page) => { go(p.id); useTouchState.setState({ listing: false }) }
+    const those = shown.filter((p) => (words ? `${p.title} ${p.section ?? ''} ${p.keywords ?? ''}`.toLowerCase().includes(words) : p.section === undefined || p.section === chosen))
+    return (
+      <div className="tpages">
+        <Field icon="search" clearable value={find} onChange={setFind} placeholder={`Search ${screen.toUpperCase()}`} aria-label={`Search ${screen.toUpperCase()}`} />
+        {!words && <div className="tparts" role="group" aria-label="Sections">{sections.filter((s) => s !== undefined).map((s) => <button key={s} type="button" className={cx('tpart', s === chosen && 'on')} aria-pressed={s === chosen} onClick={() => setPart(s)}>{s}</button>)}</div>}
+        <nav className="tpages-list" aria-label={label}>
+          {those.map((p) => <button key={p.id} type="button" className={cx('tmore', !usable(p) && 'dis')} onClick={() => open(p)}><span className="col grow"><span className="b">{t(p.title)}</span>{!usable(p) && <span className="t2 s12">{p.needs === 'no vehicle' ? 'Disconnect to use this page' : context.connected ? 'Waiting for the vehicle’s parameters' : 'Connect to a vehicle to use this page'}</span>}</span><Icon name="right" size={18} /></button>)}
+          {those.length === 0 && <EmptyState icon="search" title={`Nothing matches “${find.trim()}”.`} />}
+        </nav>
+      </div>
+    )
+  }
   const row = (p: Page) => (
     <button key={p.id} type="button" className={cx('tr', p.section === undefined && 'h', p === page && 'on', !usable(p) && 'dis')} aria-current={p === page ? 'page' : undefined} onClick={() => go(p.id)}
       data-tip={usable(p) ? undefined : p.needs === 'no vehicle' ? 'Disconnect to use this page' : 'Connect to a vehicle to use this page'}><span className="el">{t(p.title)}</span></button>
   )
   return (
     <div className="body paged">
-      <nav ref={list} className={cx('pn tree', sections.every((s) => s === undefined) && 'plain')} aria-label={label}>
+      {phone ? <div className="tpages-head"><IconButton icon="left" label="Back" onClick={() => useTouchState.setState({ listing: true })} /><span className="t2 b">{screen.toUpperCase()}</span></div> : <nav ref={list} className={cx('pn tree', sections.every((s) => s === undefined) && 'plain')} aria-label={label}>
         {sections.map((s) => s === undefined ? shown.filter((p) => p.section === undefined).map(row) : (
           <div key={s} className="col" style={{ gap: 1 }}>
             <button type="button" className="tr h" aria-expanded={isOpen(s)} onClick={() => writeSetting(keyOf(s), !isOpen(s))}>{s}<Icon name="right" size={13} /></button>
             <Fold open={isOpen(s)}>{shown.filter((p) => p.section === s).map(row)}</Fold>
           </div>
         ))}
-      </nav>
+      </nav>}
       <section className="grow pageview" aria-label={t(page?.title)}>
         {page && !usable(page) && <EmptyState icon="link" title={page.title}>{page.needs === 'no vehicle' ? 'Disconnect from the vehicle to use this page.' : open ? 'Waiting for the vehicle’s parameters.' : 'Connect to a vehicle to use this page.'}</EmptyState>}
         {seen.map((s) => shown.find((p) => p.id === s)).filter((p) => p !== undefined).map((p) => (

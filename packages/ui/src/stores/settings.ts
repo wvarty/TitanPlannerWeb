@@ -51,6 +51,7 @@ export async function loadSettings(): Promise<void> {
   useSettings.setState({ values: await desktop.call('settings.all', {}) })
 }
 export const onSettings = (cb: () => void): (() => void) => useSettings.subscribe(cb)
+export const settingsFrom = (prefix: string): Record<string, string> => Object.fromEntries(Object.entries(useSettings.getState().values).filter(([k]) => k.startsWith(prefix)))
 /** Every setting whose key starts with `prefix`: TP keeps some lists as a setting for each entry. */
 export function useSettingsFrom(prefix: string): Readonly<Record<string, string>> {
   const values = useSettings((s) => s.values)

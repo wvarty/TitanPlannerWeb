@@ -1,29 +1,16 @@
 import './preflight.css'
-import { useMemo } from 'react'
-import { create } from 'zustand'
-import { checkText, isTicked, type Check, type Values } from '@tpn/core/preflight/checklist.ts'
+import { checkText } from '@tpn/core/preflight/checklist.ts'
 import { Button, cx, EmptyState, Tick } from '../../components/index.ts'
-import { useAllFields, useParams, useSelectedKey, useUnits } from '../../stores/index.ts'
 import { useDisplay } from '../../stores/display.ts'
 import { Icon } from '../../theme/Icon.tsx'
-import { checklist } from '../../windows/checklist/index.tsx'
 import { colorNamed } from '../../windows/checklist/colors.ts'
-import { useStored } from '../../windows/checklist/stored.ts'
+import { useHand, usePreflight } from './checks.ts'
 import { showWindow } from '../../windows/WindowHost.tsx'
-
-/** Ticked by hand, for each vehicle, until Clear Ticks or the app closes. */
-const useHand = create<{ ticked: ReadonlySet<string> }>(() => ({ ticked: new Set() }))
 
 /** The PreFlight tab. TP Controls/PreFlight/CheckListControl.cs. */
 export default function PreFlight() {
-  const [list] = useStored(checklist)
   const edit = useDisplay().displayPreFlightTabEdit
-  const fields = useAllFields(), params = useParams(), units = useUnits(), vehicle = useSelectedKey()
-  const ticked = useHand((s) => s.ticked)
-  const values = useMemo((): Values => ({ read: (n) => fields[n], param: (n) => params.get(n)?.value, units }), [fields, params, units])
-  const key = (c: Check, i: number) => JSON.stringify([vehicle, i, c.description])
-  const rows = list.map((c, i) => ({ c, key: key(c, i), byHand: c.condition === 'NONE', on: c.condition === 'NONE' ? ticked.has(key(c, i)) : isTicked(c, values) }))
-  const done = rows.filter((r) => r.on).length
+  const { list, rows, done, values } = usePreflight()
   const toggle = (k: string) => useHand.setState((s) => {
     const next = new Set(s.ticked)
     if (!next.delete(k)) next.add(k)

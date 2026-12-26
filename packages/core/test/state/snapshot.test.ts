@@ -18,11 +18,12 @@ describe('snapshot', () => {
     expect(Object.keys(members).length).toBeGreaterThan(500)
     const want = Object.keys(members).filter((n) => !LEFT_OUT.includes(n))
     expect(want.filter((n) => !(n in snap))).toEqual([])
-    expect(Object.keys(snap).filter((n) => !(n in members))).toEqual([])
+    // and those of the MLRS_RADIO_LINK_* messages, which TP doesn't read
+    expect(Object.keys(snap).filter((n) => !(n in members) && !n.startsWith('mlrs_'))).toEqual([])
   })
   it('has the types of TP', () => {
     const kinds: Record<string, string> = { bool: 'boolean', string: 'string', ulong: 'string', PointLatLngAlt: 'object', Version: 'object', Mavlink_Sensors: 'object', Firmwares: 'string', VehicleClass: 'string', 'byte[]': 'string' }
-    const wrong = Object.entries(snap).filter(([name, value]) => typeof value !== (kinds[members[name]![0]] ?? 'number')).map(([n, v]) => `${n}: ${typeof v}`)
+    const wrong = Object.entries(snap).filter(([name]) => name in members).filter(([name, value]) => typeof value !== (kinds[members[name]![0]] ?? 'number')).map(([n, v]) => `${n}: ${typeof v}`)
     expect(wrong.filter((w) => !w.startsWith('gen_status'))).toEqual([])
   })
   it('can be cloned, and leaves the state alone', () => {

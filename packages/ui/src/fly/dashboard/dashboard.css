@@ -5,6 +5,8 @@
 .dash>.tile:focus-visible{outline-offset:-2px}
 .dash.sorting>.tile:not(.lifted){transition:translate var(--normal) var(--ease-move)}
 .dash>.tile.lifted{z-index:2;cursor:move;box-shadow:inset 0 0 0 1px var(--cy),var(--tk-shadow-lifted)}
+/* more than there is room for, under a finger: up and down scrolls, and a tile is dragged from side to side first */
+.dash.over{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 /* where a tile that is dragged would go */
 .dash>.space{position:absolute;left:0;top:0;border-radius:var(--tk-dashboard-radius);border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%)}
 .dash>.add{position:absolute;inset:0;margin:auto;width:min(220px,100% - 12px);height:min(90px,100% - 12px);border-radius:var(--tk-dashboard-radius);border:1.5px dashed color-mix(in srgb,var(--p1),var(--cy) 70%);text-align:center;font-weight:var(--w6);color:var(--t2)}
@@ -17,8 +19,10 @@
 .dash .value{position:absolute;display:grid;align-content:center;white-space:nowrap}
 .dash .num{font-family:var(--tk-font-figures);font-weight:var(--tk-dashboard-numberWeight);line-height:1}
 .dash .unit{font-weight:var(--tk-dashboard-unitWeight)}
-/* the unit beside the label, which can be a menu of the others */
+/* the unit, beside the label or after the number, which can be a menu of the others */
 .dash .what>.unit{flex:none;display:flex;align-items:center;gap:2px;font-size:.95em;border-radius:var(--r1)}
+.dash .num>button.unit{display:inline-flex;align-items:baseline;gap:2px;line-height:1;border-radius:var(--r1)}
+.dash .num>button.unit>svg{align-self:center}
 .dash button.unit:hover{background:var(--p3)}
 /* a tile about its middle */
 .dash .mid>.what{justify-content:center;gap:3px}

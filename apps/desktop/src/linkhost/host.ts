@@ -1,13 +1,18 @@
 import { linkMethods, type LinkEvents } from '@tpn/core/api/link.ts'
 import { LinkHost } from '@tpn/core/host/link-host.ts'
 import { createClient, type Port } from '@tpn/core/rpc/index.ts'
+import { portPair } from '@tpn/core/rpc/pair.ts'
 import { nodeFeatures } from '@tpn/outputs'
+import { debug } from '@tpn/outputs/debug.ts'
+import { shareWith } from '@tpn/outputs/share.ts'
+import { relayVideo, type VideoClient } from '@tpn/outputs/share-video.ts'
 import { terrainWith } from '@tpn/outputs/terrain.ts'
 import { Elevation } from '@tpn/services/elevation/elevation.ts'
+import { TileService } from '@tpn/services/tiles/tiles.ts'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { pages } from '../../../web/scripts/pages.ts'
 import { connectFeature, serialGate } from '@tpn/transports/index.ts'
-import { portPair } from '../shared/ports.ts'
-import { debug } from './debug.ts'
 import { nodePlatform } from './platform.ts'
 
 export type { LinkEvents }
@@ -27,10 +32,45 @@ function ground(): ((lat: number, lng: number) => Promise<number | null>) | unde
   return async (lat, lng) => (await elevation.altitude(lat, lng, 'later'))?.alt ?? null
 }
 
+/** The app's page for a phone's browser: built into the package, or by `web:build` in a checkout. */
+function page() {
+  const folder = [join(import.meta.dirname, 'web'), join(import.meta.dirname, '../../web/dist')].slice(process.env['TPN_DEV_URL'] ? 1 : 0).find((f) => existsSync(join(f, 'index.html')))
+  const [dataDir, mode] = process.argv.slice(2)
+  if (!folder || !dataDir) return undefined
+  // the same folder as the services', so that what was downloaded for offline use is there for a phone
+  const tiles = new TileService(join(dataDir, 'tiles'), globalThis.fetch, new AbortController().signal)
+  if (mode === 'offline') tiles.settings.offline = true
+  return pages(folder, (...t) => tiles.tile(...t), (from, text) => console.warn(`Joined device ${from}: ${text}`))
+}
+/** The services process, for its video. Main gives a port to each one that starts. */
+let services: VideoClient | undefined
+const following = new Set<(c: VideoClient) => void>()
+export function videoFrom(port: Port): void {
+  const old = services, c: VideoClient = createClient(port)
+  services = c
+  old?.close()
+  for (const cb of following) cb(c)
+}
+const sharing = shareWith({
+  video: (port, busy) => relayVideo(port, {
+    now: () => services,
+    follow: (cb) => {
+      following.add(cb)
+      if (services) cb(services)
+      return () => following.delete(cb)
+    },
+  }, busy),
+  page,
+  attach: (port) => host!.attach(port),
+  file: process.argv[2] && join(process.argv[2], 'joined-devices.json'),
+  // the tests run beside the real app
+  ...(process.env['TPN_TEST'] === '1' && { port: 0 }),
+})
+
 function start(): LinkHost {
   const heights = ground()
   const h = new LinkHost(nodePlatform((message) => { console.error(message) }), {
-    ...nodeFeatures, debug,
+    ...nodeFeatures, debug, share: sharing.feature,
     ...(heights && { terrain: terrainWith(heights) }),
     // the tests must not find the real aircraft beside them
     connect: connectFeature({ quiet: process.env['TPN_TEST'] === '1', discover: process.env['TPN_DISCOVER'] === '1' }),
@@ -47,7 +87,7 @@ function start(): LinkHost {
 /** Called once for each window, with that window's port. The links and vehicles are shared by all of them. */
 export function startLinkHost(port: Port): { close(): void } {
   host ??= start()
-  return { close: host.attach(port) }
+  return { close: host.attach(sharing.local(port)) }
 }
 
 /** Closes the links and their logs. */

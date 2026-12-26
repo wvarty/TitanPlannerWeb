@@ -1,4 +1,5 @@
 /** SETUP, DroneCAN/UAVCAN. TP ConfigDroneCAN.cs and its Layout. */
+import { AllowPort } from '../../../connection/AllowPort.tsx'
 import './dronecan.css'
 import type { CanWay } from '@tpn/core/api/dronecan.ts'
 import type { SerialPortInfo } from '@tpn/core/api/link.ts'
@@ -106,7 +107,7 @@ export default function DroneCan() {
       <div className="card"><div className="fx g10 wrap">
         <span className="t2">Connect by</span><Select label="Connect by" width={170} value={mine} disabled={!closed} options={Object.entries(ways).map(([value, label]) => ({ value: value as Way, label }))} onChange={setWay} />
         {multicast && <Select label="Network adapter" width={220} disabled={!closed} value={adapter} options={adapters.map((a) => ({ value: a.address, label: `${a.name}, ${a.address}` }))} onChange={setAdapter} />}
-        {direct && <><Select label="Port" width={220} disabled={!closed} value={port || undefined} placeholder="Port of the adapter" options={ports.map((p) => ({ value: p.path, label: p.description || p.path }))} onChange={setPort} />
+        {direct && <><AllowPort disabled={!closed} /><Select label="Port" width={220} disabled={!closed} value={port || undefined} placeholder="Port of the adapter" options={ports.map((p) => ({ value: p.path, label: p.description || p.path }))} onChange={setPort} />
           <Select label="Speed" width={110} disabled={!closed} value={baud} options={[57600, 115200, 230400, 460800, 921600].map((b) => ({ value: b, label: String(b) }))} onChange={setBaud} /></>}
         <Button variant={closed ? 'primary' : 'default'} onClick={() => tell(closed ? connect() : link.call('dronecan.disconnect', { exit }))}>{closed ? 'Connect' : 'Disconnect'}</Button>
         <Checkbox checked={check} onChange={setCheck}>Check for updates</Checkbox>

@@ -7,6 +7,7 @@ import { Button, Checkbox, confirm, EmptyState, Field, ProgressBar, showMessage,
 import { modeColor } from '../fly/summary/facts.ts'
 import { sizeText } from '../fly/tlogs/log-index.ts'
 import { pickProvider, useProviders } from '../map/index.ts'
+import { tileUrl } from '../stores/browser.ts'
 import { desktop, services, useSetting } from '../stores/index.ts'
 import { browseLog, chooseFolder, fileName, showInFolder } from './open.tsx'
 import { convertTo } from './run.ts'
@@ -27,7 +28,7 @@ const Thumbnail = memo(function Thumbnail({ log }: { log: Sound }) {
   if (!thumb) return <span className="li-map t3 s11">No map</span>
   return (
     <svg className="li-map" viewBox={`0 0 ${SIDE} ${SIDE}`} role="img" aria-label="Where it flew">
-      {ids.flatMap((id) => thumb.tiles.map((t) => <image key={`${id} ${t.x} ${t.y}`} href={`tile://${encodeURIComponent(id)}/${t.z}/${t.x}/${t.y}`} x={t.left * SIDE} y={t.top * SIDE} width={t.size * SIDE + 0.2} height={t.size * SIDE + 0.2} />))}
+      {ids.flatMap((id) => thumb.tiles.map((t) => <image key={`${id} ${t.x} ${t.y}`} href={tileUrl(id, t.z, t.x, t.y)} x={t.left * SIDE} y={t.top * SIDE} width={t.size * SIDE + 0.2} height={t.size * SIDE + 0.2} />))}
       {thumb.pieces.map((p, i) => <polyline key={`c${i}`} points={p.points} className="case" />)}
       {thumb.pieces.map((p, i) => {
         const c = modeColor(log.modes[p.mode] ?? '')
