@@ -59,7 +59,8 @@ function icns(pictures: { type: string; png: Buffer }[]): Buffer {
 
 
 writeFileSync(join(resources, 'icon.png'), await square(1024))
-writeFileSync(join(root, '.github/icon.png'), await square(512))
+// the README shows it 128 px wide: twice that, for a screen of two pixels to one
+writeFileSync(join(root, '.github/icon.png'), await square(256))
 writeFileSync(join(root, 'apps/web/public/icon.png'), await square(256))
 const sizes: { size: number; png: Buffer }[] = []
 for (const size of [16, 20, 24, 32, 40, 48, 64, 128, 256]) sizes.push({ size, png: await square(size) })
