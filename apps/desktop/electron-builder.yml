@@ -19,6 +19,9 @@ files:
 asarUnpack:
   - dist/native/**
   - dist/scripts/**
+# the start of a package looks for an update of the code first: src/main/start.ts
+extraMetadata:
+  main: dist/start.mjs
 publish: null
 npmRebuild: false
 electronLanguages: [en, en-US, en_GB]
@@ -38,7 +41,7 @@ mac:
   gatekeeperAssess: false
   target: [dmg, zip]
   extraResources:
-    - { from: resources/sitl, to: sitl }
+    - { from: resources/sitl, to: sitl, filter: ['**/*', '!{linux,win32}-*/**'] }
   extendInfo:
     NSBluetoothAlwaysUsageDescription: TitanGCS connects to telemetry radios over Bluetooth.
     NSCameraUsageDescription: TitanGCS shows video from a capture device behind the HUD.

@@ -200,6 +200,7 @@ export const servicesMethods = {
   'sitl.start': method(z.object({
     vehicle: z.enum(['copter', 'plane', 'rover', 'sub']), model: z.string(), lat: z.number(), lng: z.number(), alt: z.number(), heading: z.number(),
     speedup: z.number().default(1), wipe: z.boolean().default(false), extra: z.string().default(''), release: sitlRelease.optional(), ...sitlConditions,
+    folder: z.string().regex(/^[a-z]+$/).optional(),
     /** flown through a simulated TitanLRS transmitter of so many mW (propagation/radio-link.ts) */
     radio: z.object({ power: z.number() }).optional(),
   })).returns<{ host: string; port: number; /** the transmitter's, UDP */ radio?: number }, Progress>(),

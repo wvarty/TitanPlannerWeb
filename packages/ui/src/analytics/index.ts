@@ -9,11 +9,11 @@ import { useTouchState } from '../shell/touch/state.ts'
 import { inBrowser, nativeLinks } from '../stores/browser.ts'
 import { desktop, link as linkHost, onCalls } from '../stores/clients.ts'
 import { useForm } from '../stores/form.ts'
-import { onSettings, readSetting } from '../stores/settings.ts'
+import { onSettings, readSetting, writeSetting } from '../stores/settings.ts'
 import { themeKey } from '../stores/themes.ts'
 import { onFields, readField, readFields, readParam, useLinks, useVehicles } from '../stores/vehicles.ts'
 import { builtin } from '../theme/builtin.ts'
-import { calls, failures, idOf, named, settings, versionOf, withoutKeys, type Props } from './events.ts'
+import { calls, failures, idOf, named, settings, updated, versionOf, withoutKeys, type Props } from './events.ts'
 import { onTrack, track } from './track.ts'
 
 /** public, and can only add events */
@@ -49,6 +49,12 @@ export async function startStatistics(main: boolean): Promise<void> {
   })
   if (main) {
     track('app_started')
+    // a page is not installed
+    if (!inBrowser || nativeLinks()) {
+      const last = readSetting('last_version', ''), update = updated(last, info.version, readSetting('update_tried', ''))
+      if (update) track(update.name, update.props)
+      if (last !== info.version) writeSetting('last_version', info.version)
+    }
     follow()
   }
   onSettings(load)

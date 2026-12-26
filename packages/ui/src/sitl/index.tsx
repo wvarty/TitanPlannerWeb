@@ -10,6 +10,7 @@ import { cameraAtStart, CameraCard, CameraOptionsCard } from './CameraCard.tsx'
 import { OptionCard } from './OptionCard.tsx'
 import { RadioOptionsCard, radioAtStart } from './RadioCard.tsx'
 import { addPlace, allPlaces, checkHeading, checkName, firstPlace, parsePlaces } from './locations.ts'
+import { flyDemo } from './DemoFlight.tsx'
 import { releases, STABLE, startSwarm, startVehicle, stopSitl, useSitl, type SitlVehicle } from './run.ts'
 import { Terminal } from './Terminal.tsx'
 
@@ -207,6 +208,7 @@ export default function Sitl() {
               <ProgressBar value={starting.percent} label="Starting the simulator" />
             </Card>
           )}
+          {!active && <Button tip="A simulated plane with a mission loaded, ready to arm" onClick={() => void flyDemo()}>Demo Flight</Button>}
           <Button size="large" variant={active ? 'danger' : 'go'} className="sitl-go" onClick={go}>{active ? (ofSwarm ? 'Stop Swarm' : 'Stop') : swarm ? 'Start Swarm' : 'Start'}</Button>
         </div>
       </div>

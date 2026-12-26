@@ -46,7 +46,7 @@ export interface ImageOptions {
   dir: string
   /** the user's own program, folder of programs, or built ArduPilot tree */
   own: string | undefined
-  /** the simulators that come with the app: `<platform>-<arch>/`, `default_params/`, `aircraft/` and vehicleinfo.py. Only macOS has them. */
+  /** the simulators that come with the app: `<platform>-<arch>/`, `default_params/`, `aircraft/` and vehicleinfo.py. */
   bundled?: string | undefined
   offline: boolean
   platform: NodeJS.Platform
@@ -73,20 +73,24 @@ const describe = (p: DownloadProgress) => ({
 
 async function bundledProgram(kind: Kind, o: ImageOptions): Promise<string | undefined> {
   if (!o.bundled) return undefined
-  const path = join(o.bundled, `${o.platform}-${o.arch}`, KINDS[kind].waf)
+  const path = join(o.bundled, `${o.platform}-${o.arch}`, `${KINDS[kind].waf}${o.platform === 'win32' ? '.exe' : ''}`)
   return (await exists(path))?.isFile() ? path : undefined
 }
 
-/** The simulator to run: a file in our own folder, or one that came with the app, which is there in one version only. */
+/**
+ * The simulator to run: one that came with the app, or a file in our own folder. What comes with the app is the stable one: Stable needs
+ * no download, where Titan Planner gets it at each start. The others are downloaded; macOS has nothing to download, so there it is for all.
+ */
 export async function simulatorImage(kind: Kind, release: Release, o: ImageOptions): Promise<string> {
   const k = KINDS[kind]
   if (o.own) return copyOwn(await findOwn(o.own, k), join(o.dir, 'own'))
   const bundled = await bundledProgram(kind, o)
-  if (bundled) return bundled
+  if (bundled && (release === 'OFFICIAL' || o.platform === 'darwin')) return bundled
   const windows = o.platform === 'win32'
   const path = join(o.dir, windows ? `${k.name}.exe` : k.name)
   if (release === 'asDownloaded' || o.offline) {
     if (await exists(path)) return path
+    if (bundled) return bundled
     throw new Error(`${basename(path)} has not been downloaded`)
   }
   if (windows) {
@@ -157,10 +161,10 @@ const autotestOf = async (own: string): Promise<string | undefined> => {
   return (await exists(join(dir, 'pysim', 'vehicleinfo.py'))) ? dir : undefined
 }
 
-/** The default parameters for a model, as one file's text; empty when it has none or they can't be had. */
-export async function defaultParams(kind: Kind, model: string, o: ImageOptions): Promise<string> {
+/** The default parameters for a model, as one file's text; empty when it has none or they can't be had. `image`: the simulator they are for. */
+export async function defaultParams(kind: Kind, model: string, o: ImageOptions, image: string): Promise<string> {
   const tree = o.own ? await autotestOf(o.own) : undefined
-  const bundled = !o.own && (await bundledProgram(kind, o)) ? o.bundled : undefined
+  const bundled = !o.own && image === (await bundledProgram(kind, o)) ? o.bundled : undefined
   // a tree's own go with the program that was built from it, and so do those that come with the app
   const read = async (file: string, url: string): Promise<string | undefined> => {
     if (tree) return readFile(join(tree, file), 'utf8').catch(() => undefined)

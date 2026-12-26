@@ -61,6 +61,8 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
     else d.show()
     // showModal picks the first control, the close button; a window starts at what it asks for
     ;(d.querySelector<HTMLElement>('[data-autofocus]') ?? d).focus()
+    // the main button has the focus from the start: its outline is for who goes through the window by keys (Dialog.css)
+    d.addEventListener('keydown', (e) => { if (e.key === 'Tab') d.dataset['tabbed'] = '' })
     return () => {
       leaving = true
       d.close()

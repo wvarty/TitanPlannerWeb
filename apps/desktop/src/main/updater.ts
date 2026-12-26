@@ -1,17 +1,18 @@
 /**
- * Looks for a new version, gets it and puts it in place. TP Utilities/Update.cs; the whole package at once, where TP gets the
- * files that changed (UpdateDownload.cs). The address is that of a releases page as GitHub has it:
+ * Looks for a new version, gets it and puts it in place. TP Utilities/Update.cs. The app's own code alone where Electron is still the
+ * same (code.ts), else the whole package; TP gets the files that changed (UpdateDownload.cs). The address is that of a releases page as GitHub has it:
  * <address>/latest/download/version.txt, and <address>/download/development-build/version.txt for Dev updates.
  */
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createWriteStream, existsSync } from 'node:fs'
-import { access, chmod, constants, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises'
+import { access, chmod, constants, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { ImportProgress, UpdateCheck } from '@tgcs/core/api/platform.ts'
-import { compareVersions, isVersion, packageFor, parseChangeLog, parseChecksums } from '@tgcs/core/updates/release.ts'
+import { codeFor, compareVersions, isVersion, packageFor, parseChangeLog, parseChecksums } from '@tgcs/core/updates/release.ts'
+import { installCode, type Installed } from './code.ts'
 import { repository } from '@tgcs/core/api/webview.ts'
 
 /**
@@ -33,6 +34,8 @@ export interface UpdaterOptions {
   arch?: string
   /** what is running, when it can be replaced: the .app folder, the installed .exe, the .AppImage */
   installed: string | undefined
+  /** where the app's own code is kept, the installed app, and the folder of the code that runs; undefined from source */
+  code?: { folder: string; app: Installed; running: string } | undefined
   /** starts the new one when this one is gone */
   restart: (program?: string) => void
 }
@@ -41,7 +44,9 @@ const quiet = 30_000
 export class Updater {
   readonly #o: UpdaterOptions
   #offer: { base: string; version: string } | undefined
-  #ready: string | undefined
+  /** what the offered version is got with */
+  #pick: { name: string; sum: string; code: boolean } | undefined
+  #ready: { file: string; code: boolean; version: string } | undefined
   constructor(o: UpdaterOptions) {
     this.#o = o
   }
@@ -86,20 +91,30 @@ export class Updater {
       this.#offer = undefined
       return { running }
     }
+    this.#pick = undefined
     if (this.#offer?.version !== offered) this.#ready = undefined
     this.#offer = { base, version: offered }
     const changes = parseChangeLog(await this.#text(`${base}/ChangeLog.txt`).catch(() => ''), 5)
     return { running, offered: { version: offered, dev, changes, page: dev ? `${address}/tag/development-build` : `${address}/latest` } }
   }
 
+  async #choose(): Promise<{ name: string; sum: string; code: boolean }> {
+    const offer = this.#offer
+    if (!offer) throw new Error('Check for updates first')
+    if (this.#pick) return this.#pick
+    const { platform = process.platform, arch = process.arch, code } = this.#o
+    const sums = parseChecksums(await this.#text(`${offer.base}/checksums.txt`))
+    const small = code && codeFor(sums.keys(), platform, arch, code.app.shell), name = small ?? packageFor(sums.keys(), platform, arch)
+    if (!name) throw new Error(`Version ${offer.version} has no package for this computer`)
+    return (this.#pick = { name, sum: sums.get(name)!, code: small !== undefined })
+  }
+
   async download(signal: AbortSignal, onProgress: (p: ImportProgress) => void): Promise<{ install: boolean; file: string }> {
     const offer = this.#offer
     if (!offer) throw new Error('Check for updates first')
-    const { platform = process.platform, arch = process.arch, folder } = this.#o
+    const { folder } = this.#o
     onProgress({ text: 'Getting the list of files', percent: -1 })
-    const sums = parseChecksums(await this.#text(`${offer.base}/checksums.txt`))
-    const name = packageFor(sums.keys(), platform, arch)
-    if (!name) throw new Error(`Version ${offer.version} has no package for this computer`)
+    const { name, sum, code } = await this.#choose()
     await rm(folder, { recursive: true, force: true })
     await mkdir(folder, { recursive: true })
     const file = join(folder, name)
@@ -127,7 +142,7 @@ export class Updater {
           yield part
         }
       }, createWriteStream(temp))
-      if (hash.digest('hex') !== sums.get(name)) throw new Error(`${name} doesn't match the update's checksum`)
+      if (hash.digest('hex') !== sum) throw new Error(`${name} doesn't match the update's checksum`)
       await rename(temp, file)
     } catch (e) {
       if (silent.signal.aborted) throw new Error(`Nothing arrived for ${quiet / 1000} s`, { cause: e })
@@ -136,21 +151,29 @@ export class Updater {
       clearTimeout(timer)
       await rm(temp, { force: true })
     }
-    this.#ready = file
+    this.#ready = { file, code, version: offer.version }
     return { install: await this.replaceable(), file }
   }
-  /** Whether this copy can be replaced by itself. */
+  /** Whether this copy can put the offered version in place by itself; before one is offered, whether there is any it could. */
   async replaceable(): Promise<boolean> {
+    if (this.#o.code && (!this.#offer || (await this.#choose().catch(() => undefined))?.code)) return true
+    return this.#whole()
+  }
+  async #whole(): Promise<boolean> {
     const { installed } = this.#o
     if (installed === undefined) return false
     return access(dirname(installed), constants.W_OK).then(() => true, () => (this.#o.platform ?? process.platform) === 'win32') // the installer asks for what it needs
   }
 
   async install(): Promise<void> {
-    const { installed, platform = process.platform, restart } = this.#o
-    const file = this.#ready
+    const { installed, platform = process.platform, restart, code } = this.#o
+    const file = this.#ready?.file
     if (!file || !existsSync(file)) throw new Error('The update has not been downloaded')
-    if (!(await this.replaceable()) || installed === undefined) throw new Error(`This copy can't replace itself. Install ${file} by hand.`)
+    if (this.#ready!.code) {
+      await installCode(await readFile(file), code!.folder, this.#ready!.version, code!.app, code!.running)
+      return restart(platform === 'linux' ? installed : undefined)
+    }
+    if (!(await this.#whole()) || installed === undefined) throw new Error(`This copy can't replace itself. Install ${file} by hand.`)
     if (platform === 'win32') {
       // electron-builder's installer: waits for the app to be gone, keeps the folder it is in, and starts it again
       const child = spawn(file, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' })
@@ -161,7 +184,7 @@ export class Updater {
     if (platform === 'linux') {
       await chmod(file, 0o755)
       const next = `${installed}.new`
-      await (await import('node:fs/promises')).copyFile(file, next)
+      await copyFile(file, next)
       await rename(next, installed)
       return restart(installed)
     }

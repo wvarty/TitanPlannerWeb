@@ -22,7 +22,7 @@ export const STABLE = 2
 export type Release = (typeof releases)[number][0]
 export interface Home { lat: number; lng: number; heading: number }
 export interface Wind { speed: number; direction: number; turbulence: number }
-export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart; radio: RadioOptions | undefined }
+export interface StartOptions { vehicle: SitlVehicle; model: string; home: Home; speedup: number; wipe: boolean; extra: string; release: Release; wind: Wind; logging: boolean; camera: CameraAtStart; radio: RadioOptions | undefined; folder?: string }
 
 const idle: SitlStatus = { run: 0, running: false, printed: [] }
 /** `printed` is all of it: the status has only what came last */

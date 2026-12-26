@@ -34,6 +34,10 @@ export function parseChangeLog(text: string | null | undefined, count: number): 
 export const parseChecksums = (text: string): Map<string, string> =>
   new Map([...text.matchAll(/^([0-9a-f]{64}) [ *](?:.*\/)?([^/\r\n]+?)\r?$/gim)].map(([, hash, name]) => [name!, hash!.toLowerCase()]))
 
+/** The app's own code without Electron, for an installed copy whose `shell` is the one it was made with: apps/desktop/src/main/code.ts */
+export const codeName = (version: string, platform: string, arch: string, shell: string): string => `TitanGCS-${version}-${{ darwin: 'mac', win32: 'win' }[platform] ?? platform}-${arch}-code-${shell}.br`
+export const codeFor = (names: Iterable<string>, platform: string, arch: string, shell: string): string | undefined => [...names].find((n) => n.endsWith(codeName('', platform, arch, shell).slice('TitanGCS-'.length)))
+
 /** The file an installed copy is updated with. */
 export function packageFor(names: Iterable<string>, platform: string, arch: string): string | undefined {
   const all = [...names]

@@ -13,3 +13,5 @@ The interface sends what of it is used to PostHog's US cloud, as TP does (`ExtLi
 **When nothing is sent:** with "Opt out of anonymous statistics" in SETTINGS ticked, TP's `analyticsoptout`, which comes over with TP's settings; then the library isn't even loaded. Nor in `pnpm dev`, with made-up vehicles, or in the app's tests. Without the internet what was counted is dropped: nothing waits for it, and no error is shown.
 
 **The library:** `posthog-js` 1.467 (Apache-2.0 and MIT, compatible with GPL v3), in its `no-external` build, which fetches no programs from anywhere. 408 kB, loaded on its own and late. The desktop app's content policy lets the interface reach `us.i.posthog.com` and nothing else.
+
+`update_installed` has the version it was `from` and the one it is `to`, and `on_start`: whether it was installed as the app was opened, or by hand. It is told at the first start of the new version, against the one that ran before (the `last_version` setting).

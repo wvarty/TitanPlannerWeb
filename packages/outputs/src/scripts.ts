@@ -16,7 +16,11 @@ const KEEP = 200_000
 /** The build puts the thread and Pyodide into `scripts` beside the link host, outside the archive: a thread reads them as plain files. */
 function parts(): { worker: string; pyodide: string } {
   const built = join(import.meta.dirname.replace(/app\.asar(?=$|[\\/])/, 'app.asar.unpacked'), 'scripts')
-  if (existsSync(join(built, 'worker.mjs'))) return { worker: join(built, 'worker.mjs'), pyodide: built }
+  if (existsSync(join(built, 'worker.mjs'))) {
+    // an update has the thread alone: Python is the installed app's
+    const pyodide = existsSync(join(built, 'pyodide.mjs')) ? built : join((process as { resourcesPath?: string }).resourcesPath ?? '', 'app.asar.unpacked', 'dist', 'scripts')
+    return { worker: join(built, 'worker.mjs'), pyodide }
+  }
   return { worker: join(import.meta.dirname, 'scripts-worker.ts'), pyodide: dirname(createRequire(import.meta.url).resolve('pyodide/package.json')) }
 }
 

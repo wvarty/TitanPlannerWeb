@@ -35,7 +35,7 @@ To see what a line is about: `git -C ../TitanPlanner show <commit>`, and
 | P-DEV-20 | **Graphs**: three decimals at most | `43ff103e2` | to check | todo |
 | P-DEV-21 | **FLY**: the tabs under the HUD keep 15% of the height | `669a6705e` | a fixed least | todo |
 | P-DEV-22 | **FLY tabs**: the strip's menu says that tabs drag between the sides | `1a5e90571` | Reset Tabs alone | todo |
-| P-DEV-23 | **Window title** says "(dev build)" on a development build | `3d48d22b2` | to check | todo |
+| P-DEV-23 | **Window title** says "(dev build)" on a development build; here its number, `TitanGCS 0.5.0.123`, by the maintainer | `3d48d22b2` | to check | todo |
 | P-DEV-24 | **Link Stats** five times a second | `6e993c569` | to check | done: `docs/parity/fly-actions.md`, Link Stats |
 | P-DEV-25 | **Vehicles** in the order of their numbers | `3cbdd6c6d` | to check | todo |
 | P-DEV-26 | **Reported errors**: no camera footprint or point under the mouse before `CAMERA_FOV_STATUS`; a click on the center lines turns the gimbal; a firmware version with a letter; Non-default with parameters without a default; a bad WebSocket address; a plugin's key handler that throws; one lost USB link closes that link alone | `9a8c52a63` `43e057b72` | to check | todo |

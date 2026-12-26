@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { app, crashReporter, net, powerSaveBlocker } from 'electron'
 import type { Handlers } from '@tgcs/core/rpc/index.ts'
 import type { platformMethods } from '@tgcs/core/api/platform.ts'
+import { start } from './code.ts'
 import type { Flashing } from './flashing.ts'
 import { Importer } from './import.ts'
 import { clearLogs, logLimit } from './logging.ts'
@@ -31,17 +32,19 @@ export function keepCrashes(): void {
   for (const f of ['completed', 'pending', 'new', 'reports']) if (existsSync(join(folder, f))) clearLogs(join(folder, f), [/\.(dmp|meta|lock)$/], logLimit)
 }
 
-export const createUpdater = (settings: Settings): Updater =>
-  new Updater({
+export function createUpdater(settings: Settings): Updater {
+  const code = start()
+  return new Updater({
     address: () => settings.get('update_url') ?? updateAddress(TGCS_UPDATE_URL, app.isPackaged, underTest),
     version: version(), folder: join(app.getPath('userData'), 'update'), fetch: ((url: string, o: RequestInit) => net.fetch(url, o)) as typeof fetch,
-    installed: installed(),
+    installed: installed(), code: code && { folder: code.folder, app: { shell: code.shell, version: code.version }, running: import.meta.dirname },
     restart(program) {
       if (underTest) return app.quit()
       if (process.platform !== 'win32') app.relaunch(program ? { execPath: program, args: [] } : { args: [] })
       app.quit()
     },
   })
+}
 
 export function platformHandlers(settings: Settings, dataDir: string, flashing: Flashing): Handlers<typeof platformMethods> {
   const updater = createUpdater(settings)

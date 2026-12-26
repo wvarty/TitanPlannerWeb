@@ -30,6 +30,8 @@ export async function updateAtStart(updater: Pick<Updater, 'check' | 'download' 
       skipped.addEventListener('abort', () => done(undefined), { once: true })
     })]))?.offered
     if (!offered || skipped.aborted || settings.get('update_tried') === offered.version) return false
+    // a whole package is needed, which this copy can't put in place: the notice in the app says so
+    if (!(await updater.replaceable())) return false
     const text = `Downloading ${offered.version}`
     splash.say({ text, percent: -1, skip: true })
     const { install } = await updater.download(skipped, (p) => splash.say({ text, detail: p.text, percent: p.percent, skip: true }))

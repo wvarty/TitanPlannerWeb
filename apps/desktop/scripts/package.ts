@@ -5,13 +5,15 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join, relative } from 'node:path'
 import { Arch, Platform, build as pack } from 'electron-builder'
 import { getRawHeader, extractFile, listPackage } from '@electron/asar'
-import { buildNumber, copyNative, run, type NativeSystem } from './build.ts'
+import { codeName } from '@tgcs/core/updates/release.ts'
+import { packCode } from '../src/main/code.ts'
+import { codeFiles, copyNative, markShell, run, version, type NativeSystem } from './build.ts'
 
 const root = join(import.meta.dirname, '..')
 const release = join(root, 'release')
@@ -69,13 +71,15 @@ async function check(system: System): Promise<string[]> {
   // asar's own names, with the system's separators, are what it reads a file by; ours have forward slashes, to compare
   const listed = listPackage(asar, { isPack: false }).map((own) => ({ own: own.replace(/^[\\/]/, ''), name: own.replaceAll('\\', '/').replace(/^\//, '') }))
   const inside = listed.map((f) => f.name)
-  for (const f of ['package.json', 'dist/main.mjs', 'dist/linkhost.mjs', 'dist/services.mjs', 'dist/preload.cjs', 'dist/renderer/index.html']) if (!inside.includes(f)) wrong.push(`app.asar has no ${f}`)
+  for (const f of ['package.json', 'dist/start.mjs', 'dist/start.json', 'dist/main.mjs', 'dist/linkhost.mjs', 'dist/services.mjs', 'dist/preload.cjs', 'dist/renderer/index.html']) if (!inside.includes(f)) wrong.push(`app.asar has no ${f}`)
   if (inside.some((f) => f.startsWith('node_modules/') || f.endsWith('.map') || f.includes('.builds') || f.includes('.cache'))) wrong.push('app.asar has files that are not shipped')
   for (const { own, name } of listed.filter((x) => /\.(mjs|cjs|js|html|css|json)$/.test(x.name))) {
     const text = extractFile(asar, own).toString('utf8')
     for (const here of [root, homedir()]) if (text.includes(here)) wrong.push(`${name} has a path of this computer, ${here}`)
   }
   if (!(await stat(join(resources, 'sitl', 'default_params', 'copter.parm')).catch(() => undefined))) wrong.push('SITL\'s parameter files are missing')
+  const plane = join(resources, 'sitl', `${platform}-${arch}`, `arduplane${system === 'win' ? '.exe' : ''}`)
+  if ((await systemOf(plane).catch(() => undefined)) !== `${platform}-${arch}`) wrong.push('SITL has no plane')
   console.log(`${system}: ${programs} programs, all for ${platform}-${arch}; ${inside.length} files in app.asar${wrong.length ? `\n  ${wrong.join('\n  ')}` : ', as they should be'}`)
   return wrong
 }
@@ -83,17 +87,19 @@ async function check(system: System): Promise<string[]> {
 await rm(release, { recursive: true, force: true })
 await mkdir(release, { recursive: true })
 await run()
+const shell = await markShell()
 const platforms = { mac: Platform.MAC, win: Platform.WINDOWS, linux: Platform.LINUX }
 const problems: string[] = []
 for (const system of systems) {
   await copyNative([`${{ mac: 'darwin', win: 'win32', linux: 'linux' }[system]}-${archOf(system)}` as NativeSystem])
   await pack({ projectDir: root, config: 'electron-builder.yml', publish: 'never', targets: platforms[system].createTarget(null, Arch[archOf(system)]) })
+  const code = join(release, codeName(version, { mac: 'darwin', win: 'win32', linux: 'linux' }[system], archOf(system), shell))
+  await writeFile(code, await packCode(await codeFiles()))
   problems.push(...(await check(system)))
 }
-const version = (JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { version: string }).version + (buildNumber && `.${buildNumber}`)
 await writeFile(join(release, 'version.txt'), `${version}\n`)
 const sums: string[] = []
-for (const name of (await readdir(release)).filter((n) => /\.(dmg|zip|exe|AppImage|deb)$/.test(n)).sort()) {
+for (const name of (await readdir(release)).filter((n) => /\.(dmg|zip|exe|AppImage|deb|br)$/.test(n)).sort()) {
   const hash = createHash('sha256')
   for await (const part of createReadStream(join(release, name))) hash.update(part as Buffer)
   sums.push(`${hash.digest('hex')}  ${name}`)

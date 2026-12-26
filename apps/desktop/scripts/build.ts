@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs'
-import { cp, mkdir, readdir, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import type { BuildOptions, Plugin } from 'esbuild'
@@ -70,12 +71,15 @@ const nativeLoader: Plugin = {
 /** Behind the version, so that each is newer than the one before: src/main/version.ts */
 export const buildNumber = /^\d+$/.exec(process.env['TGCS_BUILD'] ?? '')?.[0] ?? ''
 
+const own = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Record<string, unknown> & { version: string }
+export const version = own.version + (buildNumber && `.${buildNumber}`)
+
 const node = (entry: string, out: string): BuildOptions => ({
   absWorkingDir: root, entryPoints: [entry], outfile: join(dist, out), bundle: true, platform: 'node', target: 'node24', format: 'esm',
   external: ['electron'],
   // the releases page updates come from; without one a build has no updates (spec D-14 is open)
   // TGCS_CHANNEL: 'release' for one from main; any other is a development build, and its window says so
-  define: { TGCS_UPDATE_URL: JSON.stringify(process.env['TGCS_UPDATE_URL'] ?? ''), TGCS_CHANNEL: JSON.stringify(process.env['TGCS_CHANNEL'] ?? ''), TGCS_BUILD: JSON.stringify(buildNumber) },
+  define: { TGCS_VERSION: JSON.stringify(own.version), TGCS_UPDATE_URL: JSON.stringify(process.env['TGCS_UPDATE_URL'] ?? ''), TGCS_CHANNEL: JSON.stringify(process.env['TGCS_CHANNEL'] ?? ''), TGCS_BUILD: JSON.stringify(buildNumber) },
   loader: { '.svg': 'text' },
   plugins: [nativeLoader], sourcemap: true, logLevel: 'warning', legalComments: 'none',
   // for CommonJS packages that are bundled and require Node's modules
@@ -83,6 +87,8 @@ const node = (entry: string, out: string): BuildOptions => ({
 })
 export const nodeBuilds: BuildOptions[] = [
   node('src/main/index.ts', 'main.mjs'),
+  // a package's first file, which starts that one or an update's
+  node('src/main/start.ts', 'start.mjs'),
   node('src/linkhost/index.ts', 'linkhost.mjs'),
   node('src/services/index.ts', 'services.mjs'),
   // a script's thread, beside the Python it loads
@@ -116,6 +122,26 @@ export async function copyPython(): Promise<void> {
   await mkdir(join(dist, 'scripts'), { recursive: true })
   for (const f of ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json', 'package.json']) await cp(join(from, f), join(dist, 'scripts', f))
 }
+
+/** Python's own files are not in an update: they come with the whole package. */
+const pythonFile = /^scripts\/(?!worker\.mjs$)/
+const files = async (dir: string): Promise<string[]> => (await readdir(dir, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(dir.length + 1).replaceAll('\\', '/')).sort()
+/**
+ * Says what the installed app is, for start.ts: its version, and a sum of all that an update of the code does not bring. Electron,
+ * start.ts itself, the packages' settings, SITL and Python. Where that differs, the whole package is got.
+ */
+export async function markShell(): Promise<string> {
+  const sum = createHash('sha256').update((createRequire(import.meta.url)('electron/package.json') as { version: string }).version)
+  for (const k of ['name', 'productName', 'desktopName']) sum.update(String(own[k]))
+  for (const f of ['electron-builder.yml', ...(await files(join(root, 'resources'))).map((n) => `resources/${n}`)]) sum.update(f).update(await readFile(join(root, f)))
+  for (const f of (await files(dist)).filter((n) => n === 'start.mjs' || pythonFile.test(n))) sum.update(f).update(await readFile(join(dist, f)))
+  const shell = sum.digest('hex').slice(0, 12)
+  await writeFile(join(dist, 'start.json'), JSON.stringify({ shell, version }))
+  return shell
+}
+/** What an update of the code has. */
+export const codeFiles = async (): Promise<{ name: string; body: Buffer }[]> =>
+  Promise.all((await files(dist)).filter((n) => !n.endsWith('.map') && !/^start\./.test(n) && !pythonFile.test(n)).map(async (name) => ({ name, body: await readFile(join(dist, name)) })))
 
 export async function run(): Promise<void> {
   await rm(dist, { recursive: true, force: true })

@@ -1,6 +1,7 @@
 /**
  * The app's own events, each with what is said of it: words of the app's own, not a position, a file, an address or a vehicle's id. TP ExtLibs/Utilities/Tracking.cs, Utilities/FlightTracking.cs; docs/adr/0019-statistics.md
  */
+import { compareVersions } from '@tgcs/core/updates/release.ts'
 export type Props = Readonly<Record<string, string | number | boolean | undefined>>
 export interface Event { name: string; props?: Props }
 type Any = Readonly<Record<string, unknown>>
@@ -17,6 +18,9 @@ export const versionOf = (s: unknown): string | undefined => /\d+\.\d+(?:\.\d+)?
 export const named = (...parts: (string | undefined)[]): string => parts.filter(Boolean).join('_').toLowerCase().replace(/[^a-z\d]+/g, '_').replace(/^_|_$/g, '')
 /** a plugin's name is its writer's */
 export const idOf = (id: string): string => (/^[\w-]{1,40}$/.test(id) && !id.startsWith('plugin') ? id : 'plugin')
+/** `last`: the version that ran before, '' when none did. `tried`: the one that was installed as the app was opened, else it was by hand. */
+export const updated = (last: string, version: string, tried: string): Event | undefined =>
+  last !== '' && compareVersions(version, last) > 0 ? { name: 'update_installed', props: { from: last, to: version, on_start: tried === version } } : undefined
 const missions = ['mission', 'fence', 'rally']
 const planned = (p: Any, items: unknown): Props => ({ type: missions[Number(p['type'] ?? 0)], items: count(items) })
 

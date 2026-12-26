@@ -48,7 +48,7 @@ function VehicleState({ vehicle }: { vehicle: VehicleInfo }) {
   const pin = (m: string) => <button key={m} type="button" className={cx('sg', m === mode && 'sel')} aria-pressed={m === mode} onClick={() => void setMode(vehicle.key, m)}>{m}</button>
   return (
     <>
-      <Chip data-guard className={armed ? 'armed' : 'disarmed'} data-tip={armed ? 'Disarm' : 'Arm'} onClick={() => void armOrDisarm(vehicle.key)}><Steady text={t(armed ? 'Armed' : 'Disarmed')} of={[t('Armed'), t('Disarmed')]} /></Chip>
+      <Chip data-guard data-coach="arm" className={armed ? 'armed' : 'disarmed'} data-tip={armed ? 'Disarm' : 'Arm'} onClick={() => void armOrDisarm(vehicle.key)}><Steady text={t(armed ? 'Armed' : 'Disarmed')} of={[t('Armed'), t('Disarmed')]} /></Chip>
       <Chip className="mode" aria-label={`Flight mode: ${mode || 'unknown'}`} aria-haspopup="dialog" aria-expanded={list !== undefined} onClick={(e) => setList(list ? undefined : e.currentTarget)}><span>{mode || '---'}</span><Icon name="down" size={14} /></Chip>
       {list && (
         <ModeMenu anchor={list} modes={modes} configured={configured} current={mode} pins={pins} onClose={() => setList(undefined)} onPick={(m) => {

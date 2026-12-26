@@ -5,6 +5,7 @@ import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { newest, packCode } from '../src/main/code.ts'
 import { updateAddress, Updater, type UpdaterOptions } from '../src/main/updater.ts'
 
 it('a packaged app looks at the repository’s releases, as TP’s app.config has its own; the build may say another, and one from source or under a test has none', () => {
@@ -107,6 +108,24 @@ describe('the updater (TP Update.cs)', () => {
     await expect(u.download(never, () => undefined)).rejects.toThrow("doesn't match the update's checksum")
     expect(readdirSync(join(dir, 'update'))).toEqual([])
     await expect(u.install()).rejects.toThrow('has not been downloaded')
+  })
+  it('gets the code alone while Electron is the same, a copy that cannot replace itself too', async () => {
+    const body = await packCode([{ name: 'main.mjs', body: Buffer.from('new') }]), app = { shell: 'aaaaaaaaaaaa', version: '0.2.0' }, folder = join(dir, 'app')
+    release('latest/download', '0.3.0.7', { 'a.AppImage': 'whole', 'TitanGCS-0.3.0.7-linux-x64-code-aaaaaaaaaaaa.br': body, 'TitanGCS-0.3.0.7-mac-x64-code-aaaaaaaaaaaa.br': 'x' })
+    const u = updater({ code: { folder, app, running: '' } })
+    expect(await u.replaceable()).toBe(true)
+    await u.check(false)
+    expect(await u.replaceable()).toBe(true)
+    expect((await u.download(never, () => undefined)).install).toBe(true)
+    await u.install()
+    expect(newest(folder, app)).toBe(join(folder, '0.3.0.7'))
+    expect(readFileSync(join(folder, '0.3.0.7', 'main.mjs'), 'utf8')).toBe('new')
+    expect(restarts).toEqual([undefined])
+    // with another Electron it is the whole package, which this copy can't put in place
+    const other = updater({ code: { folder, app: { ...app, shell: 'bbbbbbbbbbbb' }, running: '' } })
+    await other.check(false)
+    expect(await other.replaceable()).toBe(false)
+    expect((await other.download(never, () => undefined)).file).toMatch(/a\.AppImage$/)
   })
   it('tells a copy that cannot replace itself apart', async () => {
     release('latest/download', '0.3.0', { 'a.AppImage': 'x' })

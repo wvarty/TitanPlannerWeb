@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, nativeTheme, MessageChannelMain } from 'electron'
 import type { ServicesPort, ToServices } from '../shared/ports.ts'
+import { start } from './code.ts'
 import { besideApp, folders } from './desktop.ts'
 import { catchErrors, underTest } from './errors.ts'
 import { Flashing } from './flashing.ts'
@@ -16,7 +17,7 @@ import { servicesConfig } from '@tgcs/core/api/services-config.ts'
 import { parseTpConfig, Settings } from './settings.ts'
 import { openSplash } from './splash.ts'
 import { updateAtStart } from './start-update.ts'
-import { devBuild } from './version.ts'
+import { devBuild, version } from './version.ts'
 import { colors, Windows } from './windows.ts'
 
 // the tests run beside an installed copy, with settings and logs of their own
@@ -59,6 +60,7 @@ if (process.platform === 'win32') app.setAppUserModelId('com.titandynamics.titan
 
 // the arguments go along whole: in the event's own, Chromium puts switches between them
 if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd() })) {
+  start()?.works() // the one that runs is asked, whatever it is
   app.quit()
 } else {
   registerSchemes()
@@ -67,7 +69,10 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
     launches.add(args, folder)
   })
   let starting = true, quitting = false
-  app.on('before-quit', () => { quitting = true })
+  app.on('before-quit', () => {
+    quitting = true
+    start()?.works()
+  })
   void app.whenReady().then(async () => {
     clearLogs(app.getPath('userData'), [errorLogs], logLimit)
     const log = new AppLog(join(app.getPath('userData'), 'app-logs'))
@@ -84,6 +89,7 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
 
     lockDown()
     setMenu()
+    app.setAboutPanelOptions({ applicationVersion: version(), version: '' })
     // not when it was started to open a file: the new one would not know of it
     let splash: ReturnType<typeof openSplash> | undefined
     if (launches.empty && await updateAtStart(createUpdater(settings), settings, () => (splash = openSplash(colors(settings))), devBuild)) return
@@ -126,6 +132,7 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
     for (const h of [link, services]) h.onOutput = (text, error) => log.write(h.name, error ? 'error' : 'info', text)
     windows.setHosts([link, services])
     serveApp(join(folders(settings).dataDir, 'plugins'))
+    app.once('browser-window-created', (_e, win) => win.webContents.once('did-finish-load', () => start()?.works()))
     windows.openMain(Object.fromEntries(new URLSearchParams(process.env['TGCS_QUERY'] ?? '')))
     starting = false
     splash?.close()

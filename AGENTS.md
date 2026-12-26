@@ -53,7 +53,8 @@ GitHub Actions, `.github/workflows/ci.yml`, as Titan Planner's `main.yml`:
   push to `main` creates the `TitanGCS-<version>` release, marked latest. The in-app updater reads both
   (`<releases>/latest/download/version.txt`, and `<releases>/download/development-build/version.txt` for Dev
   updates), as the app is opened; every build's version ends in CI's run number (`0.5.0.123`), so nobody has to raise
-  it for an update to be seen. `version` in `apps/desktop/package.json` is raised for a new 0.x alone.
+  it for an update to be seen. An update is the app's own code (`*-code-*.br`, 9 MB); one of Electron, `resources/`, `start.ts` or
+  `electron-builder.yml` is a whole package. `version` in `apps/desktop/package.json` is raised for a new 0.x alone.
 - Release notes (the body, and the `ChangeLog.txt` asset the updater shows) come from
   `.github/scripts/release-notes.sh`: every commit since the last `TitanGCS-*` release (for the development
   build, what it has that the newest release doesn't). `bash .github/scripts/release-notes.sh dev` previews them.

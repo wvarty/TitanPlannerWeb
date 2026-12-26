@@ -5,9 +5,10 @@ import { ConfirmDialog, ProgressDialog } from '../components/index.ts'
 import { ask, confirm, showError, showMessage } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { inBrowser } from '../stores/browser.ts'
+import { offerDemo } from '../sitl/DemoFlight.tsx'
 import { desktop, link, services } from '../stores/clients.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
-import { readField, useVehicles } from '../stores/vehicles.ts'
+import { readField, useLinks, useVehicles } from '../stores/vehicles.ts'
 
 /** Something long, in a window with its Cancel. Undefined when it was canceled; its error is thrown. */
 async function withProgress<T>(title: string, run: (signal: AbortSignal, onProgress: (p: ImportProgress) => void) => Promise<T>): Promise<T | undefined> {
@@ -110,6 +111,16 @@ async function lookOnceADay(): Promise<void> {
   })
 }
 
+/** On the first start alone, which is before the window's place was ever kept; and not over a vehicle that is there already. */
+async function welcome(): Promise<void> {
+  const asked = new URLSearchParams(location.search).has('welcome')
+  if (!asked && (readSetting('welcomed', false) || readSetting('MainWidth', 0) > 0 || (await desktop.call('app.info', {})).test)) return
+  if (Object.keys(useLinks.getState().links).length > 0) return
+  writeSetting('welcomed', true)
+  // what it starts goes on by itself
+  await offerDemo()
+}
+
 export function startPlatform(): void {
   // a page that is reloaded takes its calls with it; main asks (main/flashing.ts) when this holds it back
   const busy = new Set<string>()
@@ -128,5 +139,5 @@ export function startPlatform(): void {
   }
   setInterval(follow, 2000)
   // the server has the newest version, and the browser no folder of Titan Planner's
-  if (!inBrowser) void offerImport().catch((e: unknown) => showError('Import from Titan Planner', e)).then(lookOnceADay)
+  if (!inBrowser) void offerImport().catch((e: unknown) => showError('Import from Titan Planner', e)).then(welcome).then(lookOnceADay)
 }

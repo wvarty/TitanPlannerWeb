@@ -56,6 +56,7 @@ jobs:
             apps/desktop/release/*.exe
             apps/desktop/release/*.AppImage
             apps/desktop/release/*.deb
+            apps/desktop/release/*.br
             apps/desktop/release/*.txt
 
   publish:
@@ -119,7 +120,7 @@ jobs:
           gh api -X DELETE "repos/$GH_REPO/git/refs/tags/development-build" > /dev/null 2>&1 || true
           gh release create development-build --target "$GITHUB_SHA" --prerelease --title "Development Build" \
             --notes-file notes/release-notes.md \
-            dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb \
+            dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb dist/*/*.br \
             checksums.txt version.txt notes/ChangeLog.txt
 
       - name: Publish release
@@ -131,5 +132,5 @@ jobs:
           # its number is this run's, so only a run that is started over finds its release there already, and fails
           gh release create "TitanGCS-$VERSION" --target "$GITHUB_SHA" --latest --title "TitanGCS $VERSION" \
             --notes-file notes/release-notes.md \
-            dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb \
+            dist/*/*.dmg dist/*/*.zip dist/*/*.exe dist/*/*.AppImage dist/*/*.deb dist/*/*.br \
             checksums.txt version.txt notes/ChangeLog.txt

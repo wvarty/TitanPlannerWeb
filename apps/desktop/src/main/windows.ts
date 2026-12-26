@@ -15,9 +15,7 @@ import { platformHandlers } from './platform.ts'
 import type { AppLog } from './logging.ts'
 import { origin } from './protocols.ts'
 import type { Settings } from './settings.ts'
-
-/** what the build is for: scripts/build.ts */
-declare const TGCS_CHANNEL: string
+import { title } from './version.ts'
 
 const onScreen = (x: number, y: number): boolean => screen.getAllDisplays().some(({ workArea: a }) => x >= a.x && y >= a.y && x < a.x + a.width && y < a.y + a.height)
 
@@ -133,12 +131,12 @@ export class Windows {
     return win
   }
 
-  /** TP MainV2.cs: "(dev build)" on one that isn't a release, and maximized unless `always_fullscreen` is off, then where it was left, if a screen still shows that. */
+  /** TP MainV2.cs, which has "(dev build)" on one that isn't a release, where this has its number, and maximized unless `always_fullscreen` is off, then where it was left, if a screen still shows that. */
   openMain(query: Record<string, string>): void {
     const s = this.#settings
     const [x, y] = [s.int('MainLocX'), s.int('MainLocY')]
     const [width, height] = [s.int('MainWidth') ?? 1440, s.int('MainHeight') ?? 900]
-    const win = this.#create(query, { width, height, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, TGCS_CHANNEL === 'release' ? 'TitanGCS' : 'TitanGCS (dev build)', ownTitleBar ? { titleBarStyle: 'hidden', titleBarOverlay: buttons(s) } : {})
+    const win = this.#create(query, { width, height, ...(x !== undefined && y !== undefined && onScreen(x, y) ? { x, y } : {}) }, title(), ownTitleBar ? { titleBarStyle: 'hidden', titleBarOverlay: buttons(s) } : {})
     if (ownTitleBar) {
       sized(win, width, height)
       const stop = s.onChange((changed) => {

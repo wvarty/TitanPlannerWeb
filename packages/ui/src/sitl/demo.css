@@ -1,0 +1,3 @@
+.coach{position:fixed;inset:auto;margin:0;border:0;overflow:visible;background:var(--tk-button-primary);color:var(--tk-button-primaryText);border-radius:var(--r3);padding:10px 14px;font-size:14px;font-weight:var(--w7);box-shadow:var(--shade-toast);max-width:320px;pointer-events:none}
+.coach::before{content:'';position:absolute;top:-6px;left:calc(var(--at) - 6px);width:12px;height:12px;background:inherit;transform:rotate(45deg)}
+.coach[hidden]{display:none}

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { calls, failures, idOf, named, versionOf, withoutKeys } from '../src/analytics/events.ts'
+import { calls, failures, idOf, named, updated, versionOf, withoutKeys } from '../src/analytics/events.ts'
 
 it('what is said of a call is of the app’s own words: no port, address, file, place or name', () => {
   const secret = 'SECRET', at = { lat: -27.123456, lng: 153.654321, alt: 82 }
@@ -25,6 +25,12 @@ it('a plugin’s page has no name, and a version is only its number', () => {
 it('what an event is of is in its name', () => {
   expect([named('plan', 'opened'), named('setup', 'failsafe', 'opened'), named('mode', 'Alt Hold', 'set'), named('hud', '16:9', 'chosen'), named(undefined, 'output_started')]).toEqual(['plan_opened', 'setup_failsafe_opened', 'mode_alt_hold_set', 'hud_16_9_chosen', 'output_started'])
   expect(calls['video.start']!({ source: { kind: 'rtsp', url: 'SECRET' } }, undefined)).toEqual({ name: 'video_rtsp_started' })
+})
+it('an update is told once, with the versions it was from and to', () => {
+  expect(updated('0.5.0.84', '0.5.0.100', '0.5.0.100')).toEqual({ name: 'update_installed', props: { from: '0.5.0.84', to: '0.5.0.100', on_start: true } })
+  expect(updated('0.5.0.84', '0.6.0.101', '0.5.0.84')?.props).toMatchObject({ on_start: false })
+  // the first start, the same version again, an older one
+  for (const last of ['', '0.5.0.84', '0.5.0.90']) expect(updated(last, '0.5.0.84', '')).toBeUndefined()
 })
 it('a joined phone’s key to the laptop, which is in the page’s address, stays here', () => {
   expect(withoutKeys({ $current_url: 'http://192.168.4.84:14590/#join?t=5b11', $session_entry_url: 'https://a.example/?x=1#join?t=5b11', $pathname: '/', $el_text: 'Waypoint #3', $timezone: 'Europe/Paris', $screen_width: 440 }))

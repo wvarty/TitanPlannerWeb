@@ -17,6 +17,8 @@ type Report = (p: { percent: number; text: string }) => void
 export interface SitlStart extends Conditions {
   camera?: CameraAtStart | undefined
   vehicle: Vehicle; model: string; lat: number; lng: number; alt: number; heading: number
+  /** a name for a folder of its own, where what it saves is apart from the model's */
+  folder?: string | undefined
   speedup: number; wipe: boolean; extra: string; release?: Release | undefined; radio?: RadioOptions | undefined
 }
 export interface SwarmStart extends Conditions { camera?: CameraAtStart | undefined; vehicle: Vehicle; count: number; spacing: number; oneLink: boolean; lat: number; lng: number; heading: number; release?: Release | undefined }
@@ -155,7 +157,7 @@ export class Sitl {
     return this.#exclusive(signal, async (abort) => {
       const { image, defaults, options } = await this.#prepare(run.vehicle, run.model, run.release ?? 'DEV', abort, report)
       const instance = await this.#freeInstances(1)
-      const cwd = join(this.#dir, run.model.replaceAll(':', '_'))
+      const cwd = join(this.#dir, run.folder ?? run.model.replaceAll(':', '_'))
       await mkdir(cwd, { recursive: true })
       const files = defaultFiles(defaults, run)
       for (const [name, text] of files) await writeFile(join(cwd, name), text)
@@ -252,7 +254,7 @@ export class Sitl {
     }
     const kind = await programFor(vehicle, model, o)
     const image = await simulatorImage(kind, release, o)
-    return { image, defaults: await defaultParams(kind, model, o), options: o }
+    return { image, defaults: await defaultParams(kind, model, o, image), options: o }
   }
 
   /** The first of `count` instances in a row whose ports nothing else has: someone may be running their own SITL. */
