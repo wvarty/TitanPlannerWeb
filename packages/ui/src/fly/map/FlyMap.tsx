@@ -331,6 +331,7 @@ function Vehicles() {
       // where each is drawn: at its height
       const hit = list.map((v) => ({ v, f: fastRef(v.key).current })).filter(({ f }) => f && (f.lat !== 0 || f.lng !== 0))
         .map(({ v, f }) => ({ v, p: project3(map, { lat: f!.lat, lng: f!.lng, alt: baseOf(v.key) + f!.alt }) })).map(({ v, p }) => ({ v, away: p ? Math.hypot(p.x - e.point.x, p.y - e.point.y) : Infinity }))
+        // as far for a finger, whose vehicles are drawn smaller
         .filter((h) => h.away <= LEAST / 2 + 4).sort((a, b) => a.away - b.away)[0]
       if (hit) void selectVehicle(hit.v.key)
     }

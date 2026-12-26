@@ -20,6 +20,7 @@ import { toast } from '../components/index.ts'
 import { MapSources, modelUrl } from '../map3d/sources.ts'
 import { defaults, useMap3D } from '../map3d/settings.ts'
 import { useSceneVehicles } from '../map3d/vehicles.ts'
+import { isTouch } from '../stores/form.ts'
 import { desktop, fastRef, readField, readParam, readSetting, useSelectedKey } from '../stores/index.ts'
 import { token } from '../theme/tokens.ts'
 import { SIZE, spritePicture, spriteSolid } from './airspace/sprites.ts'
@@ -35,6 +36,8 @@ const RAD = Math.PI / 180
 export const LENGTH = 'GMapMarkerBase_length', LINES = 300
 /** the least a vehicle's model is on the screen, in pixels: what it is from above and from far, its own size taking over near it */
 export const LEAST = 88
+/** the same on this device: three quarters of it on a phone and a tablet, whose maps are small */
+export const leastNow = (): number => (isTouch() ? LEAST * 0.75 : LEAST)
 const vertex = `precision highp float;
 in vec3 position;
 in vec3 normal;
@@ -237,7 +240,7 @@ class Models implements CustomLayerInterface {
         seen = Math.min(1, Math.max(0, (far - span / 2) / span))
         if (seen <= 0) continue
       }
-      out.push({ lat: p.lat, lng: p.lng, alt: p.alt, turn: turned(p.model), geometry, color, opacity: (own || others === 'Normal' ? 1 : 0.5) * seen, k: scale / 1000, least: LEAST })
+      out.push({ lat: p.lat, lng: p.lng, alt: p.alt, turn: turned(p.model), geometry, color, opacity: (own || others === 'Normal' ? 1 : 0.5) * seen, k: scale / 1000, least: leastNow() })
     }
     return out
   }
