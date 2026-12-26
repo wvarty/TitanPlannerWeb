@@ -18,7 +18,7 @@
       "orbit": "{palette.orange}"
     },
     "hud": {
-      "text": "#F8F8F8",
+      "text": "#FFFFFF",
       "target": "{palette.orange}",
       "skyTop": "#4A90C9",
       "skyBottom": "#9DC4DB",
@@ -58,6 +58,11 @@
       "good": "#70E28D",
       "accent": "#FFBF77",
       "caution": "#FFD426"
+    },
+    "glass": {
+      "dark": "{surface.window / 32%}",
+      "frostDark": "blur(16px) saturate(1.4) brightness(.76)",
+      "deep": "{surface.window / 40%}"
     }
   },
   "light": {

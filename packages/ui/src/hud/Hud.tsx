@@ -27,6 +27,8 @@ export interface HudProps {
   of?: string | undefined
 }
 
+/** how the marks come and go where they are hidden and shown */
+const FADE = 'opacity 250ms ease'
 /** The head-up display. It fills its parent; the parent sets the aspect ratio. */
 export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, onDoubleClick, hidden = false, onPaint, smooth = false, of }: HudProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -114,7 +116,8 @@ export function Hud({ data, options = defaultHudOptions, onZone, onContextMenu, 
 
   return (
     <div className="hud" data-part="hud" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }} onContextMenu={onContextMenu} onDoubleClick={onDoubleClick}>
-      <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : options.style === 'snipes' && !data.connected ? 0.45 : 1 }} />
+      {/* it comes and goes over the video by fading, as it does over the map (fly/map/FlyMap.tsx HUD_FADE): Alt+H */}
+      <canvas ref={canvas} role="img" aria-label={describe(data)} style={{ display: 'block', width: '100%', height: '100%', opacity: hidden ? 0 : options.style === 'snipes' && !data.connected ? 0.45 : 1, transition: FADE }} />
       {onZone && !hidden && zones.map((z) => (
         <button key={z.id} type="button" aria-label={names[z.id]} data-tip={names[z.id]} onClick={(e) => { onZone(z.id, e.currentTarget) }} onDoubleClick={(e) => { e.stopPropagation() }}
           style={{ position: 'absolute', left: z.x, top: z.y, width: z.w, height: z.h, background: 'none', border: 0, padding: 0, cursor: 'pointer' }} />

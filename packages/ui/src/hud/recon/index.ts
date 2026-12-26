@@ -4,7 +4,7 @@ import type { Zone } from '../look.ts'
 import { distance } from '../snipes/geometry.ts'
 import { titanFrame } from '../titan/frame.ts'
 import { itemLabel, time } from '../titan/rules.ts'
-import { BANK, RUNG, SCALE, TAPE, bankAt, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, linkTone, rungs, scaleBug, scaleTicks, stepOf, three, turned, type ReconGeometry, type Tone } from './geometry.ts'
+import { BANK, HORIZON, RUNG, SCALE, TAPE, bankAt, elevationY, geometry, gpsRow, groundLines, headingBug, headingTicks, health, linkTone, rungs, scaleBug, scaleTicks, stepOf, three, turned, type ReconGeometry, type Tone } from './geometry.ts'
 
 export { project } from './geometry.ts'
 
@@ -106,24 +106,26 @@ class Painter {
 }
 
 /** The plain picture: sky and ground, and the grid on it. Nothing else asks what is behind the marks. */
+/** how much of the picture's width, in its middle, the shade leaves clear */
+const CLEAR = 0.66
 /**
- * A shade round the picture, as a lens darkens what is off its middle: none in the middle, most in the corners, and at the
- * middle of a side two fifths of that. As dark as the theme has it (hud.recon.vignette).
+ * A shade down the two sides, as a lens darkens what is off its middle: none over the middle two thirds of the picture's
+ * width, and from there darker to each edge, slowly at first, where it is as dark as the theme has it
+ * (hud.recon.vignette). By the maintainer: it is for the sides alone, and what is flown by stays clear.
  */
 function vignette({ ctx, g }: Painter) {
   const most = amount('hud.recon.vignette')
   if (!(most > 0)) return
-  const dark = token('hud.recon.casing')
+  const dark = token('hud.recon.casing'), wide = (g.W * (1 - CLEAR)) / 2
   ctx.save()
-  // a circle that touches the sides' middles, as wide and as high as the picture
-  ctx.translate(g.W / 2, g.H / 2)
-  ctx.scale(g.W / 2, g.H / 2)
-  const shade = ctx.createRadialGradient(0, 0, 0.5, 0, 0, Math.SQRT2)
-  shade.addColorStop(0, faded(dark, 0))
-  shade.addColorStop(0.55, faded(dark, most * 0.4))
-  shade.addColorStop(1, faded(dark, most))
-  ctx.fillStyle = shade
-  ctx.fillRect(-1, -1, 2, 2)
+  for (const [edge, inner] of [[0, wide], [g.W, g.W - wide]] as const) {
+    const shade = ctx.createLinearGradient(edge, 0, inner, 0)
+    shade.addColorStop(0, faded(dark, most))
+    shade.addColorStop(0.5, faded(dark, most * 0.25))
+    shade.addColorStop(1, faded(dark, 0))
+    ctx.fillStyle = shade
+    ctx.fillRect(Math.min(edge, inner), 0, wide, g.H)
+  }
   ctx.restore()
 }
 
@@ -168,7 +170,7 @@ function attitude(p: Painter, d: HudData) {
     ctx.beginPath()
     ctx.rect(ladder.left, ladder.top, ladder.right - ladder.left, ladder.bottom - ladder.top)
     ctx.clip()
-    p.lines([[at(-196, y), at(-54, y)], [at(54, y), at(196, y)]])
+    p.lines([[at(-HORIZON.to, y), at(-HORIZON.from, y)], [at(HORIZON.from, y), at(HORIZON.to, y)]])
     ctx.restore()
   }
   for (const r of rungs(g, d)) {
@@ -177,7 +179,7 @@ function attitude(p: Painter, d: HudData) {
     ctx.save()
     ctx.translate(cx, cy)
     ctx.rotate(-d.roll * rad)
-    p.text(String(Math.abs(r.deg)), r.side * (RUNG.to + 7), r.y + 4, { size: 12, align: r.side < 0 ? 'right' : 'left' })
+    p.text(String(Math.abs(r.deg)), r.side * (RUNG.to + 6), r.y + 4, { size: 12, align: r.side < 0 ? 'right' : 'left' })
     ctx.restore()
   }
   p.lines([[[cx - 34, cy], [cx - 12, cy], [cx - 6, cy + 7], [cx, cy], [cx + 6, cy + 7], [cx + 12, cy], [cx + 34, cy]]], { width: 2 })

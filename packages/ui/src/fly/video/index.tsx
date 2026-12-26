@@ -1,5 +1,6 @@
 import './video.css'
-import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { cameraDefaults, cameraUrl } from '@tgcs/core/api/services-camera.ts'
 import { autoVideoDefaults } from '@tgcs/core/camera/auto.ts'
 import { addressSource, hereLinkUrl, nativeSource, pipelineSource, withScheme, type VideoSource } from '@tgcs/core/camera/stream.ts'
 import { Button, Card, Checkbox, cx, Field, MenuButton, Select, showError, type MenuEntry } from '../../components/index.ts'
@@ -11,6 +12,7 @@ import { desktop, readSetting, services, useSetting, writeSetting } from '../../
 import { useFromLaptop } from '../../video/feed.ts'
 import { show, snapshot, startRecording, stopRecording, useRecording } from '../../video/recording.ts'
 import { isShown, OVERLAY, startVideo, stopVideo, useVideo } from '../../video/store.ts'
+import { token, useTokens } from '../../theme/tokens.ts'
 import { netColors } from '../../windows/checklist/colors.ts'
 import { useCaptureDevices } from './devices.ts'
 import { statusText } from './status.ts'
@@ -21,6 +23,16 @@ type Kind = (typeof allKinds)[number]['value']
 // streams come by RTSP, UDP and TCP, which a browser has not
 const kinds = inBrowser ? allKinds.slice(0, 1) : allKinds
 const spaced = (name: string): string => name.replace(/([a-z])([A-Z])/g, '$1 $2')
+/** A color, by its name or as it is written, as #rrggbb: a canvas says so. Nothing where there is none. */
+let pen: CanvasRenderingContext2D | null | undefined
+function hexOf(color: string): string {
+  pen ??= typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
+  if (!pen) return ''
+  // one it does not know leaves what was there: its own first color then, and not the last one asked for
+  pen.reset()
+  pen.fillStyle = color
+  return String(pen.fillStyle).toLowerCase()
+}
 /** TP DefaultPipeline: what the Pipeline has until one is written */
 const DEFAULT_PIPELINE = 'videotestsrc ! video/x-raw, width=1280, height=720, framerate=30/1 ! videoconvert ! video/x-raw,format=BGRA ! appsink name=outsink'
 
@@ -119,11 +131,18 @@ function OwnVideo() {
   )
 }
 
-/** Other streams that are known: TP's AutoConnect entries, and the servers that announce themselves on this network. */
+/**
+ * Other streams that are known: TP's AutoConnect entries, and the servers that announce themselves on this network. In the
+ * place of TP's SkyViper, by the maintainer, the camera of this computer's simulator (the SITL screen's, at its usual port).
+ */
 function Others({ start }: { start: (url: string, s: VideoSource, name: string) => void }) {
   const found = useNetwork((s) => s.services).filter((s) => s.kind === 'rtsp')
   const entries: MenuEntry[] = [
     ...autoVideoDefaults.flatMap((a): MenuEntry[] => {
+      if (a.label === 'SkyViper') {
+        const url = cameraUrl(cameraDefaults.port)
+        return [{ label: 'SITL', onSelect: () => { start(url, { kind: 'rtsp', url }, 'SITL') } }]
+      }
       const s = nativeSource(a.pipeline)
       if (!s) return []
       const url = s.kind === 'rtp' ? `udp://:${s.port}` : s.kind === 'rtsp' ? s.url : ''
@@ -178,13 +197,19 @@ function Devices({ devices: d }: { devices: ReturnType<typeof useCaptureDevices>
 function Display() {
   const [marks, setMarks] = useSetting(OVERLAY, true)
   const [color, setColor] = useSetting('hudcolor', '')
-  // TP's is LightGray until one is chosen
-  const now = color || 'LightGray'
+  // Until one is chosen the HUD has the theme's own (hud.text), white: the list says which of its names that is, and
+  // choosing that one is choosing none. TP's is LightGray until one is chosen, by the maintainer white.
+  const theme = useTokens((s) => s.all)
+  const own = useMemo(() => {
+    const hex = hexOf(token('hud.text'))
+    return netColors.find((c) => hexOf(c) === hex) ?? 'White'
+  }, [theme])
+  const now = color || own
   return (
     <Card title="Display">
       <Checkbox checked={marks} onChange={setMarks}>{`HUD Overlay (${keysText('Alt+H')})`}</Checkbox>
       <div className="vrows">
-        <Line name="OSD Color"><i className="vswatch" style={{ background: now.toLowerCase() }} /><Select onCard label="OSD Color" options={netColors.map((c) => ({ value: c, label: spaced(c) }))} value={now} onChange={setColor} width="100%" /></Line>
+        <Line name="OSD Color"><i className="vswatch" style={{ background: now.toLowerCase() }} /><Select onCard label="OSD Color" options={netColors.map((c) => ({ value: c, label: c === own ? `${spaced(c)} (default)` : spaced(c) }))} value={now} onChange={(c) => setColor(c === own ? '' : c)} width="100%" /></Line>
       </div>
     </Card>
   )

@@ -1267,7 +1267,7 @@
                 "string",
                 "number"
               ],
-              "default": "#F8F8F8"
+              "default": "#FFFFFF"
             },
             "target": {
               "type": [

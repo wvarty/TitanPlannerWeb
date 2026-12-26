@@ -55,7 +55,8 @@ export function useHud(clear = false) {
   const [warnPercent] = useSetting('speechbatterypercent', 0)
   const [cellCount] = useSetting('HUD_batterycellcount', 4)
   const [showCells] = useSetting('HUD_showbatterycell', false)
-  const [vignette] = useSetting(VIGNETTE, false)
+  // on until it is turned off, by the maintainer
+  const [vignette] = useSetting(VIGNETTE, true)
   const [styleName] = useSetting(STYLE, '')
   const view = hudView(styleName, useLook((s) => s.hud))
   const [ground] = useSetting(ALT, '')

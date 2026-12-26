@@ -1,3 +1,4 @@
+import { faded } from '../../theme/tokens.ts'
 import type { HudData, HudOptions } from '../data.ts'
 import { grid } from '../look.ts'
 import type { Frame } from './frame.ts'
@@ -23,7 +24,9 @@ export function background(p: TitanPainter, f: Frame, d: HudData, { sky, ground 
     grid(ctx, { H: l.H, ppd: l.ppd }, p.colors.symbol, { ...d, pitch: f.pitch, heading: f.heading }, clamp(0.12 * l.unit, 1, 2))
     // a thin band of light along the horizon
     const band = 2.5 * l.unit, glow = ctx.createLinearGradient(0, y - band, 0, y + band)
-    for (const [at, alpha] of [[0, '00'], [0.5, '4d'], [1, '00']] as const) glow.addColorStop(at, p.colors.symbol + alpha)
+    // The color may be one the person chose by its name (OSD Color): its opacity was written after it as two digits,
+    // which is no color for a name, and nothing after the ground was drawn
+    for (const [at, alpha] of [[0, 0], [0.5, 0.3], [1, 0]] as const) glow.addColorStop(at, faded(p.colors.symbol, alpha))
     ctx.fillStyle = glow
     ctx.fillRect(-reach, y - band, 2 * reach, 2 * band)
     ctx.globalAlpha = 0.55

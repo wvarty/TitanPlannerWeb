@@ -10,7 +10,7 @@ Tests. **U** `packages/services/test/video`, `packages/core/test/camera`, `packa
 |---|---|---|
 | P-VID-01 | Capture devices, their formats, Refresh, remembered | E with Chromium's made-up camera. A real camera: not proven |
 | P-VID-02 | RTSP over UDP, then TCP; Basic and Digest; begun anew after it broke off | U with a small server; G with H.264, H.265, JPEG and Digest. `rtsps`: not proven |
-| P-VID-03, 08, 09 | HereLink button with `herelinkip`; SkyViper and HereLink entries under Others | U (addresses). The devices: not proven |
+| P-VID-03, 08, 09 | HereLink button with `herelinkip`; HereLink entries under Others, and SITL (`rtsp://127.0.0.1:8554/video`) where TP has SkyViper, by the maintainer (F-108): SkyViper stays in the AutoConnect list | U (addresses). The devices: not proven |
 | P-VID-04 | MJPEG, tried again each second, Stop at any time | U, E |
 | P-VID-05 | Typed pipeline; its errors shown | U, E with `videotestsrc` on macOS. Finding GStreamer on Windows: not proven |
 | P-VID-06, 07 | UDP 5000, 5100, 5600, 5601 begin with their first packet, once | U (one port, and the list); H.264 and H.265 E |

@@ -19,7 +19,7 @@ test('headings across north', () => {
 
 describe('Titan', () => {
   test('starts as TP does: Titan, medium text, its theme, the green ground', () => {
-    expect(defaultHudOptions).toMatchObject({ style: 'titan', textSize: 'medium', color: '#F8F8F8', target: '#FF911B', sky: ['#4A90C9', '#9DC4DB'], ground: ['#8BA51E', '#364205'] })
+    expect(defaultHudOptions).toMatchObject({ style: 'titan', textSize: 'medium', color: '#FFFFFF', target: '#FF911B', sky: ['#4A90C9', '#9DC4DB'], ground: ['#8BA51E', '#364205'] })
     expect(defaultHudOptions.hide.size).toBe(0)
   })
   test('shows less on a smaller HUD, and its text goes by the size chosen', () => {

@@ -172,7 +172,7 @@
       "plate": "rgba(0,0,0,0.157)",
       "readout": "rgba(0,0,0,0.588)",
       "blank": "#000000",
-      "text": "#F8F8F8",
+      "text": "#FFFFFF",
       "target": "{accent.color}",
       "skyTop": "#4A90C9",
       "skyBottom": "#9DC4DB",

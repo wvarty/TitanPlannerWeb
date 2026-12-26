@@ -108,8 +108,12 @@ export function groundLines(g: Pick<ReconGeometry, 'W' | 'H' | 'F'>, d: { pitch:
   return out
 }
 
-/** from the center to a line's inner and outer end */
-export const RUNG = { from: 62, to: 104, end: 6 }
+/**
+ * From the center to a line's inner and outer end, and to the horizon line's: four fifths of what they were, by the
+ * maintainer. Where they are up and down is the camera's, and stays.
+ */
+export const RUNG = { from: 50, to: 83, end: 5 }
+export const HORIZON = { from: 43, to: 157 }
 export interface Rung { deg: number; side: 1 | -1; y: number }
 /** Each side's line every 10 degrees but at 0. One that the edge would cut is left out whole. */
 export function rungs(g: ReconGeometry, d: Pick<Attitude, 'roll' | 'pitch'>): Rung[] {
