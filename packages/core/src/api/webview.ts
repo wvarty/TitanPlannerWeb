@@ -2,17 +2,27 @@
 import { z } from 'zod'
 import { method } from '../rpc/index.ts'
 
+/** This app's own pages on GitHub. */
+export const repository = 'https://github.com/wvarty/TitanPlannerWeb'
 /**
  * The only sites that are shown. TP ConfigAM32.cs, ConfigTitanLRS.cs, ConfigLRSBackpack.cs, ConfigEdgeTXBuddy.cs. Each gets its own storage, and may ask for a device of the
- * kinds named here, which the person then picks.
+ * kinds named here, which the person then picks. The `guide-` ones are what HELP shows beside its list of guides, by the maintainer: they are given no device.
  */
 export const webTools = {
   am32: { url: 'https://am32.ca/configurator', devices: ['serial'] },
   titanlrs: { url: 'https://titan-dynamics.github.io/TitanLRS-Web-Flasher/', devices: ['serial', 'usb'] },
   backpack: { url: 'http://10.0.0.1/', devices: [] },
   edgetx: { url: 'https://buddy.edgetx.org/#/flash', devices: ['usb', 'hid'] },
+  'guide-ardupilot': { url: 'https://ardupilot.org/ardupilot/', devices: [] },
+  'guide-plane': { url: 'https://ardupilot.org/plane/', devices: [] },
+  'guide-copter': { url: 'https://ardupilot.org/copter/', devices: [] },
+  'guide-rover': { url: 'https://ardupilot.org/rover/', devices: [] },
+  'guide-titangcs': { url: `${repository}#readme`, devices: [] },
+  'guide-titanlrs': { url: 'https://github.com/Titan-Dynamics/TitanLRS', devices: [] },
 } as const satisfies Record<string, { url: string; devices: readonly ('serial' | 'usb' | 'hid')[] }>
 export type WebTool = keyof typeof webTools
+/** One of HELP's guides. */
+export const isGuide = (tool: WebTool): boolean => tool.startsWith('guide-')
 
 const tool = z.enum(Object.keys(webTools) as [WebTool, ...WebTool[]])
 /** in CSS pixels of the page */

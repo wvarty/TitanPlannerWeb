@@ -1,7 +1,7 @@
 import { connect } from 'node:net'
 import { WebContentsView, session, shell, type BrowserWindow, type Session, type WebContents } from 'electron'
 import type { DesktopEvents } from '@tgcs/core/api/desktop.ts'
-import { webTools, type WebDevice, type WebTool, type webviewMethods } from '@tgcs/core/api/webview.ts'
+import { isGuide, webTools, type WebDevice, type WebTool, type webviewMethods } from '@tgcs/core/api/webview.ts'
 import type { Handlers } from '@tgcs/core/rpc/index.ts'
 import { underTest } from './errors.ts'
 
@@ -10,7 +10,8 @@ type Kind = 'serial' | 'usb' | 'hid'
 
 /** The tests put a site of their own in the place of one of these. */
 const replaced = underTest ? (JSON.parse(process.env['TGCS_WEB_TOOLS'] ?? '{}') as Partial<Record<WebTool, string>>) : {}
-export const urlOf = (tool: WebTool): string => replaced[tool] ?? webTools[tool].url
+/** A guide that a test opens by the way, with HELP, is an empty page: no test reads the internet. */
+export const urlOf = (tool: WebTool): string => replaced[tool] ?? (underTest && isGuide(tool) ? 'about:blank' : webTools[tool].url)
 
 /** TP ConfigWebPage.Reachable: a radio that isn't there would otherwise take a minute to say so. */
 const answers = (url: URL): Promise<boolean> => new Promise((done) => {

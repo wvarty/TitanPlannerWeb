@@ -6,6 +6,7 @@ import { useT } from '../../../components/text.ts'
 import { AircraftIcon } from '../../../fly/map/MapSettings.tsx'
 import { UpdatesCard, useAppInfo } from '../../../help/UpdatesCard.tsx'
 import { protect } from '../../../shell/password.tsx'
+import { importFromFolder } from '../../../shell/platform.tsx'
 import { ShortcutGrid } from '../../../shell/ShortcutGrid.tsx'
 import { inBrowser } from '../../../stores/browser.ts'
 import { layoutNames, parseLayout, presets, useLayout, writeLayout, type LayoutName } from '../../../stores/display.ts'
@@ -138,7 +139,7 @@ function General() {
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
       <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and SETTINGS</Checkbox>
       <Checkbox checked={debug} onChange={(on) => useDebugMavlink.setState({ on })} tip="Until the planner is closed">Write every MAVLink message to the Console</Checkbox>
-      <div><Button size="small" onClick={() => showWindow('all-settings')}>All Settings</Button></div>
+      <div className="fx g6 wrap"><Button size="small" onClick={() => showWindow('all-settings')}>All Settings</Button>{!inBrowser && <Button size="small" onClick={() => void importFromFolder()}>Import from Titan Planner…</Button>}</div>
     </Card>
   )
 }

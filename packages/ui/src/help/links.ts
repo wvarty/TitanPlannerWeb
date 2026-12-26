@@ -1,15 +1,17 @@
-/** What HELP and Search open in the browser. */
-export interface HelpLink { name: string; about: string; url: string; words: string }
-export const repository = 'https://github.com/wvarty/TitanPlannerWeb'
+/** HELP's guides: shown beside their list in the app, and opened in the browser by Search and where the app is a page of one. */
+import { repository, webTools, type WebTool } from '@tgcs/core/api/webview.ts'
+
+export { repository }
+/** `tool`: the view that shows it (core api/webview.ts) */
+export interface HelpLink { name: string; about: string; url: string; words: string; tool: WebTool }
+const guide = (name: string, about: string, tool: WebTool, words: string): HelpLink => ({ name, about, tool, words, url: webTools[tool].url })
 export const helpLinks: readonly HelpLink[] = [
-  { name: 'ArduPilot documentation', about: 'ardupilot.org', url: 'https://ardupilot.org/ardupilot/', words: 'wiki docs manual' },
-  { name: 'Plane', about: 'ardupilot.org', url: 'https://ardupilot.org/plane/', words: 'wiki documentation arduplane fixed wing' },
-  { name: 'Copter', about: 'ardupilot.org', url: 'https://ardupilot.org/copter/', words: 'wiki documentation arducopter multirotor' },
-  { name: 'Rover', about: 'ardupilot.org', url: 'https://ardupilot.org/rover/', words: 'wiki documentation ardurover boat' },
-  { name: 'Mission Planner guide', about: 'ardupilot.org', url: 'https://ardupilot.org/planner/', words: 'wiki documentation manual' },
-  { name: 'Titan GCS', about: 'What it is, and how to install it', url: `${repository}#readme`, words: 'documentation readme download' },
-  { name: 'Titan Planner guide', about: 'What differs from Mission Planner', url: 'https://github.com/Titan-Dynamics/TitanPlanner#readme', words: 'documentation readme' },
-  { name: 'TitanLRS', about: 'Radio link set up', url: 'https://titan-dynamics.github.io/TitanLRS-Web-Flasher/', words: 'radio flasher elrs link' },
+  guide('ArduPilot documentation', 'ardupilot.org', 'guide-ardupilot', 'wiki docs manual'),
+  guide('Plane', 'ardupilot.org', 'guide-plane', 'wiki documentation arduplane fixed wing'),
+  guide('Copter', 'ardupilot.org', 'guide-copter', 'wiki documentation arducopter multirotor'),
+  guide('Rover', 'ardupilot.org', 'guide-rover', 'wiki documentation ardurover boat'),
+  guide('Titan GCS', 'What it is, and how to install it', 'guide-titangcs', 'documentation readme download'),
+  guide('TitanLRS', 'Radio link', 'guide-titanlrs', 'radio elrs link firmware repository'),
 ]
 /** A new issue with the build's details in it. Nothing is sent: the person reads it in the browser, and sends it there. */
 export const problemUrl = (details: string): string =>

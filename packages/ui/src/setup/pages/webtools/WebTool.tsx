@@ -6,7 +6,7 @@ import { confirm, showError } from '../../../components/dialogs.tsx'
 import { inBrowser } from '../../../stores/browser.ts'
 import { desktop } from '../../../stores/clients.ts'
 
-interface WebToolProps { tool: WebTool; title: string; unreachable?: string; /** said before it is first loaded */ first?: { tag: string; text: string } }
+interface WebToolProps { tool: WebTool; title: string; unreachable?: string; /** said before it is first loaded */ first?: { tag: string; text: string }; /** round it, where it isn't over all of a page's room */ margin?: string }
 /** A browser shows it in a tab of its own: a site inside another's page is not given devices. */
 function WebToolPage(props: WebToolProps) {
   if (!inBrowser) return <ElectronPage {...props} />
@@ -23,7 +23,7 @@ function WebToolPage(props: WebToolProps) {
  * A website in the page, and nothing else of the page with it. Electron draws it over the page in a view of its own, so it is
  * hidden while anything of ours is on top: a dialog, a menu, the list of devices the site asks for.
  */
-function ElectronPage({ tool, title, unreachable, first }: WebToolProps) {
+function ElectronPage({ tool, title, unreachable, first, margin = '-16px -18px -18px' }: WebToolProps) {
   const { url } = webTools[tool]
   const place = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<{ state: 'loading' | 'loaded' | 'failed'; error?: string | undefined }>({ state: 'loading' })
@@ -42,7 +42,8 @@ function ElectronPage({ tool, title, unreachable, first }: WebToolProps) {
     let shown = ''
     const put = () => {
       const r = place.current?.getBoundingClientRect()
-      const covered = document.querySelector('dialog:modal') !== null || anyLayer()
+      // the Connection panel where it lies over the page, too
+      const covered = document.querySelector('dialog:modal, .stage-area>.side[data-lies]') !== null || anyLayer()
       const next = !r || covered || !r.width || !r.height ? '' : [r.x, r.y, r.width, r.height].map(Math.round).join()
       if (next === shown) return
       shown = next
@@ -63,7 +64,7 @@ function ElectronPage({ tool, title, unreachable, first }: WebToolProps) {
   const reload = () => void desktop.call('webview.reload', { tool }).catch(console.error)
   return (
     // the site alone, over all of the page's room: by the maintainer, no title and no buttons over it
-    <div className="col grow" style={{ minHeight: 0, margin: '-16px -18px -18px' }}>
+    <div className="col grow" style={{ minHeight: 0, margin }}>
       <div ref={place} className="grow rel" style={{ minHeight: 0 }} role="group" aria-label={title}>
         {state.state === 'loading' && <EmptyState icon="link" title={`Loading ${title}`}>{new URL(url).host}</EmptyState>}
         {state.state === 'failed' && (
@@ -81,6 +82,8 @@ function ElectronPage({ tool, title, unreachable, first }: WebToolProps) {
     </div>
   )
 }
+/** A site in the room it is given, in the app: HELP's guide. */
+export const SiteView = ({ tool, title }: { tool: WebTool; title: string }) => <ElectronPage tool={tool} title={title} margin="0" />
 const am32First = { tag: 'AM32 Configurator', text: 'Disconnect Titan GCS from the vehicle before using the AM32 configurator.' }
 export const Am32 = () => <WebToolPage tool="am32" title="AM32" first={am32First} />
 export const TitanLrs = () => <WebToolPage tool="titanlrs" title="TitanLRS" />
