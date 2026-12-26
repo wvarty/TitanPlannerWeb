@@ -87,6 +87,13 @@ test('the dashboard: Titan Planner’s tiles, moved by dragging, edited in their
   await edit.getByRole('button', { name: 'Done' }).click()
   await expect(speed.locator('.unit')).toHaveText('km/h')
   await expect(tile(/^Airspeed/).locator('.unit')).toHaveText('m/s')
+  // and by the unit itself, which a double-click on doesn't take for one on its tile
+  const air = tile(/^Airspeed/)
+  await air.getByRole('button', { name: 'Unit of Airspeed' }).click()
+  await choose(page, 'ft/s')
+  await expect(air.locator('.unit')).toHaveText('ft/s')
+  await air.getByRole('button', { name: 'Unit of Airspeed' }).dblclick()
+  await expect(edit).toHaveCount(0)
 
   // the menu is TP's: a tile goes, and another comes after the one pressed
   await tiles.nth(1).click({ button: 'right' })

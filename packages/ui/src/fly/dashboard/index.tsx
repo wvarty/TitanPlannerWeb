@@ -170,7 +170,7 @@ export default function Dashboard() {
       }}
       onDoubleClick={(e) => {
         // the events of a window opened from it come up through here as well
-        if (locked || !box.current?.contains(e.target as Node)) return
+        if (locked || !box.current?.contains(e.target as Node) || (e.target as Element).closest('button.unit')) return
         const at = tileAt(e)
         if (at >= 0) edit(at)
         else if (tiles.length > 0) setAdding({ at: tiles.length, anchor: { x: e.clientX, y: e.clientY } })
