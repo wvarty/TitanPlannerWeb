@@ -56,7 +56,10 @@ app.on('open-file', (e, path) => {
   e.preventDefault()
   launches.add([path], '/')
 })
-if (process.platform === 'win32') app.setAppUserModelId('com.titandynamics.titangcs')
+// Windows shows a window in the taskbar with the icon of the Start menu's shortcut that has its identity: run from source
+// beside an installed copy, that was the installed one's icon, whatever this tree's is. So from source it has its own, and
+// the taskbar takes the window's icon (windows.ts)
+if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? 'com.titandynamics.titangcs' : 'com.titandynamics.titangcs.source')
 
 // the arguments go along whole: in the event's own, Chromium puts switches between them
 if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd() })) {
