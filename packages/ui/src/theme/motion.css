@@ -13,3 +13,19 @@
 .recolor,.recolor *,.recolor ::before,.recolor ::after{transition:none!important}
 ::view-transition{pointer-events:none}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* one screen gives way to another (motion.ts turn), where Page transition animations is on: the one that leaves falls back and fades, the one
+   that comes rises into its place from the end of the list it stands at. What lies over the screens, the list and the Connection
+   panel, stays over them */
+html[data-turn] .stage-area>.screen{view-transition-name:screen}
+html[data-turn] .rails>.rail{view-transition-name:rail}
+html[data-turn] .stage-area>.side{view-transition-name:side}
+html[data-turn="down"]{--turn:1}
+html[data-turn="up"]{--turn:-1}
+::view-transition-group(screen){overflow:clip}
+::view-transition-old(screen),::view-transition-new(screen){mix-blend-mode:normal}
+::view-transition-old(screen){animation:calc(var(--long)*.7) var(--ease-leave) both screen-out}
+::view-transition-new(screen){animation:calc(var(--long)*1.25) var(--ease-move) both screen-in}
+::view-transition-old(rail),::view-transition-old(side){display:none}
+::view-transition-new(rail),::view-transition-new(side){animation:none;mix-blend-mode:normal}
+@keyframes screen-out{to{opacity:0;scale:.94;translate:0 calc(var(--turn,1)*-4%)}}
+@keyframes screen-in{from{opacity:0;translate:0 calc(var(--turn,1)*12%)}}

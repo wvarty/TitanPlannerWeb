@@ -14,7 +14,7 @@ import { useDebugMavlink } from '../../../stores/host-config.ts'
 import { desktop, useSetting, writeSetting } from '../../../stores/index.ts'
 import { FORM, forms } from '../../../stores/form.ts'
 import { chooseTheme, chosenTheme, modeKey, openThemesFolder, themeKey, useThemes } from '../../../stores/themes.ts'
-import { useAutoHide } from '../../../theme/panels.ts'
+import { useAutoHide, usePageTransitions } from '../../../theme/panels.ts'
 import { showWindow } from '../../../windows/WindowHost.tsx'
 import { loadProfile, resetSettings, saveProfile } from './profiles.ts'
 import { SpeechCard } from './SpeechCard.tsx'
@@ -23,9 +23,9 @@ function Line({ name, children }: { name: string; children: ReactNode }) {
   const t = useT()
   return <div className="line"><span className="k">{t(name)}</span>{children}</div>
 }
-function Tick({ setting, on = false, children }: { setting: string; on?: boolean; children: string }) {
+function Tick({ setting, on = false, tip, children }: { setting: string; on?: boolean; tip?: string; children: string }) {
   const [value, set] = useSetting(setting, on)
-  return <Checkbox checked={value} onChange={set}>{children}</Checkbox>
+  return <Checkbox checked={value} onChange={set} {...(tip !== undefined && { tip })}>{children}</Checkbox>
 }
 function Choose({ name, setting, first, options }: { name: string; setting: string; first: string; options: readonly Option<string>[] }) {
   const [value, set] = useSetting(setting, first)
@@ -120,7 +120,7 @@ function Appearance() {
 }
 
 function General() {
-  const [autoHide, setAutoHide] = useAutoHide()
+  const [autoHide, setAutoHide] = useAutoHide(), [moves, setMoves] = usePageTransitions()
   const info = useAppInfo()
   const [folder, setFolder] = useSetting('logdirectory', '')
   const [protectedNow] = useSetting('password_protect', false)
@@ -136,6 +136,7 @@ function General() {
       <Profile />
       {!inBrowser && <Line name="Log folder"><span className="el s12" style={{ maxWidth: 150, direction: 'rtl' }} data-tip={shown}>{`\u200E${shown}`}</span><Button size="small" onClick={() => void browse()}>Browse</Button></Line>}
       <Checkbox checked={autoHide} onChange={setAutoHide} tip="A press on the logo shows it. Choosing a theme sets it to the theme's.">Auto hide left panel when connected</Checkbox>
+      <Checkbox checked={moves} onChange={setMoves} tip="Choosing a theme sets it to the theme's.">Page transition animations</Checkbox>
       <Tick setting="ask_mode_change">Ask before changing mode</Tick>
       <Checkbox checked={protectedNow} onChange={(on) => void protect(on)}>Password protect SETUP and SETTINGS</Checkbox>
       <Checkbox checked={debug} onChange={(on) => useDebugMavlink.setState({ on })} tip="Until the planner is closed">Write every MAVLink message to the Console</Checkbox>
@@ -165,7 +166,7 @@ export default function Planner() {
             <Tick setting="Params_BG">Load active vehicle's params in background</Tick>
             <Tick setting="param_background_others" on>Load other vehicle's params in background</Tick>
             {display.displayParamCommitButton && <Tick setting="autoParamCommit" on>Save parameters to storage after a write</Tick>}
-            <Tick setting="CHK_resetapmonconnect">Reset on USB connect</Tick>
+            <Tick setting="CHK_resetapmonconnect" tip="Pulses DTR as a serial port opens. Leave off for an ESP32 or ELRS TX, which it would reset">Reboot board on serial connect (DTR)</Tick>
             <Line name="GCS ID"><NumberField aria-label="GCS ID" onCard width={130} min={1} max={4294967295} value={gcs} onChange={(v) => setGcs(Math.trunc(v))} /></Line>
           </Card>
           <Card>

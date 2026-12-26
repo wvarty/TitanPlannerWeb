@@ -313,7 +313,11 @@
       "battery_whperkm": "{palette.cyan}"
     }
   },
-  "hud": {
+  "panels": {
+    "screens": {
+      "transition": true
+    }
+  },  "hud": {
     "view": "titan"
   }
 }

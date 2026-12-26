@@ -151,6 +151,7 @@ Motion says where something came from and where it went. Times and curves are in
 | Connection panel | pushes the page over as it slides in, and the page follows it out; under 1200 px it goes over the page | 320 ms in, 260 ms out |
 | The pane under FLY's map | pushes the map up as it comes from the strip, and the map follows it down | 320 ms in, 260 ms out |
 | Screens (the rail) | the new one fades in where it is: so much of the window is not to move | 170 ms |
+| Screens, with Page transition animations on (General; `Interface_PageTransitions`: off until it is ticked, but in Glacier and Neon Dusk, whose `panels.screens.transition` has it on; a theme that is chosen brings its own. By the maintainer, 2026-12-26) | the one that leaves falls back a little and fades, as a picture of itself; the new one rises into its place from the end of the list it stands at, an eighth of its height (`motion.ts` turn). Not under a finger, nor where the browser keeps no picture | 400 ms in, 220 ms out |
 | SETUP and CONFIG pages, FLY tabs | the new one fades in from the side it stands at in the list or strip, 14 px | 170 ms |
 | What is chosen (rail, page list, tabs, segmented) | the mark slides to the next one | 220 ms |
 | What changes its place (toasts, cards, tabs, Dashboard tiles) | slides there | 220 ms |

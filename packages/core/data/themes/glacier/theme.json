@@ -227,7 +227,11 @@
       "battery_whperkm": "{palette.aqua}"
     }
   },
-  "hud": {
+  "panels": {
+    "screens": {
+      "transition": true
+    }
+  },  "hud": {
     "view": "titan"
   }
 }

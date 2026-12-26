@@ -29,10 +29,11 @@ describe('the themes that come with the app', () => {
       expect(Object.values(t.dark).filter((v) => /[{}]/.test(String(v)))).toEqual([])
     }
   })
-  it('Glacier and Neon Dusk are Titan Dynamics in other colors: its HUD and its panels, and armed keeps the warning\u2019s color, which is not the accent', () => {
+  it('Glacier and Neon Dusk are Titan Dynamics in other colors: its HUD and its panels, with screens that move as they change, and armed keeps the warning\u2019s color, which is not the accent', () => {
     const [td, glacier, neon] = ['td', 'glacier', 'neon-dusk'].map((id) => resolveTheme(id, new Map(builtin.map((s) => [s.id, s])))) as [ReturnType<typeof resolve>, ReturnType<typeof resolve>, ReturnType<typeof resolve>]
     for (const t of [glacier, neon]) {
-      expect([t.hud, t.panels]).toEqual([td.hud, td.panels])
+      expect(td.panels.screens).toBeUndefined()
+      expect([t.hud, t.panels]).toEqual([td.hud, { ...td.panels, screens: { transition: true } }])
       for (const side of [t.dark, t.light]) {
         expect(side['status.armed']).toBe(side['status.warning'])
         expect(side['status.armed']).not.toBe(side['accent.color'])

@@ -7,6 +7,8 @@ import { useLook } from './theme.ts'
 
 /** Auto hide left panel when connected, on or off; none is the theme's */
 export const autoHideKey = 'auto_hide_left_panel'
+/** Ours, in General: whether one screen gives way to another with both moving (motion.ts turn), on or off; none is the theme's */
+export const pageTransitionsKey = 'Interface_PageTransitions'
 
 const small = typeof window === 'undefined' ? undefined : window.matchMedia('(max-width: 1199px)')
 const watch = (cb: () => void) => {
@@ -35,6 +37,11 @@ export function navRules(nav: NavTheme, choice: boolean | undefined, now: Readon
 export function useAutoHide(): [on: boolean, set: (on: boolean) => void] {
   const theme = useLook((s) => themeHides(s.panels.nav))
   return useSetting<boolean>(autoHideKey, theme)
+}
+/** Page transition animations: the person's choice, or else the theme's, which is off but where it says so. */
+export function usePageTransitions(): [on: boolean, set: (on: boolean) => void] {
+  const theme = useLook((s) => s.panels.screens?.transition === true)
+  return useSetting<boolean>(pageTransitionsKey, theme)
 }
 export function useNavRules(): NavRules {
   const [text] = useSetting(autoHideKey, ''), [on] = useAutoHide()

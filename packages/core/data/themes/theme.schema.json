@@ -134,6 +134,15 @@
             }
           },
           "additionalProperties": false
+        },
+        "screens": {
+          "type": "object",
+          "properties": {
+            "transition": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

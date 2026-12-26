@@ -7,6 +7,7 @@
  * press goes to what is there now.
  */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { showLayer } from '../components/layer.ts'
 import { token } from './tokens.ts'
 
@@ -281,6 +282,25 @@ export function spread(change: () => void): void {
     )
   }).catch(() => undefined) // a window that cannot show it has the colors all the same
   view.finished.catch(() => undefined)
+}
+
+// The screens
+
+/** Whether one screen can give way to another with both in sight: the browser keeps a picture of the one that leaves. */
+export const turns = (): boolean => !still() && 'startViewTransition' in document
+let turned = 0
+/**
+ * One screen gives way to another: the one that leaves falls back and fades as a picture of itself, and the one that comes rises
+ * into its place from the end of the list of screens it stands at (`way`). The movement is in motion.css, by `data-turn` on the
+ * root. `change` puts the new one in the other's place; it is always run, and at once where nothing can move.
+ */
+export function turn(way: 'up' | 'down', change: () => void): void {
+  if (!turns()) return change()
+  const root = document.documentElement, id = ++turned
+  root.dataset['turn'] = way
+  // one that another overtakes ends with it, and leaves the way to that one
+  const done = () => { if (id === turned) delete root.dataset['turn'] }
+  document.startViewTransition(() => flushSync(change)).finished.then(done, done)
 }
 
 // How far a job is

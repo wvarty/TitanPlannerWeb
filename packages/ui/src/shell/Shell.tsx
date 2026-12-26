@@ -1,6 +1,6 @@
 import './Shell.css'
 import './password.tsx'
-import { Activity, Suspense, useEffect, useRef, useState, type ComponentType } from 'react'
+import { Activity, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { lazy, preload } from '../components/lazy.ts'
 import { ProgressDialog } from '../components/Dialog.tsx'
 import { cx } from '../components/cx.ts'
@@ -18,8 +18,8 @@ import { useToolKeys } from '../tools/open.ts'
 import { useOutputKeys } from '../windows/outputs/open.ts'
 import { TopBar } from './TopBar.tsx'
 import { useField, useVehicles } from '../stores/vehicles.ts'
-import { useArrive, usePanel } from '../theme/motion.ts'
-import { useConnectionRules, useNavRules } from '../theme/panels.ts'
+import { turn, turns, useArrive, usePanel } from '../theme/motion.ts'
+import { useConnectionRules, useNavRules, usePageTransitions } from '../theme/panels.ts'
 import { views } from './views.tsx'
 import { useTouch } from '../stores/form.ts'
 import { TouchShell } from './touch/TouchShell.tsx'
@@ -38,7 +38,17 @@ export function Shell() {
   const now = useNavigation((s) => s.screen)
   const [seen, setSeen] = useState<readonly Screen[]>([now])
   if (!seen.includes(now)) setSeen([...seen, now])
-  const arrive = useArrive(now, screens.indexOf(now), 'y', 0)
+  const touch = useTouch(), under = useTouchState((s) => s.page !== undefined)
+  // the screen in sight. With Page transition animations on, beside the list of screens, it gives way to the one chosen, both moving
+  // (motion.ts turn); otherwise the one chosen is there at once, and fades in
+  const [moving] = usePageTransitions(), turned = moving && !touch
+  const [last, setLast] = useState(now), shown = turned ? last : now
+  useLayoutEffect(() => {
+    if (last === now) return
+    if (turned) turn(screens.indexOf(now) > screens.indexOf(last) ? 'down' : 'up', () => setLast(useNavigation.getState().screen))
+    else setLast(now)
+  }, [turned, last, now])
+  const arrive = useArrive(shown, screens.indexOf(shown), 'y', 0)
   useEffect(() => { preload(Object.values(pages)) }, [])
   const [panel, setPanel] = useState(false)
   const connecting = useConnects((s) => s.list.find((c) => !c.quiet && !c.canceling))
@@ -52,13 +62,12 @@ export function Shell() {
   useToolKeys()
   useOutputKeys()
   useConnectKeys()
-  const touch = useTouch(), under = useTouchState((s) => s.page !== undefined)
   const stage = screens.filter((s) => seen.includes(s)).map((s) => {
     const Page = pages[s]
     return (
       // a screen that was left keeps its state; its effects stop until it is opened again
-      <Activity key={s} mode={s === now && !(touch && under) ? 'visible' : 'hidden'}>
-        <main className="screen" ref={s === now ? arrive : undefined} aria-label={s.toUpperCase()}><ErrorBoundary name={s.toUpperCase()}><Suspense fallback={null}><Page /></Suspense></ErrorBoundary></main>
+      <Activity key={s} mode={s === shown && !(touch && under) ? 'visible' : 'hidden'}>
+        <main className="screen" ref={s === shown && !(turned && turns()) ? arrive : undefined} aria-label={s.toUpperCase()}><ErrorBoundary name={s.toUpperCase()}><Suspense fallback={null}><Page /></Suspense></ErrorBoundary></main>
       </Activity>
     )
   })

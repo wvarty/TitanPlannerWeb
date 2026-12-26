@@ -3,7 +3,7 @@ import { readTheme, resolveTheme, type Theme, type ThemeSource } from '@tgcs/cor
 import { create } from 'zustand'
 import { toast } from '../components/toasts.ts'
 import { builtin, standard } from '../theme/builtin.ts'
-import { autoHideKey } from '../theme/panels.ts'
+import { autoHideKey, pageTransitionsKey } from '../theme/panels.ts'
 import { applyTheme, windowColors, type Mode } from '../theme/theme.ts'
 import { desktop } from './clients.ts'
 import { onSettings, readSetting, writeSetting } from './settings.ts'
@@ -50,13 +50,14 @@ export const useThemes = create<{ list: Entry[]; sources: ReadonlyMap<string, Th
 /** The chosen one, or the standard one where that is gone. */
 export const chosenTheme = (setting: string, list: readonly Entry[] = useThemes.getState().list): string => (list.some((t) => t.id === setting) ? setting : standard.id)
 
-/** A theme that is chosen brings its HUD, and whether the left panel hides; what is chosen after that stays until the next theme. */
+/** A theme that is chosen brings its HUD, whether the left panel hides and whether its screens move; what is chosen after that stays until the next theme. */
 export function chooseTheme(id: string): void {
   writeSetting(themeKey, id)
   const { list, sources } = useThemes.getState()
   // one that can't be shown leaves the HUD as it is too
   if (!list.find((t) => t.id === id)?.problem) writeSetting(hudStyleKey, hudStyles[resolveTheme(id, sources).hud as keyof typeof hudStyles] ?? null)
   writeSetting(autoHideKey, null)
+  writeSetting(pageTransitionsKey, null)
 }
 
 let shown: { text: string; theme: Theme } | undefined

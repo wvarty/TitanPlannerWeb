@@ -57,7 +57,7 @@ at once, and the app follows its files as they are saved. One with a mistake in 
 | `order` | its place in the Theme list, the least first. Without it, after those that have one, by its name. The standard theme is always first, and a person's own themes come after the app's |
 | `tokens` | for both sides |
 | `dark`, `light` | for one side, over `tokens`. A theme has both, in itself or from a theme it extends other than `base` |
-| `panels` | `nav`: `mode` and `reveal`; `connection`: `mode`; each with `when` |
+| `panels` | `nav`: `mode` and `reveal`; `connection`: `mode`; each with `when`. `screens`: `transition`, `true` where one screen gives way to another with both moving, until the person says otherwise (Page transition animations) |
 | `tile` | `align`: `start`, `center`; `unit`: beside the `number` or the `label`; `range`: a tile's `bar`, or `none`; `numbers`: `alike` in all tiles, or each as large as it `fit`s; `level`: past a level the whole `tile` has its color, or the `number` alone; `columns`: the most in a row, 0 for as many as fit best; `trend`: the last minute's line `behind` the number, or a small one `beside` it. Which tiles there are is the person's, the same in every theme |
 | `dashboard` | `resetColors`: the colors the dashboard's Reset gives its tiles, by the tile's value (`wp_dist`), `default` for the rest: a color, a color's token, or `""` for the text's. Without it, the ones the dashboard starts with. No theme changes the color of a tile that is there |
 | `hud` | `view`: `titan`, `snipes`, `recon`, `legacy` |
