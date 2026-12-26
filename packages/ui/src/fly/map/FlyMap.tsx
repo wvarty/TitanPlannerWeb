@@ -3,7 +3,7 @@ import { DowdingLayer, dowdingMenu } from '../dowding/index.tsx'
 import { speechConversion } from '@tpn/core/state/speech.ts'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import type { CurrentState } from '@tpn/core/state/current-state.ts'
-import { Disc, Menu, Segmented, type MenuEntry } from '../../components/index.ts'
+import { Checkbox, Disc, Menu, Segmented, type MenuEntry } from '../../components/index.ts'
 import { useMapMode } from '../../map/camera.ts'
 import { NorthButton } from '../../map/NorthButton.tsx'
 import { ModelLayer } from '../../map/ModelLayer.tsx'
@@ -11,6 +11,9 @@ import { baseOf, posesOf } from '../../map/poses.ts'
 import { smoothTrack } from '../../map/track-math.ts'
 import { project3, sceneOf } from '../../map/scene3d.ts'
 import { Director } from './Director.tsx'
+import { HudPane } from '../hud/HudPane.tsx'
+import { keys as keys3D } from '../../map3d/settings.ts'
+import { isShown, toggleOverlay, useVideo } from '../../video/store.ts'
 import { keysText } from '../../shell/shortcut-list.ts'
 import { useShortcut } from '../../shell/shortcuts.ts'
 import { AreaSelect, MapView, PropagationLayer, MapMarker, recordTracks, Scale, useMap, useTrack, VehicleLayer, ZoomRail, type LngLat } from '../../map/index.ts'
@@ -80,6 +83,7 @@ export function FlyMap() {
         <VehicleLayer />
         <Vehicles />
         <Views vehicle={vehicle} following={following} />
+        <FpvHud />
         <div className="over">
           <div className="fly-left col g8">
             <Disc icon="wrench" label="Map Settings" onClick={() => setSettings(true)} />
@@ -106,8 +110,14 @@ export function FlyMap() {
 /** From above, from the side, behind the vehicle and from it: the one map's views. The last two go with a vehicle. */
 function ViewSwitch({ vehicle }: { vehicle: boolean }) {
   const [mode, setMode] = useMapMode()
+  const [hud, setHud] = useSetting(keys3D.hud, false)
   // TP's key of its 3D map
   useShortcut('Alt+F', 'Look from the vehicle, and back', () => { if (vehicle) setMode(mode === 'fpv' ? 'chase' : 'fpv') })
+  // TP's key is the video's, where the HUD has it, and of the HUD over the view from the vehicle otherwise
+  useShortcut('Alt+H', 'Show the HUD over the 3D map, and hide it', () => {
+    if (mode !== 'fpv' || isShown(useVideo.getState().hud)) toggleOverlay()
+    else setHud(!hud)
+  })
   return (
     <div className="fly-view">
       <NorthButton />
@@ -115,8 +125,15 @@ function ViewSwitch({ vehicle }: { vehicle: boolean }) {
           { value: '2d', label: '2D', tip: 'From above' }, { value: '3d', label: '3D', tip: 'Or drag with the middle button' },
           { value: 'chase', label: 'Chase', disabled: !vehicle, tip: 'Behind the vehicle. Drag to go round it, scroll to come closer' }, { value: 'fpv', label: 'FPV', disabled: !vehicle, tip: `From the vehicle (${keysText('Alt+F')})` },
         ]} />
+      {mode === 'fpv' && <Checkbox checked={hud} onChange={setHud} tip={`HUD Overlay (${keysText('Alt+H')})`}>HUD</Checkbox>}
     </div>
   )
+}
+/** TP's HUD Overlay of its 3D map (Map3D.cs:527, map3d_hud_overlay): the HUD's marks over the view from the vehicle, which is where they are of it. */
+function FpvHud() {
+  const [mode] = useMapMode()
+  const [hud] = useSetting(keys3D.hud, false)
+  return mode === 'fpv' && hud ? <div className="fly-hudover"><HudPane overlay /></div> : null
 }
 /** What is of the map's own zoom: not there while the camera goes with a vehicle, whose distance is another. */
 function Free({ children }: { children: ReactNode }) {

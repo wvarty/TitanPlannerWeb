@@ -10,6 +10,7 @@ import { readSetting, services, writeSetting } from '../stores/index.ts'
 import { blenderControls, dress, sky } from './camera.ts'
 import { scaleBar } from './scale.ts'
 import { forget } from './terrain.ts'
+import { PointerMark } from './PointerMark.tsx'
 import { amount, token, useTokens } from '../theme/tokens.ts'
 
 const Context = createContext<GlMap | undefined>(undefined)
@@ -204,7 +205,7 @@ export function MapView({ provider = '', remember = 'maplast', tilt = false, onC
       onContextMenu(map.unproject([e.clientX - r.left, e.clientY - r.top]), e)
     }}>
       <div className="gl" ref={box} />
-      {map && <Context value={map}>{children}</Context>}
+      {map && <Context value={map}>{children}{tilt && <PointerMark />}</Context>}
       {blocked && <span className="pill ghost s12 blocked" role="status">{chosen?.name} blocks this app. Choose another map in Map Type.</span>}
       {failed && <span className="pill ghost s12 blocked" role="status">No map: WebGL could not be started on this computer.</span>}
       <span className="credit">{chosen?.attribution}</span>
