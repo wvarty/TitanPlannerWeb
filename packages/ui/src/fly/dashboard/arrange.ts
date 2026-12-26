@@ -62,8 +62,9 @@ export function gridRows(count: number, room: { width: number; height: number },
  * as long they differ by one, the longer ones first. With the theme's columns the tiles stay in theirs, as few rows as those allow.
  */
 export function arrange(count: number, width: number, height: number, { pad, gap, columns }: Room): Cell[] {
-  const places = Math.max(1, count), room = { width: Math.max(0, width - pad * 2), height: Math.max(0, height - pad * 2) }
-  const area = { left: pad, top: pad, right: pad + room.width, bottom: pad + room.height }
+  const places = Math.max(1, count), top = Math.max(pad, gap), room = { width: Math.max(0, width - pad * 2), height: Math.max(0, height - top - pad) }
+  // as far from the tabs over them as from each other, in a theme with no room round them too
+  const area = { left: pad, top, right: pad + room.width, bottom: top + room.height }
   if (!columns) {
     const rows = gridRows(places, room, gap), least = Math.floor(places / rows), longer = places - least * rows
     // a band for each row, then its tiles across it

@@ -20,6 +20,10 @@ describe('the tiles fill the room', () => {
     expect([first[1]!.left - first[0]!.right, last[0]!.top - first[0]!.bottom, first[0]!.top, last[0]!.bottom]).toEqual([GAP, GAP, PAD, 160 - PAD])
     expect(last[0]!.right - last[0]!.left).toBeGreaterThan(first[0]!.right - first[0]!.left)
   })
+  it('to the edges in a theme with no room round them, but for the line under the tabs', () => {
+    const cells = arrangeIn(15, 900, 420, { pad: 0, gap: 2, columns: 0 })
+    expect([cells[0]!.left, cells[0]!.top, cells.at(-1)!.right, cells.at(-1)!.bottom]).toEqual([0, 2, 900, 420])
+  })
   it('narrow and tall: full rows of three, where rows of two would leave the last alone', () => {
     const rows = rowsOf(arrange(15, 420, 700))
     expect(rows.map((r) => r.length)).toEqual([3, 3, 3, 3, 3])
