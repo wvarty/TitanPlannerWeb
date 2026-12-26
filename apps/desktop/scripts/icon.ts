@@ -19,8 +19,8 @@ async function draw(width: number, height: number, style = '', box = { x: 0, y: 
   await page.setContent(`<style>body{margin:0;overflow:hidden}svg{position:absolute;overflow:visible;left:${box.x}px;top:${box.y}px;width:${box.size}px;height:${box.size}px}${style}</style>${picture}`)
   return page.screenshot({ omitBackground: true })
 }
-/** Where a taskbar or a title bar has 32 px or less for it, the aircraft alone, larger and in the middle. */
-const small = '#rings,#trail{display:none}#craft{transform:translate(512px,512px) scale(1.2) translate(-576px,-448px)}#edge stop{stop-opacity:.3}'
+/** Where a taskbar or a title bar has 32 px or less for it, the aircraft larger, about the middle. */
+const small = '#craft{transform:translate(512px,512px) scale(1.3) translate(-512px,-512px)}'
 const square = (size: number) => draw(size, size, size <= 32 ? small : '')
 /** As macOS has its own: 824 of 1024 px, with a shadow round it. */
 const mac = (size: number) => draw(size, size, `${size <= 32 ? small : ''}svg{filter:drop-shadow(0 ${size * 0.012}px ${size * 0.012}px #0006)}`, { x: size * 0.0977, y: size * 0.0977, size: size * 0.8047 })
@@ -71,14 +71,14 @@ writeFileSync(join(resources, 'icon.icns'), icns(apple))
 
 // Android: its launcher cuts the shape itself, out of the middle two thirds, and has the ground from drawable/ic_launcher_background.xml
 const res = join(root, 'apps/mobile/android/app/src/main/res')
-const bare = '#tile,#rim{display:none}#all{clip-path:none}'
-/** smaller, for its nose and tail to be inside a circle */
-const inCircle = '#craft,#trail,#rings{transform:translate(512px,512px) scale(.82) translate(-548px,-476px)}'
+const bare = '#tile{display:none}#all{clip-path:none}'
+/** smaller, for its wings to be well inside a circle */
+const inCircle = '#craft{transform:translate(512px,512px) scale(.82) translate(-512px,-512px)}'
 const dp = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }
 for (const [density, by] of Object.entries(dp)) {
   const to = (name: string) => join(res, `mipmap-${density}`, name), size = 48 * by, layer = 108 * by
   writeFileSync(to('ic_launcher.png'), await square(size))
-  writeFileSync(to('ic_launcher_round.png'), await draw(size, size, `#shape rect{rx:512px}#rim{rx:507px}${inCircle}`))
+  writeFileSync(to('ic_launcher_round.png'), await draw(size, size, `#shape rect{rx:512px}${inCircle}`))
   writeFileSync(to('ic_launcher_foreground.png'), await draw(layer, layer, bare + inCircle, { x: layer / 6, y: layer / 6, size: (layer * 2) / 3 }))
 }
 for (const folder of readdirSync(res).filter((d) => d.startsWith('drawable'))) {
@@ -87,6 +87,7 @@ for (const folder of readdirSync(res).filter((d) => d.startsWith('drawable'))) {
   try { was = readFileSync(file) } catch { continue }
   // the size it has: a PNG's is at 16
   const width = was.readUInt32BE(16), height = was.readUInt32BE(20), size = Math.min(width, height) * 0.62
-  writeFileSync(file, await draw(width, height, `${bare}body{background:#161617}`, { x: (width - size) / 2, y: (height - size) / 2, size }))
+  // whole, in its own shape: the ground has no edge of its own
+  writeFileSync(file, await draw(width, height, 'body{background:#161617}', { x: (width - size) / 2, y: (height - size) / 2, size }))
 }
 await browser.close()

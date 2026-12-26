@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- the ground of resources/icon.svg in apps/desktop, under ic_launcher_foreground, which scripts/icon.ts there makes -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:type="radial" android:centerX="0.6" android:centerY="0.36" android:gradientRadius="72dp"
-        android:startColor="#626365" android:centerColor="#2B2C2D" android:endColor="#0E0E0F" />
+    <solid android:color="#1E2125" />
 </shape>
