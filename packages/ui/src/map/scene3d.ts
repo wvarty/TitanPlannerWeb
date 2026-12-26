@@ -22,6 +22,7 @@ in vec3 b;
 in vec2 corner;
 in vec4 tint;
 in float wide;
+in float cap;
 uniform mat4 place;
 uniform vec2 size;
 uniform float near;
@@ -38,9 +39,11 @@ void main() {
   if (pb.w < near) pb = mix(pb, pa, (near - pb.w) / (pa.w - pb.w));
   vec2 along = (pb.xy / pb.w - pa.xy / pa.w) * size;
   float len = length(along);
-  vec2 across = len > 0.0 ? vec2(-along.y, along.x) / len : vec2(1.0, 0.0);
+  vec2 on = len > 0.0 ? along / len : vec2(0.0);
+  vec2 across = len > 0.0 ? vec2(-on.y, on.x) : vec2(1.0, 0.0);
   vec4 p = corner.x < 0.5 ? pa : pb;
-  p.xy += across * corner.y * wide / size * p.w;
+  // half its width past each end, where it is capped: two pieces that meet at an angle leave no notch between them
+  p.xy += (across * corner.y * wide + on * (corner.x * 2.0 - 1.0) * wide * 0.5 * cap) / size * p.w;
   gl_Position = p;
 }`
 const wallVertex = `precision highp float;
@@ -133,11 +136,13 @@ const still = <M extends Mesh>(m: M): M => Object.assign(m, { matrixAutoUpdate: 
 function lines(list: readonly Line3[], at: (p: Point3, alt: number) => [number, number, number]): Mesh<BufferGeometry, RawShaderMaterial> | undefined {
   const count = list.reduce((n, l) => n + Math.max(0, l.path.length - 1), 0)
   if (!count) return undefined
-  const a = new Float32Array(count * 12), b = new Float32Array(count * 12), corner = new Float32Array(count * 8), tint = new Float32Array(count * 16), wide = new Float32Array(count * 4)
+  const a = new Float32Array(count * 12), b = new Float32Array(count * 12), corner = new Float32Array(count * 8), tint = new Float32Array(count * 16), wide = new Float32Array(count * 4), cap = new Float32Array(count * 4)
   const index = new Uint32Array(count * 6)
   let s = 0
   for (const l of list) {
     const color = rgb(l.color), opacity = l.opacity ?? 1, width = (l.width ?? 2) * window.devicePixelRatio, last = l.path.length - 1
+    // not one that is seen through, whose pieces would show twice where they overlap
+    const capped = opacity >= 1 && !l.fade && !l.taper ? 1 : 0
     const points = l.path.map((p) => at(p, p.alt))
     for (let i = 0; i < last; i++, s++) {
       for (let v = 0; v < 4; v++) {
@@ -147,12 +152,13 @@ function lines(list: readonly Line3[], at: (p: Point3, alt: number) => [number, 
         const along = (i + (v >> 1)) / last
         tint.set([...color, opacity * (l.fade ? 1 - Math.max(0, along - 0.5) * 2 : 1)], s * 16 + v * 4)
         wide[s * 4 + v] = l.taper ? width * (1 - along) : width
+        cap[s * 4 + v] = capped
       }
       index.set([s * 4, s * 4 + 1, s * 4 + 2, s * 4 + 2, s * 4 + 1, s * 4 + 3], s * 6)
     }
   }
   const geometry = new BufferGeometry()
-  for (const [name, data, size] of [['a', a, 3], ['b', b, 3], ['corner', corner, 2], ['tint', tint, 4], ['wide', wide, 1]] as const) geometry.setAttribute(name, new BufferAttribute(data, size))
+  for (const [name, data, size] of [['a', a, 3], ['b', b, 3], ['corner', corner, 2], ['tint', tint, 4], ['wide', wide, 1], ['cap', cap, 1]] as const) geometry.setAttribute(name, new BufferAttribute(data, size))
   geometry.setIndex(new BufferAttribute(index, 1))
   const material = new RawShaderMaterial({
     glslVersion: GLSL3, vertexShader: lineVertex, fragmentShader: fragment, transparent: true, depthWrite: false, side: DoubleSide,

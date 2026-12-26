@@ -48,3 +48,21 @@ test('where the vehicle is going: the end of the leg to the waypoint it flies to
   // none while no waypoint is flown to, nor for one that isn't there
   expect([goingTo(overlay, 0), goingTo(overlay, 9)]).toEqual([undefined, undefined])
 })
+
+test('the track is drawn as a curve through where the vehicle was, its ends where they were', async () => {
+  const { smoothTrack } = await import('../src/map/track-math.ts')
+  // a quarter of a circle of 100 m, a point every 5 degrees, each a little off it and its height trembling
+  const fixes = Array.from({ length: 19 }, (_, i) => {
+    const a = (i * 5 * Math.PI) / 180, off = i % 2 ? 1.5 : -1.5
+    return { lat: ((100 + off) * Math.sin(a)) / 111_320, lng: ((100 + off) * (1 - Math.cos(a))) / 111_320, alt: 50 + (i % 2 ? 0.6 : -0.6) }
+  })
+  const curve = smoothTrack(fixes)
+  expect(curve).toHaveLength(18 * 3 + 1)
+  expect([curve[0], curve.at(-1)]).toEqual([fixes[0], fixes.at(-1)])
+  // off the circle by less than the fixes are, and its height nearly level
+  const radius = (q: { lat: number; lng: number }) => Math.hypot(q.lat * 111_320, 100 - q.lng * 111_320)
+  const inner = curve.slice(6, -6)
+  expect(Math.max(...inner.map((q) => Math.abs(radius(q) - 100)))).toBeLessThan(0.8)
+  expect(Math.max(...inner.map((q) => Math.abs(q.alt - 50)))).toBeLessThan(0.25)
+  expect(smoothTrack(fixes.slice(0, 2))).toEqual(fixes.slice(0, 2))
+})

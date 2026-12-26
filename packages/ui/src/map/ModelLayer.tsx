@@ -1,31 +1,36 @@
 /**
- * The vehicles and the aircraft around as models at their height, from whatever side the map is looked at. TP
- * Map3D.Vehicles.cs, VehicleOverlay.DrawModel and Overlays/AdsbOverlay.cs: a model for each type or the person's own STL file,
- * the selected vehicle in the chosen color, the others half transparent. Drawn by MapLibre in its own picture, so the ground
- * hides what is behind it. From afar a model is as large as the 2D map's picture of it was, so that it can be found.
+ * The vehicles as models at their height, from whatever side the map is looked at, and the aircraft around in the views from
+ * the side. TP Map3D.Vehicles.cs, VehicleOverlay.DrawModel and Overlays/AdsbOverlay.cs: a model for each type or the person's
+ * own STL file, the selected vehicle in the chosen color, the others half transparent; an aircraft red near the vehicle,
+ * then yellow, then green, and gray on the ground. Drawn by MapLibre in its own picture, so the ground hides what is behind
+ * it. From afar a model is as large as the 2D map's picture of it was, so that it can be found.
  */
 import { useEffect, useRef } from 'react'
 import { MercatorCoordinate, type CustomLayerInterface, type CustomRenderMethodInput, type Map as GlMap } from 'maplibre-gl'
-import { Camera, GLSL3, Matrix3, Matrix4, Mesh, RawShaderMaterial, Scene, Vector4, type BufferGeometry } from 'three'
+import { BufferAttribute, BufferGeometry, Camera, CanvasTexture, DoubleSide, GLSL3, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, RawShaderMaterial, Scene, Vector2, Vector3, Vector4 } from 'three'
 import { multiply, type Mat4 } from '@tpn/core/map3d/matrix.ts'
 import type { ModelName } from '@tpn/core/map3d/model.ts'
+import { trafficColor } from '@tpn/core/map3d/traffic.ts'
+import { distanceOf } from '@tpn/core/mission/geodesy.ts'
 import { predict } from '@tpn/core/outputs/adsb/index.ts'
-import { parseColor, readColor } from '@tpn/core/theme/color.ts'
+import { readColor } from '@tpn/core/theme/color.ts'
 import { toast } from '../components/index.ts'
 import { MapSources, modelUrl } from '../map3d/sources.ts'
 import { defaults, useMap3D } from '../map3d/settings.ts'
 import { useSceneVehicles } from '../map3d/vehicles.ts'
 import { desktop, fastRef, readField, readParam, readSetting, useSelectedKey } from '../stores/index.ts'
 import { token } from '../theme/tokens.ts'
+import { SIZE, spritePicture, spriteSolid } from './airspace/sprites.ts'
 import { planeColor, sprite, useTraffic } from './airspace/traffic.ts'
+import { pixelsPerMeter } from './camera.ts'
 import { useMap } from './MapView.tsx'
 import { posesOf, type Pose } from './poses.ts'
-import { project3, rendererOf, sceneOf, type Line3 } from './scene3d.ts'
+import { rendererOf, sceneOf, type Line3 } from './scene3d.ts'
 import { lineColors, useFlatVehicles } from './VehicleLayer.tsx'
 
 const RAD = Math.PI / 180
-/** the least a vehicle's model and an aircraft's are on the screen, in pixels, and an aircraft's real span in meters */
-const LEAST = 44, LEAST_TRAFFIC = 34, SPAN = 40
+/** the least a vehicle's model is on the screen, in pixels */
+const LEAST = 44
 const vertex = `precision highp float;
 in vec3 position;
 in vec3 normal;
@@ -56,7 +61,75 @@ export const turned = ({ roll, pitch, yaw, noseUp }: Pose['model']): Mat4 => [ro
 
 let sources: MapSources | undefined
 
-/** `flat`: the vehicles are pictures over the map (VehicleLayer.tsx), and only the aircraft around are models */
+/**
+ * An aircraft around, in the views from the side: a ball of light in its color, white at its heart and glowing out, in a
+ * circle of that color, square to the camera. TP's 3D map has the circle (Overlays/AdsbOverlay.cs); the ball is the
+ * maintainer's.
+ */
+const glowVertex = `precision highp float;
+in vec3 position;
+uniform mat4 place;
+uniform vec2 size;
+out vec2 vAt;
+void main() {
+  vec4 middle = place * vec4(0.0, 0.0, 0.0, 1.0);
+  vAt = position.xy;
+  gl_Position = vec4(middle.xy + position.xy * size * middle.w, middle.z, middle.w);
+}`
+const glowFragment = `precision highp float;
+in vec2 vAt;
+uniform vec3 tint;
+uniform float strength;
+out vec4 color;
+void main() {
+  float r = length(vAt);
+  if (r > 1.0) discard;
+  float ring = 1.0 - smoothstep(0.0, 0.035, abs(r - 0.93));
+  float heart = exp(-r * r * 42.0);
+  float bloom = exp(-r * r * 6.0) * 0.6 + exp(-r * r * 1.6) * 0.14;
+  float alpha = clamp(max(ring * 0.9, heart + bloom), 0.0, 1.0);
+  color = vec4(mix(tint, vec3(1.0), clamp(heart * 0.85 + bloom * 0.15, 0.0, 1.0)), alpha * strength);
+}`
+/**
+ * An aircraft by its category: TP's picture of it on the 2D map (GMapMarkerADSBPlane) as a low solid with that picture on it
+ * (airspace/sprites.ts), level at the aircraft's height and turned to where it heads. From above it is the picture as it
+ * was, lit a little at its edges; from the side it has a body.
+ */
+const sheetVertex = `precision highp float;
+in vec3 position;
+in vec3 normal;
+in vec2 uv;
+uniform mat4 place;
+uniform mat3 turn;
+out vec2 vUv;
+out float vLight;
+const vec3 light = vec3(0.39801, 0.597022, 0.696526);
+void main() {
+  vUv = uv;
+  // what faces up is as the picture is
+  vLight = min(1.0, 0.82 + 0.26 * max(dot(normalize(turn * normal), light), 0.0));
+  gl_Position = place * vec4(position, 1.0);
+}`
+const sheetFragment = `precision highp float;
+in vec2 vUv;
+in float vLight;
+uniform sampler2D map;
+out vec4 color;
+void main() {
+  vec4 c = texture(map, vUv);
+  if (c.a < 0.5) discard;
+  color = vec4(c.rgb * vLight, 1.0);
+}`
+/** half an aircraft's picture is no smaller than this in the air, in meters */
+const SHEET_REAL = 30
+/** an aircraft's circle is TP's ADSB Size across, a fifth of it on the ground, and no smaller than this on the screen, in pixels */
+const ADSB_SIZE = 500, LEAST_GLOW = 26
+/** and no larger than this share of the picture's height */
+const MOST_GLOW = 0.11
+/** from above there is none, and it is all there from this tilt on, in degrees: it grows as the map is tilted and goes as it is leveled */
+const GLOW_FROM = 30
+interface Glow { lat: number; lng: number; alt: number; color: readonly number[]; radius: number; away: number; picture: HTMLCanvasElement | undefined; name: string; key: string; heading: number; scale: number }
+
 export interface ModelOptions { scale: number; color: string; stlPath: string; selected: string | undefined; hide: string | undefined; flat: boolean }
 interface Drawn { lat: number; lng: number; alt: number; turn: Mat4; geometry: BufferGeometry; color: readonly number[]; opacity: number; /** to a meter of the model's own, and the least it is on the screen */ k: number; least: number }
 
@@ -69,6 +142,11 @@ class Models implements CustomLayerInterface {
   readonly #camera = new Camera()
   readonly #pool: Mesh<BufferGeometry, RawShaderMaterial>[] = []
   readonly #geometries = new Map<string, BufferGeometry | 'loading'>()
+  readonly #glowPool: Mesh<BufferGeometry, RawShaderMaterial>[] = []
+  readonly #sheetPool: Mesh<BufferGeometry, RawShaderMaterial>[] = []
+  readonly #textures = new Map<string, CanvasTexture>()
+  readonly #solids = new Map<string, BufferGeometry>()
+  #square: BufferGeometry | undefined
   #gone = false
   options: ModelOptions = { scale: defaults.scale, color: defaults.color, stlPath: '', selected: undefined, hide: undefined, flat: false }
 
@@ -78,11 +156,13 @@ class Models implements CustomLayerInterface {
   onRemove(): void {
     this.#gone = true
     for (const g of new Set(this.#geometries.values())) if (g !== 'loading') g.dispose()
-    for (const m of this.#pool) m.material.dispose()
+    for (const m of [...this.#pool, ...this.#glowPool, ...this.#sheetPool]) m.material.dispose()
+    for (const t of this.#textures.values()) t.dispose()
+    for (const g of this.#solids.values()) g.dispose()
+    this.#square?.dispose()
   }
-  /** `own`: the person's STL file stands for the vehicles' models, not for the aircraft around */
-  #geometry(name: ModelName, own = true): BufferGeometry | undefined {
-    const stlPath = own ? this.options.stlPath : ''
+  #geometry(name: ModelName): BufferGeometry | undefined {
+    const { stlPath } = this.options
     const key = stlPath ? `file:${stlPath}` : name
     const have = this.#geometries.get(key)
     if (have) return have === 'loading' ? undefined : have
@@ -107,7 +187,7 @@ class Models implements CustomLayerInterface {
   #mesh(i: number): Mesh<BufferGeometry, RawShaderMaterial> {
     let m = this.#pool[i]
     if (!m) {
-      const material = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: vertex, fragmentShader: fragment, uniforms: { place: { value: new Matrix4() }, turn: { value: new Matrix3() }, base: { value: new Vector4() } } })
+      const material = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: vertex, fragmentShader: fragment, side: DoubleSide, uniforms: { place: { value: new Matrix4() }, turn: { value: new Matrix3() }, base: { value: new Vector4() } } })
       m = this.#pool[i] = Object.assign(new Mesh<BufferGeometry, RawShaderMaterial>(undefined, material), { matrixAutoUpdate: false, frustumCulled: false })
     }
     return m
@@ -130,21 +210,59 @@ class Models implements CustomLayerInterface {
       poses.spans.set(p.key, (Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z) * scale) / 1000)
       out.push({ lat: p.lat, lng: p.lng, alt: p.alt, turn: turned(p.model), geometry, color, opacity: own || others === 'Normal' ? 1 : 0.5, k: scale / 1000, least: LEAST })
     }
-    const { planes } = useTraffic.getState()
-    const now = Date.now()
-    for (const p of planes) {
-      if (p.obstacle !== undefined) continue
-      const { name, scale: size } = sprite(p.category)
-      const geometry = this.#geometry(name === 'rotocraft' ? 'helicopter' : name === 'uav' ? 'copter' : 'plane', false)
-      if (!geometry) continue
-      const at = predict(p, now), ground = this.#map.queryTerrainElevation([at.lng, at.lat])
-      const box = geometry.boundingBox!, span = Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z)
-      out.push({
-        lat: at.lat, lng: at.lng, alt: Math.max(at.alt, (ground ?? at.alt) + 2), turn: turned({ roll: 0, pitch: 0, yaw: p.trackKnown ? p.heading : 0, noseUp: 0 }), geometry,
-        color: (parseColor(planeColor(p))?.rgb ?? [255, 255, 255]).map((v) => v / 255), opacity: 1, k: (SPAN * size * 2) / span, least: LEAST_TRAFFIC,
-      })
-    }
     return out
+  }
+  /** The aircraft around, the farthest first. */
+  #traffic(): Glow[] {
+    const now = Date.now()
+    // how far each is from the selected vehicle, or from the middle of the map without one: what TP's 3D map colors it by
+    const mine = fastRef(this.options.selected ?? '').current, middle = this.#map.getCenter()
+    const from = mine && (mine.lat !== 0 || mine.lng !== 0) ? { lat: mine.lat, lng: mine.lng } : { lat: middle.lat, lng: middle.lng }
+    return useTraffic.getState().planes.filter((p) => p.obstacle === undefined).map((p) => {
+      const at = predict(p, now), ground = this.#map.queryTerrainElevation([at.lng, at.lat]), away = distanceOf(from, at)
+      const { name, scale } = sprite(p.category), tint = planeColor(p)
+      return {
+        lat: at.lat, lng: at.lng, alt: Math.max(at.alt, (ground ?? at.alt) + 10), color: trafficColor(away, p.onGround), radius: ADSB_SIZE / 2 / (p.onGround ? 5 : 1), away,
+        picture: spritePicture(name, tint), name, key: `${name} ${tint}`, heading: p.trackKnown ? p.heading : 0, scale,
+      }
+    }).sort((a, b) => b.away - a.away)
+  }
+  #sheet(i: number): Mesh<BufferGeometry, RawShaderMaterial> {
+    let m = this.#sheetPool[i]
+    if (!m) {
+      // among what is seen through, so that it is drawn after the lights, and over its own: it hides what is behind it all the same
+      const material = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: sheetVertex, fragmentShader: sheetFragment, side: DoubleSide, transparent: true, depthWrite: true, uniforms: { place: { value: new Matrix4() }, turn: { value: new Matrix3() }, map: { value: null } } })
+      m = this.#sheetPool[i] = Object.assign(new Mesh<BufferGeometry, RawShaderMaterial>(undefined, material), { matrixAutoUpdate: false, frustumCulled: false, renderOrder: 2 })
+    }
+    return m
+  }
+  /** The solid of a category's picture; none until the picture has loaded. */
+  #solid(name: string): BufferGeometry | undefined {
+    let g = this.#solids.get(name)
+    if (g) return g
+    const solid = spriteSolid(name)
+    if (!solid) return undefined
+    g = new BufferGeometry().setAttribute('position', new BufferAttribute(solid.position, 3)).setAttribute('normal', new BufferAttribute(solid.normal, 3)).setAttribute('uv', new BufferAttribute(solid.uv, 2))
+    g.setIndex(new BufferAttribute(solid.index, 1))
+    this.#solids.set(name, g)
+    return g
+  }
+  #texture(key: string, picture: HTMLCanvasElement): CanvasTexture {
+    let t = this.#textures.get(key)
+    if (!t) this.#textures.set(key, (t = Object.assign(new CanvasTexture(picture), { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: 4 })))
+    return t
+  }
+  #glow(i: number): Mesh<BufferGeometry, RawShaderMaterial> {
+    let m = this.#glowPool[i]
+    if (!m) {
+      this.#square ??= new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3)).setIndex([0, 1, 2, 2, 1, 3])
+      const material = new RawShaderMaterial({
+        glslVersion: GLSL3, vertexShader: glowVertex, fragmentShader: glowFragment, transparent: true, depthWrite: false, side: DoubleSide,
+        uniforms: { place: { value: new Matrix4() }, size: { value: new Vector2() }, tint: { value: new Vector3() }, strength: { value: 1 } },
+      })
+      m = this.#glowPool[i] = Object.assign(new Mesh<BufferGeometry, RawShaderMaterial>(this.#square, material), { matrixAutoUpdate: false, frustumCulled: false, renderOrder: 1 })
+    }
+    return m
   }
   render(gl: WebGL2RenderingContext | WebGLRenderingContext, args: CustomRenderMethodInput): void {
     const main = Array.from(args.defaultProjectionData.mainMatrix)
@@ -168,6 +286,44 @@ class Models implements CustomLayerInterface {
       mesh.geometry = d.geometry
       shown.push(mesh)
     }
+    // 0 from above to 1 at a tilt, slow at both ends
+    const tilt = Math.min(1, Math.max(0, this.#map.getPitch() / GLOW_FROM)), grown = tilt * tilt * (3 - 2 * tilt)
+    const traffic = this.#traffic(), sheets: Mesh[] = []
+    let glows = 0
+    traffic.forEach((g, i) => {
+      const at = MercatorCoordinate.fromLngLat([g.lng, g.lat], g.alt)
+      const meter = at.meterInMercatorCoordinateUnits()
+      const world = multiply(main, [meter, 0, 0, 0, 0, -meter, 0, 0, 0, 0, meter, 0, at.x, at.y, at.z, 1])
+      // itself: as large as its picture on the 2D map from afar, and its own size up close
+      const solid = g.picture && world[15]! > args.nearZ ? this.#solid(g.name) : undefined
+      if (solid && g.picture) {
+        const half = Math.max(SHEET_REAL * g.scale * 2, (SIZE * g.scale) / 2 / pixelsPerMeter(this.#map, g)), heads = rot('z', -g.heading)
+        const sheet = this.#sheet(i), u = sheet.material.uniforms as { place: { value: Matrix4 }; turn: { value: Matrix3 }; map: { value: CanvasTexture | null } }
+        u.place.value.fromArray(multiply(world, multiply(heads, [half, 0, 0, 0, 0, half, 0, 0, 0, 0, half, 0, 0, 0, 0, 1])))
+        u.turn.value.set(heads[0]!, heads[4]!, heads[8]!, heads[1]!, heads[5]!, heads[9]!, heads[2]!, heads[6]!, heads[10]!)
+        u.map.value = this.#texture(g.key, g.picture)
+        sheet.geometry = solid
+        sheets.push(sheet)
+      }
+      // its light, in the views from the side
+      if (grown <= 0) return
+      // Not one beside or behind the camera: there a meter is ever more pixels, and its light would fill the picture from
+      // outside it, on and off as the camera turns
+      const depth = world[15]!
+      if (!(depth > args.nearZ * 2)) return
+      const each = pixels(world, 1, width, height)
+      if (!(each > 0)) return
+      const mesh = this.#glow(glows++)
+      const { place, size, tint, strength } = mesh.material.uniforms as { place: { value: Matrix4 }; size: { value: Vector2 }; tint: { value: Vector3 }; strength: { value: number } }
+      // as wide on the screen as its circle is at its distance: no smaller than can be found, and no larger than a part of the picture
+      const radius = Math.min(Math.max(g.radius * each, LEAST_GLOW * window.devicePixelRatio), MOST_GLOW * height) * (0.5 + 0.5 * grown)
+      strength.value = grown
+      place.value.fromArray(world)
+      size.value.set((radius * 2) / width, (radius * 2) / height)
+      tint.value.set(g.color[0]!, g.color[1]!, g.color[2]!)
+      shown.push(mesh)
+    })
+    shown.push(...sheets)
     this.#scene.children = shown
     if (shown.length) rendererOf(this.#map, gl).render(this.#scene, this.#camera)
   }
@@ -192,10 +348,10 @@ const away = (from: { lat: number; lng: number }, bearing: number, meters: numbe
  */
 function vehicleLines(map: GlMap, p: Pose): Line3[] {
   const f = fastRef(p.key).current
-  const here = project3(map, p), east = project3(map, { ...away(p, 90, 20), alt: p.alt }), north = project3(map, { ...away(p, 0, 20), alt: p.alt })
-  if (!f || !here || !east || !north) return []
-  const each = Math.max(Math.hypot(east.x - here.x, east.y - here.y), Math.hypot(north.x - here.x, north.y - here.y)) / 20
-  const reach = Math.min(50_000, Math.max(5, readSetting('GMapMarkerBase_length', 500) / Math.max(each, 1e-6)))
+  if (!f) return []
+  // as long on the screen as the 2D map's, by how far the vehicle is from the camera: not by where points near it are drawn,
+  // which are behind a camera that is close
+  const reach = Math.min(50_000, Math.max(5, readSetting('GMapMarkerBase_length', 500) / pixelsPerMeter(map, p)))
   const on = (key: string) => readSetting(`GMapMarkerBase_${key}`, true)
   const line = (deg: number, name: keyof typeof lineColors): Line3 =>
     ({ path: [p, { ...away(p, deg, reach / 2), alt: p.alt }, { ...away(p, deg, reach), alt: p.alt }], color: token(lineColors[name]), width: 2, fade: true })
@@ -214,9 +370,7 @@ function vehicleLines(map: GlMap, p: Pose): Line3[] {
 }
 /** How near the vehicle lets others come, where it avoids them: warned of and then flown away from. Rings about it at its height. */
 function avoidRings(map: GlMap, p: Pose): Line3[] {
-  const here = project3(map, p), east = project3(map, { ...away(p, 90, 20), alt: p.alt })
-  if (!here || !east) return []
-  const each = Math.hypot(east.x - here.x, east.y - here.y) / 20
+  const each = pixelsPerMeter(map, p)
   return ([['AVD_W_DIST_XY', 'map.vehicle.avoidWarn'], ['AVD_F_DIST_XY', 'map.vehicle.avoidFail']] as const).flatMap(([name, color]) => {
     const m = readParam(name, p.key)?.value ?? 0
     return m > 0 && m * each >= 20 ? [{ path: Array.from({ length: 49 }, (_, i) => ({ ...away(p, i * 7.5, m), alt: p.alt })), color: token(color), width: 1.5 }] : []

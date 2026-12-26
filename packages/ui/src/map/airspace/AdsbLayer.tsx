@@ -12,7 +12,7 @@ import { token } from '../../theme/tokens.ts'
 const RAD = Math.PI / 180
 
 /**
- * What goes with the aircraft around, which are models at their height in the map's own picture (ModelLayer.tsx): their facts
+ * What goes with the aircraft around, which are drawn in the map's own picture at their height (ModelLayer.tsx): their facts
  * under the mouse and where one was pressed; and what the vehicle's obstacle avoidance sees, as circles on the ground.
  */
 export function AdsbLayer() {

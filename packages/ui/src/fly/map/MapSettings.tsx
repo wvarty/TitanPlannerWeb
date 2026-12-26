@@ -5,7 +5,7 @@ import { Button, Checkbox, Dialog, NumberField, prompt, Select, showError } from
 import { lineColors } from '../../map/index.ts'
 import { ProviderPicker } from '../../map/ProviderPicker.tsx'
 import { desktop, readSetting, useSetting, useSettingsFrom, writeSetting } from '../../stores/index.ts'
-import { TRACKPAD } from '../../map/camera.ts'
+import { HAZE, HAZE_DEFAULT, TRACKPAD } from '../../map/camera.ts'
 import { COLOR, defaults as in3D, fromArgb, keys as keys3D, toArgb } from '../../map3d/settings.ts'
 import { COORD_SYSTEMS, coordSystem } from './coords.ts'
 import { css } from '../../theme/tokens.ts'
@@ -14,8 +14,10 @@ import { css } from '../../theme/tokens.ts'
  * Each line with the setting that draws it. TP's window has Direction to WP and Target Heading the other way round: there,
  * unticking one hides the other's line (GMapMarkerPlane.cs draws DisplayNavBearing green and DisplayTarget orange).
  */
+/** the setting that draws the way the vehicle came: on until turned off */
+export const TRACK = 'Map_ShowTrack'
 const lines = [
-  ['Current Heading', 'GMapMarkerBase_DisplayHeading', lineColors.heading], ['Direction to WP', 'GMapMarkerBase_DisplayTarget', lineColors.target],
+  ['Flight Path', TRACK, 'map.track'], ['Current Heading', 'GMapMarkerBase_DisplayHeading', lineColors.heading], ['Direction to WP', 'GMapMarkerBase_DisplayTarget', lineColors.target],
   ['Target Heading', 'GMapMarkerBase_DisplayNavBearing', lineColors.bearing], ['Ground Track', 'GMapMarkerBase_DisplayCOG', lineColors.course],
   ['Turn Radius', 'GMapMarkerBase_DisplayRadius', lineColors.radius],
 ] as const
@@ -24,7 +26,7 @@ const keys = [
   ...lines.map(([, key]) => key), 'GMapMarkerBase_length', 'GMapMarkerBase_InactiveStyle', 'custom_aircraft_icon', 'custom_aircraft_icon_image', 'mapicondesc', 'DoubleClickFlyToHere', 'Map2D_ClickWaypointGoThere',
   'Map2D_ShowWind', 'Map2D_ShowMissionProgress', 'Map2D_ShowPosition', 'Map2D_CoordinateSystem', 'NUM_tracklength', 'mapCache',
   'showairports', 'ShowNoFly', 'showtfr', 'enableadsb',
-  keys3D.fov, keys3D.scale, keys3D.stlPath, keys3D.smooth, COLOR, TRACKPAD,
+  keys3D.fov, keys3D.clouds, HAZE, keys3D.scale, keys3D.stlPath, keys3D.smooth, COLOR, TRACKPAD,
 ]
 /**
  * TP Map3DSettingsDialog.cs: what the map takes of the 3D map's settings, under TP's keys. Not its Camera Dist and Camera
@@ -32,6 +34,8 @@ const keys = [
  */
 const amounts = [
   ['Camera FoV', keys3D.fov, in3D.fov, { min: 30, max: 120, step: 5, decimals: 0, unit: '°' }], ['Model Scale', keys3D.scale, in3D.scale, { min: 0.1, max: 10, step: 0.1, decimals: 2, unit: 'm' }],
+  ['Cloud Density', keys3D.clouds, in3D.clouds, { min: 0, max: 100, step: 10, decimals: 0, unit: '%' }],
+  ['Haze', HAZE, HAZE_DEFAULT, { min: 0, max: 100, step: 10, decimals: 0, unit: '%' }],
 ] as const
 
 /**

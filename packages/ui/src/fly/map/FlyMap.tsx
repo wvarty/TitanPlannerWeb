@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DowdingLayer, dowdingMenu } from '../dowding/index.tsx'
 import { speechConversion } from '@tpn/core/state/speech.ts'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
@@ -7,7 +7,8 @@ import { Disc, Menu, Segmented, type MenuEntry } from '../../components/index.ts
 import { useMapMode } from '../../map/camera.ts'
 import { NorthButton } from '../../map/NorthButton.tsx'
 import { ModelLayer } from '../../map/ModelLayer.tsx'
-import { baseOf } from '../../map/poses.ts'
+import { baseOf, posesOf } from '../../map/poses.ts'
+import { smoothTrack } from '../../map/track-math.ts'
 import { project3, sceneOf } from '../../map/scene3d.ts'
 import { Director } from './Director.tsx'
 import { keysText } from '../../shell/shortcut-list.ts'
@@ -16,7 +17,7 @@ import { AreaSelect, MapView, PropagationLayer, MapMarker, recordTracks, Scale, 
 import { desktop, fastRef, selectVehicle, useAllFields, useField, useSelectedKey, useSelectedVehicle, useSetting, useUnits, useVehicleList } from '../../stores/index.ts'
 import { flyToCoords, flyToHere, flyToHereAlt, jumpToTag, pointCameraAtCoords, pointCameraHere, setHomeHere, setOriginHere, takeoff, triggerCamera } from './commands.tsx'
 import { coordSystem, coordText, copyText, nextSystem } from './coords.ts'
-import { MapSettings } from './MapSettings.tsx'
+import { MapSettings, TRACK } from './MapSettings.tsx'
 import { RemoteIdStatus } from '../../windows/outputs/RemoteIdStatus.tsx'
 import { MapPictures } from '../../windows/outputs/web-images.ts'
 import { Airspace } from '../../map/airspace/Airspace.tsx'
@@ -177,17 +178,44 @@ function mapMenu(at: LngLat, overlap: boolean, several: boolean, copter: boolean
   ]
 }
 
-/** The way the selected vehicle came, at the heights it flew. */
+/**
+ * The way the selected vehicle came, at the heights it flew: a curve through where it was every third of a second, and from
+ * the last of those to the vehicle itself, where it is drawn now. Flight Path in Map Settings turns it off.
+ */
 function Track() {
   const map = useMap()
   const vehicle = useSelectedKey()
   const points = useTrack(vehicle)
+  const [shown] = useSetting(TRACK, true)
+  const end = useRef<{ lat: number; lng: number; alt: number }>(undefined)
   useEffect(() => {
-    if (vehicle === undefined) return
+    if (vehicle === undefined || !shown) return
     const scene = sceneOf(map), base = baseOf(vehicle)
-    scene.set('track', { lines: [{ path: points.map((p) => ({ lat: p.lat, lng: p.lng, alt: base + p.alt })), color: token('map.track'), width: 2.5 }] })
-    return () => { scene.set('track', undefined) }
-  }, [map, vehicle, points])
+    // without the newest, which the vehicle as it is drawn may not have reached: the line would go past it and back
+    const path = smoothTrack(points.slice(0, -1).map((p) => ({ lat: p.lat, lng: p.lng, alt: base + p.alt })))
+    end.current = path.at(-1)
+    scene.set('track', { lines: [{ path, color: token('map.track'), width: 2.5 }] })
+    return () => {
+      end.current = undefined
+      scene.set('track', undefined)
+    }
+  }, [map, vehicle, points, shown])
+  useEffect(() => {
+    if (vehicle === undefined || !shown) return
+    const poses = posesOf(map), scene = sceneOf(map)
+    let was = ''
+    const off = poses.use(() => {
+      const p = poses.get(vehicle), from = end.current
+      const now = p && from ? `${from.lat} ${from.lng} ${p.lat.toFixed(7)} ${p.lng.toFixed(7)} ${p.alt.toFixed(1)}` : ''
+      if (now === was) return
+      was = now
+      scene.set('track-head', p && from ? { lines: [{ path: [from, { lat: p.lat, lng: p.lng, alt: p.alt }], color: token('map.track'), width: 2.5 }] } : undefined)
+    })
+    return () => {
+      off()
+      scene.set('track-head', undefined)
+    }
+  }, [map, vehicle, shown])
   return null
 }
 

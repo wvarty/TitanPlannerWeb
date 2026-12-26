@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { LngLat } from 'maplibre-gl'
 import type { VehicleKey } from '@tpn/core/api/link.ts'
-import { dragged, type CameraPlacement } from '@tpn/core/map3d/camera.ts'
-import { depthRange, fit, fovFor, freeZoom, mapMode, setDriven, TILT, type MapMode } from '../../map/camera.ts'
+import { depthRange, fit, fovFor, freeZoom, fromWheel, mapMode, setDriven, TILT, TRACKPAD, type MapMode } from '../../map/camera.ts'
 import { useMap } from '../../map/MapView.tsx'
 import { posesOf, type Pose } from '../../map/poses.ts'
 import { away, blend, distanceOf, ease, eyeOf, zoomOf, type View } from '../../map/views.ts'
 import { useMap3D } from '../../map3d/settings.ts'
+import { readSetting } from '../../stores/index.ts'
 
 const RAD = Math.PI / 180
 /** The wheel's notch, in pixels */
@@ -20,10 +20,15 @@ const FLIGHT = 1100, CLOSES = 0.22
 /** FPV looks at a point this far before the vehicle's nose, in meters: near, so that the way there from behind it is short */
 const NOSE = 2
 /**
- * Chase starts this many of the model's lengths behind the vehicle and this many above it, so that the model is a quarter of
- * the picture's height; the wheel brings it as near and takes it as far as these, a tenth of the way with each notch.
+ * Chase starts this many of the model's lengths behind the vehicle and this many degrees above it, so that the model is a
+ * quarter of the picture's height; the wheel brings it as near and takes it as far as these, a tenth of the way with each
+ * notch. A drag turns the camera about the vehicle by these degrees for a pixel, round it and up; two fingers by theirs.
  */
-const BEHIND = 3.4, ABOVE = 0.34, NEAREST = 0.9, FARTHEST = 60, NOTCH_BY = 1.1
+const BEHIND = 3.4, ABOVE = 5.7, NEAREST = 0.9, FARTHEST = 60, NOTCH_BY = 1.1, ROUND = 0.4, UP = 0.3, FINGERS = 0.7
+/** how low under the vehicle and how high over it the chase camera goes, in degrees */
+const LOWEST = -25, HIGHEST = 85
+/** Where the chase camera is from the vehicle: how far, how far round from behind it, and how high, in degrees. */
+interface Place { range: number; angle: number; lift: number }
 const rigged = (m: MapMode): boolean => m === 'chase' || m === 'fpv'
 /** an angle as -180 to 180 degrees */
 const signed = (deg: number): number => ((((deg + 180) % 360) + 360) % 360) - 180
@@ -48,7 +53,10 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
     const height = () => map.getContainer().clientHeight || 1
     /** the model's length, in meters; before it is drawn, TP's models at their scale */
     const span = () => poses.spans.get(latest.current.vehicle ?? '') ?? latest.current.settings.scale * 1.4
-    const behind = (): CameraPlacement => ({ distance: BEHIND * span(), height: ABOVE * span(), angle: 0 })
+    const behind = (): Place => ({ range: BEHIND * span(), angle: 0, lift: ABOVE })
+    /** Round the vehicle and over it, as far as a drag of that many pixels goes. */
+    const turn = (dx: number, dy: number) => { place = { ...place, angle: place.angle + dx * ROUND, lift: Math.max(LOWEST, Math.min(HIGHEST, place.lift + dy * UP)) } }
+    const closer = (by: number) => { place = { ...place, range: Math.max(NEAREST * span(), Math.min(FARTHEST * span(), place.range * by)) } }
     let place = behind()
     let was = mapMode(map), flight: { from: View; start: number } | undefined
     /** the view last put up while the camera is driven from here; none while the map has its own */
@@ -116,8 +124,7 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
     const target = (m: MapMode, p: Pose, from?: View): View => {
       const s = latest.current.settings
       if (m === 'chase') {
-        const { distance } = place
-        return { lat: p.lat, lng: p.lng, alt: p.alt, d: Math.hypot(distance, place.height), bearing: p.yaw + place.angle, pitch: 90 - Math.atan2(place.height, distance) / RAD, roll: 0, fov: s.fov }
+        return { lat: p.lat, lng: p.lng, alt: p.alt, d: place.range, bearing: p.yaw + place.angle, pitch: 90 - place.lift, roll: 0, fov: s.fov }
       }
       if (m === 'fpv') {
         // a nose a little down is said as 355 degrees
@@ -196,26 +203,30 @@ export function Director({ vehicle, follow }: { vehicle: VehicleKey | undefined;
         map.jumpTo({ center: [p.lng + gap.lng, p.lat + gap.lat], elevation: p.alt + gap.alt })
     })
 
-    // Chase: a drag goes round the vehicle, the wheel comes closer, a double click goes behind it again
+    // Chase: a drag with the left or the middle button goes round the vehicle, the wheel comes closer, a double click goes behind
+    // it again; on a trackpad two fingers go round it and a pinch comes closer, as they turn and zoom the free views
     let from: { x: number; y: number } | undefined
     const chasing = (e: Event) => mapMode(map) === 'chase' && e.target instanceof HTMLCanvasElement
     const down = (e: PointerEvent) => {
-      if (e.button !== 0 || !chasing(e)) return
+      if ((e.button !== 0 && e.button !== 1) || !chasing(e)) return
+      e.preventDefault()
       el.setPointerCapture(e.pointerId)
       from = { x: e.clientX, y: e.clientY }
     }
     const move = (e: PointerEvent) => {
       if (!from) return
-      place = dragged(place, e.clientX - from.x, e.clientY - from.y)
+      turn(e.clientX - from.x, e.clientY - from.y)
       from = { x: e.clientX, y: e.clientY }
     }
     const up = () => { from = undefined }
     const wheel = (e: WheelEvent) => {
       if (!chasing(e)) return
       e.preventDefault()
-      const by = NOTCH_BY ** (e.deltaY / NOTCH), distance = Math.max(NEAREST * span(), Math.min(FARTHEST * span(), place.distance * by))
-      // nearer and lower, further and higher: the look down at it stays as it is
-      place = { ...place, distance, height: place.height * (distance / place.distance) }
+      // a pinch says it is the wheel with Ctrl held, and by a few pixels
+      if (e.ctrlKey || e.metaKey) return closer(Math.exp(e.deltaY * 0.01))
+      // the fingers' own way is the other than the scroll's
+      if (!fromWheel(e) && readSetting(TRACKPAD, true)) return turn(-e.deltaX * FINGERS, -e.deltaY * FINGERS)
+      closer(NOTCH_BY ** (e.deltaY / NOTCH))
     }
     const again = (e: Event) => { if (chasing(e)) place = behind() }
     el.addEventListener('pointerdown', down)
