@@ -18,4 +18,16 @@ Our own code (`apps/desktop/src/main/updater.ts`) and not `electron-updater`. Th
 
 Unlike TP, the whole package is downloaded, not the files that changed (D-14, recommended answer).
 
+By the maintainer (2026-12-26), a new version of TitanGCS is put in place as it is opened, before its window is there (`start-update.ts`, `splash.ts`): a small window checks, downloads, installs, and the new version starts. Titan Planner shows a notice and waits for the person. The app that is there opens instead when
+
+- the host does not answer in 5 s, nothing arrives for 30 s, or anything else fails;
+- the person presses Skip, which is there until the installing begins; it is offered again at the next start;
+- it was started to open a file, "Install updates on start" (`update_at_start`) is off, or `offline` is on;
+- this copy can't replace itself (the .deb, the portable zip): the notice of before is there for those;
+- that version was installed already and isn't the one that runs (`update_tried`), so that a failing one can't keep the app from opening.
+
+Nothing is installed by itself while the app is open. On Windows nothing is shown while the installer runs, as it is silent.
+
+A development build has CI's run number behind its version (`TGCS_BUILD`: 0.5.0.123, `src/main/version.ts`), so each push to `development` is newer than the one before. The packages' own version stays 0.5.0, as electron-builder takes three numbers.
+
 Trust rests on https and on who can write to the release host: `checksums.txt` comes from the same place as the package, so it finds damage, not a forger. Signing the releases would close that, and needs the certificates of D-14.

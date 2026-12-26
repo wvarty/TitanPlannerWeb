@@ -138,9 +138,10 @@ export class Updater {
       await rm(temp, { force: true })
     }
     this.#ready = file
-    return { install: await this.#replaceable(), file }
+    return { install: await this.replaceable(), file }
   }
-  async #replaceable(): Promise<boolean> {
+  /** Whether this copy can be replaced by itself. */
+  async replaceable(): Promise<boolean> {
     const { installed } = this.#o
     if (installed === undefined) return false
     return access(dirname(installed), constants.W_OK).then(() => true, () => (this.#o.platform ?? process.platform) === 'win32') // the installer asks for what it needs
@@ -150,7 +151,7 @@ export class Updater {
     const { installed, platform = process.platform, restart } = this.#o
     const file = this.#ready
     if (!file || !existsSync(file)) throw new Error('The update has not been downloaded')
-    if (!(await this.#replaceable()) || installed === undefined) throw new Error(`This copy can't replace itself. Install ${file} by hand.`)
+    if (!(await this.replaceable()) || installed === undefined) throw new Error(`This copy can't replace itself. Install ${file} by hand.`)
     if (platform === 'win32') {
       // electron-builder's installer: waits for the app to be gone, keeps the folder it is in, and starts it again
       const child = spawn(file, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' })
@@ -165,7 +166,7 @@ export class Updater {
       await rename(next, installed)
       return restart(installed)
     }
-    const beside = await mkdtemp(join(dirname(installed), '.titan-planner-update-'))
+    const beside = await mkdtemp(join(dirname(installed), '.titangcs-update-'))
     try {
       await run('/usr/bin/ditto', ['-xk', file, beside])
       const app = (await readdir(beside)).find((n) => n.endsWith('.app'))
@@ -178,7 +179,8 @@ export class Updater {
         throw e
       })
     } finally {
-      await rm(beside, { recursive: true, force: true })
+      // not Node's rm: Electron's takes the old app's app.asar for a folder, and fails. What stays behind is no reason not to go on
+      await run('/bin/rm', ['-rf', beside]).catch((e: unknown) => console.warn('The old version was not removed', e))
     }
     restart()
   }

@@ -11,7 +11,7 @@ import { homedir } from 'node:os'
 import { join, relative } from 'node:path'
 import { Arch, Platform, build as pack } from 'electron-builder'
 import { getRawHeader, extractFile, listPackage } from '@electron/asar'
-import { copyNative, run, type NativeSystem } from './build.ts'
+import { buildNumber, copyNative, run, type NativeSystem } from './build.ts'
 
 const root = join(import.meta.dirname, '..')
 const release = join(root, 'release')
@@ -90,7 +90,7 @@ for (const system of systems) {
   await pack({ projectDir: root, config: 'electron-builder.yml', publish: 'never', targets: platforms[system].createTarget(null, Arch[archOf(system)]) })
   problems.push(...(await check(system)))
 }
-const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { version: string }
+const version = (JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { version: string }).version + (buildNumber && `.${buildNumber}`)
 await writeFile(join(release, 'version.txt'), `${version}\n`)
 const sums: string[] = []
 for (const name of (await readdir(release)).filter((n) => /\.(dmg|zip|exe|AppImage|deb)$/.test(n)).sort()) {

@@ -11,6 +11,7 @@ import type { Launches } from './launch.ts'
 import type { AppLog } from './logging.ts'
 import type { Settings } from './settings.ts'
 import { onThemes, prepareThemes, readOwnThemes, watchThemes } from './themes.ts'
+import { version } from './version.ts'
 import { WebViews } from './web-view.ts'
 import type { Windows } from './windows.ts'
 
@@ -41,7 +42,7 @@ export function serveDesktop(port: Port, win: BrowserWindow, settings: Settings,
       chooseRadio = undefined
     },
     'app.info': () => {
-      return { version: app.getVersion(), platform: process.platform as AppInfo['platform'], runtime: `Electron ${process.versions.electron}`, ...(underTest && { test: true }), ...folders(settings), appLogDir: log.folder }
+      return { version: version(), platform: process.platform as AppInfo['platform'], runtime: `Electron ${process.versions.electron}`, ...(underTest && { test: true }), ...folders(settings), appLogDir: log.folder }
     },
     ...platform,
     'app.takeLaunches': () => launches.take(),

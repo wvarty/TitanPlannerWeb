@@ -52,7 +52,7 @@ GitHub Actions, `.github/workflows/ci.yml`, as Titan Planner's `main.yml`:
 - **publish**, after package, on pushes to `development` and `main` only: a push to `development` replaces the `development-build` prerelease, and a
   push to `main` creates the `TitanGCS-<version>` release, marked latest. The in-app updater reads both
   (`<releases>/latest/download/version.txt`, and `<releases>/download/development-build/version.txt` for Dev
-  updates). A release on `main` fails if its tag exists: raise `version` in `apps/desktop/package.json` first.
+  updates), as the app is opened; a development build's version ends in CI's run number. A release on `main` fails if its tag exists: raise `version` in `apps/desktop/package.json` first.
 - Release notes (the body, and the `ChangeLog.txt` asset the updater shows) come from
   `.github/scripts/release-notes.sh`: every commit since the last `TitanGCS-*` release (for the development
   build, what it has that the newest release doesn't). `bash .github/scripts/release-notes.sh dev` previews them.

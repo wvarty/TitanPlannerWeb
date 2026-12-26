@@ -67,12 +67,16 @@ const nativeLoader: Plugin = {
   },
 }
 
+/** Behind a development build's version, so that each is newer than the one before: src/main/version.ts */
+export const buildNumber = /^\d+$/.exec(process.env['TGCS_BUILD'] ?? '')?.[0] ?? ''
+
 const node = (entry: string, out: string): BuildOptions => ({
   absWorkingDir: root, entryPoints: [entry], outfile: join(dist, out), bundle: true, platform: 'node', target: 'node24', format: 'esm',
   external: ['electron'],
   // the releases page updates come from; without one a build has no updates (spec D-14 is open)
   // TGCS_CHANNEL: 'release' for one from main; any other is a development build, and its window says so
-  define: { TGCS_UPDATE_URL: JSON.stringify(process.env['TGCS_UPDATE_URL'] ?? ''), TGCS_CHANNEL: JSON.stringify(process.env['TGCS_CHANNEL'] ?? '') },
+  define: { TGCS_UPDATE_URL: JSON.stringify(process.env['TGCS_UPDATE_URL'] ?? ''), TGCS_CHANNEL: JSON.stringify(process.env['TGCS_CHANNEL'] ?? ''), TGCS_BUILD: JSON.stringify(buildNumber) },
+  loader: { '.svg': 'text' },
   plugins: [nativeLoader], sourcemap: true, logLevel: 'warning', legalComments: 'none',
   // for CommonJS packages that are bundled and require Node's modules
   banner: { js: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url); const __dirname = import.meta.dirname;" },

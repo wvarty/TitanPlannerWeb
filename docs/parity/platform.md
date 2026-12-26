@@ -50,6 +50,7 @@ Earlier, the long run failed only on those 404 lines (the test machine has no in
 
 - An update is the whole package, not the files that changed, so TP's tests for ranged zip downloads (`TheDirectoryGivesEachFileAndWhereItIs`, `TheChangedFilesComeOutOfTheirParts`, `NearFilesShareARequest`, `AZip64DirectoryIsFoundThroughItsRecord`) have nothing to test here.
 - The releases are those of the repository, `https://github.com/Titan-Dynamics/TitanGCS/releases`, in the layout TP's `app.config` has for its own: `latest/download/version.txt`, and `download/development-build/version.txt` for Dev updates, with `checksums.txt` and `ChangeLog.txt` beside them. A packaged app looks there; `TGCS_UPDATE_URL` at build time (CI: the repository it runs in) or the setting `update_url` gives another address. One run from source, or by a test, has none, and says so. The repository's former addresses are sent on by GitHub, so a copy installed from them still finds its updates.
+- An update is installed as the app is opened, before its window, where Titan Planner asks (docs/adr/0006-packages-and-updates.md; `start-update.test.ts`). From SETTINGS it is still asked for.
 - An update isn't installed while a vehicle is armed.
 - The portable Windows zip and the deb can't replace themselves. The download is shown in its folder.
 - The data folder is `Documents/TitanGCS`, beside TP's `Documents/TitanPlanner`: the import copies TP's settings and files, and changes none of TP's. TP's map tiles and elevation in `%ProgramData%\TitanPlanner` aren't.

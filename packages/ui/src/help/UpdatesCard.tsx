@@ -17,6 +17,7 @@ export function useAppInfo(): AppInfo | undefined {
 export function UpdatesCard({ title = <span className="cap">Updates</span> }: { title?: ReactNode }) {
   const info = useAppInfo()
   const [dev, setDev] = useSetting('beta_updates', false)
+  const [atStart, setAtStart] = useSetting('update_at_start', true)
   const { check, checking } = useUpdate()
   const offered = check?.offered
   const look = () => void checkForUpdate().then((c) => { if (!c?.offered) void showMessage('Updates', `No update found.\n${c?.running ?? ''}`) }, (e: unknown) => showError('Updates', e))
@@ -31,6 +32,7 @@ export function UpdatesCard({ title = <span className="cap">Updates</span> }: { 
           <LinkButton className="s12" onClick={() => openPage(offered.page)}>See all changes</LinkButton>
         </div>
       )}
+      <Checkbox checked={atStart} onChange={setAtStart}>Install updates on start</Checkbox>
       <Checkbox checked={dev} onChange={setDev}>Dev updates</Checkbox>
       <div className="fx g6 wrap">
         {offered && <Button variant="primary" onClick={() => void update()}>Update</Button>}

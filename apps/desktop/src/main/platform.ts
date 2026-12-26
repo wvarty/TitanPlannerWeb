@@ -10,6 +10,7 @@ import { clearLogs, logLimit } from './logging.ts'
 import type { Settings } from './settings.ts'
 import { updateAddress, Updater } from './updater.ts'
 import { underTest } from './errors.ts'
+import { version } from './version.ts'
 
 declare const TGCS_UPDATE_URL: string
 /** What an update takes the place of; undefined for one that is run from a folder, as the portable Windows zip is. */
@@ -30,10 +31,10 @@ export function keepCrashes(): void {
   for (const f of ['completed', 'pending', 'new', 'reports']) if (existsSync(join(folder, f))) clearLogs(join(folder, f), [/\.(dmp|meta|lock)$/], logLimit)
 }
 
-export function platformHandlers(settings: Settings, dataDir: string, flashing: Flashing): Handlers<typeof platformMethods> {
-  const updater = new Updater({
+export const createUpdater = (settings: Settings): Updater =>
+  new Updater({
     address: () => settings.get('update_url') ?? updateAddress(TGCS_UPDATE_URL, app.isPackaged, underTest),
-    version: app.getVersion(), folder: join(app.getPath('userData'), 'update'), fetch: ((url: string, o: RequestInit) => net.fetch(url, o)) as typeof fetch,
+    version: version(), folder: join(app.getPath('userData'), 'update'), fetch: ((url: string, o: RequestInit) => net.fetch(url, o)) as typeof fetch,
     installed: installed(),
     restart(program) {
       if (underTest) return app.quit()
@@ -41,6 +42,9 @@ export function platformHandlers(settings: Settings, dataDir: string, flashing: 
       app.quit()
     },
   })
+
+export function platformHandlers(settings: Settings, dataDir: string, flashing: Flashing): Handlers<typeof platformMethods> {
+  const updater = createUpdater(settings)
   const importer = new Importer(settings, app.getPath('documents'), dataDir)
   // TP MainV2.cs: the computer does not sleep while the app is open; here the screen stays on too while a vehicle is armed
   powerSaveBlocker.start('prevent-app-suspension')

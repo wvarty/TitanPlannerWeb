@@ -9,12 +9,14 @@ import { Host } from './hosts.ts'
 import { AppLog, clearLogs, errorLogs, logLimit } from './logging.ts'
 import { Launches, ownArguments } from './launch.ts'
 import { setMenu } from './menu.ts'
-import { keepCrashes } from './platform.ts'
+import { createUpdater, keepCrashes } from './platform.ts'
 import { registerSchemes, serveApp, serveTiles } from './protocols.ts'
 import { lockDown } from './security.ts'
 import { servicesConfig } from '@tgcs/core/api/services-config.ts'
 import { parseTpConfig, Settings } from './settings.ts'
-import { Windows } from './windows.ts'
+import { openSplash } from './splash.ts'
+import { updateAtStart } from './start-update.ts'
+import { colors, Windows } from './windows.ts'
 
 // the tests run beside an installed copy, with settings and logs of their own
 const userData = process.env['TGCS_USER_DATA']
@@ -59,7 +61,13 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
   app.quit()
 } else {
   registerSchemes()
-  void app.whenReady().then(() => {
+  app.on('second-instance', (_e, _argv, _folder, data) => {
+    const { args, folder } = data as { args: string[]; folder: string }
+    launches.add(args, folder)
+  })
+  let starting = true, quitting = false
+  app.on('before-quit', () => { quitting = true })
+  void app.whenReady().then(async () => {
     clearLogs(app.getPath('userData'), [errorLogs], logLimit)
     const log = new AppLog(join(app.getPath('userData'), 'app-logs'))
     log.followConsole()
@@ -75,6 +83,10 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
 
     lockDown()
     setMenu()
+    // not when it was started to open a file: the new one would not know of it
+    let splash: ReturnType<typeof openSplash> | undefined
+    if (launches.empty && await updateAtStart(createUpdater(settings), settings, () => (splash = openSplash(colors(settings))))) return
+    if (quitting) return
     const flashing = new Flashing()
     const windows = new Windows(settings, log, launches, flashing)
     // the link host reads the ground for vehicles that ask for it (TERRAIN_REQUEST), from the services' elevation folder
@@ -114,12 +126,10 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
     windows.setHosts([link, services])
     serveApp(join(folders(settings).dataDir, 'plugins'))
     windows.openMain(Object.fromEntries(new URLSearchParams(process.env['TGCS_QUERY'] ?? '')))
+    starting = false
+    splash?.close()
 
-    app.on('second-instance', (_e, _argv, _folder, data) => {
-      const { args, folder } = data as { args: string[]; folder: string }
-      launches.add(args, folder)
-      windows.focusMain()
-    })
+    app.on('second-instance', () => windows.focusMain())
     app.on('activate', () => windows.focusMain())
     let stopped = false
     app.on('will-quit', (e) => {
@@ -131,5 +141,5 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
     Object.assign(globalThis, { tgcsHosts: { link, services } }) // for the end-to-end tests, which can evaluate in main
   })
   // a ground station without a window is no use, on macOS too
-  app.on('window-all-closed', () => app.quit())
+  app.on('window-all-closed', () => { if (!starting) app.quit() })
 }

@@ -28,7 +28,7 @@ const onScreen = (x: number, y: number): boolean => screen.getAllDisplays().some
  */
 const ownTitleBar = process.platform === 'win32'
 /** The theme's ground and text, as the page last had them (ui/src/stores/themes.ts); the default theme's at the first start. */
-function colors(settings: Settings): { ground: string; text: string } {
+export function colors(settings: Settings): { ground: string; text: string } {
   const [ground, text] = /^(#[\da-f]{6}) (#[\da-f]{6})$/i.exec(settings.get('ui_colors') ?? '')?.slice(1) ?? []
   return ground && text ? { ground, text } : nativeTheme.shouldUseDarkColors ? { ground: '#101112', text: '#FFFFFF' } : { ground: '#D9DDE1', text: '#0B0E12' }
 }

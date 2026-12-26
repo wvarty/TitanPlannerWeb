@@ -21,6 +21,7 @@ export class Launches {
     this.#waiting.push(request)
     this.onAdd?.()
   }
+  get empty(): boolean { return this.#waiting.length === 0 }
   take(): LaunchRequest[] {
     return this.#waiting.splice(0)
   }

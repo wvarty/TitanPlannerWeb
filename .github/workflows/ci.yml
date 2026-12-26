@@ -33,6 +33,8 @@ jobs:
       TGCS_UPDATE_URL: ${{ github.server_url }}/${{ github.repository }}/releases
       # what the build is for, which the app's window title reads
       TGCS_CHANNEL: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release' || 'development' }}
+      # behind a development build's version (0.5.0.123), so that the app sees each as newer; a release has none
+      TGCS_BUILD: ${{ github.ref != 'refs/heads/main' && github.run_number || '' }}
     steps:
       - uses: actions/checkout@v5
         with:
