@@ -39,7 +39,7 @@ Building went ahead on the recommended options. None of these has been confirmed
 | D-06 | A, three.js | not built yet |
 | D-07 | MP4 where the platform encodes it, else WebM | not built yet |
 | D-08 | A on Windows and macOS, C on Linux | not built yet |
-| D-09 | No statistics are sent. Nothing is built | |
+| D-09 | By the maintainer (2026-12-26), in place of none: anonymous statistics are sent to PostHog, unless they are turned off, as TP's | `docs/adr/0019-statistics.md` |
 
 ### D-01. Licence
 
@@ -213,7 +213,7 @@ Things in Titan Planner, or between it and ArduPilot, that the port had to take 
 | F-03 | **2D Map Settings pairs two lines with the wrong boxes.** "Direction to WP" and "Target Heading" each turn off the other's line (`GMapMarkerPlane.cs` draws `DisplayNavBearing` green and `DisplayTarget` orange; the window has them the other way round). | Fixed: each box turns off the line beside it. |
 | F-04 | **The distance-to-home balloon has no unit**, and it is measured from 0, 0 before the vehicle has a home. | Shows the unit, and nothing until home is known. |
 | F-05 | **TP's theme editor edits WinForms colors**, which this interface doesn't have. | Not ported. Dark and light come from the design tokens. |
-| F-06 | **TP sends usage statistics and crash reports** unless they are turned off. | Sends none (D-09), so the opt-out is not there either. |
+| F-06 | **TP sends usage statistics and crash reports** unless they are turned off. | Sends usage statistics too, under TP's opt-out `analyticsoptout`, in SETTINGS, General (D-09, `docs/adr/0019-statistics.md`). No crash reports. |
 | F-07 | **The order of Messages.** TP at the pinned commit puts the newest at the bottom; the mock has it at the top. | Newest at the top, as in the mock. |
 | F-08 | **The OSD page writes when it is left**, by a box that is on by default. | Replaced by TP's later Write changes live, which is off by default: nothing is written by itself until it is ticked. |
 | F-09 | **Copter Basic Tuning writes 400 ms after a slider moves.** The mock has Write Params. | Waits for Write Params. |

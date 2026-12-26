@@ -3,7 +3,7 @@ import { Button, Card, Checkbox, cx, Icon, LinkButton, showError } from '../comp
 import { inBrowser } from '../stores/browser.ts'
 import { desktop, useSetting } from '../stores/index.ts'
 import { useSelectedVehicle } from '../stores/vehicles.ts'
-import { DesktopDownload, offersDesktop, releasePage } from '../connection/DesktopDownload.tsx'
+import { countDownload, DesktopDownload, offersDesktop, releasePage, systemOf } from '../connection/DesktopDownload.tsx'
 import { showWindow } from '../windows/WindowHost.tsx'
 import { SiteView } from '../setup/pages/webtools/WebTool.tsx'
 import { ShortcutGrid } from '../shell/ShortcutGrid.tsx'
@@ -33,7 +33,10 @@ export default function Help() {
           {offersDesktop() && (
             <Card title="Desktop App">
               <span className="s12 t2">Adds UDP and TCP links, SITL, RTSP and UDP video, and updates by itself. This is the latest development build.</span>
-              <div className="fx g12 wrap"><DesktopDownload /><LinkButton className="s12" onClick={() => openPage(releasePage)}>All Downloads</LinkButton></div>
+              <div className="fx g12 wrap"><DesktopDownload from="help" /><LinkButton className="s12" onClick={() => {
+                countDownload('help_all', systemOf(navigator.userAgent, navigator.maxTouchPoints))
+                openPage(releasePage)
+              }}>All Downloads</LinkButton></div>
             </Card>
           )}
           <Card title="Guides">

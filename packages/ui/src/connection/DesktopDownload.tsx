@@ -1,6 +1,7 @@
 /** In a browser on a computer: the desktop app's newest development build, for this system. */
 import { useEffect, useState } from 'react'
 import { useT } from '../components/text.ts'
+import { track } from '../analytics/track.ts'
 import { can } from '../stores/browser.ts'
 
 const repository = 'Titan-Dynamics/TitanGCS', tag = 'development-build'
@@ -50,8 +51,12 @@ export function useDesktopDownload(): { system: System | undefined; href: string
   return { system, href: installer ?? releasePage, label: installer ? `Download for ${system}` : 'Download the desktop app' }
 }
 
-export function DesktopDownload() {
+/** Where it was pressed, for the statistics. */
+export type DownloadPlace = 'welcome' | 'connection' | 'video' | 'help' | 'help_all'
+export const countDownload = (from: DownloadPlace, system: System | undefined): void => track('download_clicked', { from, system })
+
+export function DesktopDownload({ from }: { from: DownloadPlace }) {
   const t = useT(), { system, href, label } = useDesktopDownload()
   if (!system) return null
-  return <a className="lk s12" href={href} target="_blank" rel="noopener noreferrer">{t(label)}</a>
+  return <a className="lk s12" href={href} target="_blank" rel="noopener noreferrer" onClick={() => countDownload(from, system)}>{t(label)}</a>
 }

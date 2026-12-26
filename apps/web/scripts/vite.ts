@@ -47,7 +47,7 @@ export const dist = process.env['TGCS_WEB_DIST'] ?? join(root, 'dist')
 
 export const config: InlineConfig = {
   configFile: false, root, plugins: [shims, layers, react(), relayed], logLevel: 'warn',
-  define: { TGCS_VERSION: JSON.stringify(version) },
+  define: { TGCS_VERSION: JSON.stringify(version), TGCS_CHANNEL: JSON.stringify(process.env['TGCS_CHANNEL'] ?? '') },
   worker: { format: 'es', plugins: () => [shims] },
   // a pre-bundled copy is not the one whose worker packages/ui/src/map/worker.ts names; geotiff reads files by node:fs
   optimizeDeps: { exclude: ['maplibre-gl', 'geotiff'] },

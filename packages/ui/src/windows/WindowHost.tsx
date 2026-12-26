@@ -1,6 +1,8 @@
 import { Suspense, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { Dialog, RAISE } from '../components/Dialog.tsx'
+import { idOf } from '../analytics/events.ts'
+import { track } from '../analytics/track.ts'
 import { inBrowser } from '../stores/browser.ts'
 import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
 import { appWindows, popOutWindow, type AppWindow } from './registry.ts'
@@ -30,6 +32,7 @@ export const isWindowOpen = (id: string): boolean => useOpen.getState().open.som
 export function showWindow(id: string): void {
   const w = appWindows.find((a) => a.id === id)
   if (!w) throw new Error(`There is no window ${id}`)
+  track('tool_opened', { tool: idOf(id) })
   if (w.run) void w.run()
   // asked for again, its window comes to the front (main's popOut). A browser may make it a tab, so there it opens in the page
   else if (w.own && w.popOut && !inBrowser) popOutWindow(w)

@@ -176,6 +176,11 @@ export class LinkHost {
     return e
   }
 
+  async #loadParams(link: Link, v: Vehicle, signal: AbortSignal, onProgress: (p: Progress) => void): Promise<Param[]> {
+    const since = link.clock()
+    return loadParams(link, v, signal, onProgress, (by) => this.#emit('paramsLoaded', { key: v.key, count: v.params.size, ms: Math.round(link.clock() - since), by }))
+  }
+
   #newId(): string {
     return `L${this.#run}-${this.#nextId++}`
   }
@@ -318,7 +323,7 @@ export class LinkHost {
         if (getParams) {
           await versionOf(link, v)
           try {
-            await loadParams(link, v, ctx.signal, progress)
+            await this.#loadParams(link, v, ctx.signal, progress)
           } catch (err) {
             // TP closes the link when the person cancels, and keeps it when only the parameters failed
             if (ctx.signal.aborted || e.leaving) throw err
@@ -377,7 +382,7 @@ export class LinkHost {
       const [link, v] = this.#at(vehicle)
       // a connect that leaves the parameters to the background has not waited for it: without it they come one by one, not by MAVFTP
       await versionOf(link, v)
-      const list = await loadParams(link, v, ctx.signal, ctx.progress)
+      const list = await this.#loadParams(link, v, ctx.signal, ctx.progress)
       this.#paramDirty.set(v, 'all')
       return list
     },

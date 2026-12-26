@@ -93,11 +93,16 @@ for (const [name, expected] of setups) {
 
     // after the GPS fix: while it starts up, the vehicle sets some itself (gyro offsets, INS_ACC_ID)
     it('loads the same parameters by message', async () => {
+      const loads: LinkEvents['paramsLoaded'][] = [], off = client.on('paramsLoaded', (l) => { loads.push(l) }), began = Date.now()
       await client.call('host.configure', { useMavFtpParams: false })
       const byMessage = await client.call('params.refresh', { vehicle: vehicle.key })
       await client.call('host.configure', { useMavFtpParams: true })
       const byFtp = new Map((await client.call('params.refresh', { vehicle: vehicle.key })).map((p) => [p.name, p.value]))
       expect(byMessage.length).toBe(byFtp.size)
+      off()
+      expect(loads.map((l) => [l.key, l.by, l.count])).toEqual([[vehicle.key, 'messages', byMessage.length], [vehicle.key, 'mavftp', byFtp.size]])
+      expect(loads.every((l) => l.ms > 0)).toBe(true)
+      expect(loads[0]!.ms + loads[1]!.ms).toBeLessThanOrEqual(Date.now() - began + 1)
       expect(byMessage.filter((p) => p.value !== byFtp.get(p.name) && !p.name.startsWith('STAT_')).map((p) => [p.name, p.value, byFtp.get(p.name)])).toEqual([])
     })
 

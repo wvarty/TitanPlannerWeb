@@ -14,7 +14,8 @@ const policy = (dev: boolean) => [
   `style-src 'self'${dev ? " 'unsafe-inline'" : ''}`,
   "img-src 'self' data: blob: tile:",
   "font-src 'self'",
-  `connect-src 'self' tile:${dev ? ' ws://localhost:*' : ''}`,
+  // the statistics (packages/ui/src/analytics), which can be turned off
+  `connect-src 'self' tile: https://us.i.posthog.com${dev ? ' ws://localhost:*' : ''}`,
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
   "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",

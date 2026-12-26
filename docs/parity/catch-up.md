@@ -47,7 +47,7 @@ To see what a line is about: `git -C ../TitanPlanner show <commit>`, and
 | Titan Planner took out the **Swarm** tab and **Stacked Orbit** (`7ec79b013`), to come back as a plugin. | Both stay: they work here, and the first rule is no regressions. Nothing moves when Titan Planner's plugin comes. |
 | **Titan** is Titan Planner's default HUD style. | Titan is the default here too, and the HUD is TP's (F-42). |
 | The OSD page **writes changes live** by default. | The box is there and off by default, as its box for writing on leaving was (F-08): a write is a person's deliberate act. |
-| **Usage statistics** grew (`b9479a565`). | None are sent (D-09). |
+| **Usage statistics** grew (`b9479a565`). | Sent since 2026-12-26, with fewer things about a flight (D-09, `docs/adr/0019-statistics.md`). |
 
 ## Does not apply
 

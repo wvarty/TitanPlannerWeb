@@ -12,6 +12,11 @@ export interface Channel<M extends AnyMethods, E> extends Client<M, E> {
   onAttach(cb: (restarted: boolean) => void): () => void
 }
 
+type Heard = (method: string, params: Readonly<Record<string, unknown>>, answer: Promise<unknown>) => void
+let heard: Heard | undefined
+/** Told of every call that is made, for the statistics (analytics/index.ts). */
+export const onCalls = (cb: Heard): void => void (heard = cb)
+
 /** A client that outlives its port. Calls made before there is one wait for it; listeners carry over to the next. */
 export function channel<M extends AnyMethods, E>(): Channel<M, E> {
   let client: Client<M, E> | undefined
@@ -48,7 +53,9 @@ export function channel<M extends AnyMethods, E>(): Channel<M, E> {
           reject(new RemoteError('AbortError', 'Canceled'))
         }, { once: true })
       }))
-      return c.call(method, params, options)
+      const answer = c.call(method, params, options)
+      heard?.(String(method), params as Readonly<Record<string, unknown>>, answer)
+      return answer
     },
     on(event, cb) {
       const id = Symbol(event)

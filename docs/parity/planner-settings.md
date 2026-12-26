@@ -61,7 +61,7 @@ Version, Copy the Details, updates (a slot: version, channel, releases), guides,
 | Theme editor, TP's themes by name | no row asks for it | Dark, Light, the system's; HUD colors in the HUD's menu |
 | `SlowMachine` | it only stops the parameter table from filling by itself on a slow computer | the table draws only what is in sight |
 | `CHK_GDIPlus`, `autoHideMenuForce` | WinForms drawing, and a menu that hides | none needed |
-| `analyticsoptout`, crash reports | nothing is sent | HELP says so |
+| crash reports | none are sent; `analyticsoptout` is there, for the statistics (0019) | none needed |
 | Language | the translations are not wired yet | to be added to Appearance |
 | `video_device`, `video_options`, `CHK_hudshow` | belong to the Video tab | that tab |
 | `showconsole` | there is no console window to hide | the Console window |

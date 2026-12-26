@@ -5,7 +5,7 @@ import { Button, Dialog } from '../components/index.ts'
 import { useT } from '../components/text.ts'
 import { can } from '../stores/browser.ts'
 import { Icon } from '../theme/Icon.tsx'
-import { offersDesktop, useDesktopDownload } from './DesktopDownload.tsx'
+import { offersDesktop, countDownload, useDesktopDownload } from './DesktopDownload.tsx'
 import { useLaptop } from './laptop.ts'
 
 /** By itself, not among the settings: a profile chosen or the settings reset does not bring it back. */
@@ -35,7 +35,7 @@ function Notice({ onClose }: { onClose(): void }) {
       {!can.serial && <p className="m0 yl" role="alert">{t('This browser has no Web Serial, so it can’t connect to a vehicle over USB. Open this page in Chrome or Edge.')}</p>}
       <div className="bnote">
         <Way title="Browser" points={here}><Button size="large" onClick={onClose}>Continue in Browser</Button></Way>
-        <Way title="Desktop app" points={desktopAdds}><a className="btn pri lg" href={download.href} target="_blank" rel="noopener noreferrer">{t(download.label)}</a></Way>
+        <Way title="Desktop app" points={desktopAdds}><a className="btn pri lg" href={download.href} target="_blank" rel="noopener noreferrer" onClick={() => countDownload('welcome', download.system)}>{t(download.label)}</a></Way>
       </div>
     </Dialog>
   )

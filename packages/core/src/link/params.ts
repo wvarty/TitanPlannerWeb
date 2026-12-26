@@ -20,7 +20,7 @@ export const ftpPort = (link: Link, v: Vehicle): FtpPort => ({
 })
 
 /** TP getParamListMavftpAsync: the banner, then the packed file, then the messages if that didn't work. */
-export async function loadParams(link: Link, v: Vehicle, signal?: AbortSignal, onProgress?: OnProgress): Promise<Param[]> {
+export async function loadParams(link: Link, v: Vehicle, signal?: AbortSignal, onProgress?: OnProgress, onLoaded?: (by: 'mavftp' | 'messages') => void): Promise<Param[]> {
   const off = readBanner(link, v)
   try {
     link.command(v, MAV_CMD.DO_SEND_BANNER)
@@ -35,6 +35,7 @@ export async function loadParams(link: Link, v: Vehicle, signal?: AbortSignal, o
         if (list?.length) {
           v.params.replaceAll(list, list.length)
           for (const p of list) v.paramTypes.set(p.name, p.type)
+          onLoaded?.('mavftp')
           return list
         }
       } catch (e) {
@@ -44,7 +45,9 @@ export async function loadParams(link: Link, v: Vehicle, signal?: AbortSignal, o
       }
       if (signal?.aborted) throw new CancelledError()
     }
-    return await loadParamList(link, v, signal, onProgress)
+    const list = await loadParamList(link, v, signal, onProgress)
+    onLoaded?.('messages')
+    return list
   } finally {
     off()
   }

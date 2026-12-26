@@ -312,6 +312,8 @@ export interface LinkEvents extends CameraEvents, ConnectEvents, SpeechEvents, C
   state: { key: VehicleKey; changed: Record<string, unknown> }
   message: StatusMessage
   params: { key: VehicleKey; changed: Param[] | 'all' }
+  /** the whole list came, and in how many ms */
+  paramsLoaded: { key: VehicleKey; count: number; ms: number; by: 'mavftp' | 'messages' }
   mission: { key: VehicleKey; type: number }
   playback: PlaybackInfo
   watched: WatchedMessage

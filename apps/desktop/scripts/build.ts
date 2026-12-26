@@ -98,6 +98,7 @@ const unwritten: VitePlugin = {
 }
 export const renderer: InlineConfig = {
   configFile: false, root: join(root, 'renderer'), plugins: [layers, react(), ...(process.env['TGCS_DIST'] ? [unwritten] : [])], logLevel: 'warn',
+  define: { TGCS_CHANNEL: JSON.stringify(process.env['TGCS_CHANNEL'] ?? '') },
   worker: { format: 'es' },
   // a pre-bundled copy is not the one whose worker packages/ui/src/map/worker.ts names
   optimizeDeps: { exclude: ['maplibre-gl'] },

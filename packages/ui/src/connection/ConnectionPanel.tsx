@@ -113,7 +113,7 @@ export function ConnectionPanel({ ref, going, onClose }: { ref?: Ref<HTMLElement
         <UsbRadios ports={ports} />
         <AddedLinks list={added} />
         {!can.net && <span className="s12 t2">UDP and TCP links need the desktop app.</span>}
-        {!can.net && <DesktopDownload />}
+        {!can.net && <DesktopDownload from="connection" />}
         {!any && can.serial && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
         <Announced />
         </>}

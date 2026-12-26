@@ -4,6 +4,7 @@
  * a 2D map and a 3D map apart. The mouse and the trackpad turn it as Blender's do, and as in Blender the view from above is all
  * but without perspective, so that what is high up is over its place on the ground there.
  */
+import { track } from '../analytics/track.ts'
 import { useSyncExternalStore } from 'react'
 import type { Map as GlMap, SkySpecification } from 'maplibre-gl'
 import { readSetting } from '../stores/index.ts'
@@ -271,5 +272,8 @@ export function useMapMode(): [MapMode, (mode: MapMode) => void] {
     c.heard.add(heard)
     return () => { c.heard.delete(heard) }
   }, () => mapMode(map))
-  return [mode, (m) => setMapMode(map, m)]
+  return [mode, (m) => {
+    if (m !== mapMode(map)) track('map_view_changed', { view: m })
+    setMapMode(map, m)
+  }]
 }

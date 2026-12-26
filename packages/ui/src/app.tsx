@@ -33,6 +33,7 @@ import { startSpeech } from './speech/speaker.ts'
 import { startForm } from './stores/form.ts'
 import { loadSettings, onSettings, readSetting } from './stores/settings.ts'
 import { startThemes } from './stores/themes.ts'
+import { startStatistics } from './analytics/index.ts'
 import { followAltAmsl } from './fly/actions/alt-amsl.ts'
 import { followLinkHost } from './stores/vehicles.ts'
 import { serveScripts } from './fly/scripts/store.ts'
@@ -125,6 +126,7 @@ export async function mount(root: HTMLElement, host?: BrowserHost): Promise<void
     followAltAmsl()
     followFlights()
   }
+  startStatistics(view === null).catch((e: unknown) => console.warn('No statistics are sent', e))
   // Enter in a box or a list can close what it is in, which gives the focus back to the button behind, and the same press would
   // then press that one too
   addEventListener('keydown', (e) => {

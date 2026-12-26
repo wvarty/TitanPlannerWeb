@@ -17,6 +17,8 @@ export interface AppInfo {
   logDir: string
   /** the app's own logs, not the flights' */
   appLogDir: string
+  /** the app's own tests run it */
+  test?: boolean
 }
 /** A line one of the app's processes or windows wrote to its console. */
 export interface LogLine { time: number; source: string; level: 'info' | 'warning' | 'error'; text: string }
