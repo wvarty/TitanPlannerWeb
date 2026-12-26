@@ -31,11 +31,22 @@ const relayed: Plugin = {
   name: 'tpn-relay',
   configureServer: (server) => void server.middlewares.use((q, r, next) => { if (!relay(q, r)) next() }),
 }
+/**
+ * Every style of the app in one layer, under the theme's (packages/ui/src/theme/theme.ts), so that a theme's rule wins without having
+ * to be more particular than the one it changes; and under that what no theme can change.
+ */
+export const layers: Plugin = {
+  name: 'layers', enforce: 'pre',
+  transform(code, id) {
+    if (!id.endsWith('.css')) return null
+    return { code: `@layer guard,app,theme;@layer ${id.endsWith('/theme/guard.css') ? 'guard' : 'app'}{${code}\n}`, map: null }
+  },
+}
 const { version } = JSON.parse(readFileSync(join(root, '../desktop/package.json'), 'utf8')) as { version: string }
 export const dist = process.env['TPN_WEB_DIST'] ?? join(root, 'dist')
 
 export const config: InlineConfig = {
-  configFile: false, root, plugins: [shims, react(), relayed], logLevel: 'warn',
+  configFile: false, root, plugins: [shims, layers, react(), relayed], logLevel: 'warn',
   define: { TPN_VERSION: JSON.stringify(version) },
   worker: { format: 'es', plugins: () => [shims] },
   // a pre-bundled copy is not the one whose worker packages/ui/src/map/worker.ts names; geotiff reads files by node:fs
