@@ -38,9 +38,10 @@ export function createUpdater(settings: Settings): Updater {
     address: () => settings.get('update_url') ?? updateAddress(TGCS_UPDATE_URL, app.isPackaged, underTest),
     version: version(), folder: join(app.getPath('userData'), 'update'), fetch: ((url: string, o: RequestInit) => net.fetch(url, o)) as typeof fetch,
     installed: installed(), code: code && { folder: code.folder, app: { shell: code.shell, version: code.version }, running: import.meta.dirname },
-    restart(program) {
+    restart(program, by = 'app') {
       if (underTest) return app.quit()
-      if (process.platform !== 'win32') app.relaunch(program ? { execPath: program, args: [] } : { args: [] })
+      // Windows' installer opens the new one itself, once this one is gone; an update of the code has no installer
+      if (by === 'app') app.relaunch(program ? { execPath: program, args: [] } : { args: [] })
       app.quit()
     },
   })

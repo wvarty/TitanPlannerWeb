@@ -127,6 +127,16 @@ describe('the updater (TP Update.cs)', () => {
     expect(await other.replaceable()).toBe(false)
     expect((await other.download(never, () => undefined)).file).toMatch(/a\.AppImage$/)
   })
+  it('opens the app again after an update of the code on Windows, where no installer does', async () => {
+    const body = await packCode([{ name: 'main.mjs', body: Buffer.from('new') }]), app = { shell: 'aaaaaaaaaaaa', version: '0.2.0' }
+    release('latest/download', '0.3.0.7', { 'a-setup.exe': 'whole', 'TitanGCS-0.3.0.7-win-x64-code-aaaaaaaaaaaa.br': body })
+    const by: unknown[] = []
+    const u = updater({ platform: 'win32', installed: join(dir, 'T.exe'), code: { folder: join(dir, 'app'), app, running: '' }, restart: (_, who = 'app') => by.push(who) })
+    await u.check(false)
+    expect((await u.download(never, () => undefined)).file).toMatch(/\.br$/)
+    await u.install()
+    expect(by).toEqual(['app'])
+  })
   it('tells a copy that cannot replace itself apart', async () => {
     release('latest/download', '0.3.0', { 'a.AppImage': 'x' })
     const u = updater()

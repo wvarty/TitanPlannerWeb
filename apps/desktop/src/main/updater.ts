@@ -37,7 +37,7 @@ export interface UpdaterOptions {
   /** where the app's own code is kept, the installed app, and the folder of the code that runs; undefined from source */
   code?: { folder: string; app: Installed; running: string } | undefined
   /** starts the new one when this one is gone */
-  restart: (program?: string) => void
+  restart: (program?: string, by?: 'app' | 'installer') => void
 }
 const quiet = 30_000
 
@@ -179,7 +179,7 @@ export class Updater {
       const child = spawn(file, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' })
       await new Promise<void>((done, fail) => child.once('spawn', done).once('error', fail))
       child.unref()
-      return restart()
+      return restart(undefined, 'installer')
     }
     if (platform === 'linux') {
       await chmod(file, 0o755)
