@@ -3,7 +3,7 @@ import './MapView.css'
 import './worker.ts'
 import { create } from 'zustand'
 import { createContext, use, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
-import { AJAXError, Map as GlMap, type MapMouseEvent, type StyleSpecification } from 'maplibre-gl'
+import { AJAXError, config, Map as GlMap, type MapMouseEvent, type StyleSpecification } from 'maplibre-gl'
 import type { MapProvider } from '@tpn/core/api/services.ts'
 import { IconButton, Pill } from '../components/index.ts'
 import { readSetting, services, writeSetting } from '../stores/index.ts'
@@ -48,6 +48,12 @@ export const pickProvider = (list: MapProvider[], id: string): MapProvider | und
   list.find((p) => p.id === id) ?? list.find((p) => p.default) ?? list[0]
 
 const TILE = 256
+/** the deepest zoom of the coarse pictures that are drawn under the map's own, and how many tiles a map that can be tilted keeps */
+const COARSE = 10, KEPT = 700
+// MapLibre asks for 16 pictures at a time, and for 8 while the map moves, which one that follows a vehicle always does: a tilted
+// view has a hundred tiles and their heights to fetch. They come from this computer's cache, or through it.
+config.MAX_PARALLEL_IMAGE_REQUESTS = 64
+config.MAX_PARALLEL_IMAGE_REQUESTS_PER_FRAME = 48
 /** The theme's tone for the imagery. On the tiles' own layers, so that what is drawn over them keeps its colors. */
 const tone = () => ({ 'raster-saturation': amount('map.imagery.saturation'), 'raster-contrast': amount('map.imagery.contrast'), 'raster-brightness-max': amount('map.imagery.brightness') })
 /** what the services say of a map that turned this app away */
@@ -55,14 +61,19 @@ const BLOCKED = 'blocks this app'
 /** The style for one provider: its layers, bottom first. MapLibre's zoom is one less than everyone else's for 256-pixel tiles. */
 export function providerStyle(p: MapProvider | undefined): StyleSpecification {
   const ids = p ? (p.layers?.length ? p.layers : [p.id]) : []
+  const source = (id: string, maxzoom: number) => ({
+    type: 'raster' as const, tiles: [`tile://${encodeURIComponent(id)}/{z}/{x}/{y}`], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom,
+    ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
+  })
+  // Under the map's own pictures, the same from far fewer and coarser tiles, which are there at once and stay: the ground is
+  // never bare while the fine ones of a place newly in view are on their way
+  const coarse = ids[0] !== undefined && (p?.maxZoom ?? 19) > COARSE && (p?.minZoom ?? 0) < COARSE ? ids[0] : undefined
   return {
     version: 8,
-    sources: Object.fromEntries(ids.map((id) => [`base:${id}`, {
-      type: 'raster' as const, tiles: [`tile://${encodeURIComponent(id)}/{z}/{x}/{y}`], tileSize: TILE, minzoom: p?.minZoom ?? 0, maxzoom: p?.maxZoom ?? 19,
-      ...(p?.bounds && { bounds: [p.bounds.west, p.bounds.south, p.bounds.east, p.bounds.north] as [number, number, number, number] }),
-    }])),
+    sources: { ...(coarse !== undefined && { [`base:coarse:${coarse}`]: source(coarse, COARSE) }), ...Object.fromEntries(ids.map((id) => [`base:${id}`, source(id, p?.maxZoom ?? 19)])) },
     layers: [
       { id: 'ground', type: 'background', paint: { 'background-color': token('map.ground') } },
+      ...(coarse !== undefined ? [{ id: `base:coarse:${coarse}`, type: 'raster' as const, source: `base:coarse:${coarse}`, paint: { 'raster-fade-duration': 0, ...tone() } }] : []),
       ...ids.map((id) => ({ id: `base:${id}`, type: 'raster' as const, source: `base:${id}`, paint: { 'raster-fade-duration': 100, ...tone() } })),
     ],
   }
@@ -104,6 +115,8 @@ export function MapView({ provider = '', remember = 'maplast', tilt = false, onC
         container: box.current!, style: providerStyle(undefined), attributionControl: false, doubleClickZoom: false, dragRotate: false, pitchWithRotate: false,
         center: [readSetting(`${remember}_lng`, 149.16523), readSetting(`${remember}_lat`, -35.363261)], zoom: Math.max(0, readSetting(`${remember}_zoom`, 16) - 1),
         maxZoom: 23, fadeDuration: 0, trackResize: false, maxPitch: tilt ? 85 : 0,
+        // what was in view a moment ago is still there when the map comes back to it
+        ...(tilt && { maxTileCacheSize: KEPT }),
       })
     } catch (e) {
       console.warn('No map:', e)
