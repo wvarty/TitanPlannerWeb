@@ -41,13 +41,13 @@ export class Radios {
 export const radios = new Radios()
 
 export class RadioTransport extends BaseTransport {
-  readonly kind: 'ble' | 'winusb'
+  readonly kind: 'ble' | 'winusb' | 'native'
   readonly id: string
   readonly label: string
   readonly #radio: string
   readonly #radios: Radios
 
-  constructor(kind: 'ble' | 'winusb', id: string, label: string, all: Radios = radios) {
+  constructor(kind: 'ble' | 'winusb' | 'native', id: string, label: string, all: Radios = radios) {
     super()
     this.kind = kind
     this.#radio = id

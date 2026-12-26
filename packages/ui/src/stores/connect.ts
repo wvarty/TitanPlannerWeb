@@ -3,6 +3,8 @@ import type { ConnectProgress, LinkInfo, TransportSpec } from '@tpn/core/api/lin
 import { confirm, showError } from '../components/dialogs.tsx'
 import { toast } from '../components/toasts.ts'
 import { openRadio } from '../connection/radios.ts'
+import { nativeSpec } from '../connection/native-radio.ts'
+import { nativeLinks } from './browser.ts'
 import { isCancel } from '../params/progress.tsx'
 import { afterConnect, paramsInBackground } from './after-connect.ts'
 import { link } from './clients.ts'
@@ -105,10 +107,12 @@ async function underWay<T>(label: string, text: string, failed: string, run: (si
 }
 
 /** Connects, showing how it goes, and what went wrong if it fails. True when it connected. */
-export async function connect(transport: TransportSpec, label: string, options: ConnectOptions = {}): Promise<boolean> {
-  remember(transport)
+export async function connect(asked: TransportSpec, label: string, options: ConnectOptions = {}): Promise<boolean> {
+  remember(asked)
+  // in the Android app the window has the sockets, as it has the radios
+  const transport = nativeLinks() ? nativeSpec(asked, label) : asked
   return (await underWay(label, `Opening ${label}`, `Could not connect to ${label}`, async (signal, onProgress) => {
-    if (transport.kind === 'ble' || transport.kind === 'winusb') await openRadio(transport.id)
+    if (transport.kind === 'ble' || transport.kind === 'winusb' || transport.kind === 'native') await openRadio(transport.id)
     const spec = transport.kind === 'serial' && readSetting('CHK_resetapmonconnect', false) ? { ...transport, reset: true } : transport
     const getParams = options.getParams ?? true
     const vehicle = await link.call('link.connect', { transport: spec, getParams: getParams && !paramsInBackground(), readOnly: options.readOnly ?? false }, { signal, onProgress })

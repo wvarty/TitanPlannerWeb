@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Titan Planner Web</string>
+    <string name="title_activity_main">Titan Planner Web</string>
+    <string name="package_name">com.titandynamics.titanplannerweb</string>
+    <string name="custom_url_scheme">com.titandynamics.titanplannerweb</string>
+</resources>

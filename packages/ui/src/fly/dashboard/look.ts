@@ -39,7 +39,8 @@ export function lookOf(t: Theme, { color, mark, level, live, only = false }: { c
   const marked = mark ? readColor(mark) : undefined, past = level === 'normal' ? undefined : t[level], status = only ? undefined : past
   const back = marked ?? (status ? blend(t.card, status, level === 'warning' ? 0.4 : 0.26) : t.card), ink = marked ? inkOn(back) : t.ink
   const own = marked ? undefined : only && past ? past : readColor(color), tint = own && readableOn(own, back, t.contrast)
-  const off = hex(blend(back, t.ink, 0.38)), quiet = hex(blend(back, ink, 0.8)), fill = status ?? tint ?? t.accent
+  // still to be read on a light tile
+  const off = hex(readableOn(blend(back, t.ink, 0.38), back)), quiet = hex(blend(back, ink, 0.8)), fill = status ?? tint ?? t.accent
   // TP before its Dashboard.cs drew all of a tile at half strength while nothing was connected
   const faint = (c: string) => (live || !t.offline ? c : hex(blend(back, readColor(c) ?? ink, t.offline)))
   const label = t.label === 'auto' || marked ? quiet : t.label, unit = t.unit === 'auto' || marked ? quiet : t.unit

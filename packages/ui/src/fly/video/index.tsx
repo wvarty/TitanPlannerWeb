@@ -7,6 +7,7 @@ import { useNetwork } from '../../connection/auto-connect.ts'
 import { keysText } from '../../shell/shortcut-list.ts'
 import { inBrowser } from '../../stores/browser.ts'
 import { desktop, readSetting, services, useSetting, writeSetting } from '../../stores/index.ts'
+import { useFromLaptop } from '../../video/feed.ts'
 import { show, snapshot, startRecording, stopRecording, useRecording } from '../../video/recording.ts'
 import { isShown, OVERLAY, startVideo, stopVideo, useVideo } from '../../video/store.ts'
 import { netColors } from '../../windows/checklist/colors.ts'
@@ -29,6 +30,20 @@ const Line = ({ name, children, more }: { name: string; children: ReactNode; mor
 
 /** TP Controls/FlightPlannerVideoOptions.cs: how the video is and its Start across the top, the source, and what the HUD does with it. */
 export default function Video() {
+  return useFromLaptop((s) => s.on) ? <FromLaptop /> : <OwnVideo />
+}
+/** Joined to a laptop: its video, which is started and stopped there. */
+function FromLaptop() {
+  const status = useVideo((s) => s.hud), { text, tone } = statusText(status)
+  return (
+    <div className="vtab">
+      <div className="vtop"><div className="vstatus" role="status"><i className={cx('vdot', tone)} /><span className="vstate">{text}</span></div></div>
+      <p className="t2 m0">The laptop’s video is shown behind the HUD. Start and stop it on the laptop.</p>
+      <Display />
+    </div>
+  )
+}
+function OwnVideo() {
   const [saved, setKind] = useSetting('video_source', 'Rtsp')
   const kind = (kinds.some((k) => k.value === saved) ? saved : inBrowser ? 'Camera' : 'Rtsp') as Kind
   const status = useVideo((s) => s.hud)

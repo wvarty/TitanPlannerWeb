@@ -84,7 +84,7 @@ export function followRadios(): void {
   })
 }
 /** One write after another; a failure loses that packet only, as on any radio. */
-function queue(send: (d: Uint8Array) => Promise<unknown>): (d: Uint8Array) => Promise<void> {
+export function queue(send: (d: Uint8Array) => Promise<unknown>): (d: Uint8Array) => Promise<void> {
   let last: Promise<unknown> = Promise.resolve()
   let waiting = 0
   return (d) => {

@@ -1,5 +1,6 @@
 import './Tooltip.css'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { showLayer } from './layer.ts'
 import { place } from './Popover.tsx'
 
 /** Gives what is in it a tooltip. Most components here take `tip` or `label` instead; a plain element takes `data-tip`. */
@@ -46,7 +47,7 @@ export function TooltipHost() {
   useLayoutEffect(() => {
     const box = el.current
     if (!box || !tip) return
-    box.showPopover()
+    showLayer(box)
     const { left, top } = place({ width: box.offsetWidth, height: box.offsetHeight }, tip.at, 'below', { width: window.innerWidth, height: window.innerHeight })
     box.style.left = `${left}px`
     box.style.top = `${top}px`

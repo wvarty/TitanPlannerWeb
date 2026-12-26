@@ -21,6 +21,9 @@ import { useField, useVehicles } from '../stores/vehicles.ts'
 import { useArrive, usePanel } from '../theme/motion.ts'
 import { useConnectionRules, useNavRules } from '../theme/panels.ts'
 import { views } from './views.tsx'
+import { useTouch } from '../stores/form.ts'
+import { TouchShell } from './touch/TouchShell.tsx'
+import { useTouchState } from './touch/state.ts'
 
 const pages: Record<Screen, ComponentType> = {
   fly: lazy(() => import('../fly/index.tsx')),
@@ -49,25 +52,29 @@ export function Shell() {
   useToolKeys()
   useOutputKeys()
   useConnectKeys()
+  const touch = useTouch(), under = useTouchState((s) => s.page !== undefined)
+  const stage = screens.filter((s) => seen.includes(s)).map((s) => {
+    const Page = pages[s]
+    return (
+      // a screen that was left keeps its state; its effects stop until it is opened again
+      <Activity key={s} mode={s === now && !(touch && under) ? 'visible' : 'hidden'}>
+        <main className="screen" ref={s === now ? arrive : undefined} aria-label={s.toUpperCase()}><ErrorBoundary name={s.toUpperCase()}><Suspense fallback={null}><Page /></Suspense></ErrorBoundary></main>
+      </Activity>
+    )
+  })
+  const progress = connecting && <ProgressDialog title={`Connecting to ${connecting.label}`} percent={connecting.percent} text={connecting.text} onCancel={() => connecting.cancel()} />
+  if (touch) return <><TouchShell>{stage}</TouchShell>{progress}</>
   return (
     <div className={cx('app', windows && 'own-bar')} data-part="app" data-nav={nav.mode} data-reveal={nav.reveal} data-connected={connected || undefined} data-armed={armed || undefined}>
       <Rail {...nav} />
       <div className="main">
         <TopBar panelOpen={panel} onTogglePanel={() => setPanel(!panel)} />
         <div className="stage-area">
-          {screens.filter((s) => seen.includes(s)).map((s) => {
-            const Page = pages[s]
-            return (
-              // a screen that was left keeps its state; its effects stop until it is opened again
-              <Activity key={s} mode={s === now ? 'visible' : 'hidden'}>
-                <main className="screen" ref={s === now ? arrive : undefined} aria-label={s.toUpperCase()}><ErrorBoundary name={s.toUpperCase()}><Suspense fallback={null}><Page /></Suspense></ErrorBoundary></main>
-              </Activity>
-            )
-          })}
+          {stage}
           <Side open={panel} onClose={() => setPanel(false)} />
         </div>
       </div>
-      {connecting && <ProgressDialog title={`Connecting to ${connecting.label}`} percent={connecting.percent} text={connecting.text} onCancel={() => connecting.cancel()} />}
+      {progress}
     </div>
   )
 }

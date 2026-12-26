@@ -17,9 +17,9 @@ export interface Option<T> {
   group?: string
 }
 
-function Options<T>({ id, anchor, options, active, value, onActive, onPick, onClose, empty }: {
+function Options<T>({ id, anchor, options, active, value, onActive, onPick, onClose, empty, title, anchored }: {
   id: string; anchor: Element; options: readonly Option<T>[]; active: number; value: T | undefined
-  onActive(i: number): void; onPick(o: Option<T>): void; onClose(): void; empty: string
+  onActive(i: number): void; onPick(o: Option<T>): void; onClose(): void; empty: string; title?: string | undefined; anchored?: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
   const byMouse = useRef(false)
@@ -29,15 +29,15 @@ function Options<T>({ id, anchor, options, active, value, onActive, onPick, onCl
     byMouse.current = false
   }, [active, id])
   return (
-    <Popover anchor={anchor} onClose={onClose} role="listbox" id={id} className="menu opts" fit takeFocus={false} ref={box}>
+    <Popover anchor={anchor} onClose={onClose} role="listbox" id={id} className="menu opts" fit takeFocus={false} ref={box} title={title} {...(anchored && { anchored })}>
       {options.length === 0 && <div className="none">{empty}</div>}
       {options.map((o, i) => (
         <div key={i}>
           {o.group !== undefined && o.group !== options[i - 1]?.group && <div className="cap mh">{o.group}</div>}
           <div
             id={`${id}-${i}`} role="option" aria-selected={o.value === value} aria-disabled={o.disabled} data-part="menu-item" className={cx('mi opt', i === active && 'on')}
-            onPointerMove={() => {
-              if (i === active) return
+            onPointerMove={(e) => {
+              if (i === active || e.pointerType === 'touch') return
               byMouse.current = true
               onActive(i)
             }}
@@ -135,7 +135,7 @@ export function Select<T extends string | number>({ value, options, onChange, la
         <span className={cx('el', chosen >= 0 ? 'v' : 't3')}>{options[chosen]?.label ?? (value === undefined ? say(placeholder) : String(value))}</span>
         <Icon name="down" size={small ? 13 : 14} />
       </button>
-      {anchor && <Options id={id} anchor={anchor} options={list} active={active} value={value} onActive={setActive} onPick={pick} onClose={() => setAnchor(undefined)} empty="Nothing to choose from" />}
+      {anchor && <Options id={id} anchor={anchor} options={list} active={active} value={value} onActive={setActive} onPick={pick} onClose={() => setAnchor(undefined)} title={say(label ?? placeholder)} empty="Nothing to choose from" />}
     </>
   )
 }
@@ -222,7 +222,7 @@ export function Combobox({ value, options, onChange, label, placeholder, disable
         />
         <Icon name="down" size={small ? 13 : 14} />
       </span>
-      {anchor && <Options id={id} anchor={anchor} options={found} active={active} value={value} onActive={setActive} onPick={(o) => done(still(o)?.value)} onClose={() => done()} empty="Nothing found" />}
+      {anchor && <Options id={id} anchor={anchor} options={found} active={active} value={value} onActive={setActive} onPick={(o) => done(still(o)?.value)} onClose={() => done()} anchored empty="Nothing found" />}
     </>
   )
 }

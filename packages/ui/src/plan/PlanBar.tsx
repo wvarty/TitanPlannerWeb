@@ -1,6 +1,8 @@
 import { ALT_MODES } from '@tpn/core/mission/items.ts'
 import type { MissionType } from '@tpn/core/mission/item.ts'
 import { Button, Checkbox, IconButton, LinkButton, NumberField, Segmented, Select, Tag } from '../components/index.ts'
+import { useTouch } from '../stores/form.ts'
+import { useTouchPlan } from './touch-plan.ts'
 import { useSetting } from '../stores/index.ts'
 import { Icon } from '../theme/Icon.tsx'
 import { editor, usePlan } from './context.ts'
@@ -11,7 +13,7 @@ import { PLAN_NAMES, problemText } from './table-cells.ts'
 
 /** What is over the table. TP FlightPlanner.Table.cs ShowPlanSettings says which plan has which of them. */
 export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
-  const plan = usePlan()
+  const plan = usePlan(), touch = useTouch(), open = useTouchPlan((s) => s.settings)
   const { type, settings: s, units, vehicle, vehicleClass } = plan
   const [docking, setDocking] = useSetting('FP_docking', 'Bottom')
   const meters = (label: string, value: number, unit: { name: string; multiplier: number }, width: number, tip: string, set: (v: number) => void, min?: number) => (
@@ -34,6 +36,7 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
         // no mark on a changed one, by the maintainer: its tip says it
         return vehicle && editor.isChanged(value) ? { value, label, tip: 'Not written to the vehicle yet' } : { value, label }
       })} onChange={choosePlan} />
+      {touch && <IconButton icon="gear" label="Plan settings" filled pressed={open} onClick={() => useTouchPlan.setState({ settings: !open })} />}
     </div>
     <div className="plan-bar">
       {type !== 2 && meters('WP Radius', s.wpRadius, units.dist, 76, type === 1 ? 'The radius a circle placed on the map starts with' : 'How near the vehicle has to come to a waypoint', (wpRadius) => setPlanSettings({ wpRadius }), 0)}
@@ -49,7 +52,7 @@ export function PlanBar({ profile }: { profile: MissionProfile | undefined }) {
         : <span data-tip={problems.slice(0, 12).join('\n')}><Tag tone="caution"><Icon name="warn" size={12} />{problems.length === 1 ? problems[0] : `${problems.length} problems`}</Tag></span>)}
       <LinkButton className="s12" data-tip="Add a row below the selected one" onClick={() => void addBelow()}>Add</LinkButton>
       <LinkButton className="s12" disabled={editor.rows.length === 0} onClick={clearAll}>Clear All</LinkButton>
-      <IconButton icon="swap" label="Switch Docking" onClick={() => setDocking(docking === 'Right' ? 'Bottom' : 'Right')} />
+      {!touch && <IconButton icon="swap" label="Switch Docking" onClick={() => setDocking(docking === 'Right' ? 'Bottom' : 'Right')} />}
     </div>
     </>
   )

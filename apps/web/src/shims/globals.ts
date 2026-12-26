@@ -1,4 +1,5 @@
 /** What code for Node finds without importing it. Imported before anything else in a worker. */
+import '../missing.ts'
 import { Buffer } from 'buffer'
 import { system } from '../system.ts'
 

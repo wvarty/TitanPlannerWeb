@@ -4,6 +4,8 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { relayHosts, relayMark } from '../src/relay-hosts.ts'
 
+// a file of another server, github.com's among them, is only ever read by the app: opened as a page it may do nothing here
+const inert = { 'Content-Security-Policy': "sandbox; default-src 'none'", 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'attachment' }
 const passed = ['content-type', 'content-length', 'last-modified', 'etag', 'cache-control', 'date']
 
 /** The address a path stands for; undefined when it is for none of the servers that are relayed. */
@@ -20,7 +22,7 @@ export function relay(q: IncomingMessage, r: ServerResponse, fetch: typeof globa
   })
   return true
 }
-async function answer(q: IncomingMessage, r: ServerResponse, fetch: typeof globalThis.fetch): Promise<void> {
+export async function answer(q: IncomingMessage, r: ServerResponse, fetch: typeof globalThis.fetch, more: (target: URL, status: number) => Record<string, string> = () => ({})): Promise<void> {
   const target = relayTarget(q.url!)
   const refuse = (status: number) => void r.writeHead(status, { [relayMark]: '1' }).end()
   if (!target) return refuse(404)
@@ -31,7 +33,7 @@ async function answer(q: IncomingMessage, r: ServerResponse, fetch: typeof globa
   r.on('close', () => gone.abort())
   const from = await fetch(target, { method: q.method, signal: gone.signal, headers: { 'User-Agent': 'TitanPlanner/0.1', Accept: '*/*', 'Accept-Encoding': 'identity' } })
   const encoded = from.headers.has('content-encoding')
-  const headers: Record<string, string> = { [relayMark]: '1' }
+  const headers: Record<string, string> = { [relayMark]: '1', ...inert, ...more(target, from.status) }
   for (const h of passed) {
     const v = from.headers.get(h)
     if (v !== null && !(encoded && h === 'content-length')) headers[h] = v

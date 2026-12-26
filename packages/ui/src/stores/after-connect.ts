@@ -1,4 +1,6 @@
 /** What a connect goes on with in the background, by the options of CONFIG's TitanPlanner page. TP MainV2.cs doConnect, VehicleParamLoader.cs. */
+import { create } from 'zustand'
+import { isTouch } from './form.ts'
 import type { VehicleInfo, VehicleKey } from '@tpn/core/api/link.ts'
 import { MAV_AUTOPILOT, MAV_COMPONENT, MAV_PROTOCOL_CAPABILITY, MAV_TYPE } from '@tpn/core/mavlink/generated/enums.ts'
 import { distanceOf } from '@tpn/core/mission/geodesy.ts'
@@ -9,7 +11,21 @@ import { readSetting } from './settings.ts'
 import { readField, readParam, useLinks, useVehicles } from './vehicles.ts'
 
 /** Whether the connect itself waits for the parameters, or they follow once it is done. */
-export const paramsInBackground = (): boolean => readSetting('Params_BG', false)
+export const paramsInBackground = (): boolean => readSetting('Params_BG', isTouch())
+
+/** The download under way that no window shows: a phone and a tablet say so under their top bar. */
+export const useParamDownload = create<{ now: { percent: number } | undefined }>(() => ({ now: undefined }))
+async function download(vehicle: VehicleKey): Promise<void> {
+  const now = { percent: -1 }
+  useParamDownload.setState({ now })
+  const mine = () => useParamDownload.getState().now
+  let shown = now
+  try {
+    await link.call('params.refresh', { vehicle }, { onProgress: ({ percent }) => { if (mine() === shown) useParamDownload.setState({ now: (shown = { percent }) }) } })
+  } finally {
+    if (mine() === shown) useParamDownload.setState({ now: undefined })
+  }
+}
 
 /** Whether another vehicle of a link gets its parameters by itself: an autopilot that has MAVFTP, which takes nothing from the commands under way. */
 export function eligible(v: VehicleInfo, gcs: number): boolean {
@@ -39,7 +55,7 @@ export async function afterConnect(vehicle: VehicleInfo, getParams: boolean): Pr
   // TP: in the background, beside the rest
   void checkNewerFirmware(vehicle)
   if (getParams) {
-    if (paramsInBackground()) await link.call('params.refresh', { vehicle: key }).catch((e: unknown) => console.warn('The parameters were not downloaded', e))
+    if (paramsInBackground()) await download(key).catch((e: unknown) => console.warn('The parameters were not downloaded', e))
     ready.add(linkId)
   }
   // on until it is turned off, by the maintainer; TP starts with it off
@@ -73,7 +89,7 @@ async function next(): Promise<void> {
   working = true
   tried.add(v.key)
   try {
-    await link.call('params.refresh', { vehicle: v.key })
+    await download(v.key)
   } catch (e) {
     console.warn(`The parameters of vehicle ${v.sysid} were not downloaded`, e)
   } finally {

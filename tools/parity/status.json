@@ -1090,5 +1090,53 @@
 "P-PLG-04": [
 "done",
 "scripts.sitl.test: TP's sample scripts on SITL; scripts.spec: select, run, abort, edit, console; abort.test"
+],
+"P-MOB-01": [
+"open: E",
+"web.spec and check pass; the desktop app's pictures were not compared with those from before"
+],
+"P-MOB-02": [
+"open: H",
+"native.test: a made-up module is woken and its speed found. The Android project has not been compiled"
+],
+"P-MOB-03": [
+"open: H",
+"Params_BG is on for touch; no phone was tried"
+],
+"P-MOB-04": [
+"open: V",
+"touch.test; touch.spec"
+],
+"P-MOB-05": [
+"open: E",
+"touch.spec covers the frame and FLY, not every screen; docs/parity/mobile.md has the gaps"
+],
+"P-MOB-06": [
+"done",
+"touch.test: 90% of the way; touch.spec: sent at the end, and nothing when let go sooner or canceled"
+],
+"P-MOB-07": [
+"open: H",
+"touch.sitl.spec: armed, taken off, sent to a point, brought home and disarmed with touch alone; touch.spec"
+],
+"P-MOB-08": [
+"open: S, H",
+"NoLaptop seen with the server stopped; the direction to the aircraft is built and not tested"
+],
+"P-MOB-09": [
+"open: S, H",
+"touch.spec at two tablet sizes, with a made-up vehicle"
+],
+"P-MOB-10": [
+"open: S",
+"seen with a made-up vehicle"
+],
+"P-MOB-11": [
+"open: S",
+"seen with a made-up vehicle; the surface check read out loud is built and not tested"
+],
+"P-MOB-12": [
+"done",
+"share.test: a viewer and a tampered message refused by the server; share.sitl.test: flown by the device, which then drops off; share.spec: the code read from the screen, handed over, taken back"
 ]
 }

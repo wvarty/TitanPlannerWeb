@@ -1,4 +1,5 @@
 import type { HudData, HudOptions } from '../data.ts'
+import { isTouch } from '../../stores/form.ts'
 import { token } from '../../theme/tokens.ts'
 import type { Zone } from '../look.ts'
 import { background, bankScale, flightPath, nose, pitchLadder } from './attitude.ts'
@@ -10,7 +11,7 @@ import { altitudeTape, crossTrack, headingTape, speedTape } from './tapes.ts'
 
 /** Titan, the fighter-style HUD: one frame of it, as drawHud. TP TitanHud/HudPainter.cs Paint, at eb0ba7f0d */
 export function drawTitan(ctx: CanvasRenderingContext2D, width: number, height: number, dpr: number, d: HudData, o: HudOptions, now: number): Zone[] {
-  const f = titanFrame(d, o), l = layout(width, height, o.textSize)
+  const f = titanFrame(d, o), l = layout(width, height, o.textSize, isTouch())
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, width, height)
   ctx.save()

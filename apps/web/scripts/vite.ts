@@ -40,5 +40,5 @@ export const config: InlineConfig = {
   worker: { format: 'es', plugins: () => [shims] },
   // a pre-bundled copy is not the one whose worker packages/ui/src/map/worker.ts names; geotiff reads files by node:fs
   optimizeDeps: { exclude: ['maplibre-gl', 'geotiff'] },
-  build: { outDir: dist, emptyOutDir: true, target: 'chrome140', chunkSizeWarningLimit: 4000, assetsInlineLimit: 0, sourcemap: true },
+  build: { outDir: dist, emptyOutDir: true, target: ['chrome140', 'safari16.4'], chunkSizeWarningLimit: 4000, assetsInlineLimit: 0, sourcemap: true },
 }

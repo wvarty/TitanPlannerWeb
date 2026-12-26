@@ -1,3 +1,4 @@
+import { isTouch } from '../../stores/form.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
@@ -58,7 +59,7 @@ export function Flight({ v }: For) {
   const arm = async () => {
     if (!v) return
     // the toolbar's button disarms at once; this one, among others, asks
-    if (readField<boolean>('armed', v.key) && !(await confirm({ title: 'Disarm', text: 'Are you sure you want to Disarm', action: 'Disarm', danger: true }))) return
+    if (!isTouch() && readField<boolean>('armed', v.key) && !(await confirm({ title: 'Disarm', text: 'Are you sure you want to Disarm', action: 'Disarm', danger: true }))) return
     await armOrDisarm(v.key)
   }
   return (

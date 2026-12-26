@@ -1,0 +1,14 @@
+{
+  "appId": "com.titandynamics.titanplannerweb",
+  "appName": "Titan Planner Web",
+  "webDir": "dist",
+  "loggingBehavior": "debug",
+  "android": {
+    "resolveServiceWorkerRequests": true
+  },
+  "server": {
+    "androidScheme": "http",
+    "hostname": "localhost",
+    "cleartext": true
+  }
+}

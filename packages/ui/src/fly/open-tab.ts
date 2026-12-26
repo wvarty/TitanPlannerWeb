@@ -2,6 +2,8 @@
 import { navigate } from '../shell/navigation.ts'
 import { readDisplay } from '../stores/display.ts'
 import { readSetting, writeSetting } from '../stores/settings.ts'
+import { isTouch } from '../stores/form.ts'
+import { useTouchState } from '../shell/touch/state.ts'
 import { arrangeTabs, joinTabs, type Sides } from './tab-arrangement.ts'
 import { flyTabs, hudDefaults, isDisplayed, mapDefaults, removedDefaults } from './tabs.tsx'
 
@@ -20,6 +22,11 @@ export function keep(sides: Sides, names: readonly string[]): void {
 }
 /** Shows the tab wherever it is; one that was removed is put back under the HUD, as "+" does. */
 export function openFlyTab(id: string): void {
+  // on touch there is the one strip, with every tab in All
+  if (isTouch()) {
+    navigate('fly', id)
+    return useTouchState.setState({ up: true, all: false })
+  }
   const names = flyTabs.map((t) => t.id).filter((n) => isDisplayed(n, readDisplay()))
   const sides = arranged(names, readSetting(keys.hud, NEVER), readSetting(keys.map, NEVER), readSetting(keys.removed, NEVER))
   if (sides.map.includes(id)) {

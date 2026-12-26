@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { Button, Card, Checkbox, Icon, showError, toast } from '../components/index.ts'
+import { Button, Card, Checkbox, Icon, LinkButton, showError, toast } from '../components/index.ts'
 import { inBrowser } from '../stores/browser.ts'
 import { desktop, useSetting } from '../stores/index.ts'
 import { useSelectedVehicle } from '../stores/vehicles.ts'
+import { DesktopDownload, offersDesktop, releasePage } from '../connection/DesktopDownload.tsx'
 import { showWindow } from '../windows/WindowHost.tsx'
 import { helpLinks, problemUrl } from './links.ts'
 import { importFromFolder } from '../shell/platform.tsx'
@@ -29,6 +30,12 @@ export default function Help() {
             <Line name="MAVLink">ardupilotmega, v2</Line>
             <div className="fx g6 wrap"><Button onClick={copy}>Copy the Details</Button><Button onClick={() => showWindow('licenses')}>Open Source Licenses</Button>{!inBrowser && <Button onClick={() => void importFromFolder()}>Import from Titan Planner…</Button>}</div>
         </Card>
+        {offersDesktop() && (
+          <Card title="Desktop App">
+            <span className="s12 t2">Adds UDP and TCP links, SITL, RTSP and UDP video, and updates by itself. This is the latest development build.</span>
+            <div className="fx g12 wrap"><DesktopDownload /><LinkButton className="s12" onClick={() => openPage(releasePage)}>All Downloads</LinkButton></div>
+          </Card>
+        )}
         <Card title="Guides">
           {[...helpLinks, { name: 'Report a problem', about: 'Opens with the details filled in', url: problemUrl(details) }].map((l) => (
             <button key={l.name} type="button" className="help-link" onClick={() => openPage(l.url)}><span style={{ fontWeight: 600 }}>{l.name}</span><span className="t2 s12 el grow">{l.about}</span><Icon name="ext" size={14} /></button>

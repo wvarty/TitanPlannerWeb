@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, nativeTheme } from 'electron'
-import type { ToServices } from '../shared/ports.ts'
+import { app, nativeTheme, MessageChannelMain } from 'electron'
+import type { ServicesPort, ToServices } from '../shared/ports.ts'
 import { besideApp, folders } from './desktop.ts'
 import { catchErrors, underTest } from './errors.ts'
 import { Flashing } from './flashing.ts'
@@ -84,14 +84,29 @@ if (!app.requestSingleInstanceLock({ args: ownArguments(), folder: process.cwd()
       windows.hostDown(n)
     }, (n) => windows.hostRestarted(n), () => [...Object.values(folders(settings)), resources()])
     const configure = () => services.send({ configure: servicesConfig(settings) } satisfies ToServices)
-    services.onStart = configure
+    // each has to have the newest of the other
+    const giveVideo = () => {
+      if (!link.running || !services.running) return
+      const { port1, port2 } = new MessageChannelMain()
+      services.connect(port1)
+      link.connect(port2, { services: true } satisfies ServicesPort)
+    }
+    services.onStart = () => {
+      configure()
+      giveVideo()
+    }
     configure()
     settings.onChange(configure)
     const tiles = serveTiles(services)
     for (const h of [link, services]) h.onFlashing = (busy) => flashing.set(h.name, busy)
     // the link host keeps off the serial ports while the services write to a board; of its own writing it knows
     const tellLink = () => link.send({ flashing: flashing.by('services') })
-    flashing.onChange = link.onStart = tellLink
+    flashing.onChange = tellLink
+    link.onStart = () => {
+      tellLink()
+      giveVideo()
+    }
+    giveVideo()
     app.on('before-quit', (e) => {
       if (!flashing.allows(undefined, () => app.quit())) e.preventDefault()
     })

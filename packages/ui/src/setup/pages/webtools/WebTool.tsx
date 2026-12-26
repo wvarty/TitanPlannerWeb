@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { webTools, type WebDevice, type WebTool } from '@tpn/core/api/webview.ts'
 import { Button, Dialog, EmptyState } from '../../../components/index.ts'
+import { anyLayer } from '../../../components/layer.ts'
 import { confirm, showError } from '../../../components/dialogs.tsx'
 import { inBrowser } from '../../../stores/browser.ts'
 import { desktop } from '../../../stores/clients.ts'
@@ -41,7 +42,7 @@ function ElectronPage({ tool, title, unreachable, first }: WebToolProps) {
     let shown = ''
     const put = () => {
       const r = place.current?.getBoundingClientRect()
-      const covered = document.querySelector('dialog:modal, [popover]:popover-open') !== null
+      const covered = document.querySelector('dialog:modal') !== null || anyLayer()
       const next = !r || covered || !r.width || !r.height ? '' : [r.x, r.y, r.width, r.height].map(Math.round).join()
       if (next === shown) return
       shown = next

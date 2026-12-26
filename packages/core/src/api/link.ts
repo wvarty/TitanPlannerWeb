@@ -1,6 +1,7 @@
 /** The link host: connections, vehicles, commands, parameters, missions, playback. */
 import { linkToolsMethods, type LinkToolsEvents } from './link-tools.ts'
 import { z } from 'zod'
+import { shareMethods, type ShareEvents } from './share.ts'
 import type { MissionItem } from '../mission/item.ts'
 import type { Param } from '../params/param.ts'
 import { cameraMethods, type CameraEvents } from './camera.ts'
@@ -53,7 +54,7 @@ export const transportSpec = z.discriminatedUnion('kind', [
   /** waits for one to connect to this computer */
   z.object({ kind: z.literal('tcplisten'), port }),
   /** A radio a window has open, by the id it gave `radio.open`. */
-  z.object({ kind: z.enum(['ble', 'winusb']), id: z.string(), label: z.string() }),
+  z.object({ kind: z.enum(['ble', 'winusb', 'native']), id: z.string(), label: z.string() }),
 ])
 export type TransportSpec = z.infer<typeof transportSpec>
 
@@ -297,10 +298,11 @@ export const linkMethods = {
   ...swarmMethods,
   ...cameraMethods,
   ...passthroughMethods,
+  ...shareMethods,
 } as const
 
 /** A feature's events: `extends RtkEvents` */
-export interface LinkEvents extends CameraEvents, ConnectEvents, SpeechEvents, CalibrationEvents, RtkEvents, ScriptsEvents, DroneCanEvents, JoystickEvents, FlyExtrasEvents, LinkToolsEvents, TrafficEvents, OutputsEvents, TrackerEvents, DowdingEvents, RemoteIdEvents, Map3DEvents, AisEvents {
+export interface LinkEvents extends CameraEvents, ConnectEvents, SpeechEvents, CalibrationEvents, RtkEvents, ScriptsEvents, DroneCanEvents, JoystickEvents, FlyExtrasEvents, LinkToolsEvents, TrafficEvents, OutputsEvents, TrackerEvents, DowdingEvents, RemoteIdEvents, Map3DEvents, AisEvents, ShareEvents {
   link: LinkInfo
   linkRemoved: { id: string }
   vehicle: VehicleInfo

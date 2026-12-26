@@ -1,10 +1,10 @@
 /* as a checkbox: the input itself is over the mark that is drawn for it */
 .rdl{position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;min-height:24px;cursor:pointer}
 .rdl>input{position:absolute;left:0;top:calc(50% - 8px);width:16px;height:16px;margin:0;opacity:0;z-index:1;cursor:inherit}
-.rd{width:16px;height:16px;border-radius:50%;background:var(--p3);display:grid;place-items:center;flex:none;transition:background-color var(--quick)}
-.rd::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--on-cy);scale:0;transition:scale .18s var(--ease)}
-.rdl>input:checked+.rd{background:var(--cy)}
-.rdl>input:checked+.rd::after{scale:1}
-.rdl>input:focus-visible+.rd{outline:2px solid var(--cy);outline-offset:1px}
+.rdot{width:16px;height:16px;border-radius:50%;background:var(--p3);display:grid;place-items:center;flex:none;transition:background-color var(--quick)}
+.rdot::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--on-cy);scale:0;transition:scale .18s var(--ease)}
+.rdl>input:checked+.rdot{background:var(--cy)}
+.rdl>input:checked+.rdot::after{scale:1}
+.rdl>input:focus-visible+.rdot{outline:2px solid var(--cy);outline-offset:1px}
 .rdl.box{gap:10px;padding:8px 10px;border-radius:var(--r-fld);background:var(--p2)}
 .rdl.box>input{left:10px}

@@ -43,12 +43,12 @@ export interface Layout {
 
 const textScale: Record<HudTextSize, number> = { large: 1, medium: 0.85, small: 0.7 }
 
-/** TP HudPainter.cs Layout */
-export function layout(W: number, H: number, textSize: HudTextSize): Layout {
+/** TP HudPainter.cs Layout. `touch`: on a phone no text is smaller than can be read at arm's length. */
+export function layout(W: number, H: number, textSize: HudTextSize, touch = false): Layout {
   const unit = Math.min(H, W * 0.75) / 100
   const detail: Detail = unit >= 4.4 ? 'full' : unit >= 2.2 ? 'compact' : 'minimal'
   const minimal = detail === 'minimal', of = textScale[textSize] * unit
-  const text = Math.max(minimal ? 7.5 : 8.5, 4.1 * of), small = Math.max(minimal ? 7 : 7.5, 3.57 * of), large = Math.max(minimal ? 9 : 10, 4.6 * of)
+  const text = Math.max(touch ? 13 : minimal ? 7.5 : 8.5, 4.1 * of), small = Math.max(touch ? 12 : minimal ? 7 : 7.5, 3.57 * of), large = Math.max(touch ? 15.5 : minimal ? 9 : 10, 4.6 * of)
   const cy = H / 2, margin = Math.max(3, 1.6 * unit), tapeOffset = Math.min(0.31 * W, 44 * unit)
   // at the foot, the flight mode and a message over it, which the bank scale and the mark under it keep clear of
   const messageBottom = H - margin - 1.44 * (minimal ? text : large) - 0.5 * unit

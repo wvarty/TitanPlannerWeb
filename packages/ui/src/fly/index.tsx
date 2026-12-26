@@ -1,22 +1,22 @@
 import './fly.css'
-import { Activity, Suspense, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { Menu, Splitter, Tabs, type MenuEntry } from '../components/index.ts'
-import { useArrive } from '../theme/motion.ts'
 import { preload } from '../components/lazy.ts'
-import { ErrorBoundary } from '../shell/ErrorBoundary.tsx'
 import { usePage } from '../shell/navigation.ts'
 import { useShortcut } from '../shell/shortcuts.ts'
 import { useDisplay } from '../stores/display.ts'
 import { desktop, useSetting, writeSetting } from '../stores/index.ts'
 import { HudPane, useAspect } from './hud/HudPane.tsx'
 import { FlyMap } from './map/FlyMap.tsx'
-import { pluginTab, tabId } from '../plugins/parts.tsx'
+import { tabId } from '../plugins/parts.tsx'
 import { useAdded } from '../plugins/store.ts'
 import { arranged, keep as keepTabs, keys, NEVER } from './open-tab.ts'
 import type { Sides } from './tab-arrangement.ts'
+import { byId, own, Pages } from './pages.tsx'
 import { flyTabs, isDisplayed, mapOpenDefault } from './tabs.tsx'
+import { useTouch } from '../stores/form.ts'
+import { TouchFly } from './touch/TouchFly.tsx'
 
-const own = new Map(flyTabs.map((t) => [t.id, t]))
 // the maintainer's layout: a little under half the width for the HUD side, and a freeform HUD that starts at 16:9 of it
 const leftWidth = ({ width }: { width: number }) => width * 0.475
 const hudHeight = ({ width }: { width: number }) => (width * 9) / 16
@@ -26,11 +26,13 @@ const mostHudHeight = ({ height }: { height: number }) => height * (1 - LEAST_TA
 /** How wide the HUD's side gets before its HUD, as tall as its shape makes it, takes the tabs' height; freeform it is twice as wide as tall at most. */
 const mostHudWidth = (shape: number) => (box: { width: number; height: number }) => mostHudHeight(box) * shape
 const shapes = { '4:3': 4 / 3, '16:9': 16 / 9, free: 2 } as const
-const byId = { get: (id: string) => own.get(id) ?? pluginTab(id) }
 // a plugin's tab is drawn by the main window alone
 const popOut = (id: string) => void (own.has(id) && desktop.call('window.popOut', { view: `fly:${id}`, title: byId.get(id)!.label, width: 620, height: 520 }).catch(console.error))
 
 export default function Fly() {
+  return useTouch() ? <TouchFly /> : <DesktopFly />
+}
+function DesktopFly() {
   const [hudList] = useSetting(keys.hud, NEVER)
   const [mapList] = useSetting(keys.map, NEVER)
   const [removedList] = useSetting(keys.removed, NEVER)
@@ -139,21 +141,6 @@ function Strip({ side, names, sides, value, onChange, onOpen, label }: {
       {menu && <Menu entries={menu.entries} anchor={menu.at} label={label} onClose={() => setMenu(undefined)} />}
     </div>
   )
-}
-
-/** The open tab's page. One that was open keeps its state, and does nothing until it is open again. */
-function Pages({ ids, open }: { ids: string[]; open: string | undefined }): ReactNode {
-  const [seen, setSeen] = useState<readonly string[]>([])
-  if (open !== undefined && !seen.includes(open)) setSeen([...seen, open])
-  const arrive = useArrive(open, open === undefined ? 0 : ids.indexOf(open), 'x')
-  return seen.filter((id) => ids.includes(id)).map((id) => {
-    const { View, label } = byId.get(id)!
-    return (
-      <Activity key={id} mode={id === open ? 'visible' : 'hidden'}>
-        <div className="page" ref={id === open ? arrive : undefined} role="tabpanel" aria-label={label}><ErrorBoundary name={label}><Suspense fallback={null}><View /></Suspense></ErrorBoundary></div>
-      </Activity>
-    )
-  })
 }
 
 /** Ctrl+1 to Ctrl+0 open the first ten tabs. */

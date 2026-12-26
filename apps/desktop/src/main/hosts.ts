@@ -66,8 +66,8 @@ export class Host {
     return this.#child?.pid
   }
   /** Gives the process one end of a window's channel. */
-  connect(port: MessagePortMain): void {
-    this.#child?.postMessage(null, [port])
+  connect(port: MessagePortMain, what: unknown = null): void {
+    this.#child?.postMessage(what, [port])
   }
   send(message: unknown): void {
     this.#child?.postMessage(message)

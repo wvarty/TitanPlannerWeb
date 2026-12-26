@@ -25,7 +25,7 @@ corepack pnpm dev       # the app from source, reloading the interface as it cha
 | `corepack pnpm build` | Builds main, preload, link process and renderer into `apps/desktop/dist` |
 | `corepack pnpm package` | Installers for this machine's system in `apps/desktop/release`; or name the systems: `package mac win linux` |
 | `corepack pnpm web` / `web:build` / `web:start` | The app for a browser at http://localhost:5180: from source, built, or the build served |
-| `corepack pnpm test:web` | The browser app in this computer's Chrome, hidden |
+| `corepack pnpm test:web` | The browser app in this computer's Chrome, hidden; `TPN_CHROME=<Chrome's program>` where it isn't in the usual place |
 | `corepack pnpm check` | Types, lint and unit tests |
 | `corepack pnpm test` | Unit tests |
 | `corepack pnpm test:sitl` | The link host and services against ArduPilot's simulator |
@@ -87,6 +87,7 @@ renderer (packages/ui)  ──MessagePort──  link host (apps/desktop/src/lin
 ```
 apps/desktop/          Electron main, preload, link host and services processes, packaging, the app's tests
 apps/web/              The app as a page in Chrome: workers, shims for Node's modules, its server (docs/adr/0015-browser.md)
+apps/mobile/           The Android app: apps/web in Capacitor, with USB serial, UDP and TCP of its own (docs/adr/0016-android.md)
 packages/core/         MAVLink codec, links and vehicles, state, params, missions, logs. No Electron, Node or DOM imports.
 packages/transports/   Node transports: serial, TCP, UDP, WebSocket, BLE, WinUSB, file
 packages/services/     Services: video, SITL, firmware, tile cache, elevation, HTTP server, updater
@@ -106,6 +107,8 @@ docs/                  docs/adr (decisions), docs/parity (proof of each parity a
   `apps/web/src/shims`, or `web:build` fails.
 - Every call between processes goes through `core/src/rpc`: a method map with a zod schema for each method's parameters
   (`core/src/api/*.ts`), `serve()` on one side and `createClient()` on the other. There is no generic channel.
+- On a phone and a tablet the frame, FLY and PLAN are others: `shell/touch`, `fly/touch`, `plan/TouchPlan.tsx`; which it is, is in `stores/form.ts`. The
+  `Interface_Form` setting chooses it. A phone joined to a laptop (docs/adr/0017-joined-devices.md) may call only what `core/src/share/access.ts` lists.
 - Link, parsing, logging and file work run outside the renderer. The renderer receives state; it does not poll sockets.
 - A link host feature is a `FeatureFactory` (`core/src/host/feature.ts`): it gets each link with `ctx.onLink`, its
   frames with `link.onFrame`, and sends with `link.send`, which refuses on read-only links and during playback.

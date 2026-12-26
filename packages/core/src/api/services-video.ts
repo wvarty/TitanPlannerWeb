@@ -68,4 +68,6 @@ export const videoMethods = {
   /** A camera's definition file over HTTP: 4 MB at most, five redirects, none of them from https to http. TP CameraDefinitionLoader.cs */
   'video.definition': method(z.object({ url: z.string() })).returns<Uint8Array>(),
 } as const
+/** What a phone or tablet joined to this computer may ask: to look. outputs/src/share-video.ts answers. */
+export const sharedVideoMethods = { 'video.status': videoMethods['video.status'], 'video.watch': videoMethods['video.watch'], 'video.ack': videoMethods['video.ack'] } as const
 export interface VideoServicesEvents { videoStatus: VideoStatus }

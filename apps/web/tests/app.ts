@@ -18,12 +18,24 @@ export const test = base.extend<{ app: App }>({
     page.on('pageerror', (e) => errors.push(e.stack ?? e.message))
     // nothing of this computer's is opened by itself
     await page.goto(`${url}?quiet=1`)
-    await page.locator('.rail').waitFor()
+    await page.getByRole('navigation', { name: 'Screens' }).waitFor()
     await use({ url, page, errors })
     server.closeAllConnections()
     server.close()
   },
 })
+/** In the open Connection panel. */
+export async function addWebSocket(page: Page, url: string): Promise<void> {
+  await page.getByRole('button', { name: 'Add link' }).click()
+  await page.getByRole('menuitem', { name: 'WebSocket' }).click()
+  await page.getByLabel('WebSocket address').fill(url)
+}
+/** The Tools window: the screens' menu, with its button, hides itself while a vehicle is connected. */
+export async function tools(page: Page): Promise<void> {
+  const show = page.getByRole('button', { name: 'Show the screens' })
+  if (await show.isVisible()) await show.click()
+  await page.getByRole('button', { name: 'TOOLS' }).click()
+}
 export const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/shots/${name}.png` })
 
 /** A vehicle that is heard by TCP, for a browser: each message of a WebSocket is what came. */

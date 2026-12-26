@@ -2,7 +2,7 @@
 import { encodeV2 } from '@tpn/core/mavlink/frame.ts'
 import type { AddressInfo } from 'node:net'
 import { WebSocketServer } from 'ws'
-import { expect, shot, test } from './app.ts'
+import { addWebSocket, expect, shot, test } from './app.ts'
 
 const heartbeat = () => encodeV2('HEARTBEAT', { type: 2, autopilot: 3, base_mode: 81, custom_mode: 0, system_status: 3, mavlink_version: 3 }, { sysid: 1, compid: 1 })
 /** Says it is there, and nothing else. */
@@ -20,15 +20,38 @@ async function vehicle() {
   } }
 }
 
+test('a theme of one’s own, put in the themes folder', async ({ app: { page, errors } }) => {
+  await page.getByRole('button', { name: 'SETTINGS', exact: true }).click()
+  const theme = page.getByRole('combobox', { name: 'Theme', exact: true })
+  await expect(theme).toBeVisible()
+  await page.getByRole('button', { name: 'Open Folder' }).click()
+  const files = page.getByRole('dialog', { name: 'Files in this browser' })
+  await expect(files.getByText('theme.schema.json')).toBeVisible()
+  await page.evaluate(async () => {
+    const folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('TitanPlanner')).getDirectoryHandle('themes')
+    const out = await (await folder.getFileHandle('my-own.json', { create: true })).createWritable()
+    await out.write(JSON.stringify({ version: 1, name: 'My Own', extends: 'td' }))
+    await out.close()
+  })
+  await page.keyboard.press('Escape')
+  await expect(files).toHaveCount(0)
+  await theme.click()
+  await page.getByRole('option', { name: 'My Own' }).click()
+  await expect(theme).toHaveText(/My Own/)
+  await shot(page, 'theme')
+  expect(errors).toEqual([])
+})
+
 test('only what a browser can do is offered', async ({ app: { page, errors } }) => {
   await expect(page.locator('.rail button', { hasText: 'SITL' })).toHaveCount(0)
   await expect(page.getByRole('tab', { name: 'Scripts' })).toHaveCount(0)
   await page.locator('.top .chip.conn').click()
   await expect(page.getByRole('button', { name: 'Add a Serial Port…' })).toBeVisible()
-  await expect(page.getByLabel('WebSocket address')).toBeVisible()
   await expect(page.getByText('UDP and TCP links need the desktop app.')).toBeVisible()
-  await expect(page.getByLabel('TCP host and port')).toHaveCount(0)
-  await expect(page.getByLabel('UDP port to listen on')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Add link' }).click()
+  await expect(page.getByRole('menuitem')).toHaveText([/^WebSocket/, /^Bluetooth/])
+  await page.getByRole('menuitem', { name: 'WebSocket' }).click()
+  await expect(page.getByLabel('WebSocket address')).toBeVisible()
   await shot(page, 'connection')
   await page.getByRole('button', { name: 'TOOLS' }).click()
   await expect(page.getByRole('button', { name: 'Open: Log Index' })).toBeVisible()
@@ -69,16 +92,16 @@ test('a vehicle by WebSocket: its log, a window of its own, and the link when it
   try {
     await page.locator('.top .chip.conn').click()
     await page.getByRole('button', { name: 'Connection Options…' }).click()
-    await expect(page.getByText('Connects by itself')).toHaveCount(0)
+    await expect(page.getByRole('region', { name: /^(Network discovery|Connect automatically)$/ })).toHaveCount(0)
     await page.getByRole('checkbox', { name: 'Get the parameters when connecting' }).click()
     await page.getByRole('button', { name: 'OK', exact: true }).click()
-    await page.getByLabel('WebSocket address').fill(v.url)
+    await addWebSocket(page, v.url)
     await page.getByRole('button', { name: 'Connect by WebSocket' }).click()
     await expect(page.locator('.lcard').getByRole('button', { name: 'Disconnect' })).toBeVisible({ timeout: 20_000 })
 
-    await page.getByRole('button', { name: 'Link Stats' }).click()
-    const [own] = await Promise.all([page.waitForEvent('popup'), page.getByRole('dialog', { name: 'Link Stats' }).getByRole('button', { name: /own|pop/i }).first().click()])
-    await expect(own.getByText('From the vehicle').first()).toBeVisible()
+    // it has a window of its own from the first, as in the desktop app
+    const [own] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Link Stats' }).click()])
+    await expect(own.getByText('Packets/s').first()).toBeVisible()
     await own.close()
 
     // it was dropped, and is opened again by itself

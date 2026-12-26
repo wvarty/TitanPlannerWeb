@@ -1,6 +1,7 @@
 import './Dialog.css'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useLeave } from '../theme/motion.ts'
+import { useForm } from '../stores/form.ts'
 import { useT } from './text.ts'
 import { Button, IconButton, type ButtonProps } from './Button.tsx'
 import { Checkbox } from './Checkbox.tsx'
@@ -38,6 +39,9 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
   const t = useT()
   const el = useRef<HTMLDialogElement>(null)
   const name = useId()
+  const form = useForm((s) => s.form)
+  // on a phone a window that is not modal is a page of its own, left with Back
+  const page = !modal && form === 'phone'
   const [pos, setPos] = useState(at ?? { x: 120, y: 80 })
   const drag = useRef<{ dx: number; dy: number }>(undefined)
   const close = useRef(onClose)
@@ -111,7 +115,7 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
       <header
         className="wt" data-part="dialog-title"
         onPointerDown={(e) => {
-          if (modal || (e.target as Element).closest('button')) return
+          if (modal || page || (e.target as Element).closest('button')) return
           drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y }
           e.currentTarget.setPointerCapture(e.pointerId)
         }}
@@ -119,11 +123,12 @@ export function Dialog({ title, subtitle, onClose, onPopOut, children, footer, w
           drag.current = undefined
         }}
       >
+        {page && onClose && <IconButton icon="left" iconSize={22} label="Back" onClick={onClose} />}
         <h2 className="h2 el" id={name}>{t(title)}</h2>
         {subtitle !== undefined && <span className="s12 t2 el">{t(subtitle)}</span>}
         <span className="grow" />
-        {onPopOut && <IconButton icon="pop" label="Pop Out" onClick={onPopOut} />}
-        {onClose && <IconButton icon="x" label="Close" onClick={onClose} />}
+        {onPopOut && form === 'desktop' && <IconButton icon="pop" label="Pop Out" onClick={onPopOut} />}
+        {onClose && !page && <IconButton icon="x" label="Close" onClick={onClose} />}
       </header>
       {children !== undefined && <div className="wb">{children}</div>}
       {footer !== undefined && <footer className="wf">{footer}</footer>}

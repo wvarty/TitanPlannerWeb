@@ -6,6 +6,7 @@ import { dataDir, fileAt, makeFolder } from './files.ts'
 import { download, pickFiles, pickFolder, pickSave, type Mounts } from './pick.ts'
 import type { Settings } from './settings.ts'
 import { system } from './system.ts'
+import { prepareThemes, readOwnThemes } from './themes.ts'
 
 declare const TPN_VERSION: string
 export const logDir = `${dataDir}/logs`
@@ -23,6 +24,18 @@ export interface DesktopParts {
   /** shows a folder of the browser's storage, in the main window */
   showFolder(path: string): void
   flashing(): boolean
+}
+/** A page that came by http has no clipboard of its own. */
+async function copy(win: Window, text: string): Promise<void> {
+  const board = win.navigator.clipboard as Clipboard | undefined
+  if (board) return board.writeText(text)
+  const box = win.document.createElement('textarea')
+  box.value = text
+  win.document.body.append(box)
+  box.select()
+  const done = win.document.execCommand('copy')
+  box.remove()
+  if (!done) throw new Error('The browser does not allow copying on this page')
 }
 /** `win`: the window it is for, whose press lets a file be picked. */
 export function serveDesktop(port: Port, win: Window, { settings, mounts, lines, showFolder, flashing }: DesktopParts): Server<DesktopEvents> {
@@ -42,6 +55,7 @@ export function serveDesktop(port: Port, win: Window, { settings, mounts, lines,
       window.location.reload()
     },
     'layout.custom': () => null,
+    'themes.list': () => readOwnThemes(),
     'log.recent': () => [...lines],
 
     'file.open': async ({ filters }) => {
@@ -102,10 +116,11 @@ export function serveDesktop(port: Port, win: Window, { settings, mounts, lines,
     'shell.openExternal': ({ url }) => void win.open(url, '_blank', 'noopener,noreferrer'),
     'shell.showItem': ({ path: p }) => showFolder(p),
     'shell.openDataFolder': async ({ folder }) => {
-      await makeFolder(`${dataDir}/${folder}`)
+      if (folder === 'themes') await prepareThemes()
+      else await makeFolder(`${dataDir}/${folder}`)
       showFolder(`${dataDir}/${folder}`)
     },
-    'clipboard.write': ({ text }) => win.navigator.clipboard.writeText(text),
+    'clipboard.write': ({ text }) => copy(win, text),
     // the browser shows its own list, and a website opens in a tab of its own
     'bluetooth.choose': () => undefined,
     'webview.show': notHere('Websites are shown inside the app'),
@@ -121,7 +136,7 @@ export function serveDesktop(port: Port, win: Window, { settings, mounts, lines,
     'import.run': notHere('Titan Planner’s settings are imported'),
     'import.decline': () => undefined,
     'app.stayAwake': async ({ on }) => {
-      if (on) await (awake ??= navigator.wakeLock.request('screen'))
+      if (on && 'wakeLock' in navigator) await (awake ??= navigator.wakeLock.request('screen'))
       else {
         const lock = await awake?.catch(() => undefined)
         awake = undefined

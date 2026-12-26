@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { osdPorts } from '../src/setup/pages/optional/osd-ports.ts'
 import { channelsOf, giveWrites, ofOutput, outputsOf, relaysOf, slotText, which } from '../src/setup/pages/optional/slots.ts'
+import type { Page } from '../src/shell/PagedScreen.tsx'
 
 const params = (o: Record<string, number>) => new Map(Object.entries(o).map(([name, value]) => [name, { name, value, type: 9 }]))
 
@@ -22,4 +23,10 @@ describe('outputs, channels and relays: TP ConfigMount Slots', () => {
 it('an OSD needs 2 Hz of each stream; faster ones are left alone', () => {
   expect(osdPorts(params({ SR1_EXTRA1: 10, SR1_POSITION: 1, SR1_PARAMS: 0, SR0_EXTRA2: 2, SR10_RC_CHAN: 0, MAV2_EXTRA1: 0, SR1_ADSB: 0 }).values()))
     .toEqual([{ port: 'MAV2', slow: ['MAV2_EXTRA1'] }, { port: 'SR0', slow: [] }, { port: 'SR1', slow: ['SR1_POSITION'] }, { port: 'SR10', slow: ['SR10_RC_CHAN'] }])
+})
+it('no two pages of SETUP and CONFIG, which share one list, have the same id', () => {
+  const found = import.meta.glob<{ pages: Page[] }>(['../src/setup/pages/**/*.page.ts', '../src/config/pages/**/*.page.ts'], { eager: true })
+  const ids = Object.values(found).flatMap((m) => m.pages.map((p) => p.id))
+  expect(ids.length).toBeGreaterThan(30)
+  expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
 })

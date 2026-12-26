@@ -1,0 +1,24 @@
+{
+  "name": "@tpn/mobile",
+  "version": "0.2.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "description": "Titan Planner Web on Android",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "sync": "node scripts/build.ts && cap sync android",
+    "apk": "node scripts/build.ts && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@tpn/ui": "workspace:*",
+    "@tpn/web": "workspace:*"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "@types/w3c-web-serial": "^1.0.8",
+    "vite": "^8.4.4"
+  }
+}

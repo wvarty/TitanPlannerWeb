@@ -1,10 +1,12 @@
 /** The Control Surfaces check of spec/docs/06-screens.md. It sends nothing but SERVOn_REVERSED, by a press. */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { isReceived, sticksOf } from '@tpn/core/setup/channels.ts'
 import { checksOf, stepsOf, stickOf, surfacesOf, type Check, type Step, type Surface, type SurfaceKind, type Way } from '@tpn/core/setup/surfaces.ts'
-import { Button, Card, cx, IconButton, LinkButton, Tag } from '../../../components/index.ts'
+import { say } from '../../../speech/speaker.ts'
+import { useTouch } from '../../../stores/form.ts'
+import { Button, Card, Checkbox, cx, IconButton, LinkButton, Tag } from '../../../components/index.ts'
 import { useParamValue } from '../../../params/index.ts'
-import { useField, useParams, useSelectedKey } from '../../../stores/index.ts'
+import { useField, useParams, useSelectedKey, useSetting } from '../../../stores/index.ts'
 import { Stick } from './Radio.tsx'
 import { About, Said, SetupPage, useOptionName, usePulses } from './parts.tsx'
 
@@ -123,11 +125,18 @@ function Checks() {
               </>}
             </div>
             {note()}
+            <ReadOut text={`${check.action}${check.motion === 'flaps' ? '' : ' and hold it there'}. ${wrongMode ? `Switch to ${check.mode} first. ` : ''}${step.question}`} />
           </Card>
         </div>
       </div>
     </SetupPage>
   )
+}
+/** On a phone, which lies on the wing while the hands are on the sticks. */
+function ReadOut({ text }: { text: string }) {
+  const touch = useTouch(), [on, setOn] = useSetting('Surfaces_ReadOut', false)
+  useEffect(() => { if (touch && on) say(text, 'surfaces') }, [touch, on, text])
+  return touch ? <Checkbox checked={on} onChange={setOn}>Read the questions out loud</Checkbox> : null
 }
 /** Turns an output round, by a press; and `back` again, which was the wrong one. */
 function Reverse({ servo, back, tip, onDone, children }: { servo: number; back?: number; tip?: string; onDone(servo: number, back?: number): void; children: ReactNode }) {

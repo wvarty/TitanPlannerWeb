@@ -4,6 +4,7 @@
  * node:fs is answered from here (shims/fs.ts).
  */
 import path from 'path-browserify'
+import { asFolder, MemoryFolder } from './memory.ts'
 
 export const dataDir = '/TitanPlanner'
 /** Where a file goes that is written beside one that was picked: the browser gives no way to that folder. */
@@ -39,7 +40,9 @@ function fileError(e: unknown, at: string): unknown {
   return code && text ? new FileError(code, text, at) : e
 }
 
-let root: () => Promise<FileSystemDirectoryHandle> = () => navigator.storage.getDirectory()
+/** Only a secure page has storage: another, as a phone's that came from a laptop, keeps its files until it is closed. */
+const memory = asFolder(new MemoryFolder())
+let root: () => Promise<FileSystemDirectoryHandle> = () => (navigator.storage as StorageManager | undefined)?.getDirectory() ?? Promise.resolve(memory)
 /** Another place than the browser's storage: the tests. */
 export function setRoot(to: FileSystemDirectoryHandle): void {
   root = () => Promise.resolve(to)

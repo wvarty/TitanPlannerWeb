@@ -114,8 +114,10 @@ test.describe('aircraft', () => {
     // it stays until it is closed: by its x, a press beside it, or Esc
     const keep = async () => {
       await expect(async () => {
-        const to = await tip.boundingBox().catch(() => null)
-        if (to) await page.mouse.click(to.x - 22, to.y + to.height / 2)
+        const to = (await tip.isVisible()) ? await tip.boundingBox() : null
+        // past the middle of the map its facts are on its other side
+        const left = to && await tip.evaluate((e) => e.style.marginRight !== '')
+        if (to) await page.mouse.click(left ? to.x + to.width + 26 : to.x - 22, to.y + to.height / 2)
         else for (let x = -80; x <= 300 && !(await tip.isVisible()); x += 12) await page.mouse.move(m.x + x, m.y - 95)
         await expect(tip.getByRole('button', { name: 'Close QFA451' })).toBeVisible({ timeout: 300 })
       }).toPass({ timeout: 10_000 })

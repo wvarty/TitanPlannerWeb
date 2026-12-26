@@ -58,5 +58,7 @@ test('a tile starts its vehicle, which is connected and shown on FLY, and it can
   await expect(page.getByText(/is running$/)).toBeVisible()
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Connection', exact: true })).toContainText('Not connected')
-  await expect(page.getByText('The simulator ended')).toBeVisible()
+  // one that was stopped leaves nothing behind, and the next can be started
+  await expect(page.getByText(/is running$|^The simulator ended$/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Start Plane', exact: true })).toBeEnabled()
 })

@@ -91,7 +91,8 @@ test('files: saved, compared, loaded with their three questions, and written', a
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
 
   const file = join(started.userData, 'other.param')
-  await writeFile(file, [...has, ['BATT_CAPACITY', '4100'], ['BATT_LOW_VOLT', '14.2']].map(([n, v]) => `${n},${v}`).join('\n'))
+  // but for the flight statistics, which count on meanwhile
+  await writeFile(file, [...[...has].filter(([n]) => !n.startsWith('STAT_')), ['BATT_CAPACITY', '4100'], ['BATT_LOW_VOLT', '14.2']].map(([n, v]) => `${n},${v}`).join('\n'))
   await answerDialogs(started.app, file)
   await list.getByRole('button', { name: 'Compare', exact: true }).click()
   const compare = page.getByRole('dialog', { name: 'Compare Parameters' })

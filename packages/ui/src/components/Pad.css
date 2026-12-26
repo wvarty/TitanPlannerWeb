@@ -1,0 +1,5 @@
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad>button{height:60px;border-radius:var(--r3);background:var(--p2);color:var(--t1);display:grid;place-items:center;font-size:22px;font-weight:var(--w6);touch-action:manipulation}
+.win .keypad>button,.pop .keypad>button{background:var(--p3)}
+.keypad>button:active{background:var(--p4)}
+.keypad>button:nth-child(10):not(:empty){font-size:17px}

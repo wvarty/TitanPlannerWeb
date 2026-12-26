@@ -28,6 +28,8 @@ Tests: `link-safety` is `packages/core/test/link/safety.test.ts`, `host-safety` 
 | Calibration, flashing the bootloader | Its buttons | By page | Never | The answer, after up to 25 s | link-safety |
 | Firmware | Upload | Yes | By the bootloader's protocol | Each step, and the failure | flashing.test (asks, and goes on only when told to); firmware.md |
 | RC override, manual control | A joystick that was enabled | No | 25 to 100 times a second, as it is read | The chip in the top bar | joystick.test |
+| On touch: every disarm and every mode but Loiter | The state in the top bar, the foot of FLY, the ring on the map | A slide, sent at 90% of its way; let go sooner, canceled or another vehicle chosen: nothing | As with a mouse | As with a mouse | touch.test, touch.spec |
+| Anything from a joined phone or tablet | The device that has control | The laptop's person hands control over | Never: what waits when the connection goes fails at once | That the laptop, or another device, has control | share.test; share.sitl.test (simulator) |
 | Scripts and plugins | Run, and a plugin that is turned on | By what they call | As each call above, until Abort, or the plugin is turned off or ended: nothing more is sent after that | What each call answered | scripts/abort.test (docs/parity/scripts.md) |
 | RC override of a script | The script | No | As the script sends it. After Abort it is not given back, as in TP: ArduPilot lets go after RC_OVERRIDE_TIME | | docs/parity/scripts.md |
 | Giving the channels back | Disable, another vehicle selected, Disconnect, no reading for 1 s, quitting | No | 6 times in 120 ms | | joystick.test, host-safety |

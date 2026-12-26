@@ -88,7 +88,7 @@ export function CellBox({ rowKey, id, label, text, quiet = false }: { rowKey: nu
 }
 
 const commandOptions = new WeakMap<CommandTable, { value: string; label: string }[]>()
-const optionsOf = (table: CommandTable) => {
+export const optionsFor = (table: CommandTable) => {
   let list = commandOptions.get(table)
   if (!list) commandOptions.set(table, (list = [...table.commands.map((c) => c.name), UNKNOWN].map((name) => ({ value: name, label: name }))))
   return list
@@ -113,5 +113,5 @@ export async function chooseCommand(key: number, name: string): Promise<void> {
 }
 export function CommandSelect({ row, number, width, onCard = false }: { row: PlanRow; number: number; width: number | string; onCard?: boolean }) {
   const name = editor.commandName(row)
-  return <Select value={name} options={optionsOf(editor.commands)} small={!onCard} onCard={onCard} width={width} label={name === UNKNOWN ? `Command of ${number}: ${row.command}` : `Command of ${number}`} onChange={(n) => void chooseCommand(row.key, n)} />
+  return <Select value={name} options={optionsFor(editor.commands)} small={!onCard} onCard={onCard} width={width} label={name === UNKNOWN ? `Command of ${number}: ${row.command}` : `Command of ${number}`} onChange={(n) => void chooseCommand(row.key, n)} />
 }

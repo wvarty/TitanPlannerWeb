@@ -28,6 +28,8 @@ export interface MenuProps {
   anchor: Anchor
   onClose(): void
   label?: string | undefined
+  /** what its sheet is headed with on touch */
+  title?: string | undefined
   placement?: Placement
   /** opened from the keyboard: the first item has the focus at once */
   startAtFirst?: boolean
@@ -36,7 +38,7 @@ export interface MenuProps {
   /** the pointer is on an item of this menu or of one below it */
   onHover?: () => void
 }
-export function Menu({ entries, anchor, onClose, label, placement, startAtFirst, onChosen = onClose, onHover }: MenuProps) {
+export function Menu({ entries, anchor, onClose, label, title, placement, startAtFirst, onChosen = onClose, onHover }: MenuProps) {
   const t = useT()
   const box = useRef<HTMLDivElement>(null)
   const [sub, setSub] = useState<{ index: number; anchor: Element; byKey: boolean }>()
@@ -80,7 +82,7 @@ export function Menu({ entries, anchor, onClose, label, placement, startAtFirst,
   const above = sub && entries[sub.index]
   const submenu = above && isItem(above) ? above.items : undefined
   return (
-    <Popover anchor={anchor} onClose={onClose} role="menu" label={t(label)} className="menu" onKeyDown={keys} ref={box} {...(placement ? { placement } : {})}>
+    <Popover anchor={anchor} onClose={onClose} role="menu" label={t(label)} title={t(title ?? label)} className="menu" onKeyDown={keys} ref={box} {...(placement ? { placement } : {})}>
       {entries.map((entry, i) => {
         if (entry === 'divider') return <div key={i} className="ms" role="separator" />
         if (!isItem(entry)) return <div key={i} className="cap mh" role="presentation">{t(entry.heading)}</div>
@@ -93,6 +95,7 @@ export function Menu({ entries, anchor, onClose, label, placement, startAtFirst,
             data-autofocus={(startAtFirst && i === entries.findIndex(isItem)) || undefined}
             onClick={(e) => choose(entry, i, e.currentTarget, e.detail === 0)}
             onPointerMove={(e) => {
+              if (e.pointerType === 'touch') return
               onHover?.()
               if (opened) {
                 // back from a neighbour that was about to open
@@ -120,7 +123,7 @@ export function Menu({ entries, anchor, onClose, label, placement, startAtFirst,
       {sub && submenu && (
         // a menu of its own for each item: what was open in another one's is not open in this one
         <Menu
-          key={sub.index} entries={submenu} anchor={sub.anchor} placement="right" startAtFirst={sub.byKey} onClose={() => setSub(undefined)} onChosen={onChosen}
+          key={sub.index} entries={submenu} title={above && isItem(above) ? above.label : undefined} anchor={sub.anchor} placement="right" startAtFirst={sub.byKey} onClose={() => setSub(undefined)} onChosen={onChosen}
           onHover={() => {
             // it got here: the item it crossed on the way does not open any more
             window.clearTimeout(hover.current)

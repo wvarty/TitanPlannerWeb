@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { sitlMissing, startSitl } from '../../../packages/transports/test/sitl.ts'
-import { bridge, expect, shot, test } from './app.ts'
+import { addWebSocket, bridge, expect, shot, test, tools } from './app.ts'
 
 test('a copter: its parameters, and a log of it downloaded and opened', async ({ app: { page, errors } }) => {
   const missing = await sitlMissing('copter')
@@ -14,13 +14,13 @@ test('a copter: its parameters, and a log of it downloaded and opened', async ({
   await page.addLocatorHandler(page.getByRole('dialog', { name: /^New Firmware/ }), (d) => d.getByRole('button', { name: 'OK' }).click())
   try {
     await page.locator('.top .chip.conn').click()
-    await page.getByLabel('WebSocket address').fill(b.url)
+    await addWebSocket(page, b.url)
     await page.getByRole('button', { name: 'Connect by WebSocket' }).click()
     await expect(page.locator('.lcard').getByRole('button', { name: 'Disconnect' })).toBeVisible({ timeout: 90_000 })
     await page.getByRole('tab', { name: 'Params' }).click()
     await expect(page.getByText('ACRO_BAL_PITCH')).toBeVisible({ timeout: 60_000 })
 
-    await page.getByRole('button', { name: 'TOOLS' }).click()
+    await tools(page)
     await page.getByRole('button', { name: 'Open: Dataflash Logs' }).click()
     const logs = page.getByRole('dialog', { name: 'Dataflash Logs' })
     await logs.getByRole('button', { name: 'Refresh' }).click()
@@ -29,7 +29,7 @@ test('a copter: its parameters, and a log of it downloaded and opened', async ({
     await expect(logs.getByText(/^Downloaded \d+ logs? to /)).toBeVisible({ timeout: 120_000 })
     await shot(page, 'dataflash')
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'TOOLS' }).click()
+    await tools(page)
     await page.getByRole('button', { name: 'Open: Log Index' }).click()
     const index = page.getByRole('dialog', { name: 'Log Index' })
     await expect(index.getByText(/\.bin$/).first()).toBeVisible({ timeout: 30_000 })

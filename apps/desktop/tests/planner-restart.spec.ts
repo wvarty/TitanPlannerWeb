@@ -19,8 +19,9 @@ const all = (page: Page) => page.locator('.planner').evaluate((root) => Object.f
 /**
  * Not kept by intent, or with a test of its own: planner.spec (the profile, the layout and the password), languages, and the
  * themes (shell.spec, and the theme's own tests), of which one with its own colors takes Light or dark away.
+ * Interface as Touch is another frame, which apps/web/tests/touch.spec.ts has.
  */
-const apart = [/^Profile in use$/, /^Layout$/, /^Language$/, /^Theme$/, /^Password protect/, /^Write every MAVLink message/, /^radio /, /^Voice$/, / file$/]
+const apart = [/^Profile in use$/, /^Layout$/, /^Language$/, /^Theme$/, /^Interface$/, /^Password protect/, /^Write every MAVLink message/, /^radio /, /^Voice$/, / file$/]
 
 test('each setting is kept and takes effect', async ({ started, relaunch }) => {
   // some forty settings, each a press or two in a window that is slow to answer while it is not shown
@@ -111,10 +112,12 @@ test('each setting is kept and takes effect', async ({ started, relaunch }) => {
   await page.mouse.up()
   await expect.poll(async () => was.height - (await hud()).height).toBeGreaterThan(25)
 
-  // a USB connection: the board restarts first, its parameters come later, and its mission is read
+  // a USB connection: the board restarts first, its parameters come later, and its mission is not read, which is off now
   await page.getByRole('button', { name: 'Connection: Quadrotor' }).click()
   await page.getByRole('button', { name: 'Connect to SiK radio' }).click()
   await expect.poll(() => last('link.connect'), { timeout: 8000 }).toMatchObject({ transport: { kind: 'serial', reset: true }, getParams: false })
   const missions = () => page.evaluate(() => (globalThis as unknown as { fakeSent: [string, { type: number }][] }).fakeSent.filter(([c, p]) => c === 'mission.read' && p.type === 0).length)
-  await expect.poll(missions, { timeout: 10_000 }).toBeGreaterThan(0)
+  await expect.poll(() => last('params.refresh'), { timeout: 10_000 }).toHaveProperty('vehicle')
+  await page.waitForTimeout(3000)
+  expect(await missions()).toBe(0)
 })

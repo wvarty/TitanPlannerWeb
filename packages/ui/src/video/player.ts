@@ -1,7 +1,9 @@
 /** Turns what the services receive into pictures: WebCodecs for H.264 and H.265, the browser's JPEG, or a capture device of this computer. One for each channel and window. */
 import type { VideoChannel, VideoPacket, VideoStatus } from '@tpn/core/api/services-video.ts'
 import { services } from '../stores/clients.ts'
-import { useVideo } from './store.ts'
+import { onFeed, type VideoFeed } from './feed.ts'
+import { FilmPlayer, needsFilm } from './film.ts'
+import { reportVideo, useVideo } from './store.ts'
 
 export interface Picture { image: VideoFrame | ImageBitmap | HTMLVideoElement; width: number; height: number }
 type Listener = (p: Picture | null) => void
@@ -50,18 +52,20 @@ class Player {
     const { run } = useVideo.getState()[this.#channel], key = JSON.stringify({ run, ...r })
     if (key === this.#said) return
     this.#said = key
-    services.call('video.report', { channel: this.#channel, run, ...r }).catch(console.error)
+    reportVideo(this.#channel, run, r)
   }
 
   #begin(): () => void {
     const watcher = crypto.randomUUID()
+    let feed: VideoFeed = services
     let watching = new AbortController(), device: (() => void) | undefined, run = -1
-    const packets = new Packets((p, at) => { this.latency = Date.now() - at; this.#show(p) }, (error) => { this.#report({ error }) }, (count) => { services.call('video.ack', { watcher, count }).catch(() => {}) })
-    const offAttach = services.onAttach(() => {
+    const packets = new Packets((p, at) => { this.latency = Date.now() - at; this.#show(p) }, (error) => { this.#report({ error }) }, (count) => { feed.call('video.ack', { watcher, count }).catch(() => {}) })
+    const offAttach = onFeed((f) => {
+      feed = f
       watching.abort()
       watching = new AbortController()
       packets.reset()
-      services.call('video.watch', { channel: this.#channel, watcher }, { signal: watching.signal, onProgress: (p) => {
+      f.call('video.watch', { channel: this.#channel, watcher }, { signal: watching.signal, onProgress: (p) => {
         // what was said of the picture before is said again of the next: the services forget it with the stream
         if (p.t === 'clear') { packets.reset(); this.#said = ''; this.#show(null) } else packets.push(p)
       } }).catch(() => {})
@@ -116,10 +120,15 @@ class Packets {
   #owed = 0
   #last = 0
   #generation = 0
-  constructor(show: (p: Picture, at: number) => void, fail: (error: string) => void, ack: (count: number) => void) { this.#show = show; this.#fail = fail; this.#ack = ack }
+  readonly #film: FilmPlayer | undefined
+  constructor(show: (p: Picture, at: number) => void, fail: (error: string) => void, ack: (count: number) => void) {
+    this.#show = show; this.#fail = fail; this.#ack = ack
+    if (needsFilm()) this.#film = new FilmPlayer(show, fail, ack)
+  }
 
   reset(): void {
     this.#generation++
+    this.#film?.reset()
     if (this.#decoder?.state !== 'closed') this.#decoder?.close()
     this.#decoder = null; this.#codec = ''; this.#errors = 0; this.#owed = 0
   }
@@ -131,7 +140,9 @@ class Packets {
   }
   push(p: VideoPacket): void {
     const generation = this.#generation
-    if (p.t === 'config') { this.#codec = p.codec; this.#errors = 0; this.#open(); this.#done() } else if (p.t === 'unit') {
+    if (this.#film && p.t === 'config') this.#film.config(p.codec)
+    else if (this.#film && p.t === 'unit') this.#film.unit(p)
+    else if (p.t === 'config') { this.#codec = p.codec; this.#errors = 0; this.#open(); this.#done() } else if (p.t === 'unit') {
       const d = this.#decoder
       if (p.key) this.#key = true
       if (d?.state === 'configured' && this.#key) {

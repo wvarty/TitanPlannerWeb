@@ -97,10 +97,15 @@ export function startHost(): BrowserHost {
 
   // ---- the windows
 
+  // a theme may have been put there or taken away: the storage tells of no change
+  const browse = async (path: string) => {
+    await showFolder(path)
+    for (const d of desktops.values()) d.emit('themes', {})
+  }
   const connect = (win: Window, attach: (name: Name | 'desktop', port: MessagePort) => void) => {
     desktops.get(win)?.close()
     const mine = new MessageChannel()
-    desktops.set(win, serveDesktop(portOf(mine.port2), win, { settings, mounts, lines, flashing: () => flashing.size > 0, showFolder: (p) => void showFolder(p) }))
+    desktops.set(win, serveDesktop(portOf(mine.port2), win, { settings, mounts, lines, flashing: () => flashing.size > 0, showFolder: (p) => void browse(p) }))
     attach('desktop', mine.port1)
     for (const name of names) {
       const { port1, port2 } = new MessageChannel()

@@ -375,6 +375,8 @@ export class LinkHost {
     'params.list': ({ vehicle }) => [...this.#vehicle(vehicle).params],
     'params.refresh': async ({ vehicle }, ctx) => {
       const [link, v] = this.#at(vehicle)
+      // a connect that leaves the parameters to the background has not waited for it: without it they come one by one, not by MAVFTP
+      await versionOf(link, v)
       const list = await loadParams(link, v, ctx.signal, ctx.progress)
       this.#paramDirty.set(v, 'all')
       return list

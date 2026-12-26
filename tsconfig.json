@@ -1,4 +1,4 @@
 { "files": [], "references": [
   { "path": "packages/core" }, { "path": "packages/transports" }, { "path": "packages/services" }, { "path": "packages/outputs" },
-  { "path": "packages/i18n" }, { "path": "packages/plugins" }, { "path": "packages/ui" }, { "path": "apps/desktop" }, { "path": "apps/web" }, { "path": "tools" }
+  { "path": "packages/i18n" }, { "path": "packages/plugins" }, { "path": "packages/ui" }, { "path": "apps/desktop" }, { "path": "apps/web" }, { "path": "apps/mobile" }, { "path": "tools" }
 ] }

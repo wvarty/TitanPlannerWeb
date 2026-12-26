@@ -29,6 +29,7 @@ import { useLaptop } from './laptop.ts'
 import { ShareCard } from './ShareCard.tsx'
 import { useTouch } from '../stores/form.ts'
 import { AllowPort } from './AllowPort.tsx'
+import { DesktopDownload } from './DesktopDownload.tsx'
 import { connectNative, useNativePorts } from './native.ts'
 import { listUsbRadios } from './radios.ts'
 import { bauds, isBluetooth, isFlightController, portName, qualityTone, rate } from './format.ts'
@@ -106,12 +107,14 @@ export function ConnectionPanel({ ref, going, onClose }: { ref?: Ref<HTMLElement
         <Section title="Available endpoints:">{free.length > 0 && <LinkButton className="s12" data-tip="Listen on every serial port for a vehicle" disabled={connects.length > 0} onClick={() => void connectAuto()}>AUTO</LinkButton>}</Section>
         {free.map((p, i) => <SerialCard key={p.path} port={p} main={!any && i === 0 && isFlightController(p)} />)}
         {nativeLinks() && <NativePorts />}
-        {free.length === 0 && !nativeLinks() && <span className="s12 t2" role="status">{error ?? (ports.length ? 'All serial ports in use' : inBrowser ? 'No serial ports allowed for this site' : 'No serial ports')}</span>}
-        {can.askPorts && <div><AllowPort /></div>}
+        {!can.serial && <span className="s12 yl" role="status">{isSecureContext ? 'This browser can’t open serial ports. Use Chrome or Edge on a computer, or the desktop app.' : 'Serial ports need a page that came by https, or the desktop app.'}</span>}
+        {can.serial && free.length === 0 && !nativeLinks() && <span className="s12 t2" role="status">{error ?? (ports.length ? 'All serial ports in use' : inBrowser ? 'No serial ports allowed for this site' : 'No serial ports')}</span>}
+        {can.askPorts && can.serial && <div><AllowPort /></div>}
         <UsbRadios ports={ports} />
         <AddedLinks list={added} />
         {!can.net && <span className="s12 t2">UDP and TCP links need the desktop app.</span>}
-        {!any && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
+        {!can.net && <DesktopDownload />}
+        {!any && can.serial && <Checkbox checked={auto} onChange={setAuto}><span className="s12 b">Connect automatically over USB</span></Checkbox>}
         <Announced />
         </>}
         {(!options.getParams || options.readOnly) && (

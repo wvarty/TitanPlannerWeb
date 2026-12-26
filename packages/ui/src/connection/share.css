@@ -1,0 +1,7 @@
+.share-words{font-size:22px;font-weight:var(--w7);text-align:center;padding:10px;background:var(--p2);border-radius:var(--r3)}
+/* black on white in every theme: a camera has to read it */
+.share-qr{color-scheme:light;background:Canvas;fill:CanvasText;border-radius:var(--r3);width:100%;max-width:240px;align-self:center;shape-rendering:crispEdges}
+.share-camera{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r3);background:var(--p2)}
+.conn-panel .lcard>.fx>.btn{flex:none}
+.trow.twho{align-items:center}
+.trow.twho .btn{min-height:52px}

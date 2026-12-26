@@ -2,7 +2,10 @@ import './Popover.css'
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useLeave } from '../theme/motion.ts'
+import { useTouch } from '../stores/form.ts'
+import { IconButton } from './Button.tsx'
 import { cx } from './cx.ts'
+import { layerShown, showLayer } from './layer.ts'
 
 /** What a popover hangs from: an element, or a point on the page (a right-click). */
 export type Anchor = Element | { x: number; y: number }
@@ -24,6 +27,10 @@ export interface PopoverProps {
   takeFocus?: boolean
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void
   ref?: RefObject<HTMLDivElement | null>
+  /** what a sheet is headed with on touch, where that is not `label` */
+  title?: string | undefined
+  /** stays at its field on touch as well: a list under a box that is typed in, which the keyboard would cover at the foot */
+  anchored?: boolean
 }
 
 const gap = 4
@@ -52,8 +59,13 @@ export function tallest(own: number, control: { top: number; bottom: number } | 
   return Math.max(Math.min(LEAST, window), Math.min(Number.isFinite(own) ? own : Infinity, window, beside))
 }
 
-/** The layer under menus, lists and panels that hang from a control. It closes on Escape and on a press anywhere else. */
-export function Popover({ anchor, onClose, children, placement = 'below', role, label, id, className, style, fit, takeFocus = true, onKeyDown, ref }: PopoverProps) {
+/**
+ * The layer under menus, lists and panels that hang from a control. It closes on Escape and on a press anywhere else. On touch it
+ * is a sheet from the foot of the screen, over a scrim that takes the press which closes it.
+ */
+export function Popover({ anchor, onClose, children, placement = 'below', role, label, id, className, style, fit, takeFocus = true, onKeyDown, ref, title = label, anchored }: PopoverProps) {
+  const sheet = useTouch() && !anchored
+  const scrim = useRef<HTMLDivElement>(null)
   const own = useRef<HTMLDivElement>(null)
   const el = ref ?? own
   const inside = useRef(false)
@@ -67,7 +79,12 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
     const box = el.current
     if (!box) return
     const back = document.activeElement
-    if (!box.matches(':popover-open')) box.showPopover() // above everything, a modal window's scrim too
+    if (sheet) {
+      if (!layerShown(scrim.current!)) showLayer(scrim.current!)
+      if (takeFocus && !box.contains(document.activeElement)) box.focus()
+      return () => { if (takeFocus && back instanceof HTMLElement && back.isConnected) back.focus() }
+    }
+    if (!layerShown(box)) showLayer(box) // above everything, a modal window's scrim too
     const put = () => {
       const r = anchor instanceof Element ? anchor.getBoundingClientRect() : new DOMRect(anchor.x, anchor.y, 0, 0)
       if (fit) box.style.minWidth = `${r.width}px`
@@ -92,7 +109,7 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
       const now = document.activeElement
       if (takeFocus && (box.contains(now) || now === document.body || now === null)) (anchor instanceof HTMLElement ? anchor : (back as HTMLElement | null))?.focus()
     }
-  }, [anchor, el, fit, placement, takeFocus])
+  }, [anchor, el, fit, placement, takeFocus, sheet])
 
   useEffect(() => {
     // React's events bubble through portals, so a press in a submenu counts as inside this one
@@ -121,9 +138,9 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
     }
   }, [anchor, role])
 
-  return createPortal(
+  const box = (
     <div
-      ref={el} data-part={role === 'menu' || role === 'listbox' ? 'menu' : 'popover'} popover="manual" tabIndex={-1} role={role} id={id} aria-label={label} className={cx('pop', className)} style={style}
+      ref={el} data-part={role === 'menu' || role === 'listbox' ? 'menu' : 'popover'} popover={sheet ? undefined : 'manual'} tabIndex={-1} role={role} id={id} aria-label={label} className={cx('pop', sheet && 'sheet', className)} style={sheet ? undefined : style}
       onPointerDown={() => {
         inside.current = true
       }}
@@ -139,8 +156,13 @@ export function Popover({ anchor, onClose, children, placement = 'below', role, 
         }
       }}
     >
+      {sheet && <div className="sheet-top"><span className="h1 el grow">{title}</span><IconButton icon="x" label="Close" filled iconSize={20} onClick={onClose} /></div>}
       {children}
-    </div>,
+    </div>
+  )
+  return createPortal(
+    // a press beside the sheet closes it and goes no further: not to the command that is under it
+    sheet ? <div ref={scrim} popover="manual" className="sheet-scrim" onPointerDown={() => { inside.current = true }} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>{box}</div> : box,
     // everything outside a modal window is inert, so a popover of one goes inside it
     (anchor instanceof Element ? anchor.closest('dialog') : null) ?? document.querySelector('dialog:modal') ?? document.body,
   )
