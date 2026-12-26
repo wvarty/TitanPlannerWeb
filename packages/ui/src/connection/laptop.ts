@@ -26,9 +26,11 @@ interface State {
   known: string | undefined
   /** a code this page was opened with: it is asked about */
   offer: JoinCode | undefined
+  /** its dashboard's tiles, as its setting has them */
+  dashboard: string | undefined
 }
 const KEPT = 'tpn:laptop', SELF = 'tpn:device', AGAIN_MS = 2000
-const nobody = { status: 'none', name: '', role: 'view', controller: undefined, asked: false, since: 0, refused: undefined } as const
+const nobody = { status: 'none', name: '', role: 'view', controller: undefined, asked: false, since: 0, refused: undefined, dashboard: undefined } as const
 export const useLaptop = create<State>(() => ({ ...nobody, known: kept()?.name, offer: undefined }))
 export const joinedToLaptop = (): boolean => useLaptop.getState().status === 'joined' || useLaptop.getState().status === 'lost'
 
@@ -64,6 +66,7 @@ async function connect(to: JoinCode | Laptop, want: Role): Promise<void> {
       if (mine !== run) return
       if ('r' in n) port.take(n.r)
       else if ('v' in n) videoPort.take(n.v)
+      else if ('dashboard' in n) useLaptop.setState({ dashboard: n.dashboard })
       else if ('role' in n) {
         const before = useLaptop.getState()
         useLaptop.setState({ role: n.role, controller: n.controller, asked: n.asked })

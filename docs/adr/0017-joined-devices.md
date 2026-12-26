@@ -10,6 +10,8 @@ has no form for is tagged (`core/src/rpc/wire.ts`).
   connection. Messages are not encrypted (F-90).
 - **What a device may ask** is a list in `core/src/share/access.ts`, enforced by the laptop. Files, firmware, settings, scripts, programs, SSH and the links are
   not on it, with control or without. A method that is added later is refused until it is listed.
+- **The dashboard** is the laptop's: its tiles (`Dashboard_Tiles`) are sent to each device, and again when they change. They are the only setting that is. Tiles changed on the
+  device are its own (`Dashboard_TilesJoined`), until Reset there.
 - **One in control.** The laptop's person hands control over, and takes it back at any time. While a device has it, the laptop's own windows can't command
   either. Control isn't handed over while a joystick, a swarm, a script or Follow Me runs on the laptop.
 - **The page.** The laptop serves the app's page too, at the same port (`apps/web/scripts/pages.ts`), so a phone needs only its browser: iOS, which has no app of

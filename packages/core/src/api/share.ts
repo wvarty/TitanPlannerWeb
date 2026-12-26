@@ -24,6 +24,8 @@ export const shareMethods = {
   'share.remove': method(device).returns<void>(),
   'share.handOver': method(device).returns<void>(),
   'share.refuse': method(device).returns<void>(),
+  /** what a joined device shows for a dashboard, from now on */
+  'share.dashboard': method(z.object({ tiles: z.string().max(200_000) })).returns<void>(),
   'share.takeBack': method(z.object({})).returns<void>(),
 } as const
 export interface ShareEvents { share: ShareState }

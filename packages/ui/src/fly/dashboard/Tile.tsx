@@ -9,7 +9,7 @@ import { useField, useSelectedKey } from '../../stores/index.ts'
 import { useWarningColor } from '../../windows/warnings/follow.ts'
 import { Icon } from '../../theme/Icon.tsx'
 import { Arc } from './Arc.tsx'
-import { BASELINE, BESIDE, CLOSE, FOOT, SIDE, TOP, fitNumber, fitTile, unitGap, unitPx, widthOf, type Sizes } from './arrange.ts'
+import { BASELINE, BESIDE, CLOSE, FOOT, LOW, SIDE, TOP, fitNumber, fitTile, unitGap, unitPx, widthOf, type Sizes } from './arrange.ts'
 import { lookOf, type Theme } from './look.ts'
 import { Trend } from './Trend.tsx'
 import { leastSpan } from './trend-line.ts'
@@ -54,7 +54,7 @@ export const Tile = memo(function Tile({ at, tile, left, top, width, height, siz
   const sizes = fits ? fitTile({ width, height, label, beside, longest }, widthOf) : alike
   // the arrow of a unit after the number that can be changed
   const arrow = !above && picks && unitText && !arc ? ARROW + 2 : 0
-  const edges = fits ? CLOSE : { side: SIDE, top: TOP, foot: FOOT }, foot = edges.foot + (bar >= 0 ? BAR + (fits ? 4 : 0) : 0)
+  const edges = fits ? CLOSE : sizes.low ? LOW : { side: SIDE, top: TOP, foot: FOOT }, foot = edges.foot + (bar >= 0 ? BAR + (fits ? 4 : sizes.low ? 1 : 0) : 0)
   const room = { width: width - edges.side * 2, height: height - edges.top - sizes.line - foot }
   const line = tile.trend && measure && width > 10, aside = line && layout.trend === 'beside' && !arc
   const px = fitNumber(text, above ? '' : symbol, sizes.number, room.width - arrow - (aside ? BESIDE.gap + BESIDE.least : 0), widthOf)
@@ -102,7 +102,7 @@ export const Tile = memo(function Tile({ at, tile, left, top, width, height, siz
           : <span className="num">{joined}{!above && unitText && (picks ? unitMenu(after) : <span className="unit" style={after}>{unitText}</span>)}</span>}
       </div>
       {bar >= 0 && (
-        <div className="bar" data-part="tile-bar" style={{ background: look.track, left: edges.side, right: edges.side }}>
+        <div className="bar" data-part="tile-bar" style={{ background: look.track, left: edges.side, right: edges.side, ...(sizes.low && { bottom: LOW.foot }) }}>
           {zero > 0 && <i className="zero" style={{ left: `${zero * 100}%`, background: look.zero }} />}
           {Math.abs(bar - zero) * room.width >= 1 && <i style={{ left: `${Math.min(bar, zero) * 100}%`, width: `${Math.abs(bar - zero) * 100}%`, background: look.bar }} />}
         </div>

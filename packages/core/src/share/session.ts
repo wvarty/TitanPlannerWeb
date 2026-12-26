@@ -73,6 +73,8 @@ export type Note =
   | { v: unknown }
   | { ping: number }
   | { role: Role; /** who has control when this device doesn't; undefined for the laptop */ controller: string | undefined; asked: boolean }
+  /** the laptop's dashboard, as its setting has it (dashboard/tiles.ts): the only one of its settings a device gets */
+  | { dashboard: string }
   | { ask: true }
   | { give: true }
 

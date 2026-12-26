@@ -17,7 +17,7 @@ const CONTROL: ReadonlySet<string> = new Set<Name>([
 ])
 /** The device's own business, which the laptop has settings of its own for: answered, and nothing is done. */
 const OWN: Readonly<Record<string, unknown>> = {
-  'vehicle.select': undefined, 'host.configure': undefined, 'connect.configure': undefined, 'speech.configure': undefined, 'warnings.configure': undefined, 'warnings.colors': { colors: {} }, 'traffic.configure': undefined,
+  'share.dashboard': undefined, 'vehicle.select': undefined, 'host.configure': undefined, 'connect.configure': undefined, 'speech.configure': undefined, 'warnings.configure': undefined, 'warnings.colors': { colors: {} }, 'traffic.configure': undefined,
   'traffic.center': undefined, 'web.configure': undefined, 'remoteid.identity': undefined, 'signing.load': undefined, 'ports.list': [], 'output.states': [], 'connect.network': [], 'debug.mavlink': undefined, 'plan.places': undefined, 'plan.take': undefined, 'state.customFields': {}, 'scripts.state': { run: null, output: '' },
 } satisfies Partial<Record<Name, unknown>>
 const EVENTS: ReadonlySet<string> = new Set<keyof LinkEvents>(['link', 'linkRemoved', 'vehicle', 'vehicleRemoved', 'fast', 'state', 'message', 'params', 'mission', 'watched', 'camera', 'map3d', 'ais'])

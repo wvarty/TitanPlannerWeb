@@ -15,6 +15,14 @@ const RAGGED = 0.5
 const NARROW = 100, WIDE = 560
 /** in a tile: at its sides, over its label and under its number */
 export const SIDE = 10, TOP = 7, FOOT = 8
+/** the same where a tile is too low for those and is to have its label all the same: under a finger, which has no tip that says it */
+export const LOW = { side: SIDE, top: 3, foot: 3 }
+/** the lowest a tile gets there; more of them are scrolled */
+export const LEAST = 42
+/** and the narrowest, for a label with its unit, where the tiles would otherwise be put in more columns */
+const LEAST_WIDE = 110
+/** a bar and the room over it */
+const BAR_LOW = 5
 /** a figure's height in its font's size, and a line's */
 const FIGURE = 0.72, LINE = 1.36
 /** a unit beside its number */
@@ -29,6 +37,8 @@ export interface Sizes {
   /** the label's height */
   line: number
   number: number
+  /** little room over the label and under the number: LOW */
+  low?: true
 }
 /**
  * How many rows the tiles are in: those that leave each nearest twice as wide as high, with every row as long wherever that
@@ -64,12 +74,22 @@ export function arrange(count: number, width: number, height: number, { pad, gap
   return plotCells(rows * across, area, across, gap).slice(0, places)
 }
 /** Alike in every tile: as large as the smallest has room for, with five figures and a short unit across it, and a bar under them. */
-export function measure(cells: readonly Cell[], widthOf: WidthOf, { most = 160, trend = 0 }: { /** the largest a number gets */ most?: number; /** what a trend beside the number takes, in the number's size */ trend?: number } = {}): Sizes {
+export function measure(cells: readonly Cell[], widthOf: WidthOf, { most = 160, trend = 0, low = false }: { /** the largest a number gets */ most?: number; /** what a trend beside the number takes, in the number's size */ trend?: number; /** with its label, however low */ low?: boolean } = {}): Sizes {
   const wide = Math.min(...cells.map((c) => c.right - c.left)), high = Math.min(...cells.map((c) => c.bottom - c.top))
-  const label = Math.max(11, Math.min(17, Math.round(high * 0.14))), labeled = high >= 52, line = labeled ? Math.round(label * LINE) : 0
-  const byHeight = ((high - TOP - line - FOOT - 4) * 0.78) / FIGURE
+  const tight = low && high < 52
+  const label = Math.max(11, Math.min(17, Math.round(high * 0.14))), labeled = tight || high >= 52, line = labeled ? Math.round(label * LINE) : 0
+  const byHeight = tight ? ((high - LOW.top - line - LOW.foot - BAR_LOW) * 0.88) / FIGURE : ((high - TOP - line - FOOT - 4) * 0.78) / FIGURE
   const byWidth = (wide - SIDE * 2) / ((widthOf('00000', 'number', 100) + widthOf(' ft', 'label', 42)) / 100 + trend)
-  return { label, labeled, line, number: Math.max(10, Math.min(most, Math.floor(Math.min(byHeight, byWidth)))) }
+  return { label, labeled, line, number: Math.max(10, Math.min(most, Math.floor(Math.min(byHeight, byWidth)))), ...(tight && { low: true }) }
+}
+/** Under a finger: columns as wide as a label needs, and the height for the lowest tile to be LEAST, that of the room or more. */
+export function roomFor(count: number, width: number, height: number, room: Room): { height: number; room: Room } {
+  if (width <= 0 || height <= 0) return { height, room }
+  const narrow = arrange(count, width, height, room).some((c) => c.right - c.left < LEAST_WIDE)
+  const its = narrow ? { ...room, columns: Math.max(1, Math.floor((width - room.pad * 2 + room.gap) / (LEAST_WIDE + room.gap))) } : room
+  let h = height
+  while (arrange(count, width, h, its).some((c) => c.bottom - c.top < LEAST)) h += 4
+  return { height: h, room: its }
 }
 /** what is round a tile's texts where they are as large as it has room for */
 export const CLOSE = { side: 4, top: 3, foot: 3 }

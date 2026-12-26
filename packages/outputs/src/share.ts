@@ -40,7 +40,7 @@ export function shareWith(o: ShareOptions): { feature: FeatureFactory<typeof sha
   let known: Known[] | undefined
   const joined = new Map<string, Joined>(), running: Running = new Map()
   let web: Server | undefined, page: RequestListener | undefined
-  let server: WebSocketServer | undefined, name = 'Laptop', code: { token: Uint8Array; until: number } | undefined, controller: string | undefined
+  let server: WebSocketServer | undefined, name = 'Laptop', code: { token: Uint8Array; until: number } | undefined, controller: string | undefined, dashboard: string | undefined
   let changed = (): void => undefined
   let timer: ReturnType<typeof setInterval> | undefined
 
@@ -154,6 +154,7 @@ export function shareWith(o: ShareOptions): { feature: FeatureFactory<typeof sha
     })
     ws.on('close', () => { if (joined.get(device.id) === me) drop(device.id, 'Gone') })
     say()
+    if (dashboard !== undefined) tell({ dashboard })
   }
 
   const start = async (as: string) => {
@@ -226,6 +227,10 @@ export function shareWith(o: ShareOptions): { feature: FeatureFactory<typeof sha
             const j = joined.get(device)
             if (j) j.asks = false
             say()
+          },
+          'share.dashboard': ({ tiles }) => {
+            dashboard = tiles
+            for (const j of joined.values()) j.tell({ dashboard })
           },
           'share.takeBack': () => control(undefined),
         },

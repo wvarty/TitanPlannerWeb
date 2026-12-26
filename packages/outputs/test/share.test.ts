@@ -26,6 +26,7 @@ class Device {
   role: Role = 'view'
   controller: string | undefined
   gone = false
+  dashboard: string | undefined
   readonly id: string
   session: Session | undefined
   constructor(id: string) { this.id = id.padEnd(16, '0') }
@@ -35,6 +36,7 @@ class Device {
       note: (n: Note) => {
         if ('r' in n) this.port.take(n.r)
         else if ('role' in n) [this.role, this.controller] = [n.role, n.controller]
+        else if ('dashboard' in n) this.dashboard = n.dashboard
       },
       gone: () => {
         this.gone = true
@@ -122,6 +124,17 @@ describe('a phone joined to a laptop', () => {
     }
     await until(() => got.length > 0)
     expect(got).toEqual([{ key: 'a/1/1', changed: { alt: Infinity } }])
+  })
+  it('shows the laptop’s dashboard, and each change to it, and can’t set it', async () => {
+    await f.handlers['share.dashboard']({ tiles: '[1]' }, rest)
+    await start()
+    const a = device('pixel')
+    await a.join(await code())
+    await until(() => a.dashboard === '[1]')
+    await f.handlers['share.dashboard']({ tiles: '[2]' }, rest)
+    await until(() => a.dashboard === '[2]')
+    await a.link.call('share.dashboard', { tiles: '[3]' })
+    expect(sent.filter(([m]) => m === 'share.dashboard')).toEqual([])
   })
   it('sends nothing to the aircraft without control, whatever it asks', async () => {
     await start()

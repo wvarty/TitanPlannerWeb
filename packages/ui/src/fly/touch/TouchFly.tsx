@@ -1,6 +1,5 @@
 import './touch-fly.css'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { defaults } from '@tpn/core/dashboard/tiles.ts'
 import type { VehicleInfo } from '@tpn/core/api/link.ts'
 import { cx, Icon, type IconName } from '../../components/index.ts'
 import { preload } from '../../components/lazy.ts'
@@ -16,6 +15,7 @@ import { useForm } from '../../stores/form.ts'
 import { useField, useParams, useSelectedVehicle, useSetting, useUnits } from '../../stores/index.ts'
 import { WhoHasControl } from '../../connection/JoinLaptop.tsx'
 import { useLaptop } from '../../connection/laptop.ts'
+import { colorIn, useKeptTiles } from '../dashboard/kept.ts'
 import { lookOf, useTheme } from '../dashboard/look.ts'
 import { HudPane } from '../hud/HudPane.tsx'
 import { FlyMap } from '../map/FlyMap.tsx'
@@ -82,16 +82,15 @@ function Strip({ v }: { v: VehicleInfo | undefined }) {
   return <div className="tstrip"><MissionProgressBar /></div>
 }
 
-/** The values a flight is watched by, in the colors the dashboard starts with; the battery's percent has its voltage's. */
-const colorOf = (value: string) => defaults.find((t) => t.value === value)!.color
-const values = [['alt', 'Altitude', colorOf('alt')], ['groundspeed', 'Speed', colorOf('groundspeed')], ['DistToHome', 'To Home', colorOf('DistToHome')], ['battery_remaining', 'Battery', colorOf('battery_voltage')]] as const
+/** The values a flight is watched by, in the dashboard's colors; the battery's percent has its voltage's. */
+const values = [['alt', 'Altitude', 'alt'], ['groundspeed', 'Speed', 'groundspeed'], ['DistToHome', 'To Home', 'DistToHome'], ['battery_remaining', 'Battery', 'battery_voltage']] as const
 function useValues() {
-  const theme = useTheme(), units = useUnits(), v = useSelectedVehicle(), live = v !== undefined
+  const theme = useTheme(), units = useUnits(), { tiles } = useKeptTiles(), v = useSelectedVehicle(), live = v !== undefined
   const read = [useField('alt', 0), useField('groundspeed', 0), useField('DistToHome', 0), useField('battery_remaining', 0)]
   const unit = [units.alt, units.speed, units.dist, { name: '%', multiplier: 1 }], decimals = [1, 1, 0, 0]
-  return values.map(([id, name, color], i) => ({
+  return values.map(([id, name, tile], i) => ({
     id, name, unit: unit[i]!.name, text: live ? (read[i]! * unit[i]!.multiplier).toFixed(decimals[i]) : '-',
-    color: lookOf(theme, { color, mark: undefined, level: 'normal', live, only: false }).number,
+    color: lookOf(theme, { color: colorIn(tiles, tile), mark: undefined, level: 'normal', live, only: false }).number,
   }))
 }
 const Values = () => <div className="tvalues">{useValues().map((x) => <div key={x.id} className="col"><span className="t2">{x.name}</span><span className="el"><b style={{ color: x.color }}>{x.text}</b> <small>{x.unit}</small></span></div>)}</div>

@@ -1,7 +1,11 @@
+import { loadTiles, SETTING, writeTiles } from '@tpn/core/dashboard/tiles.ts'
+import { plannerUnits } from '@tpn/core/dashboard/units.ts'
 import { create } from 'zustand'
+import { inBrowser } from './browser.ts'
 import { desktop, link } from './clients.ts'
-import { onSettings, readSetting, writeSetting } from './settings.ts'
+import { onSettings, readSetting, settingsFrom, writeSetting } from './settings.ts'
 import { speechConfigOf } from './speech-config.ts'
+import { readUnits } from './units.ts'
 
 /** What the link host needs from the settings, under TP's keys and with TP's defaults (MainV2, ConfigPlanner, MAVLinkInterface). */
 function config(logDir: string) {
@@ -17,6 +21,8 @@ function config(logDir: string) {
     noRcReceiver: readSetting('norcreceiver', false),
   }
 }
+
+const tilesNow = () => writeTiles(loadTiles({ ...settingsFrom('dashboardItem'), ...settingsFrom(SETTING) }, plannerUnits(readUnits())))
 
 /** Every message received goes to the Console, until the app closes: TP doesn't keep it either. */
 export const useDebugMavlink = create(() => ({ on: false }))
@@ -40,6 +46,9 @@ export async function configureLinkHost(): Promise<void> {
     if (host) link.call('host.configure', host).catch(failed)
     const speech = changes('speech.', speechConfigOf())
     if (speech) link.call('speech.configure', speech).catch(failed)
+    // for the phones and tablets that join: a browser has none
+    const shown = inBrowser ? undefined : changes('dashboard.', { tiles: tilesNow() })
+    if (shown?.tiles !== undefined) link.call('share.dashboard', { tiles: shown.tiles }).catch(failed)
   }
   useDebugMavlink.subscribe(({ on }) => void link.call('debug.mavlink', { on }).catch(failed))
   // a value the vehicle names itself keeps the field it was first given, as in TP's config.xml
