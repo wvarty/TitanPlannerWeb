@@ -13,7 +13,8 @@ export interface Point3 { lat: number; lng: number; alt: number }
 /** `fade`: it goes out towards its end, as a line that points on. `taper`: it comes to a point there, as an arrowhead. Width in pixels. */
 export interface Line3 { path: readonly Point3[]; color: string; width?: number; opacity?: number; fade?: boolean; taper?: boolean }
 /** Upright, from `low` to `high` above sea level along its path */
-export interface Wall3 { path: readonly { lat: number; lng: number; low: number; high: number }[]; color: string; opacity?: number }
+/** `fade`: as TP's 3D map has a fence's exclusions (Overlays/FenceOverlay.cs): `opacity` at the foot, this at `at` of the way up, and nothing at the top */
+export interface Wall3 { path: readonly { lat: number; lng: number; low: number; high: number }[]; color: string; opacity?: number; fade?: { at: number; opacity: number } }
 export interface Shapes3 { lines?: readonly Line3[]; walls?: readonly Wall3[] }
 
 const lineVertex = `precision highp float;
@@ -167,18 +168,25 @@ function lines(list: readonly Line3[], at: (p: Point3, alt: number) => [number, 
   return still(new Mesh(geometry, material))
 }
 function walls(list: readonly Wall3[], at: (p: { lat: number; lng: number }, alt: number) => [number, number, number]): Mesh<BufferGeometry, RawShaderMaterial> | undefined {
-  const count = list.reduce((n, w) => n + Math.max(0, w.path.length - 1), 0)
+  // a side is one piece from its foot to its top, or two where it fades out
+  const count = list.reduce((n, w) => n + Math.max(0, w.path.length - 1) * (w.fade ? 2 : 1), 0)
   if (!count) return undefined
   const position = new Float32Array(count * 12), tint = new Float32Array(count * 16), index = new Uint32Array(count * 6)
   let s = 0
   for (const w of list) {
     const color = rgb(w.color), opacity = w.opacity ?? 0.25
-    for (let i = 0; i < w.path.length - 1; i++, s++) {
+    const middle = (p: { low: number; high: number }) => p.low + (p.high - p.low) * (w.fade?.at ?? 1)
+    // stronger at its foot, as glass seen from the side
+    const bands = w.fade ? [{ from: 0, to: 1, low: opacity, high: w.fade.opacity }, { from: 1, to: 2, low: w.fade.opacity, high: 0 }] : [{ from: 0, to: 2, low: opacity, high: opacity * 0.55 }]
+    for (let i = 0; i < w.path.length - 1; i++) {
       const p = w.path[i]!, q = w.path[i + 1]!
-      position.set([...at(p, p.low), ...at(p, p.high), ...at(q, q.low), ...at(q, q.high)], s * 12)
-      // stronger at its foot, as glass seen from the side
-      for (let v = 0; v < 4; v++) tint.set([...color, opacity * (v & 1 ? 0.55 : 1)], s * 16 + v * 4)
-      index.set([s * 4, s * 4 + 1, s * 4 + 2, s * 4 + 2, s * 4 + 1, s * 4 + 3], s * 6)
+      const levels = (r: { low: number; high: number }) => [r.low, middle(r), r.high]
+      for (const band of bands) {
+        position.set([...at(p, levels(p)[band.from]!), ...at(p, levels(p)[band.to]!), ...at(q, levels(q)[band.from]!), ...at(q, levels(q)[band.to]!)], s * 12)
+        for (let v = 0; v < 4; v++) tint.set([...color, v & 1 ? band.high : band.low], s * 16 + v * 4)
+        index.set([s * 4, s * 4 + 1, s * 4 + 2, s * 4 + 2, s * 4 + 1, s * 4 + 3], s * 6)
+        s++
+      }
     }
   }
   const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(position, 3)).setAttribute('tint', new BufferAttribute(tint, 4))

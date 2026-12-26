@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { MAV_CMD } from '@tpn/core/mavlink/generated/enums.ts'
 import type { VehicleClass } from '@tpn/core/state/current-state.ts'
 import { fencePolygons } from '@tpn/core/mission/editor.ts'
+import { FOOT_ALPHA, MIDDLE, MIDDLE_ALPHA, UNDER, wallHeight } from '@tpn/core/map3d/fence.ts'
 import type { MissionItem } from '@tpn/core/mission/item.ts'
 import { toAsl } from '@tpn/core/mission/items.ts'
 import type { LatLngAlt } from '@tpn/core/state/geo.ts'
 import { LEGACY_STYLE, markerColor, markerStyle, readMissionStyle, segmentStyle, type InsertMarker, type MissionOverlay, type MissionStyle } from '@tpn/core/mission/overlay.ts'
-import { readField, readParam, useSetting } from '../stores/index.ts'
+import { readField, readParam, useSelectedKey, useSetting } from '../stores/index.ts'
 import { useGround } from './heights.ts'
+import { posesOf } from './poses.ts'
 import { sceneOf, type Line3, type Point3 } from './scene3d.ts'
 import { themedStyle } from './mission-style.ts'
 import { circlePoints, collection, GeoLayer, lineFeature, MapMarker, polygonFeature } from './layers.tsx'
@@ -191,10 +193,24 @@ export function FenceLayer({ items, home, selected }: FenceLayerProps) {
       .map((i) => polygonFeature(circlePoints(i, i.p1), { ...(i.command === MAV_CMD.FENCE_CIRCLE_EXCLUSION ? banned : { ...area, color: slot('map.fence.circle') }), circle: true }))
     return collection([...areas, ...circles])
   }, [items, selected])
-  // Walls over their lines on the ground, from it to the fence's ceiling over home (FENCE_ALT_MAX, or 100 m): TP's 3D map has
-  // the exclusions' (Overlays/FenceOverlay.cs); here every one, in its color.
+  // Walls over their lines on the ground. An exclusion's are as TP's 3D map has them (Overlays/FenceOverlay.cs): from under the
+  // ground to twice the vehicle's height over the lowest of it, or 200 m, strong at the foot and fading out as they rise, the
+  // vehicle being kept out of them at any height. The others', which TP has not, go to the fence's ceiling over home
+  // (FENCE_ALT_MAX, or 100 m), each in its color.
   const map = useMap()
   const ground = useGround()
+  const vehicle = useSelectedKey()
+  // how high the vehicle is, above sea level, in steps: the walls are made again as it climbs, and not with every frame
+  const [flying, setFlying] = useState<number>()
+  useEffect(() => {
+    const read = () => {
+      const alt = posesOf(map).get(vehicle)?.alt
+      setFlying(alt === undefined ? undefined : Math.round(alt / 2) * 2)
+    }
+    read()
+    const timer = setInterval(read, 500)
+    return () => clearInterval(timer)
+  }, [map, vehicle])
   useEffect(() => {
     const scene = sceneOf(map)
     const ceiling = readParam('FENCE_ALT_MAX')?.value || 100
@@ -212,14 +228,23 @@ export function FenceLayer({ items, home, selected }: FenceLayerProps) {
       const lows = path.map((p) => ground(p))
       const known = lows.filter((l) => l !== undefined)
       const base = (home && ground(home)) ?? (known.length ? Math.min(...known) : 0)
+      if (out) {
+        const lowest = known.length ? Math.min(...known) : base, top = lowest + wallHeight(lowest, flying)
+        return {
+          // its foot under the ground all the way round; where the ground is higher than its top, a little of it still
+          path: path.map((p, i) => ({ ...p, low: (lows[i] ?? base) - UNDER, high: Math.max(top, (lows[i] ?? base) + 20) })),
+          color: token('map.fence.exclusion'), opacity: FOOT_ALPHA, fade: { at: MIDDLE, opacity: MIDDLE_ALPHA }, edge: false,
+        }
+      }
       return {
         path: path.map((p, i) => ({ ...p, low: lows[i] ?? base, high: Math.max(base + ceiling, (lows[i] ?? base) + 5) })),
-        color: token(out ? 'map.fence.exclusion' : circle ? 'map.fence.circle' : 'map.fence.inclusion'), opacity: out ? 0.3 : 0.2,
+        color: token(circle ? 'map.fence.circle' : 'map.fence.inclusion'), opacity: 0.2, edge: true,
       }
     })
-    scene.set('fence', { walls, lines: walls.map((w) => ({ path: w.path.map((p) => ({ lat: p.lat, lng: p.lng, alt: p.high })), color: w.color, width: 2 })) })
+    // a line along the top of those that end there
+    scene.set('fence', { walls, lines: walls.filter((w) => w.edge).map((w) => ({ path: w.path.map((p) => ({ lat: p.lat, lng: p.lng, alt: p.high })), color: w.color, width: 2 })) })
     return () => { scene.set('fence', undefined) }
-  }, [map, items, home, ground])
+  }, [map, items, home, ground, flying])
   return (
     <>
       <GeoLayer id="fence" data={data} layers={fenceLayers} />

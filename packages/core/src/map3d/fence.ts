@@ -10,9 +10,10 @@ import type { MissionItem } from '../mission/item.ts'
 import type { GroundAt } from './mission.ts'
 
 /** Meters under the lowest ground, the least height, and where a wall is half as strong as at its foot. */
-const UNDER = 5, LEAST_HEIGHT = 200, MIDDLE = 0.3
+export const UNDER = 5, LEAST_HEIGHT = 200, MIDDLE = 0.3
 const SPACING = 30, MAX_STEPS = 200, CIRCLE_SIDES = 72
-const COLOR = [0.92, 0.16, 0.16] as const, FOOT_ALPHA = 0.6, MIDDLE_ALPHA = 0.28
+const COLOR = [0.92, 0.16, 0.16] as const
+export const FOOT_ALPHA = 0.6, MIDDLE_ALPHA = 0.28
 /** x, y, z, red, green, blue, alpha */
 export const WALL_FLOATS = 7
 
